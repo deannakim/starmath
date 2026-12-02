@@ -1762,6 +1762,36 @@ body:has(.overlay) .full-fixed { display: none; }
 .pad-paper.pickoff { opacity: .45; }
 .pad-paper.pickoff .pad-ink { cursor: default; }
 
+/* 전체 지도: 굽이치는 길 */
+.mapmodal .pm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mapmodal .pm-head h2 { margin: 0; }
+.pathmap { position: relative; width: 100%; margin: 8px 0 4px; }
+.pm-svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.pm-road { fill: none; stroke: #E9E3D6; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 2 22; }
+.pm-road.done { stroke: #FFC83D; }
+.pm-band { position: absolute; left: 0; right: 0; height: 40px; border-radius: 14px; display: flex; align-items: center; padding: 0 16px; font-size: 18px; font-weight: 700; }
+.pm-band.band1 { background: #fff3cf; color: #a97600; } .pm-band.band2 { background: #e2f9ef; color: #1a8a66; } .pm-band.band3 { background: #e4f1ff; color: #2f6db0; }
+.pm-node { position: absolute; border-radius: 50%; display: grid; place-items: center; border: none; font-size: 26px; font-weight: 800; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); z-index: 1; }
+.pm-node.todo { background: #ECEEF3; color: #9AA1B4; }
+.pm-node.past { background: #fff; color: var(--ink); border: 3px solid #E3E7F0; }
+.pm-node.done { background: linear-gradient(160deg, #FFE27A, #FFC83D); }
+.pm-node.done svg { width: 58%; height: 58%; }
+.pm-node.now { background: linear-gradient(160deg, #FFD95A, #FFB000); color: #fff; font-size: 34px; box-shadow: 0 6px 0 #D99000, 0 0 0 8px rgba(255, 200, 61, .28); }
+.pm-name { position: absolute; min-height: 40px; display: flex; align-items: center; font-size: 15px; line-height: 1.25; color: var(--sub); pointer-events: none; z-index: 1; }
+.pm-name[style*='text-align:right'] { justify-content: flex-end; }
+.pm-name.now { color: var(--ink); font-weight: 700; font-size: 15px; }
+.pm-name.todo { color: #A9B0C1; }
+.pm-hero { position: absolute; width: 64px; height: 64px; pointer-events: none; z-index: 2; }
+.pm-hero svg, .pm-hero .mascot { width: 100%; height: 100%; }
+@media (max-width: 599px) { .pm-hero { width: 52px; height: 52px; } .pm-name { font-size: 14px; } }
+
+/* 전체화면을 못 쓰는 기기: 단추·설정 줄 감춤 */
+html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"], html.no-fs .set-row:has([data-tog=fullscreen]) { display: none !important; }
+.topbar .brand[data-act=brandhome] { cursor: pointer; }
+
+/* 받아올림 칸은 쓰일 때(.on)만 보인다 */
+.vt-ccell:not(.on) { border-color: transparent !important; background: transparent !important; }
+
 </style>
 <style data-from="css/manip.css">
 /* 시각 교구·오답 시각 해설 (Claude 담당). 글자 크기는 칸 크기(cqw/cqh)를 따라 커지고, 하한만 정한다 */
@@ -1882,6 +1912,49 @@ body:has(.overlay) .full-fixed { display: none; }
 
 .one-card .spk-nw { white-space: nowrap; } .one-card .spk-nw > .spk { display: inline-grid; vertical-align: middle; margin-left: .25em; }
 @media (max-width: 599px) { .one-card .spk-nw > .speak-btn.spk { width: 34px; height: 34px; min-width: 34px; min-height: 34px; margin: -4px 0 -4px .2em; } }
+
+/* ===== 움직임(motion.js): 문제 등장 · 해설 순서. 끝 모습 = 움직임 없는 모습 ===== */
+.one-card.mo-in { animation: moCard .25s ease-out both; }
+.one-card.mo-in .qline .expr > *:not(.speak-btn), .one-card.mo-in .cmprow > *:not(.speak-btn) { animation: moTok .3s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(.12s + var(--mi, 0s)); }
+.one-card.mo-in .qline.wordline { animation: moCard .35s ease-out both; }
+.one-card.mo-in .ans-box.active { animation: moBreathe .34s ease-in-out both; animation-delay: calc(.12s + var(--mtot, 0s)); }
+.vis-pane.mo-in svg > * { animation: moDrop .35s cubic-bezier(.34, 1.3, .64, 1) both; animation-delay: calc(.1s + var(--mi, 0s)); transform-box: fill-box; }
+@keyframes moCard { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes moTok { from { opacity: 0; transform: translateY(10px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes moBreathe { 50% { transform: scale(1.08); } }
+@keyframes moDrop { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+.rv.mo-seq .rv-eq .mp-row:first-child > *, .rv.mo-seq .rv-eq .mp-row:not(:first-child) { animation: moTok .32s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: var(--md, 1.6s); }
+.rv.mo-seq .rv-say { animation: moCard .35s ease-out both; animation-delay: var(--mend, 2.4s); }
+.rv.mo-seq .rv-pic .mp-ans { animation-delay: calc(var(--mend, 2.4s) - .25s); }
+.rv.mo-seq .rv-pic [fill="#4A9BFF"]:not(g) { animation: moGlow .6s ease-in-out var(--ga, 99s) 1; }
+.rv.mo-seq .rv-pic [fill="#FF9F43"]:not(g) { animation: moGlow .6s ease-in-out var(--gb, 99s) 1; }
+@keyframes moGlow { 50% { opacity: .35; } }
+.rv.mo-done, .rv.mo-done * { animation-delay: 0s !important; animation-duration: 0s !important; }
+.rv-replay svg { width: 1em; height: 1em; }
+@media (prefers-reduced-motion: reduce) { .mo-in, .mo-in *, .mo-seq, .mo-seq * { animation: none !important; } }
+.one-card.mo-in .speak-btn.spk { animation: moTok .3s ease-out both; animation-delay: calc(.12s + var(--mtot, 0s)); }
+
+/* 부모 설정 '움직임 줄이기' — 끝 모습만(휴대폰 동작 줄이기와 같은 규칙) */
+.mo-calm .mp-move, .mo-calm .mp-pop, .mo-calm .mp-ans, .mo-calm .mp-draw, .mo-calm .mo-in, .mo-calm .mo-in *, .mo-calm .mo-seq, .mo-calm .mo-seq * { animation: none !important; }
+
+/* 처음 보는 유형 예제 */
+.intro-modal { width: min(560px, 94vw); max-height: 92vh; overflow-y: auto; text-align: center; }
+.intro-ex .ix-tag { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: #15835B; }
+.intro-ex .ix-q { margin: 0 0 10px; font-size: 22px; line-height: 1.35; color: #2B3150; word-break: keep-all; }
+.intro-ex .ix-rv { height: min(52vh, 380px); }
+.intro-ex .ix-rv .rv-mine { display: none; }
+.intro-ex .ix-pic { height: min(32vh, 230px); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 6px 0; }
+.intro-ex .ix-pic > .pic-mini { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.intro-ex .ix-pic .mini-part { transform: none !important; max-width: 100%; max-height: 100%; }
+.intro-ex .ix-pic svg { max-width: 100%; max-height: min(30vh, 214px); width: auto; height: auto; }
+.intro-ex .ix-ans { margin: 8px 0 4px; font-size: 26px; font-weight: 800; color: #15835B; }
+.intro-ex .ix-line { margin: 2px 0; font-size: 18px; color: #4B5475; word-break: keep-all; }
+.intro-ex .ix-pic.ix-pic-s { height: min(24vh, 170px); }
+.intro-ex .ix-pic.ix-pic-s svg { max-height: min(22vh, 160px); }
+.intro-ex .ix-pic-s + .ix-rv { height: min(44vh, 320px); }
+/* 예제: 교구 그림이 주인공 — 필기 칸을 줄여 그림 자리를 만든다(폰 34%, 큰 화면 38%) */
+.screen.ex-mode .pad { flex-basis: 34%; height: 34%; }
+@media (min-width: 600px) and (min-height: 600px) { .screen.ex-mode .pad { flex-basis: 38%; height: 38%; } }
 
 </style>
 </head>
@@ -2244,46 +2317,64 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const n = atoms ? atoms.length : 0;
     if (!n) return { digits: [], groups: [], conf: 0 };
     maxDigits = Math.max(1, Math.min(maxDigits || 2, 4));
-    // 전체 잉크가 세로로 길쭉하면 한 자리 (한 숫자를 두 동강으로 읽지 않게)
     let ix0 = Infinity, ix1 = -Infinity, iy0 = Infinity, iy1 = -Infinity;
     for (const at of atoms) { ix0 = Math.min(ix0, at.x0); ix1 = Math.max(ix1, at.x1); iy0 = Math.min(iy0, at.y0); iy1 = Math.max(iy1, at.y1); }
-    const aspect = (ix1 - ix0) / Math.max(1e-6, iy1 - iy0);
-    if (aspect < 0.9) maxDigits = 1;
-    const cache = {};
-    const get = (i, j) => {
-      const key = i + ':' + j; if (cache[key]) return cache[key];
-      const st = []; for (let k = i; k < j; k++) for (const s of atoms[k].strokes) st.push(s);
+    const inkH = Math.max(1e-6, iy1 - iy0);
+    // (9차) 예전에는 잉크 전체가 세로로 길쭉하면(aspect < 0.9) 무조건 한 자리로 묶어서
+    //   가는 1이 들어간 수(11·91·100)가 두세 글자를 한 글자로 합쳐졌다(11→4, 100→16).
+    //   지금은 '획의 가로 가운데가 이웃과 얼마나 벌어졌나'로 글자를 나눈다.
+    //   실제 글씨 측정: 글자 사이 빈틈 0.17~1.36(높이 대비), 한 글자 안 획 사이 0.06 이하.
+    const CLUSTER_GAP = 0.35;      // 가운데 사이가 높이의 0.35배 넘게 벌어지면 다른 글자
+    const TINY_W = 0.10;           // 높이의 10%보다 좁은 덩이(점·조각)는 옆 덩이에 붙인다
+    const cxOf = (a) => (a.x0 + a.x1) / 2;
+    const items = atoms.map((a) => ({ a: a, cx: cxOf(a), w: a.x1 - a.x0 })).sort((p, q) => p.cx - q.cx);
+    const cl = [];
+    for (const it of items) {
+      const cur = cl[cl.length - 1];
+      if (cur && it.cx - cur.cxMax <= CLUSTER_GAP * inkH) {
+        cur.atoms.push(it.a); cur.wsum += it.w; if (it.cx > cur.cxMax) cur.cxMax = it.cx;
+        cur.hmin = Math.min(cur.hmin, it.a.y0); cur.hmax = Math.max(cur.hmax, it.a.y1);
+      } else cl.push({ atoms: [it.a], wsum: it.w, cxMin: it.cx, cxMax: it.cx, hmin: it.a.y0, hmax: it.a.y1 });
+    }
+    const gapBefore = (i) => (i > 0 ? cl[i].cxMin - cl[i - 1].cxMax : Infinity);
+    // 아주 좁은 조각은 붙인다(획이 삐뚤어 점처럼 남은 경우)
+    for (let i = cl.length - 1; i >= 0 && cl.length > 1; i--) {
+      const c = cl[i];
+      // 좁기만 하고 높이는 있는 '1'은 조각이 아니다 — 좁고 **낮은** 것만 붙인다
+      if (c.atoms.length > 1 || c.wsum >= TINY_W * inkH || (c.hmax - c.hmin) >= 0.35 * inkH) continue;
+      const dl = i > 0 ? c.cxMin - cl[i - 1].cxMax : Infinity;
+      const dr = i < cl.length - 1 ? cl[i + 1].cxMin - c.cxMax : Infinity;
+      const t = dl <= dr ? i - 1 : i + 1;
+      const into = cl[t]; if (!into) continue;
+      into.atoms = into.atoms.concat(c.atoms); into.wsum += c.wsum;
+      into.cxMin = Math.min(into.cxMin, c.cxMin); into.cxMax = Math.max(into.cxMax, c.cxMax);
+      into.hmin = Math.min(into.hmin, c.hmin); into.hmax = Math.max(into.hmax, c.hmax);
+      cl.splice(i, 1);
+    }
+    // 칸 수보다 많이 나뉘면 가장 가까운 두 덩이를 합친다
+    //   (칸 가운데 선 근처에서 합치는 것은 피한다 — 그 선이 글자 경계인 경우가 많다)
+    while (cl.length > maxDigits) {
+      let best = -1, bs = Infinity;
+      for (let i = 1; i < cl.length; i++) {
+        let s = cl[i].cxMin - cl[i - 1].cxMax;
+        if (opts.divider != null) { const bx = (cl[i - 1].cxMax + cl[i].cxMin) / 2; if (Math.abs(bx - opts.divider) < 0.18) s += 10; }
+        if (s < bs) { bs = s; best = i; }
+      }
+      if (best < 0) break;
+      const a = cl[best - 1], b = cl[best];
+      a.atoms = a.atoms.concat(b.atoms); a.wsum += b.wsum;
+      a.cxMin = Math.min(a.cxMin, b.cxMin); a.cxMax = Math.max(a.cxMax, b.cxMax);
+      a.hmin = Math.min(a.hmin, b.hmin); a.hmax = Math.max(a.hmax, b.hmax);
+      cl.splice(best, 1);
+    }
+    const groups = cl.map((c) => {
+      const st = []; for (const at of c.atoms) for (const s of at.strokes) st.push(s);
       const p = this._probs(st);
       let best = 0; for (let d = 1; d < 10; d++) if (p.probs[d] > p.probs[best]) best = d;
-      const r = { digit: best, conf: Math.max(1e-6, p.probs[best]), probs: p.probs, strokes: st };
-      cache[key] = r; return r;
-    };
-    const gapAt = (j) => (atoms[j].x0 - atoms[j - 1].x1); // 이웃한 획 사이 빈틈
-    const NEG = -1e9;
-    const dp = [], back = [];
-    for (let i = 0; i <= n; i++) { dp[i] = []; back[i] = []; for (let k = 0; k <= maxDigits; k++) dp[i][k] = NEG; }
-    dp[0][0] = 0;
-    for (let i = 0; i < n; i++) for (let k = 0; k < maxDigits; k++) {
-      if (dp[i][k] < NEG / 2) continue;
-      for (let j = i + 1; j <= n && j - i <= 3; j++) {
-        const g = get(i, j);
-        let cost = 0;
-        if (k > 0) { // 새 숫자를 시작하는 경계
-          const gap = gapAt(i);
-          let bonus = 0;
-          if (opts.divider != null) { const bx = (atoms[i - 1].x1 + atoms[i].x0) / 2; const dz = (bx - opts.divider) / DIVIDER_SIGMA; bonus = DIVIDER_BONUS * Math.exp(-dz * dz); }
-          cost = Math.max(0.05, SPLIT_BASE - GAP_WEIGHT * Math.max(-0.04, Math.min(gap, 0.14))) - bonus;
-        }
-        const sc = dp[i][k] + Math.log(g.conf) - cost;
-        if (sc > dp[j][k + 1]) { dp[j][k + 1] = sc; back[j][k + 1] = [i, g]; }
-      }
-    }
-    let bk = 1, bs = dp[n][1];
-    for (let k = 2; k <= maxDigits; k++) if (dp[n][k] > bs) { bs = dp[n][k]; bk = k; }
-    const groups = []; let cur = n, ck = bk;
-    while (cur > 0 && ck > 0) { const b = back[cur][ck]; if (!b) break; groups.unshift(b[1]); cur = b[0]; ck--; }
-    if (!groups.length) { const g = get(0, n); groups.push(g); }
-    return { digits: groups.map((g) => g.digit), groups, conf: Math.exp(bs / groups.length) };
+      return { digit: best, conf: Math.max(1e-6, p.probs[best]), probs: p.probs, strokes: st };
+    });
+    let lg = 0; for (const g of groups) lg += Math.log(g.conf);
+    return { digits: groups.map((g) => g.digit), groups, conf: Math.exp(lg / groups.length) };
   };
 
   // 읽은 숫자가 헷갈리는지 (1위가 약하거나 1·2위 차이가 작을 때) -> 물어볼 후보 두 개
@@ -10469,7 +10560,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       lessonSub: '이 단원에서 무엇을 배우는지 볼까요?', lessonWatched: '봤어요 ▶',
       lessonPause: '멈춤', lessonResume: '계속', lessonRestart: '처음부터', lessonClose: '그만 보기',
       hintPic: '그림을 보고 다시 해 봐요',
-      nodeSeen: '강의 본 날', nodeNoSeen: '아직 강의를 안 봤어요', nodeFlags: '이 단원 깃발',
+      setUnitParent: '이 단원으로 바꾸기(엄마 아빠)', nodeSeen: '강의 본 날', nodeNoSeen: '아직 강의를 안 봤어요', nodeFlags: '이 단원 깃발',
       mapAll: '전체 지도', mapWindow: '앞뒤 단원', gradeN: '{n}학년',
       showParent: '엄마 아빠에게 보여 주기', unitDoneAsk: '단원을 끝냈어요! 다음 단원은 엄마 아빠와 정해요',
       startDone: '단원 끝! 엄마 아빠와 다음 단원 정하기',
@@ -10501,7 +10592,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
       setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상 로벅스',
-      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', setLang: '언어',
+      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
       setPin: '비밀번호 바꾸기', backup: '백업 파일 저장', restore: '백업 불러오기', reset: '모든 기록 지우기',
@@ -10560,7 +10651,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       // unit steps (stage B)
       stage1: 'Lesson', stage2: 'Example', stage3: 'Vertical', stage4: 'Practice', stage5: 'Mixed',
       stageOf: 'Step {n} · {name}', stageEcho: '{unit} · {stage}',
-      lessonTitle: 'Lesson', lessonSoon: 'The lesson is coming soon', lessonSkip: 'Skip', lessonReplay: 'Watch the lesson again',
+      lessonTitle: 'Lesson', lessonSoon: 'The lesson is coming soon', lessonSkip: 'Skip', lessonReplay: 'Watch the lesson again', setUnitParent: 'Switch to this level (parents)',
       lessonSub: "Let's see what this unit is about", lessonWatched: 'Watched ▶',
       lessonPause: 'Pause', lessonResume: 'Resume', lessonRestart: 'Restart', lessonClose: 'Stop watching',
       hintPic: 'Look at the picture and try again',
@@ -10594,7 +10685,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
       setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward Robux',
-      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', setLang: 'Language',
+      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
       setPin: 'Change PIN', backup: 'Save backup file', restore: 'Load backup', reset: 'Erase all records',
@@ -10649,10 +10740,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function el(tag, cls, html) { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
   function anim(node, frames, opts) { if (!node || !node.animate) return null; try { return node.animate(frames, opts); } catch (e) { return null; } }
   function done(animation) { return animation && animation.finished ? animation.finished.catch(() => { }) : Promise.resolve(); }
-  function pop(node, ms) {
+  // 톡 나타나기. 끝 모습은 늘 '보임'이다 — 부르는 쪽이 opacity 0 을 두고 불러도 끝나면 보여야 한다
+  //   (예전에는 움직임만 재생하고 opacity 0 을 그대로 둬서 실제 재생에서 그림이 안 보였다)
+  function pop(node, ms, delay) {
     if (!node) return;
-    if (!ms) { node.style.opacity = 1; return; }
-    anim(node, [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: ms, easing: 'ease-out' });
+    node.style.opacity = 1;
+    if (!ms) return;
+    anim(node, [{ transform: 'scale(.15)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: ms, easing: 'ease-out', delay: delay || 0, fill: 'backwards' });
   }
   function nudge(node, ms) {
     if (!node) return;
@@ -10750,11 +10844,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }
       const api = {
         appear: async (a, instant) => {
-          all.forEach((ic, i) => { if (!instant) { ic.style.opacity = 0; pop(ic, 480); ic.style.animationDelay = (i * 70) + 'ms'; } });
+          all.forEach((ic, i) => { if (!instant) pop(ic, 480, i * 70); });
           if (!instant) await sleep(300 + all.length * 70);
         },
         flyIn: async (a, instant) => {
-          const n = a.n || 1, gi = a.group != null ? a.group : boxes.length - 1;
+          const n = (a.n != null ? a.n : 1), gi = a.group != null ? a.group : boxes.length - 1;
           const made = [];
           for (let i = 0; i < n; i++) made.push(addTo(gi, i));
           if (!instant) {
@@ -10765,7 +10859,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           }
         },
         flyOut: async (a, instant) => {
-          const n = a.n || 1;
+          const n = (a.n != null ? a.n : 1);
           const pick = a.group != null ? boxes[a.group].icons.slice(-n) : all.slice(-n);
           if (!instant) {
             pick.forEach((ic, i) => anim(ic, [{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (240 + i * 30) + 'px,-200px) rotate(-50deg)', opacity: 0 }], { duration: 620 + i * 60, easing: 'ease-in', fill: 'forwards' }));
@@ -10775,7 +10869,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           if (a.group != null) boxes[a.group].icons = boxes[a.group].icons.filter((x) => pick.indexOf(x) < 0);
         },
         eat: async (a, instant) => {
-          const n = a.n || 1;
+          const n = (a.n != null ? a.n : 1);
           const pick = all.slice(-n);
           if (!instant) {
             for (let i = 0; i < pick.length; i++) {
@@ -10785,7 +10879,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
             }
             await sleep(200);
           }
-          pick.forEach((ic) => { ic.remove(); const k = all.indexOf(ic); if (k >= 0) all.splice(k, 1); });
+          // 먹은 물건은 칸째(번호 글자까지) 걷는다 — 번호만 둥둥 떠 남지 않게
+          pick.forEach((ic) => { const cell = ic.closest('.it-cell'); boxes.forEach((b) => { const ci = b.cells.indexOf(cell); if (ci >= 0) { b.cells.splice(ci, 1); b.icons.splice(ci, 1); } }); (cell || ic).remove(); const k = all.indexOf(ic); if (k >= 0) all.splice(k, 1); });
         },
         count: async (a, instant) => {
           const labels = a.labels || null;
@@ -10890,7 +10985,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           el0.style.visibility = 'hidden';
         },
         fill: async (a, instant) => {
-          const n = a.n || 1;
+          const n = (a.n != null ? a.n : 1);
           for (let k = 0; k < n; k++) {
             const idx = firstEmpty(); if (idx < 0) break;
             const ic = trayIcons.shift();
@@ -10909,7 +11004,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           if (!instant) await sleep(200);
         },
         remove: async (a, instant) => {
-          const n = a.n || 1;
+          const n = (a.n != null ? a.n : 1);
           const have = cells.map((c, i) => (c.filled ? i : -1)).filter((i) => i >= 0);
           const pick = have.slice(-n);
           for (let k = pick.length - 1; k >= 0; k--) {
@@ -10971,13 +11066,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const el0 = el('div', 'pt pt-tree');
       const hide = spec.hide || (spec.showRight === false ? 'right' : null);   // 문제 그림: 빈칸 쪽을 □로
       const top = el('div', 'st-top');
-      const topNum = el('div', 'st-num', hide === 'total' ? '□' : String(total));   // 모으기: 전체가 답이면 □
+      const topNum = el('div', 'st-num', hide === 'total' ? '?' : String(total));   // 모으기: 전체가 답이면 □
       top.appendChild(topNum);
       const branch = el('div', 'st-branch');
       branch.innerHTML = '<svg viewBox="0 0 320 70" preserveAspectRatio="none"><path d="M160 8 C 120 22, 96 34, 68 62"/><path d="M160 8 C 200 22, 224 34, 252 62"/></svg>';
       const bottom = el('div', 'st-bottom');
-      const lb = el('div', 'st-box st-left', hide === 'left' ? '□' : String(left));
-      const rb = el('div', 'st-box st-right', (hide === 'right' || !showRight) ? '□' : String(right));
+      const lb = el('div', 'st-box st-left', hide === 'left' ? '?' : String(left));
+      const rb = el('div', 'st-box st-right', (hide === 'right' || !showRight) ? '?' : String(right));
       bottom.appendChild(lb); bottom.appendChild(rb);
       el0.appendChild(top); el0.appendChild(branch); el0.appendChild(bottom);
       const api = {
@@ -10996,14 +11091,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         },
         showLeft: async (a, instant) => { pop(lb, instant ? 0 : 460); if (!instant) await sleep(500); },
         showRight: async (a, instant) => {
-          rb.textContent = showRight ? String(right) : '□';
+          rb.textContent = showRight ? String(right) : '?';
           rb.classList.remove('st-blank');
           pop(rb, instant ? 0 : 460);
           if (!instant) await sleep(520);
         },
         blink: async (a, instant) => {
           if (instant) return;
-          const box = rb.textContent === '□' ? rb : lb;
+          const box = rb.textContent === '?' ? rb : lb;
           box.classList.add('st-blink'); await sleep(a.dur || 1200); box.classList.remove('st-blink');
         },
         join: async (a, instant) => {
@@ -11066,7 +11161,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }
       // 두 번째 수(더하는 수·빼는 수)를 흐린 모형으로 옆에 보여 준다
       const more = spec.add || spec.sub || null;
-      if (more) {
+      const moreN = more ? (more.hundreds || more.h || 0) + (more.tens || more.t || 0) + (more.ones || more.o || 0) : 0;
+      if (more && moreN > 0) {   // 더할 것이 없으면 '+' 기호만 덩그러니 그리지 않는다
         const wrap = el('div', 'bk-more');
         wrap.appendChild(el('div', 'bk-sign', spec.add ? '＋' : '−'));
         const box = el('div', 'bk-ghostrow');
@@ -11090,12 +11186,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           el0.style.visibility = 'hidden';
         },
         addOnes: async (a, instant) => {
-          const n = a.n || 1;
+          const n = (a.n != null ? a.n : 1);
           st.o += n; sync('o');
           if (!instant) await sleep(360 + n * 60);
         },
         removeOnes: async (a, instant) => {
-          const n = Math.min(a.n || 1, st.o);
+          const n = Math.min((a.n != null ? a.n : 1), st.o);
           if (!instant) {
             const kids = Array.from(g.o.items.children).slice(-n);
             kids.forEach((k, i) => anim(k, [{ transform: 'none', opacity: 1 }, { transform: 'translate(80px,-90px) rotate(30deg)', opacity: 0 }], { duration: 480, delay: i * 60, fill: 'forwards' }));
@@ -11140,8 +11236,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           sync('h');
           if (!instant) await sleep(480);
         },
-        addTens: async (a, instant) => { st.t += a.n || 1; sync('t'); if (!instant) await sleep(420); },
-        addHundreds: async (a, instant) => { st.h += a.n || 1; sync('h'); if (!instant) await sleep(420); },
+        addTens: async (a, instant) => { st.t += (a.n != null ? a.n : 1); sync('t'); if (!instant) await sleep(420); },
+        addHundreds: async (a, instant) => { st.h += (a.n != null ? a.n : 1); sync('h'); if (!instant) await sleep(420); },
         // 막대 10개 → 백 판 1장 (carryHundred 와 같은 일을 이름으로도 부를 수 있게)
         makeHundred: async (a, instant) => api.carryHundred(a, instant),
         group: async (a, instant) => {
@@ -11307,7 +11403,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const to = spec.to != null ? spec.to : 10;
       const step = spec.step || 1;
       const hopBy = spec.hopBy || step;
-      const W = 860, H = 190, pad = 54;
+      const W = 860, H = 214, pad = 54;   // 폰에서도 눈금 수가 읽히게(글자 34~40)
       const span = Math.max(1, to - from);
       const x = (v) => pad + (W - pad * 2) * ((v - from) / span);
       const el0 = el('div', 'pt pt-line');
@@ -11322,12 +11418,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const decN = Math.min(3, Math.max(decOf(from), decOf(to), decOf(step)));
       const scale = Math.pow(10, decN);
       const F = Math.round(from * scale), Tto = Math.round(to * scale), St = Math.max(1, Math.round(step * scale));
-      for (let t = F; t <= Tto; t += St) {
+      const nT = Math.floor((Tto - F) / St) + 1, gap = (W - pad * 2) / Math.max(1, nT - 1);
+      const lw = Math.max(String(decStr(to)).length, String(decStr(from)).length) * 22 + 10;   // 눈금 수 하나의 폭
+      const every = Math.max(1, Math.ceil(lw / gap));                                          // 겹치면 건너뛰며 쓴다
+      for (let t = F, k = 0; t <= Tto; t += St, k++) {
         const v = t / scale;
         const xx = x(v);
         const big = (t - F) % (St * 5) === 0;
-        s += '<line x1="' + xx + '" y1="' + (big ? 138 : 144) + '" x2="' + xx + '" y2="162" stroke="#b9b2a0" stroke-width="' + (big ? 3 : 2.2) + '"/>';
-        s += '<text x="' + xx + '" y="186" text-anchor="middle" font-size="' + (big ? 26 : 22) + '" fill="#7a7f9a" font-family="Pretendard, sans-serif">' + decStr(v) + '</text>';
+        s += '<line x1="' + xx + '" y1="' + (big ? 134 : 141) + '" x2="' + xx + '" y2="164" stroke="#b9b2a0" stroke-width="' + (big ? 4 : 3) + '"/>';
+        if (k % every === 0 || t + St > Tto) s += '<text x="' + xx + '" y="200" text-anchor="middle" font-size="' + (big ? 40 : 36) + '" fill="#5d6383" font-family="Pretendard, sans-serif">' + decStr(v) + '</text>';
       }
       svgEl.innerHTML = s;
       const hopLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -11341,7 +11440,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         flyIn: async (a, instant) => { if (instant) return; anim(el0, [{ transform: 'translateY(50px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600 }); await sleep(620); },
         flyOut: async (a, instant) => { if (!instant) { anim(el0, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }); await sleep(460); } el0.style.visibility = 'hidden'; },
         hop: async (a, instant) => {
-          const times = a.n || 1;
+          const times = (a.n != null ? a.n : 1);
           for (let i = 0; i < times; i++) {
             const a0 = cur, a1 = cur + hopBy;
             if (a1 > to) break;
@@ -11573,8 +11672,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         },
         blink: async (a, instant) => { if (instant) return; el0.classList.add('pt-blink'); await sleep(a.dur || 900); el0.classList.remove('pt-blink'); },
         count: async (a, instant) => { if (!instant) await sleep(400); },
-        flyNumber: async (a, instant) => {
-          const from = a.from ? (root.__sceneCtx && root.__sceneCtx.get(a.from)) : null;
+        flyNumber: async (a, instant, ctx) => {
+          const from = a.from && ctx ? ctx.get(a.from) : null;   // 이 장면의 그림에서만 찾는다(전역 상태를 읽지 않는다)
           const target = tokEls[a.token != null ? a.token : tokEls.length - 1];
           if (!target) return;
           const note = el('div', 'eq-fly', String(a.value != null ? a.value : target.textContent));
@@ -11643,13 +11742,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         for (let i = 0; i < intLen - pC.i.length; i++) rA.appendChild(el('span', 'vtd-gap', ''));
         const ansCells = [];
         pC.i.split('').forEach((ch) => {
-          const c2 = el('span', 'vtd-ch vtd-anscell', '□');
+          const c2 = el('span', 'vtd-ch vtd-anscell', '');
           c2.dataset.a = ch;
           rA.appendChild(c2); ansCells.push(c2);
         });
         rA.appendChild(el('span', 'vtd-dot', '.'));
         pC.f.split('').forEach((ch) => {
-          const c2 = el('span', 'vtd-ch vtd-anscell', '□');
+          const c2 = el('span', 'vtd-ch vtd-anscell', '');
           c2.dataset.a = ch;
           rA.appendChild(c2); ansCells.push(c2);
         });
@@ -11704,12 +11803,17 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       top.forEach((d) => { const s = el('span', 'vt-d', d == null ? '' : String(d)); rowT.appendChild(s); topEls.push(s); });
       bot.forEach((d) => { const s = el('span', 'vt-d', d == null ? '' : String(d)); rowB.appendChild(s); botEls.push(s); });
       ansPad.forEach((d, i) => {
-        const s = el('span', 'vt-d vt-ansd', '□');
+        const s = el('span', 'vt-d vt-ansd', '');   // 빈 답 칸(칸 속에 □ 글자를 또 그리지 않는다)
         s.dataset.a = String(d == null ? '' : d);
         if (i >= n - ans.length) ansRow.appendChild(s); else ansRow.appendChild(el('span', 'vt-d'));
         if (i >= n - ans.length) ansEls.push(s);
       });
-      card.appendChild(carry); card.appendChild(rowT); card.appendChild(rowB);
+      // 받아올림·받아내림이 없는 셈에는 받아올림 칸을 그리지 않는다(쓰지 않는 칸은 그리지 않는다)
+      const dA = pad(dg(a)), dB = pad(dg(b));
+      let needCarry = false;
+      for (let i = 0; i < n; i++) { const x = +(dA[i] || 0), y = +(dB[i] || 0); if (op === '+' ? x + y >= 10 : x < y) needCarry = true; }
+      if (needCarry || spec.carry) card.appendChild(carry);
+      card.appendChild(rowT); card.appendChild(rowB);
       card.appendChild(el('div', 'vt-rule'));
       card.appendChild(ansRow);
       el0.appendChild(card);
@@ -12759,10 +12863,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (n === 'distribute') return 300 * (act.total || 6) + 300;
     if (n === 'skip') return 380 * (act.n || 4) + 300;
     if (n === 'rowByRow') return 380 * (act.n || act.rows || 3) + 300;
-    if (n === 'fill') return 800 * (act.n || 1) + 300;
-    if (n === 'remove') return 600 * (act.n || 1) + 300;
-    if (n === 'eat') return 450 * (act.n || 1) + 300;
-    if (n === 'hop') return 650 * (act.n || 1) + 300;
+    if (n === 'fill') return 800 * ((act.n != null ? act.n : 1)) + 300;
+    if (n === 'remove') return 600 * ((act.n != null ? act.n : 1)) + 300;
+    if (n === 'eat') return 450 * ((act.n != null ? act.n : 1)) + 300;
+    if (n === 'hop') return 650 * ((act.n != null ? act.n : 1)) + 300;
     if (n === 'flyNumber') return 1000;
     if (n === 'blinkSteps') return (act.upTo || 24) * (act.stepMs || 200) + 1200;
     if (n === 'steps') return 900 * (act.count || 2) + 700;
@@ -12879,7 +12983,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   async function run(ctx, acts, opts) {
     opts = opts || {};
     const instant = !!opts.instant;
-    root.__sceneCtx = ctx;
     const list = acts || [];
     for (const a of list) {
       if (opts.ctl && typeof opts.ctl.waitTurn === 'function') await opts.ctl.waitTurn();
@@ -12892,7 +12995,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         else if (a.to === 'hundred') fn = p.api.carryHundred;
         else if (a.to === 'ones') fn = p.api.unpackTen;
       }
-      if (fn) await fn.call(p.api, a, instant);
+      if (fn) await fn.call(p.api, a, instant, ctx);
       else if (GENERIC[n]) await GENERIC[n](p, a, instant, ctx);
       if (!instant) await sleep(GAP);
     }
@@ -13902,11 +14005,45 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   FX.unlock = () => ctx();
 
   // ---- 읽어 주기 ----
+  // 한국어로 소리 내어 읽을 글: 셀 때는 고유어(아홉 개·세 시·둘째), 수식은 말로(더하기·곱하기), 분수는 '4분의 3'
+  const NAT1 = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
+  const NAT10 = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
+  function native(n) { if (n === 20) return '스무'; const a = Math.floor(n / 10), b = n % 10; return NAT10[a] + NAT1[b]; }
+  const ORD = ['', '첫', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  const COUNTERS = '개|명|마리|권|장|자루|봉지|상자|병|살|송이|그루|대|켤레|접시|묶음|도막|컵|모둠|줄|칸|쪽|번|시간|시(?!간|계)';
+  const FINAL = { 0: 1, 1: 1, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 1, 8: 1, 9: 0 };
+  FX.speechText = function (s) {
+    s = String(s == null ? '' : s);
+    if (FX.lang === 'en') return s;
+    s = s.replace(/(\d+)\s*\/\s*(\d+)/g, (m, n, d) => d + '분의 ' + n);
+    s = s.replace(new RegExp('(^|[^\\d.])(\\d{1,2})\\s*(' + COUNTERS + ')', 'g'), (m, pre, n, c) => { const v = +n; return v >= 1 && v <= 99 ? pre + native(v) + ' ' + c : m; });
+    s = s.replace(/(^|[^\d])(\d{1,2})째/g, (m, pre, n) => { const v = +n; return v >= 1 && v <= 10 ? pre + ORD[v] + '째' : m; });
+    s = s.replace(/□/g, ' 네모 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ').replace(/\+/g, ' 더하기 ');
+    s = s.replace(/(\d)\s*[−-]\s*(?=[\d네])/g, '$1 빼기 ').replace(/\s[−-]\s/g, ' 빼기 ');
+    s = s.replace(/(\d)\s*=\s*/g, (m, d) => d + (FINAL[d] ? '은 ' : '는 ')).replace(/=/g, ' 는 ');
+    s = s.replace(/([\d.]+)\s*([<>])\s*([\d.]+)/g, (m, x, c, y) => x + (FINAL[x.slice(-1)] ? '은 ' : '는 ') + y + (c === '>' ? '보다 커요' : '보다 작아요'));
+    return s.replace(/\s{2,}/g, ' ').trim();
+  };
+  // 기기에 있는 한국어 목소리 중 가장 자연스러운 것(고품질 > 향상된 > 구글 > 기본)
+  let bestVoice = null;
+  function pickVoice() {
+    try {
+      const vs = (speechSynthesis.getVoices() || []).filter((v) => /^ko/i.test(v.lang));
+      const score = (v) => (/premium|프리미엄/i.test(v.name) ? 40 : 0) + (/enhanced|고품질|향상/i.test(v.name) ? 30 : 0) + (/google/i.test(v.name) ? 20 : 0) + (/yuna|유나|sora|소라|jian|nara/i.test(v.name) ? 5 : 0) + (v.localService ? 1 : 0);
+      bestVoice = vs.sort((a, b) => score(b) - score(a))[0] || null;
+    } catch (e) { bestVoice = null; }
+  }
+  if (typeof window !== 'undefined' && window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* */ } }
+  FX.voiceName = () => (bestVoice ? bestVoice.name : '');
+  // (2026-12-02 Deanna) 읽어 주기는 앱에서 뺐다 — 기기 목소리가 한국어답지 않다. 말 대신 글·그림으로만 안내한다
+  FX.NO_VOICE = true;
   FX.say = function (text, onEnd) {
-    if (!FX.voiceOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
+    if (FX.NO_VOICE || !FX.voiceOn || !window.speechSynthesis) { if (onEnd) onEnd(); return; }
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = FX.lang === 'en' ? 'en-US' : 'ko-KR'; u.rate = 0.95; u.pitch = 1.25;
+      const u = new SpeechSynthesisUtterance(FX.speechText(text)); u.lang = FX.lang === 'en' ? 'en-US' : 'ko-KR';
+      if (FX.lang !== 'en' && bestVoice) u.voice = bestVoice;
+      u.rate = FX.lang === 'en' ? 0.95 : 0.92; u.pitch = 1.0;   // 높이를 올리면 한국어 억양이 무너진다
       if (onEnd) { u.onend = () => onEnd(); u.onerror = () => onEnd(); }
       speechSynthesis.speak(u);
     } catch (e) { if (onEnd) onEnd(); }
@@ -14738,7 +14875,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (!s.den && lo >= 0 && hi <= 20 && v.every(Number.isInteger)) return { min: 0, max: 20, step: 1 };
     if (s.den) { const m = Math.max(s.den, Math.ceil(hi / s.den) * s.den); return { min: 0, max: m, step: 1 }; }
     const steps = [0.01, 0.1, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 100000, 1000000];
-    const step = steps.filter((k) => (span || k * 4) / k <= 10)[0] || span / 8;
+    // 눈금 간격은 수에 있는 가장 작은 자리보다 잘게 나누지 않는다(87 → 88 을 0.1 칸으로 나누지 않는다)
+    const dp = Math.max.apply(null, v.map((x) => (String(rd(x)).split('.')[1] || '').length)), minStep = dp === 0 ? 1 : dp === 1 ? 0.1 : 0.01;
+    const step = steps.filter((k) => k >= minStep - 1e-9 && (span || k * 4) / k <= 10)[0] || span / 8;
     const min = Math.max(0, rd(Math.floor(rd(lo / step)) * step - step)), max = rd(Math.ceil(rd(hi / step)) * step + step);
     return { min, max, step };
   }
@@ -14752,13 +14891,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const every = s.den ? (ax.max > 12 ? s.den : 1) : n > 12 ? 5 : 1;
     const strong = {}; const V = vals(s);
     const at = s.op === 'jump' && s.blankAt != null ? s.blankAt : -1; const hideEnd = !solve && s.op === 'jump' && at < 0 && (s.blank || 'end') === 'end', hideStart = !solve && s.op === 'jump' && s.blank === 'start';
-    V.forEach((v, i) => { strong[rd(v)] = 1; });
+    const dense = V.some((v, i) => i && Math.abs(xp(v) - xp(V[i - 1])) < 76), few = V.length <= 3 && !dense;
+    V.forEach((v, i) => { if (few || i === 0 || i === V.length - 1 || i === at) strong[rd(v)] = 1; });   // 가운데 점은 눈금 수로 읽는다
+    let tickR = -1e9;   // 눈금 수끼리도 겹치지 않게(바로 앞 눈금 수의 오른쪽 끝)
     for (let k = 0; k <= n; k++) {
       const v = rd(ax.min + k * ax.step), big = k % every === 0, x = xp(v);
       o += d.line(x, Y - (big ? 15 : 9), x, Y + (big ? 15 : 9), { stroke: big ? C.ink : C.sub, sw: big ? 4 : 3 });
       const secret = (!solve && at >= 0 && v === rd(V[at])) || (hideEnd && v === rd(end(s))) || (hideStart && v === rd(s.from));
       const crowd = V.some((w) => v !== rd(w) && Math.abs(xp(w) - x) < (Number.isInteger(w) ? 26 : 52) + (String(lab(s, w)).length + String(lab(s, v)).length) * 8);
-      if (big && !strong[v] && !secret && !(crowd && !s.den && (n > 12 || ax.step !== 1 || ax.max > 20 || V.some((w) => !Number.isInteger(w))))) o += frac(x, Y + 52, lab(s, v), { size: s.den ? 36 : 32, fill: C.sub });
+      const tw = String(lab(s, v)).length * 19 + 8;
+      if (big && !strong[v] && !secret && x - tw / 2 > tickR + 6 && !(crowd && !s.den && (n > 12 || ax.step !== 1 || ax.max > 20 || V.some((w) => !Number.isInteger(w))))) { o += frac(x, Y + 52, lab(s, v), { size: s.den ? 36 : 32, fill: C.sub }); tickR = x + tw / 2; }
     }
     const dot = (v, color) => `<circle cx="${d.r1(xp(v))}" cy="${Y}" r="14" fill="${color}" stroke="#fff" stroke-width="4"/>`;
     if (s.op === 'compare') {
@@ -14772,6 +14914,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return d.svg(W, H, o, '수직선 비교');
     }
     // 점프
+    let hopBox = null;
     V.forEach((v, i) => {
       if (!i) return;
       const p = V[i - 1], up = v >= p, x1 = xp(p), x2 = xp(v), mid = (x1 + x2) / 2, h = Math.min(150, Math.max(solve && V.length === 2 ? 110 : 0, 46 + Math.abs(x2 - x1) * 0.42)), col = up ? C.b : C.bad;
@@ -14783,7 +14926,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       topY = Math.min(topY, Y - 14 - h * 0.75 - (s.den ? 104 : 62));
       o += arc + d.path(`M${d.r1(ax2)} ${d.r1(ay2)}L${d.r1(x2)} ${Y - 18}L${d.r1(bx2)} ${d.r1(by2)}`, { stroke: col, sw: 6 });
       const t = (s.by[i - 1] >= 0 ? '+' : '−') + lab(s, Math.abs(s.by[i - 1])), ty = Y - 14 - h * 0.75 - (s.den ? 54 : 32);
-      o += hidBy ? d.ask(mid, Math.max(36, ty), 84, 58) : (Math.abs(x2 - x1) > 34 || V.length < 6 ? frac(mid, Math.max(26, ty), t, { size: 40, fill: up ? C.bD : C.bad }) : '');
+      // 뜀 표시(+1)는 뜀 폭에 들어갈 때만. 좁은 같은 뜀이 이어지면 첫 뜀 위에 '+1씩 4번'으로 한 번만
+      const tw = String(t).length * 24 + 12, fits = Math.abs(x2 - x1) >= tw;
+      let runN = 1; while (i - 1 + runN < s.by.length && s.by[i - 1 + runN] === s.by[i - 1]) runN++;
+      const runStart = i === 1 || s.by[i - 2] !== s.by[i - 1];
+      if (hidBy) o += d.ask(mid, Math.max(36, ty), 84, 58);
+      else if (fits) { let yy = Math.max(26, ty); if (hopBox && Math.abs(mid - hopBox[0]) < (tw + hopBox[1]) / 2 + 6 && Math.abs(yy - hopBox[2]) < 44) yy = hopBox[2] - 46; hopBox = [mid, tw, yy]; topY = Math.min(topY, yy - 30); o += frac(mid, yy, t, { size: 40, fill: up ? C.bD : C.bad }); }
+      else if (runStart && runN > 1) { const xe = xp(V[i - 1 + runN]), tt = t + '씩 ' + runN + '번'; o += frac(Math.min(W - tt.length * 13, Math.max(tt.length * 13, (x1 + xe) / 2)), Math.max(26, ty - 8), tt, { size: 36, fill: up ? C.bD : C.bad }); }
       // 한 칸씩 세는 작은 뜀(눈금 한 칸이 1이고 10칸 이하, 한 번만 뛸 때)
       const units = Math.round(Math.abs(s.by[i - 1]) / ax.step);
       if (solve && V.length === 2 && units > 1 && units <= 10 && Math.abs(Math.abs(s.by[i - 1]) / ax.step - units) < 1e-9 && (s.den || ax.step <= 1) && Math.abs(x2 - x1) / units > 36) {
@@ -14791,16 +14940,27 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         for (let k = 0; k < units; k++) { const a1 = x1 + u * k, b1 = a1 + u; o += `<g class="mp-pop" style="--dl:${(0.3 + k * 0.18).toFixed(2)}s">` + d.path(`M${d.r1(a1 + 3)} ${Y - 18}Q${d.r1((a1 + b1) / 2)} ${Y - 58} ${d.r1(b1 - 3)} ${Y - 18}`, { stroke: C.ok, sw: 4 }) + d.text((a1 + b1) / 2, Y - 58, k + 1, { size: 30, fill: C.okD }) + '</g>'; }
       }
     });
+    // 점 아래 수: 이웃 수와 겹치면 한 줄 아래로 내린다(12와 13이 붙지 않게)
+    const rowOf = []; let lastR = [-1e9, -1e9];
+    // 점이 많으면 처음·끝·물음 칸만 크게 쓰고, 가운데 점의 수는 눈금으로 읽는다
+    const named = V.map((v, i) => few || i === 0 || i === V.length - 1 || i === at);
+    // 같은 자리로 되돌아온 점(6 → 5 → 6)은 나중 것(답)만 쓴다
+    V.forEach((v, i) => { if (named[i] && V.some((w, j) => j > i && named[j] && rd(w) === rd(v))) named[i] = false; });
+    // 왼쪽부터 차례로 놓는다(내려가며 세는 수직선도 같은 규칙)
+    V.map((v, i) => i).sort((p2, q2) => xp(V[p2]) - xp(V[q2])).forEach((i) => { const v = V[i]; if (!named[i]) { rowOf[i] = 0; return; } const w2 = Math.max(80, String(lab(s, v)).length * 28 + 30) / 2 + 6, x = xp(v); const r = x - w2 > lastR[0] ? 0 : 1; rowOf[i] = r; lastR[r] = x + w2; });
+    const drop = rowOf.some((r) => r === 1) ? 72 : 0;
     V.forEach((v, i) => {
-      const last = i === V.length - 1, first = i === 0, x = xp(v);
+      const last = i === V.length - 1, first = i === 0, x = xp(v), dy = rowOf[i] ? 72 : 0;
       const hid = (!solve && i === at) || (last && hideEnd) || (first && hideStart);
       o += dot(v, first ? C.a : last ? (solve ? C.ok : C.offD) : C.b);
       const target = solve && (at >= 0 ? i === at : ((last && (s.blank || 'end') === 'end') || (first && s.blank === 'start')));
       const w = s.den && v % s.den ? 84 : Math.max(80, String(lab(s, v)).length * 28 + 30);
-      o += hid ? d.ask(Math.min(W - 44, Math.max(44, x)), Y + 58, 76, 58) : target ? d.ans(Math.min(W - w / 2, Math.max(w / 2, x)), Y + (s.den ? 66 : 60), w, s.den && v % s.den ? 92 : 64, lab(s, v)) : frac(x, Y + 52, lab(s, v), { size: 42, fill: first ? C.aD : last ? C.ink : C.bD });
+      if (!named[i]) return;
+      if (dy) o += d.line(x, Y + 16, x, Y + 20 + dy, { stroke: C.off, sw: 3, dash: '2 7' });
+      o += hid ? d.ask(Math.min(W - 44, Math.max(44, x)), Y + 58 + dy, 76, 58) : target ? d.ans(Math.min(W - w / 2, Math.max(w / 2, x)), Y + (s.den ? 66 : 60) + dy, w, s.den && v % s.den ? 92 : 64, lab(s, v)) : frac(x, Y + 52 + dy, lab(s, v), { size: 42, fill: first ? C.aD : last ? C.ink : C.bD });
     });
     // 쓰지 않는 위쪽 빈자리를 잘라 그림을 크게 보인다
-    const cut = Math.max(0, Math.min(150, topY)), HH = H - cut;
+    const cut = Math.max(0, Math.min(150, topY)), HH = H - cut + drop;
     return d.svg(W, HH, `<g transform="translate(0 ${-d.r1(cut)})">${o}</g>`, '수직선');
   }
   M.def('number-line', {
@@ -14982,7 +15142,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       o += d.text(x + bw / 2, padT + ph + 36, it.name, { size: 34, fill: dim ? C.sub : C.ink });
       if (solve && hit) {
         o += d.line(padL, Y(it.value), x + bw, Y(it.value), { stroke: C.ok, sw: 5, dash: '2 11', cls: 'mp-pop', style: '--dl:.2s' });
-        o += `<g class="mp-pop" style="--dl:.4s">${s.ask === 'diff' ? d.text(x + bw / 2, Y(it.value) - 28, it.value, { size: 42, fill: C.okD }) : d.ans(x + bw / 2, Math.max(34, Y(it.value) - 36), Math.max(80, String(it.value).length * 30 + 30), 58, it.value)}</g>`;
+        // 차를 물을 때 낮은 막대 위는 차이 칸 자리라 값은 세로축(초록)에서만 읽는다
+        const isLo = s.ask === 'diff' && it.value === Math.min.apply(null, tg.map((j) => s.items[j].value)) && tg.some((j) => s.items[j].value !== it.value);
+        if (!isLo) o += `<g class="mp-pop" style="--dl:.4s">${s.ask === 'diff' ? d.text(x + bw / 2, Y(it.value) - 28, it.value, { size: 42, fill: C.okD }) : d.ans(x + bw / 2, Math.max(34, Y(it.value) - 36), Math.max(80, String(it.value).length * 30 + 30), 58, it.value)}</g>`;
       }
     });
     if (solve && s.ask === 'diff') {
@@ -15200,7 +15362,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (s.op === 'mul') {
         const G = 380, cw = G / b[1], ch = G / a[1], ox = 150; let o = d.rect(ox, 8, G, G, { fill: '#fff' });
         for (let r = 0; r < a[1]; r++) for (let c = 0; c < b[1]; c++) { const ia = r < a[0], ib = c < b[0]; const both = ia && ib; const g = d.rect(ox + c * cw, 8 + r * ch, cw, ch, { fill: both ? (solve ? C.ok : '#C9B8FF') : ia ? C.aL : ib ? C.bL : '#fff', stroke: C.offD, sw: 2, r: 2 }); o += both && solve ? d.pop(g, r + c) : g; }
-        o += d.rect(ox, 8, G, G, { stroke: C.ink, sw: 4, r: 6 }) + d.frac(78, 8 + ch * a[0] / 2, F(a[0], a[1]), { size: 44, fill: C.aD }) + d.frac(ox + cw * b[0] / 2, G + 60, F(b[0], b[1]), { size: 44, fill: C.bD });
+        o += d.rect(ox, 8, G, G, { stroke: C.ink, sw: 4, r: 6 }) + d.frac(78, Math.max(56, 8 + ch * a[0] / 2), F(a[0], a[1]), { size: 44, fill: C.aD }) + d.frac(ox + cw * b[0] / 2, G + 60, F(b[0], b[1]), { size: 44, fill: C.bD });
         return d.svg(ox + G + (solve ? 190 : 20), G + 110, o + (solve ? d.ans(ox + G + 100, 8 + G / 2, 130, 130, fracAns(s)) : ''), '분수 곱하기');
       }
       if (s.op === 'divn') {
@@ -15407,7 +15569,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let o = box(xs[0], Y1, D.a, C.aL, C.aD) + box(xs[1], Y1, D.b, C.bL, C.bD) + d.text(265, Y1, D.op, { size: 46 }) + d.text(545, Y1, '=', { size: 46, fill: C.sub });
     o += go(xs[0], 0, D.ka, '×', C.aD, 1) + go(xs[1], 0, D.kb, '×', C.bD, 2) + box(xs[0], Y2, D.A, C.aL, C.aD) + box(xs[1], Y2, D.B, C.bL, C.bD) + d.text(265, Y2, D.op, { size: 46 }) + d.text(545, Y2, '=', { size: 46, fill: C.sub });
     if (!solve) return d.svg(W, 280, o + d.ask(xs[2], Y1, 110, 76), '소수 계산');
-    o += d.pop(box(xs[2], Y2, D.R, '#F1F3F8', C.ink), 4) + (D.same ? d.pop(d.text(xs[2], (Y1 + Y2) / 2, '=', { size: 46, fill: C.okD, style: 'transform:rotate(90deg);transform-box:fill-box;transform-origin:center' }), 6) : go(xs[2], 1, D.kr, '÷', C.okD, 6));
+    o += d.pop(box(xs[2], Y2, D.R, '#F1F3F8', C.ink), 4) + (D.same ? d.pop(d.line(xs[2] - 9, (Y1 + Y2) / 2 - 18, xs[2] - 9, (Y1 + Y2) / 2 + 18, { stroke: C.okD, sw: 6 }) + d.line(xs[2] + 9, (Y1 + Y2) / 2 - 18, xs[2] + 9, (Y1 + Y2) / 2 + 18, { stroke: C.okD, sw: 6 }), 6)   /* 세로 '=' 를 선 두 개로(회전 기준이 브라우저마다 달라 글자를 돌리지 않는다) */ : go(xs[2], 1, D.kr, '÷', C.okD, 6));
     return d.svg(W, 280, o + d.ans(xs[2], Y1, 216, 84, D.v), '소수 계산');
   }
   K.steps = {
@@ -15497,6 +15659,93 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return f.slice(-2).map((x) => M.q.row([M.q.num(x[0], 'a'), M.q.op(x[1]), M.q.num(x[2], 'b'), M.q.op('='), M.q.num(x[3], 'ok')])).reverse().slice(0, 1).join('');
   };
   M.revealSpeech = function (o) { const h = head(o); return `정답은 ${h.a}${h.end}. ${M.say(o.spec)}`.replace(/[‘’]/g, '').replace(/\([<>=]\)/g, ''); };
+  if (typeof module !== 'undefined' && module.exports) module.exports = M;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script data-from="js/manipulatives/motion.js">
+/* motion: 문제 등장·해설 순서 움직임 (설계: docs/검수_개편/3단계_폰시험/애니메이션_설계.md)
+   - 움직임은 CSS 가 한다. 여기서는 차례(--mi·--md)만 정하고, 누르면 끝 모습으로 보낸다.
+   - 끝 모습은 움직임이 없을 때와 같다(animation-fill both → 클래스를 빼면 바로 끝 모습).
+   - 휴대폰 '동작 줄이기' 또는 부모 설정 '움직임 줄이기'면 아무것도 하지 않는다. */
+(function (root) {
+  'use strict';
+  const M = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.Manip;
+  const ENTER_MAX = 0.36, EQ_AT = 1.6, EQ_STEP = 0.12, END_AT = 2.4;   // 문제 등장은 0.8초 안에 끝난다
+  let off = false;
+  function reduced() {
+    if (off) return true;
+    try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  // 한 번 누르면 끝 모습으로(글씨 쓰기는 막지 않는다)
+  // 화면 어디를 눌러도(카드 밖·필기 칸 포함) 끝 모습으로 간다
+  function skipOn(el, cls) {
+    const stop = () => { el.classList.remove(cls); if (cls === 'mo-seq') el.classList.add('mo-done'); };
+    const doc = el.ownerDocument || (typeof document !== 'undefined' ? document : null);
+    if (doc) doc.addEventListener('pointerdown', stop, { once: true, capture: true }); else el.addEventListener('pointerdown', stop, { once: true });
+    return stop;
+  }
+  const motion = {
+    // 부모 설정 '움직임 줄이기': 교구 그림의 움직임(mp-*)까지 모두 멈춘다(휴대폰 '동작 줄이기'와 같게)
+    setOff(v) { off = !!v; try { if (typeof document !== 'undefined') document.documentElement.classList.toggle('mo-calm', off); } catch (e) { /* */ } },
+    reduced: reduced,
+    // 문제가 나올 때: 식의 토막을 왼쪽부터, 교구는 모이는 모습으로. host = .one-card
+    enter(host, pane) {
+      if (!host) return;
+      host.classList.remove('mo-in', 'mo-done');
+      if (pane) pane.classList.remove('mo-in', 'mo-done');
+      if (reduced()) return;
+      const word = !!host.querySelector('.expr.word');
+      const toks = word ? [] : Array.prototype.slice.call(host.querySelectorAll('.qline .expr > *:not(.speak-btn), .cmprow > *:not(.speak-btn)'));
+      const step = toks.length > 1 ? Math.min(0.07, ENTER_MAX / (toks.length - 1)) : 0;
+      toks.forEach((t, i) => t.style.setProperty('--mi', (i * step).toFixed(3) + 's'));
+      host.style.setProperty('--mtot', (toks.length * step).toFixed(3) + 's');
+      void host.offsetWidth;
+      host.classList.add('mo-in');
+      if (pane) {
+        const svg = pane.querySelector('svg');
+        const kids = svg ? Array.prototype.slice.call(svg.children) : [];
+        const st2 = kids.length > 1 ? Math.min(0.04, 0.36 / (kids.length - 1)) : 0;
+        kids.forEach((k, i) => k.style.setProperty('--mi', (i * st2).toFixed(3) + 's'));
+        void pane.offsetWidth;
+        pane.classList.add('mo-in');
+        skipOn(pane, 'mo-in');
+      }
+      skipOn(host, 'mo-in');
+    },
+    // 해설: 그림 변화 → 수식(토막마다, 같은 색 그림이 한 번 빛남) → 정답 칸·말. layer = .rv-layer
+    reveal(layer) {
+      const rv = layer && layer.querySelector('.rv');
+      if (!rv) return;
+      rv.classList.remove('mo-seq', 'mo-done');
+      if (reduced()) return;
+      const toks = Array.prototype.slice.call(rv.querySelectorAll('.rv-eq .mp-row:first-child > *'));
+      let ga = null, gb = null;
+      toks.forEach((t, i) => {
+        const at = EQ_AT + i * EQ_STEP;
+        t.style.setProperty('--md', at.toFixed(2) + 's');
+        if (ga == null && t.classList.contains('a')) ga = at;
+        if (gb == null && t.classList.contains('b')) gb = at;
+      });
+      const rest = rv.querySelectorAll('.rv-eq .mp-row:not(:first-child)');
+      Array.prototype.forEach.call(rest, (r) => r.style.setProperty('--md', (EQ_AT + toks.length * EQ_STEP).toFixed(2) + 's'));
+      rv.style.setProperty('--ga', (ga == null ? 99 : ga).toFixed(2) + 's');
+      rv.style.setProperty('--gb', (gb == null ? 99 : gb).toFixed(2) + 's');
+      rv.style.setProperty('--mend', Math.max(END_AT, EQ_AT + toks.length * EQ_STEP).toFixed(2) + 's');
+      void rv.offsetWidth;
+      rv.classList.add('mo-seq');
+      skipOn(rv, 'mo-seq');
+    },
+    // '다시 보기': 해설을 처음부터 한 번 더
+    replay(layer) {
+      const rv = layer && layer.querySelector('.rv');
+      if (!rv) return;
+      const pic = rv.querySelector('.rv-pic');
+      if (pic) pic.innerHTML = pic.innerHTML;          // SVG 안 움직임(mp-move 등)도 처음부터
+      motion.reveal(layer);
+    }
+  };
+  M.motion = motion;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -16479,7 +16728,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '바둑돌이 7개 있어요. 하나씩 세어 볼까요?', sayEn: 'Here are 7 stones. Shall we count them?',
         show: [{ type: 'items', id: 'balls', icon: 'stone', n: 7 }],
         act: [{ type: 'appear' }, { type: 'count', n: 7 }, { type: 'wait', ms: 700 }], mascot: 'happy' },
-      { say: '두 접시에 하나씩 나눠 담으면 3개와 4개!', sayEn: 'One on each plate: 3 and 4!',
+      { say: '7개를 두 접시에 나눠 담았어요. 3개와 4개예요.', sayEn: 'We put 7 on two plates: 3 and 4.',
         show: [{ type: 'groups', id: 'plates', groups: 2, each: 3, counts: [3, 4], icon: 'stone', container: 'plate', empty: true }],
         act: [{ type: 'appear' }, { type: 'distribute', total: 7 }, { type: 'count' }, { type: 'wait', ms: 600 }], mascot: 'clap' },
       { say: '7은 3과 4로 갈라져요. 이걸 가르기라고 해요.', sayEn: '7 splits into 3 and 4.',
@@ -16488,7 +16737,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '반대로 3과 4를 모으면 다시 7이 돼요.', sayEn: 'Join 3 and 4 again and we get 7.',
         show: [{ type: 'splitTree', id: 'tree', total: 7, left: 3, right: 4 }, { type: 'equation', id: 'eq', text: '3 + 4 = 7' }],
         act: [{ type: 'appear' }, { type: 'join' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 500 }], mascot: 'wow' },
-      { say: '3 더하기 4는 7! 가르기와 모으기는 짝이에요.', sayEn: '3 plus 4 is 7. Splitting and joining are partners.',
+      { say: '3 더하기 4는 7이에요. 가르기와 모으기는 짝이에요.', sayEn: '3 plus 4 is 7. Splitting and joining are partners.',
         show: [{ type: 'items', id: 'cd', icon: 'candy', sets: [3, 4], n: 7 }, { type: 'equation', id: 'eq', text: '3 + 4 = 7', highlight: '7' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq', token: '7' }, { type: 'wait', ms: 700 }], mascot: 'clap' }
     ]
@@ -16510,7 +16759,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '이번엔 쿠키 5개 중에서 2개를 먹었어요.', sayEn: 'Now 2 of the 5 cookies are eaten.',
         show: [{ type: 'items', id: 'ck', icon: 'cookie', n: 5 }],
         act: [{ type: 'appear' }, { type: 'eat', n: 2 }, { type: 'count', n: 3 }, { type: 'wait', ms: 600 }], mascot: 'wow' },
-      { say: '5 빼기 2는 3. 3개가 남았어요.', sayEn: '5 minus 2 is 3. Three are left.',
+      { say: '5 빼기 2는 3이에요. 3개가 남았어요.', sayEn: '5 minus 2 is 3. Three are left.',
         show: [{ type: 'items', id: 'ck3', icon: 'cookie', n: 3 }, { type: 'equation', id: 'eq', text: '5 − 2 = 3', highlight: '3' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '3' }, { type: 'wait', ms: 1200 }], mascot: 'clap' }
     ]
@@ -16523,13 +16772,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '10칸 판에 사과가 7개 있어요. 빈칸은 몇 개일까요?', sayEn: '7 apples in the ten frame. How many empty?',
         show: [{ type: 'tenFrame', id: 'tf', filled: 7, item: 'apple', total: 10 }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'blinkEmpty' }, { type: 'wait', ms: 500 }], mascot: 'think' },
-      { say: '빈칸이 3개! 7 더하기 3은 10이에요.', sayEn: '3 empty cells. 7 plus 3 makes 10.',
+      { say: '빈칸이 3개예요. 7 더하기 3은 10이에요.', sayEn: '3 empty cells. 7 plus 3 makes 10.',
         show: [{ type: 'tenFrame', id: 'tf', filled: 10, item: 'apple', total: 10 }, { type: 'equation', id: 'eq', text: '7 + 3 = 10', highlight: '3' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '3' }, { type: 'wait', ms: 500 }], mascot: 'clap' },
       { say: '사과 10개 중에서 3개가 날아갔어요.', sayEn: '3 of the 10 apples fly away.',
         show: [{ type: 'tenFrame', id: 'tf', filled: 10, item: 'apple', total: 10 }],
         act: [{ type: 'appear' }, { type: 'remove', n: 3 }, { type: 'count' }, { type: 'wait', ms: 600 }], mascot: 'wow' },
-      { say: '10 빼기 3은 7. 7개가 남았어요.', sayEn: '10 minus 3 is 7.',
+      { say: '10 빼기 3은 7이에요. 7개가 남았어요.', sayEn: '10 minus 3 is 7.',
         show: [{ type: 'tenFrame', id: 'tf', filled: 7, item: 'apple', total: 10 }, { type: 'equation', id: 'eq', text: '10 − 3 = 7', highlight: '7' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '7' }, { type: 'wait', ms: 500 }], mascot: 'clap' },
       { say: '그래서 10은 7과 3으로 갈라져요.', sayEn: 'So 10 splits into 7 and 3.',
@@ -16548,7 +16797,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '낱개 5개가 더 들어왔어요. 낱개끼리 더해요.', sayEn: '5 more ones come in. Add the ones together.',
         show: [{ type: 'blocks', id: 'bk', tens: 3, ones: 4 }],
         act: [{ type: 'appear' }, { type: 'blink' }, { type: 'addOnes', n: 5 }, { type: 'wait', ms: 900 }], mascot: 'think' },
-      { say: '4 더하기 5는 9. 십 막대는 그대로예요.', sayEn: '4 plus 5 is 9. The tens stay the same.',
+      { say: '4 더하기 5는 9예요. 십 막대는 그대로예요.', sayEn: '4 plus 5 is 9. The tens stay the same.',
         show: [{ type: 'blocks', id: 'bk', tens: 3, ones: 9 }, { type: 'equation', id: 'eq1', text: '4 + 5 = 9' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'wait', ms: 600 }], mascot: 'clap' },
       { say: '그래서 34 더하기 5는 39예요.', sayEn: 'So 34 plus 5 is 39.',
@@ -16557,7 +16806,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '세로셈에 자리별로 쏙 넣으면 더 쉬워요.', sayEn: 'Line them up in a vertical sum. Much easier!',
         show: [{ type: 'vertical', id: 'vt', a: 34, b: 5, op: '+' }],
         act: [{ type: 'enter' }, { type: 'answer' }, { type: 'blink' }, { type: 'wait', ms: 900 }], mascot: 'happy' },
-      { say: '뺄셈도 같아요. 47에서 3을 빼면 44!', sayEn: 'Subtraction works the same: 47 minus 3 is 44!',
+      { say: '뺄셈도 같아요. 47에서 3을 빼면 44예요.', sayEn: 'Subtraction works the same: 47 minus 3 is 44!',
         show: [{ type: 'blocks', id: 'bk', tens: 4, ones: 7 }, { type: 'equation', id: 'eq', text: '47 − 3 = 44' }],
         act: [{ type: 'appear' }, { type: 'removeOnes', n: 3 }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 900 }], mascot: 'clap' }
     ]
@@ -16579,10 +16828,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '세로셈으로 쓰면 자리가 딱 맞아요.', sayEn: 'In a vertical sum the places line up.',
         show: [{ type: 'vertical', id: 'vt', a: 42, b: 31, op: '+' }],
         act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 700 }], mascot: 'happy' },
-      { say: '자리끼리 더하는 거, 꼭 기억해!', sayEn: 'Remember: add place by place!',
+      { say: '같은 자리끼리 더해요. 꼭 기억해요.', sayEn: 'Remember: add place by place!',
         show: [{ type: 'equation', id: 'eq1', text: '42 + 31 = 73', highlight: '73' }, { type: 'equation', id: 'eq2', text: '4 + 3 = 7' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq1', token: '73' }, { type: 'highlight', target: 'eq2', token: '7' }, { type: 'wait', ms: 900 }], mascot: 'clap' },
-      { say: '빼기도 자리끼리! 68 빼기 25는 43이에요.', sayEn: 'Subtract place by place too: 68 minus 25 is 43.',
+      { say: '빼기도 같은 자리끼리 해요. 68 빼기 25는 43이에요.', sayEn: 'Subtract place by place too: 68 minus 25 is 43.',
         show: [{ type: 'vertical', id: 'vt', a: 68, b: 25, op: '-' }],
         act: [{ type: 'enter' }, { type: 'answer' }, { type: 'highlight' }, { type: 'wait', ms: 900 }], mascot: 'wow' }
     ]
@@ -16595,13 +16844,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '사탕이 6개, 4개, 3개 있어요.', sayEn: 'Candies: 6, 4 and 3.',
         show: [{ type: 'items', id: 'cd', icon: 'candy', sets: [6, 4, 3], n: 13 }],
         act: [{ type: 'appear' }, { type: 'count', n: 13 }, { type: 'wait', ms: 600 }], mascot: 'happy' },
-      { say: '더해서 10이 되는 둘을 먼저 찾아요. 6과 4!', sayEn: 'Find the pair that makes 10 first: 6 and 4!',
+      { say: '더해서 10이 되는 두 수를 먼저 찾아요. 6과 4예요.', sayEn: 'Find the pair that makes 10 first: 6 and 4!',
         show: [{ type: 'items', id: 'cd', icon: 'candy', sets: [6, 4], n: 10 }, { type: 'equation', id: 'eq', text: '6 + 4 = 10', highlight: '10' }],
         act: [{ type: 'appear' }, { type: 'group' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '10' }, { type: 'wait', ms: 600 }], mascot: 'wow' },
       { say: '10에 3을 더하면 13이에요.', sayEn: '10 plus 3 is 13.',
         show: [{ type: 'tenFrame', id: 'tf', filled: 10, item: 'candy', total: 10 }, { type: 'items', id: 'rest', icon: 'candy', n: 3 }],
         act: [{ type: 'appear' }, { type: 'count', target: 'rest', n: 3 }, { type: 'wait', ms: 600 }], mascot: 'think' },
-      { say: '10 더하기 3은 13. 사탕은 모두 13개!', sayEn: '10 plus 3 is 13. All together 13 candies!',
+      { say: '10 더하기 3은 13이에요. 사탕은 모두 13개예요.', sayEn: '10 plus 3 is 13. All together 13 candies!',
         show: [{ type: 'equation', id: 'eq1', text: '10 + 3 = 13' }, { type: 'equation', id: 'eq2', text: '6 + 4 + 3 = 13', highlight: '13' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'highlight', target: 'eq2', token: '13' }, { type: 'wait', ms: 700 }], mascot: 'clap' },
       { say: '10을 먼저 만들면 셈이 아주 쉬워져요.', sayEn: 'Making 10 first makes adding easy.',
@@ -16617,19 +16866,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '10칸 판에 8개가 있어요. 5개를 더할 거예요.', sayEn: '8 in the ten frame. We add 5 more.',
         show: [{ type: 'tenFrame', id: 'tf', filled: 8, added: 5, item: 'balloon', total: 10 }],
         act: [{ type: 'appear' }, { type: 'wait', ms: 800 }], mascot: 'happy' },
-      { say: '2개가 건너가서 10칸을 채웠어요!', sayEn: '2 hop over and fill the frame to 10!',
+      { say: '2개가 건너가서 10칸을 채웠어요.', sayEn: '2 hop over and fill the frame to 10!',
         show: [{ type: 'tenFrame', id: 'tf', filled: 8, added: 5, item: 'balloon', total: 10 }],
         act: [{ type: 'appear' }, { type: 'fill', n: 2 }, { type: 'wait', ms: 600 }], mascot: 'wow' },
-      { say: '8 더하기 2는 10. 남은 3을 더하면 13!', sayEn: '8 plus 2 is 10. Add the 3 left over: 13!',
+      { say: '8 더하기 2는 10이에요. 남은 3을 더하면 13이에요.', sayEn: '8 plus 2 is 10. Add the 3 left over: 13!',
         show: [{ type: 'tenFrame', id: 'tf', filled: 10, added: 3, item: 'balloon', total: 10 }, { type: 'equation', id: 'eq', text: '8 + 2 = 10' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 700 }], mascot: 'think' },
-      { say: '5는 2와 3으로 갈라져요. 이게 10 만들기!', sayEn: '5 splits into 2 and 3. That is making 10!',
+      { say: '5는 2와 3으로 갈라져요. 이렇게 10을 만들어요.', sayEn: '5 splits into 2 and 3. That is making 10!',
         show: [{ type: 'splitTree', id: 'tree', total: 5, left: 2, right: 3 }, { type: 'equation', id: 'eq2', text: '10 + 3 = 13' }],
         act: [{ type: 'appear' }, { type: 'blink' }, { type: 'fill', target: 'eq2' }, { type: 'wait', ms: 600 }], mascot: 'clap' },
       { say: '그래서 8 더하기 5는 13이에요.', sayEn: 'So 8 plus 5 is 13.',
         show: [{ type: 'equation', id: 'eq', text: '8 + 5 = 13', highlight: '13' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq', token: '13' }, { type: 'wait', ms: 900 }], mascot: 'happy' },
-      { say: '9 더하기 4도 같은 방법! 1개만 건너가면 10이에요.', sayEn: '9 plus 4 works the same: just 1 crosses over!',
+      { say: '9 더하기 4도 같은 방법이에요. 1개만 건너가면 10이에요.', sayEn: '9 plus 4 works the same: just 1 crosses over!',
         show: [{ type: 'tenFrame', id: 'tf', filled: 9, added: 4, item: 'candy', total: 10 }],
         act: [{ type: 'appear' }, { type: 'fill', n: 1 }, { type: 'count' }, { type: 'wait', ms: 900 }], mascot: 'wow' }
     ]
@@ -16648,13 +16897,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '10에서 8을 빼면 2가 남아요.', sayEn: '10 minus 8 leaves 2.',
         show: [{ type: 'tenFrame', id: 'tf', filled: 10, item: 'apple', total: 10 }],
         act: [{ type: 'appear' }, { type: 'remove', n: 8 }, { type: 'wait', ms: 700 }], mascot: 'wow' },
-      { say: '남은 2와 3을 모으면 5!', sayEn: 'Join the 2 and the 3: 5!',
+      { say: '남은 2와 3을 모으면 5예요.', sayEn: 'Join the 2 and the 3: 5!',
         show: [{ type: 'equation', id: 'eq1', text: '10 − 8 = 2' }, { type: 'equation', id: 'eq2', text: '2 + 3 = 5' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'fill', target: 'eq2' }, { type: 'wait', ms: 600 }], mascot: 'clap' },
       { say: '그래서 13 빼기 8은 5예요.', sayEn: 'So 13 minus 8 is 5.',
         show: [{ type: 'equation', id: 'eq', text: '13 − 8 = 5', highlight: '5' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq', token: '5' }, { type: 'wait', ms: 900 }], mascot: 'happy' },
-      { say: '15 빼기 7도 10에서 먼저 빼요. 3과 5를 모으면 8!', sayEn: '15 minus 7: take 7 from the 10 first. 3 and 5 make 8!',
+      { say: '15 빼기 7도 10에서 먼저 빼요. 3과 5를 모으면 8이에요.', sayEn: '15 minus 7: take 7 from the 10 first. 3 and 5 make 8!',
         show: [{ type: 'tenFrame', id: 'tf', filled: 10, item: 'candy', total: 10 }, { type: 'items', id: 'rest', icon: 'candy', n: 5 }, { type: 'equation', id: 'eq', text: '15 − 7 = 8' }],
         act: [{ type: 'appear' }, { type: 'remove', target: 'tf', n: 7 }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 900 }], mascot: 'wow' }
     ]
@@ -16667,19 +16916,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '38은 십 막대 3개와 낱개 8개예요.', sayEn: '38 is 3 rods and 8 ones.',
         show: [{ type: 'blocks', id: 'bk', tens: 3, ones: 8 }],
         act: [{ type: 'appear' }, { type: 'wait', ms: 800 }], mascot: 'happy' },
-      { say: '낱개 8개에 5개를 더하면 13개!', sayEn: '8 ones plus 5 ones makes 13 ones!',
+      { say: '낱개 8개에 5개를 더하면 13개예요.', sayEn: '8 ones plus 5 ones makes 13 ones!',
         show: [{ type: 'blocks', id: 'bk', tens: 3, ones: 8 }],
         act: [{ type: 'appear' }, { type: 'addOnes', n: 5 }, { type: 'wait', ms: 700 }], mascot: 'wow' },
-      { say: '낱개 10개가 막대 1개로 변신! 십 막대 2개도 더하면 63.', sayEn: 'Ten ones turn into one rod. Add the 2 rods too: 63.',
+      { say: '낱개 10개는 막대 1개로 바꿔요. 십 막대 2개도 더하면 63이에요.', sayEn: 'Ten ones turn into one rod. Add the 2 rods too: 63.',
         show: [{ type: 'blocks', id: 'bk', tens: 3, ones: 13 }],
         act: [{ type: 'appear' }, { type: 'carryTen' }, { type: 'addTens', n: 2 }, { type: 'wait', ms: 800 }], mascot: 'wow' },
-      { say: '이제 63. 세로셈 받아올림 칸에 작은 1을 써요.', sayEn: 'Now 63. Write a small 1 in the carry box.',
+      { say: '이제 63이에요. 세로셈 받아올림 칸에 작은 1을 써요.', sayEn: 'Now 63. Write a small 1 in the carry box.',
         show: [{ type: 'vertical', id: 'vt', a: 38, b: 25, op: '+' }],
         act: [{ type: 'enter' }, { type: 'carry', col: 0 }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' },
       { say: '뺄셈은 막대 하나가 낱개 10개로 풀려요. 52는 40과 12가 돼요.', sayEn: 'For subtraction a rod unpacks: 52 becomes 40 and 12.',
         show: [{ type: 'blocks', id: 'bk', tens: 5, ones: 2 }],
         act: [{ type: 'appear' }, { type: 'unpackTen' }, { type: 'removeOnes', n: 7 }, { type: 'wait', ms: 900 }], mascot: 'wow' },
-      { say: '그래서 52 빼기 17은 35! 받아내림도 자리마다!', sayEn: 'So 52 minus 17 is 35. Borrow place by place!',
+      { say: '그래서 52 빼기 17은 35예요. 받아내림도 자리마다 해요.', sayEn: 'So 52 minus 17 is 35. Borrow place by place!',
         show: [{ type: 'vertical', id: 'vt2', a: 52, b: 17, op: '-' }],
         act: [{ type: 'enter', target: 'vt2' }, { type: 'carry', target: 'vt2', col: 0 }, { type: 'answer', target: 'vt2' }, { type: 'wait', ms: 900 }], mascot: 'happy' }
     ]
@@ -16692,7 +16941,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '접시 4개에 사탕을 3개씩 담아요.', sayEn: 'Put 3 candies on each of 4 plates.',
         show: [{ type: 'groups', id: 'gp', groups: 4, each: 3, icon: 'candy', container: 'plate', empty: true }],
         act: [{ type: 'appear' }, { type: 'distribute' }, { type: 'wait', ms: 600 }], mascot: 'happy' },
-      { say: '3씩 뛰어 세면 3, 6, 9, 12!', sayEn: 'Skip count by 3: 3, 6, 9, 12!',
+      { say: '3씩 뛰어 세면 3, 6, 9, 12예요.', sayEn: 'Skip count by 3: 3, 6, 9, 12!',
         show: [{ type: 'groups', id: 'gp', groups: 4, each: 3, icon: 'candy', container: 'plate' }],
         act: [{ type: 'appear' }, { type: 'skip' }, { type: 'wait', ms: 700 }], mascot: 'wow' },
       { say: '3을 네 번 더한 것과 같아요.', sayEn: 'It is the same as adding 3 four times.',
@@ -16701,7 +16950,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '이럴 때 3의 4배라고 해요.', sayEn: 'We call that 4 times 3.',
         show: [{ type: 'equation', id: 'eq1', text: '3의 4배 = 12' }, { type: 'equation', id: 'eq2', text: '3 × 4 = 12', highlight: '12' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'highlight', target: 'eq2', token: '12' }, { type: 'wait', ms: 700 }], mascot: 'clap' },
-      { say: '3 곱하기 4는 12. 곱셈은 묶어 세기예요!', sayEn: '3 times 4 is 12. Multiplication is counting groups!',
+      { say: '3 곱하기 4는 12예요. 곱셈은 묶어 세기예요.', sayEn: '3 times 4 is 12. Multiplication is counting groups!',
         show: [{ type: 'groups', id: 'gp', groups: 3, each: 4, icon: 'candy', container: 'plate' }, { type: 'equation', id: 'eq', text: '3 × 4 = 12', highlight: '12' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'highlight', target: 'eq', token: '12' }, { type: 'wait', ms: 900 }], mascot: 'happy' },
       { say: '5개씩 3묶음이면 5 곱하기 3, 15개예요.', sayEn: 'Three groups of 5 is 5 times 3: 15.',
@@ -16720,16 +16969,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '2, 4, 6, 8. 이게 2단이에요.', sayEn: '2, 4, 6, 8. That is the 2 times table.',
         show: [{ type: 'numberLine', id: 'nl', from: 0, to: 10, step: 1, hopBy: 2 }],
         act: [{ type: 'appear' }, { type: 'hop', n: 5 }, { type: 'wait', ms: 700 }], mascot: 'clap' },
-      { say: '손가락은 5개! 5, 10, 15.', sayEn: 'Five fingers on a hand: 5, 10, 15.',
+      { say: '한 손에 손가락이 5개예요. 5, 10, 15로 세요.', sayEn: 'Five fingers on a hand: 5, 10, 15.',
         show: [{ type: 'items', id: 'hands', icon: 'hand', n: 3 }],
         act: [{ type: 'appear' }, { type: 'count', n: 3, labels: [5, 10, 15] }, { type: 'wait', ms: 700 }], mascot: 'wow' },
-      { say: '세발자전거 바퀴처럼 3씩 4묶음은 12.', sayEn: 'Like trike wheels: four groups of 3 is 12.',
+      { say: '세발자전거 바퀴처럼 3씩 4묶음은 12예요.', sayEn: 'Like trike wheels: four groups of 3 is 12.',
         show: [{ type: 'groups', id: 'gp', groups: 4, each: 3, icon: 'dot', container: 'bag' }],
         act: [{ type: 'appear' }, { type: 'skip' }, { type: 'wait', ms: 700 }], mascot: 'think' },
-      { say: '5단도 수직선으로 5씩 뛰어요. 5, 10, 15, 20!', sayEn: 'The 5s jump by 5 on the number line: 5, 10, 15, 20!',
+      { say: '5단도 수직선에서 5씩 뛰어요. 5, 10, 15, 20이에요.', sayEn: 'The 5s jump by 5 on the number line: 5, 10, 15, 20!',
         show: [{ type: 'numberLine', id: 'nl', from: 0, to: 25, step: 5, hopBy: 5 }],
         act: [{ type: 'appear' }, { type: 'hop', n: 4 }, { type: 'wait', ms: 900 }], mascot: 'wow' },
-      { say: '6단은 3단의 2배! 3 곱하기 4가 12면 24예요.', sayEn: 'The 6s are double the 3s: 3 × 4 = 12, so 6 × 4 = 24.',
+      { say: '6단은 3단의 2배예요. 3 곱하기 4가 12면 6 곱하기 4는 24예요.', sayEn: 'The 6s are double the 3s: 3 × 4 = 12, so 6 × 4 = 24.',
         show: [{ type: 'equation', id: 'eq1', text: '3 × 4 = 12' }, { type: 'equation', id: 'eq2', text: '6 × 4 = 24', highlight: '24' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'highlight', target: 'eq2', token: '24' }, { type: 'wait', ms: 900 }], mascot: 'clap' }
     ]
@@ -16739,25 +16988,25 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   LESSONS[12] = {
     title: '곱셈구구 ②',
     scenes: [
-      { say: '문어 다리는 8개! 4 곱하기 2는 8이에요.', sayEn: 'An octopus has 8 legs. 4 times 2 is 8.',
+      { say: '문어 다리는 8개예요. 4 곱하기 2는 8이에요.', sayEn: 'An octopus has 8 legs. 4 times 2 is 8.',
         show: [{ type: 'items', id: 'oct', icon: 'octopus', n: 1 }, { type: 'equation', id: 'eq', text: '4 × 2 = 8', highlight: '8' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 700 }], mascot: 'wow' },
-      { say: '8은 4의 2배. 4개씩 5묶음이 20이면, 8개씩 5묶음은 40이에요.', sayEn: '8 is double 4: five groups of 4 make 20, five groups of 8 make 40.',
+      { say: '8은 4의 2배예요. 4개씩 5묶음이 20이면, 8개씩 5묶음은 40이에요.', sayEn: '8 is double 4: five groups of 4 make 20, five groups of 8 make 40.',
         show: [{ type: 'groups', id: 'gp', groups: 10, counts: [4, 4, 4, 4, 4, 8, 8, 8, 8, 8], each: 4, icon: 'candy', container: 'plate', note: '4개씩 5묶음 → 20 · 8개씩 5묶음 → 40' }, { type: 'equation', id: 'eq1', text: '4 × 5 = 20' }, { type: 'equation', id: 'eq2', text: '8 × 5 = 40' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'fill', target: 'eq1' }, { type: 'fill', target: 'eq2' }, { type: 'wait', ms: 600 }], mascot: 'think' },
       { say: '곱셈표 대각선에는 같은 수를 두 번 곱한 제곱수가 모여 있어요.', sayEn: 'Along the diagonal of the times table sit the square numbers.',
         show: [{ type: 'array', id: 'ar', rows: 9, cols: 9, pattern: 'diag' }],
         act: [{ type: 'appear' }, { type: 'rowByRow', n: 9 }, { type: 'wait', ms: 800 }], mascot: 'wow' },
-      { say: '3 곱하기 7과 7 곱하기 3은 둘 다 21. 대각선을 넘어 같은 곱이 짝을 이뤄요.', sayEn: '3 times 7 and 7 times 3 are both 21, mirroring across the diagonal.',
+      { say: '3 곱하기 7과 7 곱하기 3은 둘 다 21이에요. 대각선을 넘어 같은 곱이 짝을 이뤄요.', sayEn: '3 times 7 and 7 times 3 are both 21, mirroring across the diagonal.',
         show: [{ type: 'array', id: 'ar', rows: 9, cols: 9, pattern: 'pair', pair: [3, 7] }],
         act: [{ type: 'appear' }, { type: 'wait', ms: 700 }], mascot: 'think' },
-      { say: '7단은 5단 더하기 2단! 두 번 더해서 찾아요.', sayEn: 'The 7s are the 5s plus the 2s. Add twice to find them.',
+      { say: '7단은 5단과 2단을 더한 것이에요. 두 값을 더해서 찾아요.', sayEn: 'The 7s are the 5s plus the 2s. Add twice to find them.',
         show: [{ type: 'equation', id: 'eq1', text: '7 × 3 = 21' }, { type: 'equation', id: 'eq2', text: '5 × 3 + 2 × 3 = 21' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq1', token: '21' }, { type: 'fill', target: 'eq2' }, { type: 'wait', ms: 700 }], mascot: 'clap' },
       { say: '1단은 그대로, 1 곱하기 3은 3이에요.', sayEn: 'The 1s stay the same: 1 times 3 is 3.',
         show: [{ type: 'groups', id: 'gp', groups: 3, each: 1, icon: 'candy', container: 'plate' }, { type: 'equation', id: 'eq', text: '1 × 3 = 3', highlight: '3' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 600 }], mascot: 'happy' },
-      { say: '0단은 빈 접시! 0개씩 3묶음이라 0 곱하기 3은 0이에요.', sayEn: 'The 0s are empty plates: three groups of zero, so 0 times 3 is 0.',
+      { say: '0단은 빈 접시예요. 0개씩 3묶음이라 0 곱하기 3은 0이에요.', sayEn: 'The 0s are empty plates: three groups of zero, so 0 times 3 is 0.',
         show: [{ type: 'groups', id: 'gp', groups: 3, each: 0, icon: 'candy', container: 'plate' }, { type: 'equation', id: 'eq', text: '0 × 3 = 0', highlight: '0' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 700 }], mascot: 'wow' }
     ]
@@ -16771,16 +17020,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '256은 백 판 2장, 십 막대 5개, 낱개 6개예요. 여기에 178을 더할 거예요.', sayEn: '256 is 2 hundred boards, 5 rods and 6 ones. Now we add 178.',
         show: [{ type: 'blocks', id: 'bk', hundreds: 2, tens: 5, ones: 6, add: { hundreds: 1, tens: 7, ones: 8 } }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'wait', ms: 1200 }], mascot: 'happy' },
-      { say: '낱개 6개에 8개를 더하면 14개. 낱개 10개가 막대 1개로 변신해요!', sayEn: 'Six ones plus eight ones is fourteen. Ten ones turn into one rod!',
+      { say: '낱개 6개에 8개를 더하면 14개예요. 낱개 10개는 막대 1개로 바꿔요.', sayEn: 'Six ones plus eight ones is fourteen. Ten ones turn into one rod!',
         show: [{ type: 'blocks', id: 'bk', hundreds: 2, tens: 5, ones: 6 }],
         act: [{ type: 'appear' }, { type: 'addOnes', n: 8 }, { type: 'carryTen' }, { type: 'wait', ms: 1000 }], mascot: 'wow' },
-      { say: '십 막대는 5개 더하기 7개, 올린 1개까지 13개. 막대 10개가 백 판 1장!', sayEn: 'Tens: 5 plus 7 plus the 1 we carried is 13. Ten rods become one board!',
+      { say: '십 막대는 5개 더하기 7개에 올린 1개까지 13개예요. 막대 10개는 백 판 1장으로 바꿔요.', sayEn: 'Tens: 5 plus 7 plus the 1 we carried is 13. Ten rods become one board!',
         show: [{ type: 'blocks', id: 'bk', hundreds: 2, tens: 6, ones: 4 }],
         act: [{ type: 'appear' }, { type: 'addTens', n: 7 }, { type: 'carryHundred' }, { type: 'addHundreds', n: 1 }, { type: 'wait', ms: 1000 }], mascot: 'wow' },
-      { say: '백 판은 2장 더하기 1장, 그리고 올린 1장까지 4장. 모두 434예요.', sayEn: 'Hundreds: 2 plus 1 plus the 1 we carried is 4. So the answer is 434.',
+      { say: '백 판은 2장 더하기 1장, 그리고 올린 1장까지 4장이에요. 모두 434예요.', sayEn: 'Hundreds: 2 plus 1 plus the 1 we carried is 4. So the answer is 434.',
         show: [{ type: 'blocks', id: 'bk', hundreds: 4, tens: 3, ones: 4 }, { type: 'equation', id: 'eq', text: '256 + 178 = 434', highlight: '434' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq' }, { type: 'wait', ms: 900 }], mascot: 'clap' },
-      { say: '세로셈에서도 받아올림이 두 번. 십의 자리와 백의 자리로 올려요.', sayEn: 'In the vertical sum we carry twice: to the tens and to the hundreds.',
+      { say: '세로셈에서도 받아올림이 두 번 있어요. 십의 자리와 백의 자리로 올려요.', sayEn: 'In the vertical sum we carry twice: to the tens and to the hundreds.',
         show: [{ type: 'vertical', id: 'vt', a: 256, b: 178, op: '+' }],
         act: [{ type: 'enter' }, { type: 'carry', col: 0 }, { type: 'carry', col: 1 }, { type: 'answer' }, { type: 'wait', ms: 1000 }], mascot: 'think' },
       { say: '뺄셈도 같아요. 402 빼기 178은 224예요.', sayEn: 'Subtraction works the same. 402 minus 178 is 224.',
@@ -16796,13 +17045,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '쿠키가 12개 있어요. 이걸 접시에 똑같이 나눠 담을 거예요.', sayEn: 'Here are 12 cookies. We will share them equally onto plates.',
         show: [{ type: 'items', id: 'it', icon: 'cookie', n: 12 }],
         act: [{ type: 'appear' }, { type: 'count', n: 12 }, { type: 'wait', ms: 1100 }], mascot: 'happy' },
-      { say: '접시 3개에 하나씩 돌아가며 담으면 접시마다 4개씩 담겨요!', sayEn: 'Put them one by one on 3 plates, and every plate gets 4!',
+      { say: '접시 3개에 하나씩 돌아가며 담으면 접시마다 4개씩 담겨요.', sayEn: 'Put them one by one on 3 plates, and every plate gets 4!',
         show: [{ type: 'groups', id: 'gp', groups: 3, each: 4, icon: 'cookie', container: 'plate', empty: true }],
         act: [{ type: 'appear' }, { type: 'distribute', total: 12 }, { type: 'count' }, { type: 'wait', ms: 900 }], mascot: 'wow' },
-      { say: '접시마다 4개. 12를 3으로 똑같이 나눈 거예요.', sayEn: 'Four on each plate. We split 12 equally into 3.',
+      { say: '접시마다 4개예요. 12를 3으로 똑같이 나눈 거예요.', sayEn: 'Four on each plate. We split 12 equally into 3.',
         show: [{ type: 'groups', id: 'gp', groups: 3, each: 4, icon: 'cookie', container: 'plate' }, { type: 'equation', id: 'eq', text: '12 ÷ 3 = 4', highlight: '4' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '4' }, { type: 'wait', ms: 900 }], mascot: 'clap' },
-      { say: '3 곱하기 4가 12니까, 12 나누기 3은 4! 곱셈과 짝이에요.', sayEn: '3 times 4 is 12, so 12 divided by 3 is 4. They are partners.',
+      { say: '3 곱하기 4가 12니까 12 나누기 3은 4예요. 나눗셈은 곱셈과 짝이에요.', sayEn: '3 times 4 is 12, so 12 divided by 3 is 4. They are partners.',
         show: [{ type: 'equation', id: 'eq1', text: '3 × 4 = 12', highlight: '12' }, { type: 'equation', id: 'eq2', text: '12 ÷ 3 = 4', highlight: '4' }],
         act: [{ type: 'appear' }, { type: 'highlight', target: 'eq1', token: '12' }, { type: 'highlight', target: 'eq2', token: '4' }, { type: 'wait', ms: 1000 }], mascot: 'clap' },
       { say: '15개를 5명에게 똑같이 나누면 한 명에 3개씩이에요.', sayEn: 'Share 15 among 5 people and each one gets 3.',
@@ -16818,16 +17067,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '23은 십 막대 2개와 낱개 3개예요. 이 묶음이 3개 있어요.', sayEn: '23 is 2 rods and 3 ones. We have 3 of these bundles.',
         show: [{ type: 'blocks', id: 'bk', tens: 2, ones: 3 }, { type: 'equation', id: 'eq', text: '23 × 3 = □' }],
         act: [{ type: 'appear' }, { type: 'blink' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 1000 }], mascot: 'happy' },
-      { say: '낱개 3개씩 3묶음은 9개, 막대 2개씩 3묶음은 6개. 그래서 69예요.', sayEn: 'Three groups of 3 ones is 9. Three groups of 2 rods is 6. So 69.',
+      { say: '낱개 3개씩 3묶음은 9개, 막대 2개씩 3묶음은 6개예요. 그래서 69예요.', sayEn: 'Three groups of 3 ones is 9. Three groups of 2 rods is 6. So 69.',
         show: [{ type: 'areaModel', id: 'am', cols: [20, 3], rows: [3], label: '23 × 3' }],
         act: [{ type: 'appear' }, { type: 'showParts' }, { type: 'label', text: '60 + 9 = 69' }, { type: 'wait', ms: 1000 }], mascot: 'wow' },
-      { say: '23 곱하기 3은 69. 두 자리 곱하기 한 자리도 자리끼리 곱해요.', sayEn: '23 times 3 is 69. Multiply place by place.',
+      { say: '23 곱하기 3은 69예요. 두 자리 곱하기 한 자리도 자리끼리 곱해요.', sayEn: '23 times 3 is 69. Multiply place by place.',
         show: [{ type: 'equation', id: 'eq', text: '23 × 3 = 69', highlight: '69' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '69' }, { type: 'wait', ms: 1000 }], mascot: 'clap' },
-      { say: '26 곱하기 3은 낱개에서 6 곱하기 3이 18. 10개가 막대 1개로 올라가요.', sayEn: 'For 26 times 3, six ones times 3 is 18. Ten ones carry as one rod.',
+      { say: '26 곱하기 3은 낱개에서 6 곱하기 3이 18이에요. 10개가 막대 1개로 올라가요.', sayEn: 'For 26 times 3, six ones times 3 is 18. Ten ones carry as one rod.',
         show: [{ type: 'areaModel', id: 'am', cols: [20, 6], rows: [3], label: '26 × 3' }],
         act: [{ type: 'appear' }, { type: 'showParts' }, { type: 'label', lines: ['26 × 3', '= [60] + [18]', '= 78'] }, { type: 'wait', ms: 1200 }], mascot: 'think' },
-      { say: '세로셈에서도 낱개 6 곱하기 3은 18. 8을 쓰고 10이 된 1을 십의 자리 위로 올려요.', sayEn: 'In the vertical sum six times three is eighteen. Write 8 and carry the ten as 1 above the tens.',
+      { say: '세로셈에서도 낱개 6 곱하기 3은 18이에요. 8을 쓰고 10이 된 1을 십의 자리 위로 올려요.', sayEn: 'In the vertical sum six times three is eighteen. Write 8 and carry the ten as 1 above the tens.',
         show: [{ type: 'vmulFrame', id: 'vm', a: 26, b: 3, carry: [{ at: 1, d: 1 }] }],
         act: [{ type: 'enter' }, { type: 'carry' }, { type: 'sum' }, { type: 'answer' }, { type: 'wait', ms: 1100 }], mascot: 'clap' },
       { say: '올린 수를 꼭 더해 줘요. 26 곱하기 3은 78이에요.', sayEn: 'Do not forget the carry. 26 times 3 is 78.',
@@ -16843,16 +17092,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '가로 24, 세로 13인 직사각형을 네 조각으로 나눠 볼까요?', sayEn: 'Let us cut a 24 by 13 rectangle into four pieces.',
         show: [{ type: 'areaModel', id: 'am', cols: [20, 4], rows: [10, 3], label: '24 × 13' }],
         act: [{ type: 'appear' }, { type: 'split' }, { type: 'wait', ms: 1000 }], mascot: 'happy' },
-      { say: '20 곱하기 10은 200, 4 곱하기 10은 40. 윗줄부터 부분곱을 구해요.', sayEn: '20 times 10 is 200, 4 times 10 is 40. Find the top row first.',
+      { say: '20 곱하기 10은 200, 4 곱하기 10은 40이에요. 윗줄부터 부분곱을 구해요.', sayEn: '20 times 10 is 200, 4 times 10 is 40. Find the top row first.',
         show: [{ type: 'areaModel', id: 'am', cols: [20, 4], rows: [10, 3], label: '24 × 13' }],
         act: [{ type: 'appear' }, { type: 'showParts' }, { type: 'cell', i: 0 }, { type: 'cell', i: 1 }, { type: 'wait', ms: 1100 }], mascot: 'think' },
-      { say: '20 곱하기 3은 60, 4 곱하기 3은 12. 네 조각을 모두 더해요.', sayEn: '20 times 3 is 60, 4 times 3 is 12. Add all four pieces.',
+      { say: '20 곱하기 3은 60, 4 곱하기 3은 12예요. 네 조각을 모두 더해요.', sayEn: '20 times 3 is 60, 4 times 3 is 12. Add all four pieces.',
         show: [{ type: 'areaModel', id: 'am', cols: [20, 4], rows: [10, 3], label: '200 + 40 + 60 + 12 = 312' }],
         act: [{ type: 'appear' }, { type: 'showParts' }, { type: 'cell', i: 2 }, { type: 'cell', i: 3 }, { type: 'label', text: '200 + 40 + 60 + 12 = 312' }, { type: 'wait', ms: 1200 }], mascot: 'wow' },
       { say: '세로셈에서는 부분곱을 두 줄로 써요. 72와 240이에요.', sayEn: 'In the vertical sum we write two partial rows: 72 and 240.',
         show: [{ type: 'vmulFrame', id: 'vm', a: 24, b: 13 }],
         act: [{ type: 'enter' }, { type: 'line', i: 0 }, { type: 'line', i: 1 }, { type: 'sum' }, { type: 'wait', ms: 900 }], mascot: 'think' },
-      { say: '두 줄을 더하면 312. 24 곱하기 13은 312예요.', sayEn: 'Add the two rows: 312. So 24 times 13 is 312.',
+      { say: '두 줄을 더하면 312예요. 24 곱하기 13은 312예요.', sayEn: 'Add the two rows: 312. So 24 times 13 is 312.',
         show: [{ type: 'vmulFrame', id: 'vm', a: 24, b: 13 }, { type: 'equation', id: 'eq', text: '24 × 13 = 312', highlight: '312' }],
         act: [{ type: 'enter' }, { type: 'line', i: 0 }, { type: 'line', i: 1 }, { type: 'sum' }, { type: 'answer' }, { type: 'highlight', target: 'eq', token: '312' }, { type: 'wait', ms: 1100 }], mascot: 'clap' },
       { say: '세 자리 곱하기 한 자리도 같아요. 128 곱하기 4는 400 더하기 80 더하기 32, 512예요.', sayEn: 'Three digits times one digit is the same: 128 times 4 is 400 plus 80 plus 32, so 512.',
@@ -16868,16 +17117,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '사탕 75개를 십 막대 7개와 낱개 5개로 놓았어요.', sayEn: 'Seventy-five candies are seven rods and five ones.',
         show: [{ type: 'blocks', id: 'bk', tens: 7, ones: 5 }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'wait', ms: 1200 }], mascot: 'happy' },
-      { say: '먼저 십 막대부터. 7 안에 4가 한 번 들어가요. 몫 1을 7 위에 쓰고, 4를 7 아래에 써요.', sayEn: 'Start with the tens rods. Four goes into seven once. Write 1 above the 7 and 4 under it.',
+      { say: '먼저 십 막대부터 나눠요. 7 안에 4가 한 번 들어가요. 몫 1을 7 위에 쓰고, 4를 7 아래에 써요.', sayEn: 'Start with the tens rods. Four goes into seven once. Write 1 above the 7 and 4 under it.',
         show: [{ type: 'longDivFrame', id: 'ld', d: 4, n: 75, q: 18, r: 3 }],
         act: [{ type: 'appear' }, { type: 'enter' }, { type: 'step', i: 0 }, { type: 'diff', i: 0 }], mascot: 'think' },
-      { say: '7 빼기 4는 3. 남은 막대 3개를 낱개로 풀고, 5를 내리면 35예요.', sayEn: 'Seven minus four is three. Unpack the three rods into ones and bring down the 5: 35.',
+      { say: '7 빼기 4는 3이에요. 남은 막대 3개를 낱개로 풀고, 5를 내리면 35예요.', sayEn: 'Seven minus four is three. Unpack the three rods into ones and bring down the 5: 35.',
         show: [{ type: 'longDivFrame', id: 'ld', d: 4, n: 75, q: 18, r: 3 }],
         act: [{ type: 'appear' }, { type: 'enter' }, { type: 'step', i: 0 }, { type: 'diff', i: 0 }, { type: 'down', i: 0 }], mascot: 'wow' },
-      { say: '35 안에 4가 8번. 몫 8을 5 위에 쓰고 32를 빼면 나머지는 3이에요.', sayEn: 'Four goes into thirty-five eight times. Write 8 above the 5: thirty-two taken away leaves 3.',
+      { say: '35 안에 4가 8번 들어가요. 몫 8을 5 위에 쓰고 32를 빼면 나머지는 3이에요.', sayEn: 'Four goes into thirty-five eight times. Write 8 above the 5: thirty-two taken away leaves 3.',
         show: [{ type: 'longDivFrame', id: 'ld', d: 4, n: 75, q: 18, r: 3 }, { type: 'equation', id: 'eq', text: '75 ÷ 4 = 18 ⋯ 3' }],
         act: [{ type: 'appear' }, { type: 'enter' }, { type: 'step', i: 0 }, { type: 'diff', i: 0 }, { type: 'down', i: 0 }, { type: 'step', i: 1 }, { type: 'diff', i: 1 }, { type: 'rest', i: 1 }], mascot: 'clap' },
-      { say: '검산! 4 곱하기 18 더하기 3은 75. 나머지는 나누는 수보다 작아야 해요.', sayEn: 'Check: 4 times 18 plus 3 is 75. The remainder must be smaller than the divisor.',
+      { say: '맞는지 확인해요. 4 곱하기 18 더하기 3은 75예요. 나머지는 나누는 수보다 작아야 해요.', sayEn: 'Check: 4 times 18 plus 3 is 75. The remainder must be smaller than the divisor.',
         show: [{ type: 'equation', id: 'eq1', text: '75 = 4 × 18 + 3', highlight: '75' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'highlight', target: 'eq1', token: '75' }, { type: 'wait', ms: 1400 }], mascot: 'happy' }
     ]
@@ -16891,13 +17140,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '피자를 똑같이 4조각으로 자르면 한 조각은 전체의 4분의 1이에요.', sayEn: 'Cut a pizza into 4 equal slices. One slice is one fourth of it.',
         show: [{ type: 'pie', id: 'pie', slices: 4, shade: 0 }],
         act: [{ type: 'appear' }, { type: 'cut' }, { type: 'wait', ms: 1200 }], mascot: 'happy' },
-      { say: '한 조각을 먹으면 4분의 1. 1/4이라고 써요. 분모는 조각 수, 분자는 가진 조각 수예요.', sayEn: 'Eat one slice and it is one fourth, written 1/4. The bottom is the number of slices, the top is how many you have.',
+      { say: '한 조각을 먹으면 4분의 1이에요. 1/4이라고 써요. 분모는 조각 수, 분자는 가진 조각 수예요.', sayEn: 'Eat one slice and it is one fourth, written 1/4. The bottom is the number of slices, the top is how many you have.',
         show: [{ type: 'pie', id: 'pie', slices: 4, shade: 1 }],
         act: [{ type: 'appear' }, { type: 'cut' }, { type: 'shade', k: 1, label: '1/4' }, { type: 'wait', ms: 1400 }], mascot: 'wow' },
       { say: '띠 10칸 중 3칸을 색칠하면 10분의 3이에요.', sayEn: 'Colour 3 of 10 cells and you have three tenths.',
         show: [{ type: 'fractionBar', id: 'fb', parts: 10, shade: 3, label: '3/10' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'label', text: '3/10' }, { type: 'wait', ms: 1200 }], mascot: 'happy' },
-      { say: '10분의 3은 소수로 0.3. 분모가 10이면 소수 한 자리예요.', sayEn: 'Three tenths is 0.3 as a decimal. A denominator of 10 gives one decimal place.',
+      { say: '10분의 3은 소수로 0.3이에요. 분모가 10이면 소수 한 자리예요.', sayEn: 'Three tenths is 0.3 as a decimal. A denominator of 10 gives one decimal place.',
         show: [{ type: 'bar', id: 'bar', parts: 10, shade: 3 }, { type: 'equation', id: 'eq', text: '3/10 = 0.3', highlight: '0.3' }],
         act: [{ type: 'appear' }, { type: 'count', target: 'bar' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '0.3' }, { type: 'wait', ms: 1200 }], mascot: 'clap' },
       { say: '수직선에서 0과 1 사이를 10칸으로 나누면 0.3은 여기 있어요.', sayEn: 'On the number line, split 0 to 1 into ten parts and 0.3 sits here.',
@@ -16910,22 +17159,22 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   LESSONS[19] = {
     title: '(세 자리)×(두 자리)',
     scenes: [
-      { say: '128 곱하기 23. 넓이 모델로 나눠 볼까요?', sayEn: '128 times 23. Let us split it with an area model.',
+      { say: '128 곱하기 23을 넓이 모델로 나눠 볼까요?', sayEn: '128 times 23. Let us split it with an area model.',
         show: [{ type: 'areaModel', id: 'am', cols: [100, 20, 8], rows: [20, 3], label: '128 × 23' }],
         act: [{ type: 'appear' }, { type: 'split' }, { type: 'wait', ms: 1100 }], mascot: 'happy' },
       { say: '100 곱하기 20은 2000, 20 곱하기 20은 400, 8 곱하기 20은 160이에요.', sayEn: '100 times 20 is 2000, 20 times 20 is 400, 8 times 20 is 160.',
         show: [{ type: 'areaModel', id: 'am', cols: [100, 20, 8], rows: [20, 3], label: '128 × 23' }],
         act: [{ type: 'appear' }, { type: 'showParts' }, { type: 'cell', i: 0 }, { type: 'cell', i: 1 }, { type: 'cell', i: 2 }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '100 곱하기 3은 300, 20 곱하기 3은 60, 8 곱하기 3은 24. 더하면 2944예요.', sayEn: '100 times 3 is 300, 20 times 3 is 60, 8 times 3 is 24. Together 2944.',
+      { say: '100 곱하기 3은 300, 20 곱하기 3은 60, 8 곱하기 3은 24예요. 더하면 2944예요.', sayEn: '100 times 3 is 300, 20 times 3 is 60, 8 times 3 is 24. Together 2944.',
         show: [{ type: 'areaModel', id: 'am', cols: [100, 20, 8], rows: [20, 3], label: '2000+400+160+300+60+24 = 2944' }],
         act: [{ type: 'appear' }, { type: 'showParts' }, { type: 'cell', i: 3 }, { type: 'cell', i: 4 }, { type: 'cell', i: 5 }, { type: 'label', text: '2944' }, { type: 'wait', ms: 1400 }], mascot: 'wow' },
-      { say: '세로셈은 부분곱 두 줄. 128 곱하기 3은 384, 128 곱하기 20은 2560이에요.', sayEn: 'The vertical sum has two rows: 128 times 3 is 384, and 128 times 20 is 2560.',
+      { say: '세로셈은 부분곱이 두 줄이에요. 128 곱하기 3은 384, 128 곱하기 20은 2560이에요.', sayEn: 'The vertical sum has two rows: 128 times 3 is 384, and 128 times 20 is 2560.',
         show: [{ type: 'vmulFrame', id: 'vm', a: 128, b: 23 }],
         act: [{ type: 'enter' }, { type: 'line', i: 0 }, { type: 'line', i: 1 }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '384 더하기 2560은 2944. 128 곱하기 23은 2944예요.', sayEn: '384 plus 2560 is 2944. So 128 times 23 is 2944.',
+      { say: '384 더하기 2560은 2944예요. 128 곱하기 23은 2944예요.', sayEn: '384 plus 2560 is 2944. So 128 times 23 is 2944.',
         show: [{ type: 'vmulFrame', id: 'vm', a: 128, b: 23 }, { type: 'equation', id: 'eq', text: '128 × 23 = 2944', highlight: '2944' }],
         act: [{ type: 'enter' }, { type: 'line', i: 0 }, { type: 'line', i: 1 }, { type: 'sum' }, { type: 'answer' }, { type: 'highlight', target: 'eq', token: '2944' }, { type: 'wait', ms: 1200 }], mascot: 'clap' },
-      { say: '먼저 어림해요. 130 곱하기 20쯤이니 약 2600. 실제 답 2944와 가깝죠?', sayEn: 'Estimate first: about 130 times 20, so around 2600. Close to the real answer 2944.',
+      { say: '먼저 어림해요. 130 곱하기 20쯤이니 약 2600이에요. 실제 답 2944와 가까워요.', sayEn: 'Estimate first: about 130 times 20, so around 2600. Close to the real answer 2944.',
         show: [{ type: 'equation', id: 'eq1', text: '130 × 20 = 2600' }, { type: 'equation', id: 'eq2', text: '2944 ≈ 2600', highlight: '2944' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'fill', target: 'eq2' }, { type: 'highlight', target: 'eq2', token: '2944' }, { type: 'wait', ms: 1400 }], mascot: 'happy' }
     ]
@@ -16938,16 +17187,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '156을 12씩 묶어 볼까요? 12가 몇 번 들어가는지 찾는 거예요.', sayEn: 'Let us group 156 by twelves. We are finding how many 12s fit.',
         show: [{ type: 'blocks', id: 'bk', tens: 15, ones: 6 }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'wait', ms: 1200 }], mascot: 'happy' },
-      { say: '높은 자리부터 해요. 15 안에 12가 한 번. 몫 1을 5 위에 쓰고, 12를 빼면 3이에요.', sayEn: 'Start at the left. Twelve goes into fifteen once. Write 1 above the 5, take 12 away and 3 is left.',
+      { say: '높은 자리부터 해요. 15 안에 12가 한 번 들어가요. 몫 1을 5 위에 쓰고, 12를 빼면 3이에요.', sayEn: 'Start at the left. Twelve goes into fifteen once. Write 1 above the 5, take 12 away and 3 is left.',
         show: [{ type: 'longDivFrame', id: 'ld', d: 12, n: 156, q: 13, r: 0 }],
         act: [{ type: 'appear' }, { type: 'enter' }, { type: 'step', i: 0 }, { type: 'diff', i: 0 }], mascot: 'think' },
-      { say: '남은 3 옆에 6을 내리면 36. 36 안에 12가 3번 들어가니 몫은 13이에요.', sayEn: 'Bring down the 6 next to the 3: 36. Twelve fits three times, so the quotient is 13.',
+      { say: '남은 3 옆에 6을 내리면 36이에요. 36 안에 12가 3번 들어가니 몫은 13이에요.', sayEn: 'Bring down the 6 next to the 3: 36. Twelve fits three times, so the quotient is 13.',
         show: [{ type: 'longDivFrame', id: 'ld', d: 12, n: 156, q: 13, r: 0 }],
         act: [{ type: 'appear' }, { type: 'enter' }, { type: 'step', i: 0 }, { type: 'diff', i: 0 }, { type: 'down', i: 0 }, { type: 'step', i: 1 }, { type: 'diff', i: 1 }], mascot: 'wow' },
-      { say: '156 나누기 12는 13!', sayEn: '156 divided by 12 is 13!',
+      { say: '156 나누기 12는 13이에요.', sayEn: '156 divided by 12 is 13!',
         show: [{ type: 'equation', id: 'eq', text: '156 ÷ 12 = 13', highlight: '13' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '13' }, { type: 'wait', ms: 1200 }], mascot: 'clap' },
-      { say: '검산해 보면 12 곱하기 13은 156. 맞아요.', sayEn: 'Check it: 12 times 13 is 156. Correct.',
+      { say: '검산해 보면 12 곱하기 13은 156이에요. 맞아요.', sayEn: 'Check it: 12 times 13 is 156. Correct.',
         show: [{ type: 'equation', id: 'eq1', text: '12 × 13 = 156', highlight: '156' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'highlight', target: 'eq1', token: '156' }, { type: 'wait', ms: 1300 }], mascot: 'happy' }
     ]
@@ -16963,10 +17212,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '어림해서 계산해요. 사과는 약 300원, 과자는 약 400원이에요.', sayEn: 'Estimate first: the apple is about 300 won and the snack about 400 won.',
         show: [{ type: 'priceTag', id: 't1', price: 300, name: '사과 약' }, { type: 'priceTag', id: 't2', price: 400, name: '과자 약' }],
         act: [{ type: 'appear' }, { type: 'tag' }, { type: 'tag', target: 't2' }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '300 더하기 400은 700. 답은 700원쯤이에요.', sayEn: '300 plus 400 is 700. So the answer is about 700 won.',
+      { say: '300 더하기 400은 700이에요. 답은 700원쯤이에요.', sayEn: '300 plus 400 is 700. So the answer is about 700 won.',
         show: [{ type: 'equation', id: 'eq', text: '300 + 400 = 700', highlight: '700' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '700' }, { type: 'wait', ms: 1300 }], mascot: 'clap' },
-      { say: '정확히 계산하면 298 더하기 405는 703원. 700과 비슷하죠?', sayEn: 'Exactly, 298 plus 405 is 703 won. Very close to 700.',
+      { say: '정확히 계산하면 298 더하기 405는 703원이에요. 어림한 700과 비슷해요.', sayEn: 'Exactly, 298 plus 405 is 703 won. Very close to 700.',
         show: [{ type: 'equation', id: 'eq', text: '298 + 405 = 703', highlight: '703' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '703' }, { type: 'wait', ms: 1300 }], mascot: 'wow' },
       { say: '1000원이면 충분해요. 703원은 1000원보다 작으니까요.', sayEn: '1000 won is enough, because 703 is smaller than 1000.',
@@ -16985,13 +17234,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '여기에 5분의 1을 더할 거예요.', sayEn: 'Now we add one fifth.',
         show: [{ type: 'fractionBar', id: 'fb', rows: [{ parts: 5, shade: 2, label: '2/5' }, { parts: 5, shade: 1, label: '1/5' }] }],
         act: [{ type: 'appear' }, { type: 'shade', row: 1, k: 1, label: '1/5' }, { type: 'wait', ms: 1200 }], mascot: 'think' },
-      { say: '색칠한 칸을 모으면 3칸! 5분의 3이에요.', sayEn: 'Put the coloured parts together: 3 cells. Three fifths!',
+      { say: '색칠한 칸을 모으면 3칸이에요. 5분의 3이에요.', sayEn: 'Put the coloured parts together: 3 cells. Three fifths!',
         show: [{ type: 'fractionBar', id: 'fb', parts: 5, shade: 3, label: '3/5' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'label', text: '3/5' }, { type: 'wait', ms: 1200 }], mascot: 'wow' },
-      { say: '분모는 그대로 두고 분자끼리 더해요. 2 더하기 1은 3!', sayEn: 'Keep the denominator and add the numerators: 2 plus 1 is 3.',
+      { say: '분모는 그대로 두고 분자끼리 더해요. 2 더하기 1은 3이에요.', sayEn: 'Keep the denominator and add the numerators: 2 plus 1 is 3.',
         show: [{ type: 'equation', id: 'eq', text: '2/5 + 1/5 = 3/5', highlight: '3/5' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '3/5' }, { type: 'wait', ms: 1300 }], mascot: 'clap' },
-      { say: '1과 5분의 3에 5분의 2를 더하면 5분의 5가 모여 1. 그래서 2예요.', sayEn: 'One and three fifths plus two fifths makes five fifths, which is 1. So the answer is 2.',
+      { say: '1과 5분의 3에 5분의 2를 더하면 5분의 5가 모여 1이 돼요. 그래서 2예요.', sayEn: 'One and three fifths plus two fifths makes five fifths, which is 1. So the answer is 2.',
         show: [{ type: 'fractionBar', id: 'fb', rows: [{ parts: 5, shade: 5, label: '5/5 = 1' }] }, { type: 'equation', id: 'eq', text: '1 3/5 + 2/5 = 2', highlight: '2' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '2' }, { type: 'wait', ms: 1400 }], mascot: 'clap' }
     ]
@@ -17007,7 +17256,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '0.6은 100칸 판의 60칸이에요.', sayEn: '0.6 is 60 cells of the hundred board.',
         show: [{ type: 'hundredGrid', id: 'hg', hundredths: 60 }],
         act: [{ type: 'appear' }, { type: 'rowwise' }, { type: 'wait', ms: 1200 }], mascot: 'think' },
-      { say: '더하면 100칸 판 하나와 85칸, 1.85!', sayEn: 'Add them: one board and 85 cells, so 1.85!',
+      { say: '더하면 100칸 판 하나와 85칸, 1.85예요.', sayEn: 'Add them: one board and 85 cells, so 1.85!',
         show: [{ type: 'hundredGrid', id: 'hg', hundredths: 185 }],
         act: [{ type: 'appear' }, { type: 'shade', n: 185 }, { type: 'wait', ms: 2600 }], mascot: 'wow' },
       { say: '세로셈에서는 소수점을 같은 자리에 맞춰 써야 해요. 0.6은 0.60과 같아요.', sayEn: 'In the vertical sum, line up the decimal points. 0.6 is the same as 0.60.',
@@ -17026,10 +17275,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '사과 3개를 500원씩 사고 2000원 쿠폰을 써요. 얼마가 남을까요?', sayEn: 'Buy 3 apples at 500 won each and pay with a 2000 won coupon. How much is left?',
         show: [{ type: 'shop', id: 'sh', items: [{ icon: 'apple', name: '사과', price: 500, count: 3 }], coupon: 2000 }],
         act: [{ type: 'appear' }, { type: 'tag' }, { type: 'coin' }, { type: 'wait', ms: 1400 }], mascot: 'happy' },
-      { say: '먼저 곱셈부터! 사과 3개 곱하기 500원은 1500원이에요.', sayEn: 'Multiplication first! 3 apples times 500 won is 1500 won.',
+      { say: '곱셈부터 먼저 해요. 사과 3개 곱하기 500원은 1500원이에요.', sayEn: 'Multiplication first! 3 apples times 500 won is 1500 won.',
         show: [{ type: 'orderArrows', id: 'oa', text: '2000 − 3 × 500', steps: [{ m: '3 × 500', note: '곱셈 먼저 → 1500' }] }],
         act: [{ type: 'appear' }, { type: 'prec' }, { type: 'step', n: 0 }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '3 곱하기 500은 1500. 이제 빼기만 남았어요.', sayEn: '3 times 500 is 1500. Now only the subtraction is left.',
+      { say: '3 곱하기 500은 1500이에요. 이제 빼기만 남았어요.', sayEn: '3 times 500 is 1500. Now only the subtraction is left.',
         show: [{ type: 'equation', id: 'eq', text: '3 × 500 = 1500', highlight: '1500' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '1500' }, { type: 'wait', ms: 1200 }], mascot: 'clap' },
       { say: '2000원에서 1500원을 빼면 500원이 남아요.', sayEn: 'Take 1500 from 2000 and 500 won is left.',
@@ -17038,7 +17287,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '괄호가 있으면 괄호 안을 먼저 계산해요.', sayEn: 'If there are brackets, do the inside of the brackets first.',
         show: [{ type: 'orderArrows', id: 'oa', text: '(2 + 4) × 3', steps: [{ m: '2 + 4', note: '괄호 먼저' }] }],
         act: [{ type: 'appear' }, { type: 'step', n: 0 }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '2 더하기 4는 6, 곱하기 3은 18이에요. 순서만 지키면 척척!', sayEn: '2 plus 4 is 6, times 3 is 18. Follow the order and it is easy!',
+      { say: '2 더하기 4는 6이고, 곱하기 3은 18이에요. 순서를 지키면 쉽게 풀 수 있어요.', sayEn: '2 plus 4 is 6, times 3 is 18. Follow the order and it is easy!',
         show: [{ type: 'equation', id: 'eq', lines: ['2 + 4 = 6', '(2 + 4) × 3 = 18'], highlight: '18', highlightLine: 1 }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq', line: 0 }, { type: 'fill', target: 'eq', line: 1 }, { type: 'highlight', target: 'eq', token: '18', line: 1 }, { type: 'wait', ms: 1300 }], mascot: 'clap' }
     ]
@@ -17058,7 +17307,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '4초마다 깜빡이는 전구와 6초마다 깜빡이는 전구가 있어요.', sayEn: 'Here is a lamp that blinks every 4 seconds and one that blinks every 6 seconds.',
         show: [{ type: 'blinkers', id: 'bl', period: 4, period2: 6, upTo: 24 }],
         act: [{ type: 'appear' }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '같이 깜빡이는 순간은 12초와 24초! 가장 작은 수가 12예요.', sayEn: 'They blink together at 12 and 24 seconds. The smallest is 12.',
+      { say: '같이 깜빡이는 순간은 12초와 24초예요. 가장 작은 수가 12예요.', sayEn: 'They blink together at 12 and 24 seconds. The smallest is 12.',
         show: [{ type: 'blinkers', id: 'bl', period: 4, period2: 6, upTo: 24 }],
         act: [{ type: 'appear' }, { type: 'blinkSteps', upTo: 24 }, { type: 'wait', ms: 900 }], mascot: 'wow' },
       { say: '두 수가 함께 나타나는 가장 작은 수, 그게 최소공배수예요.', sayEn: 'The smallest number they both reach is the least common multiple.',
@@ -17074,7 +17323,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '2분의 1, 4분의 2, 8분의 4는 길이가 똑같아요. 크기가 같은 분수예요.', sayEn: 'One half, two quarters and four eighths are the same length. They are equivalent fractions.',
         show: [{ type: 'fractionBar', id: 'fb', rows: [{ parts: 2, shade: 1, label: '1/2' }, { parts: 4, shade: 2, label: '2/4' }, { parts: 8, shade: 4, label: '4/8' }] }],
         act: [{ type: 'appear' }, { type: 'count', row: 0 }, { type: 'wait', ms: 1600 }], mascot: 'happy' },
-      { say: '8분의 6을 2로 나누면 4분의 3. 이렇게 간단히 하는 게 약분이에요.', sayEn: 'Divide 6 eighths by 2 and you get 3 quarters. That is simplifying, or reducing.',
+      { say: '8분의 6을 2로 나누면 4분의 3이에요. 이렇게 간단히 하는 게 약분이에요.', sayEn: 'Divide 6 eighths by 2 and you get 3 quarters. That is simplifying, or reducing.',
         show: [{ type: 'fractionBar', id: 'fb', parts: 8, shade: 6, label: '6/8' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'recut', to: 4, label: '3/4' }, { type: 'wait', ms: 1400 }], mascot: 'think' },
       { say: '위아래를 같은 수로 나누면 크기는 그대로예요.', sayEn: 'Divide the top and the bottom by the same number and the size stays the same.',
@@ -17083,10 +17332,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '2분의 1과 3분의 1은 조각 수가 달라서 바로 비교할 수 없어요.', sayEn: 'One half and one third have different pieces, so we cannot compare them yet.',
         show: [{ type: 'fractionBar', id: 'fb', rows: [{ parts: 2, shade: 1, label: '1/2' }, { parts: 3, shade: 1, label: '1/3' }] }],
         act: [{ type: 'appear' }, { type: 'count', row: 0 }, { type: 'count', row: 1 }, { type: 'wait', ms: 1300 }], mascot: 'think' },
-      { say: '둘 다 6조각으로 다시 자르면 6분의 3과 6분의 2. 이게 통분이에요.', sayEn: 'Cut both into six pieces: three sixths and two sixths. That is a common denominator.',
+      { say: '둘 다 6조각으로 다시 자르면 6분의 3과 6분의 2가 돼요. 이게 통분이에요.', sayEn: 'Cut both into six pieces: three sixths and two sixths. That is a common denominator.',
         show: [{ type: 'fractionBar', id: 'fb', rows: [{ parts: 2, shade: 1 }, { parts: 3, shade: 1 }] }],
         act: [{ type: 'appear' }, { type: 'recut', row: 0, to: 6, label: '3/6' }, { type: 'recut', row: 1, to: 6, label: '2/6' }, { type: 'wait', ms: 1400 }], mascot: 'wow' },
-      { say: '분모를 같게 만들면 크기를 비교할 수 있어요. 6분의 3이 더 크죠?', sayEn: 'Same denominators make them easy to compare: three sixths is bigger.',
+      { say: '분모를 같게 만들면 크기를 비교할 수 있어요. 6분의 3이 더 커요.', sayEn: 'Same denominators make them easy to compare: three sixths is bigger.',
         show: [{ type: 'equation', id: 'eq1', text: '1/2 = 3/6', highlight: '3/6' }, { type: 'equation', id: 'eq2', text: '1/3 = 2/6' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1' }, { type: 'highlight', target: 'eq1', token: '3/6' }, { type: 'fill', target: 'eq2' }, { type: 'wait', ms: 1400 }], mascot: 'clap' }
     ]
@@ -17105,7 +17354,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '6분의 3과 6분의 2, 이제 더할 수 있어요.', sayEn: 'Three sixths and two sixths: now we can add them.',
         show: [{ type: 'fractionBar', id: 'fb', rows: [{ parts: 6, shade: 3, label: '3/6' }, { parts: 6, shade: 2, label: '2/6' }] }],
         act: [{ type: 'appear' }, { type: 'count', row: 0 }, { type: 'count', row: 1 }, { type: 'wait', ms: 1300 }], mascot: 'happy' },
-      { say: '분모는 그대로 두고 분자끼리 더하면 6분의 5!', sayEn: 'Keep the denominator and add the numerators: five sixths!',
+      { say: '분모는 그대로 두고 분자끼리 더하면 6분의 5예요.', sayEn: 'Keep the denominator and add the numerators: five sixths!',
         show: [{ type: 'equation', id: 'eq', text: '3/6 + 2/6 = 5/6', highlight: '5/6' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '5/6' }, { type: 'wait', ms: 1400 }], mascot: 'clap' },
       { say: '그래서 2분의 1 더하기 3분의 1은 6분의 5예요.', sayEn: 'So one half plus one third is five sixths.',
@@ -17124,13 +17373,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '가로로 3칸 중 2칸, 세로로 4칸 중 3칸을 칠해요.', sayEn: 'Colour 2 of the 3 columns and 3 of the 4 rows.',
         show: [{ type: 'areaModel', id: 'am', mode: 'frac', cols: [1, 1, 1], rows: [1, 1, 1, 1] }],
         act: [{ type: 'appear' }, { type: 'shade', cols: 2, rows: 3 }, { type: 'wait', ms: 1600 }], mascot: 'think' },
-      { say: '겹친 칸은 12칸 중 6칸. 3분의 2 곱하기 4분의 3은 12분의 6이에요.', sayEn: 'The overlap is 6 of the 12 cells. Two thirds times three quarters is six twelfths.',
+      { say: '겹친 칸은 12칸 중 6칸이에요. 3분의 2 곱하기 4분의 3은 12분의 6이에요.', sayEn: 'The overlap is 6 of the 12 cells. Two thirds times three quarters is six twelfths.',
         show: [{ type: 'areaModel', id: 'am', mode: 'frac', cols: [1, 1, 1], rows: [1, 1, 1, 1], shadeCols: 2, shadeRows: 3, label: '6/12' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'label', text: '6/12' }, { type: 'wait', ms: 1400 }], mascot: 'wow' },
-      { say: '분자는 분자끼리, 분모는 분모끼리 곱해요. 2 곱하기 3은 6, 3 곱하기 4는 12!', sayEn: 'Multiply numerator by numerator and denominator by denominator: 2 times 3 is 6, 3 times 4 is 12!',
+      { say: '분자는 분자끼리, 분모는 분모끼리 곱해요. 2 곱하기 3은 6, 3 곱하기 4는 12예요.', sayEn: 'Multiply numerator by numerator and denominator by denominator: 2 times 3 is 6, 3 times 4 is 12!',
         show: [{ type: 'equation', id: 'eq', text: '2/3 × 3/4 = 6/12', highlight: '6/12' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'highlight', target: 'eq', token: '6/12' }, { type: 'wait', ms: 1600 }], mascot: 'clap' },
-      { say: '소수도 같은 방식이에요. 100칸 판에서 가로 3줄이 0.3, 세로 4줄이 0.4. 겹친 칸은 12칸, 0.12예요.', sayEn: 'Decimals work the same way. Three rows across the hundred board is 0.3 and four columns is 0.4. Where they meet is 12 cells, so 0.12.',
+      { say: '소수도 같은 방식이에요. 100칸 판에서 가로 3줄이 0.3, 세로 4줄이 0.4예요. 겹친 칸은 12칸, 0.12예요.', sayEn: 'Decimals work the same way. Three rows across the hundred board is 0.3 and four columns is 0.4. Where they meet is 12 cells, so 0.12.',
         show: [{ type: 'hundredGrid', id: 'hg', hundredths: 0, area: { rows: 3, cols: 4 }, label: '12/100 = 0.12' }],
         act: [{ type: 'appear' }, { type: 'area', rows: 3, cols: 4, label: '12/100 = 0.12' }, { type: 'wait', ms: 1200 }], mascot: 'wow' },
       { say: '그래서 0.3 곱하기 0.4는 0.12예요. 3 곱하기 4가 12니까 소수점을 두 자리 옮겨요.', sayEn: 'So 0.3 times 0.4 is 0.12. Three times four is 12, so move the point two places.',
@@ -17146,16 +17395,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { say: '4분의 3 안에 8분의 1이 몇 번 들어갈까요?', sayEn: 'How many eighths fit inside three quarters?',
         show: [{ type: 'fractionBar', id: 'fb', parts: 4, shade: 3, label: '3/4' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'wait', ms: 1400 }], mascot: 'think' },
-      { say: '8조각으로 다시 자르면 8분의 6. 8분의 1이 6번 들어가요!', sayEn: 'Cut into eight pieces: six eighths. One eighth fits six times!',
+      { say: '8조각으로 다시 자르면 8분의 6이에요. 8분의 1이 6번 들어가요.', sayEn: 'Cut into eight pieces: six eighths. One eighth fits six times!',
         show: [{ type: 'fractionBar', id: 'fb', parts: 4, shade: 3, label: '3/4' }],
         act: [{ type: 'appear' }, { type: 'count' }, { type: 'recut', to: 8, label: '6/8' }, { type: 'wait', ms: 1400 }], mascot: 'wow' },
-      { say: '나누기는 뒤집어서 곱하기! 4분의 3 곱하기 8은 6이에요.', sayEn: 'Dividing is multiplying by the reciprocal: three quarters times 8 is 6.',
+      { say: '나누는 분수를 뒤집어서 곱해요. 4분의 3 곱하기 8은 6이에요.', sayEn: 'Dividing is multiplying by the reciprocal: three quarters times 8 is 6.',
         show: [{ type: 'equation', id: 'eq1', lines: ['3/4 ÷ 1/8 = 6', '3/4 × 8 = 6'], highlight: '6', highlightLine: 0 }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq1', line: 0 }, { type: 'highlight', target: 'eq1', token: '6', line: 0 }, { type: 'fill', target: 'eq1', line: 1 }, { type: 'wait', ms: 1600 }], mascot: 'clap' },
       { say: '소수도 같은 원리예요. 1.2 나누기 0.3은 둘 다 10배 해서 12 나누기 3과 같아요.', sayEn: 'Decimals work the same way: 1.2 divided by 0.3 is the same as 12 divided by 3.',
         show: [{ type: 'equation', id: 'eq', text: '1.2 ÷ 0.3 = 12 ÷ 3' }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq' }, { type: 'wait', ms: 1600 }], mascot: 'think' },
-      { say: '12 나누기 3은 4. 그래서 답도 4예요.', sayEn: '12 divided by 3 is 4, so the answer is 4.',
+      { say: '12 나누기 3은 4예요. 그래서 답도 4예요.', sayEn: '12 divided by 3 is 4, so the answer is 4.',
         show: [{ type: 'equation', id: 'eq', lines: ['1.2 ÷ 0.3 = 4', '12 ÷ 3 = 4'], highlight: '4', highlightLine: 0 }],
         act: [{ type: 'appear' }, { type: 'fill', target: 'eq', line: 0 }, { type: 'highlight', target: 'eq', token: '4', line: 0 }, { type: 'fill', target: 'eq', line: 1 }, { type: 'wait', ms: 1600 }], mascot: 'clap' }
     ]
@@ -17342,9 +17591,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       partsHost.innerHTML = '';
       sceneStart = performance.now(); scPaused = 0; pauseAt = 0;
       partsHost.dataset.n = String((sc.show || []).length);
-      if (Sc) Sc.mount(partsHost, sc.show || []);
+      // 이번 장면에 세운 그림으로 움직인다(앞 장면의 그림을 쓰면 접시가 빈 채로 남는다)
+      const ctx = Sc ? Sc.mount(partsHost, sc.show || []) : null;
       fitParts();
-      const ctx = Sc ? root.__sceneCtx : null;
       capTxt.textContent = lang === 'en' ? sc.sayEn : sc.say;
       capTxt.classList.remove('cap-in');
       void capTxt.offsetWidth;
@@ -17464,7 +17713,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (r && r.backupFailed) { saveBlocked = true; setTimeout(backupFailToast, 1200); }
     const j = r && r.state ? r.state : d;
     if (!j || typeof j !== 'object') return d;
-    return Object.assign(d, j, { settings: Object.assign(d.settings, j.settings), stars: Object.assign(d.stars, j.stars) });
+    const out = Object.assign(d, j, { settings: Object.assign(d.settings, j.settings), stars: Object.assign(d.stars, j.stars) });
+    // (2026-12-02 Deanna) 지금 기기 목소리는 듣기 어색해 읽어 주기를 기본으로 끈다 — 고품질 음성이 들어오면 다시 켠다
+    if (out.settings.voiceV !== 2) { out.settings.voice = false; out.settings.voiceV = 2; }
+    return out;
   }
   function backupFailToast() {
     const ko = !S || !S.settings || S.settings.lang !== 'en';
@@ -17543,6 +17795,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return !!document.fullscreenElement || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   }
   let fullTried = false;
+  // 아이폰(사파리·크롬)은 웹 전체화면을 지원하지 않는다 — 눌러도 반응 없는 단추는 감춘다(홈 화면에 추가하면 전체화면으로 열린다)
+  try { if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || /iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('no-fs'); } catch (e) { /* */ }
   function goFull() {
     if (inFull()) return;
     const el = document.documentElement;
@@ -17564,7 +17818,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     document.addEventListener('pointerdown', once, { once: true });
   }
 
-  function syncFx() { FX.soundOn = S.settings.sound; FX.voiceOn = S.settings.voice; FX.lang = S.settings.lang; document.documentElement.lang = S.settings.lang; document.title = t('appName'); }
+  function syncFx() { if (window.Manip && Manip.motion) Manip.motion.setOff(!!S.settings.calmMotion); FX.soundOn = S.settings.sound; FX.voiceOn = S.settings.voice; FX.lang = S.settings.lang; document.documentElement.lang = S.settings.lang; document.title = t('appName'); }
   syncFx();
 
   const R = new Digit.Recognizer(self.DIGIT_CNN || self.DIGIT_MODEL);
@@ -17783,10 +18037,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       <div class="pop-tag">${t('nodeFlags')}</div>
       ${stageStrip(v, stage)}
       <p class="note pop-note">${seen.length ? `${t('nodeSeen')}: ${seen.join(', ')}` : t('nodeNoSeen')}</p>
-      <div class="row">${canReplay ? `<button class="btn yellow" data-replay>${t('lessonReplay')}</button>` : ''}<button class="btn ghost" data-x>${t('close')}</button></div>`);
+      <div class="row">${canReplay ? `<button class="btn yellow" data-replay>${t('lessonReplay')}</button>` : ''}${v !== S.settings.level ? `<button class="btn ghost" data-setu>${t('setUnitParent')}</button>` : ''}<button class="btn ghost" data-x>${t('close')}</button></div>`);
     $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); };
     const rp = $('[data-replay]', ov);
     if (rp) rp.onclick = () => { FX.sound('tap'); ov.remove(); lesson(v, () => home(), { replay: true }); };
+    const su = $('[data-setu]', ov);
+    // 단원 바꾸기는 엄마 아빠만: 비밀번호를 거친다
+    if (su) su.onclick = () => { FX.sound('tap'); ov.remove(); const go = () => { setUnit(v); FX.sound('level'); toast(t('levelShort', { n: v })); home(); }; if (!S.settings.pin) setPinFlow(go); else askPin(t('pinEnter'), go); };
   }
 
   // 전체 지도: 1~29단원을 학년별 줄로
@@ -17804,11 +18061,41 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const week = Logic.weekDays(), dnames = t('days'), key = today();
     return `<div class="card week-card"><h3>${t('weekTitle')}</h3><div class="week">${week.map((d, i) => `<div class="wday ${Logic.isDayComplete(S, d) ? 'done' : ''} ${d === key ? 'today' : ''}">${dnames[i]}<div class="stamp">${Logic.isDayComplete(S, d) ? FX.star() : ''}</div></div>`).join('')}</div></div>`;
   }
+  // 전체 지도: 1~29단원을 위에서 아래로 굽이치는 길로(학년마다 띠 제목). 아이는 보기만, 단원 바꾸기는 부모(비밀번호)
   function fullMap() {
-    const ov = modal(`<h2>${t('mapAll')}</h2>${weekCard()}<div class="fullmap">${gradeRows().map((r) => `<div class="fmg"><span class="fmg-label">${t('gradeN', { n: r.g })}</span><div class="fmg-units">${r.units.map((v) => {
-      const s = uStage(v);
-      return `<button class="fmunit band${gradeBand(v)}${s.done ? ' done' : ''}${v === S.settings.level ? ' now' : ''}" data-unit="${v}"><b>${s.done ? FX.star() : v}</b><span>${unitName(v)}</span></button>`;
-    }).join('')}</div></div>`).join('')}</div><div class="row"><button class="btn ghost" data-x>${t('close')}</button></div>`, { modalCls: 'mapmodal', cls: 'mapov' });
+    const cur = S.settings.level;
+    const ov = modal(`<div class="pm-head"><h2>${t('mapAll')}</h2><button class="btn ghost" data-x>${t('close')}</button></div>${weekCard()}<div class="pathmap" data-role="pathmap"></div>`, { modalCls: 'mapmodal', cls: 'mapov' });
+    const host = $('.pathmap', ov);
+    const rows = [];
+    gradeRows().forEach((r) => { rows.push({ g: r.g }); r.units.forEach((v) => rows.push({ v: v })); });
+    const draw = () => {
+      const W = Math.max(260, host.clientWidth), phone = W < 520, NS = phone ? 64 : 76, NB = phone ? 84 : 100, GAP = phone ? 92 : 108, HEAD = phone ? 54 : 62;
+      const SW = [0, 0.62, 1, 0.62, 0, -0.62, -1, -0.62];   // 굽이: 가운데 → 오른쪽 → 가운데 → 왼쪽
+      const amp = Math.min(W * 0.3, 190);
+      let y = 18, k = 0; const pts = []; let html = '';
+      rows.forEach((r) => {
+        if (r.g) { html += `<div class="pm-band band${r.g <= 2 ? 1 : r.g <= 4 ? 2 : 3}" style="top:${y}px">${t('gradeN', { n: r.g })}</div>`; y += HEAD; return; }
+        const v = r.v, s = uStage(v), now = v === cur, done = s.done && !now, size = now ? NB : NS;
+        const x = W / 2 + SW[k % SW.length] * amp; k++;
+        const cy = y + NB / 2;
+        pts.push([x, cy]);
+        const cls = done ? 'done' : now ? 'now' : v < cur ? 'past' : 'todo';
+        html += `<button class="pm-node ${cls} band${gradeBand(v)}" data-unit="${v}" style="left:${(x - size / 2).toFixed(1)}px;top:${(cy - size / 2).toFixed(1)}px;width:${size}px;height:${size}px" aria-label="${t('levelShort', { n: v })} ${unitName(v)}">${done ? FX.star() : `<b>${v}</b>`}</button>`
+          + (() => { const right = x <= W / 2 + 1, room = right ? W - (x + size / 2 + 10) - 4 : x - size / 2 - 10 - 4, nw = Math.max(90, Math.min(200, room)); return `<span class="pm-name ${cls}${now ? ' now' : ''}" style="top:${(cy - 20).toFixed(1)}px;${right ? `left:${(x + size / 2 + 10).toFixed(1)}px` : `left:${(x - size / 2 - 10 - nw).toFixed(1)}px;text-align:right`};width:${nw.toFixed(0)}px">${unitName(v)}</span>`; })()
+          + (now ? `<div class="pm-hero" style="left:${(x <= W / 2 + 1 ? Math.max(2, x - size / 2 - (phone ? 54 : 66)) : Math.min(W - (phone ? 54 : 66), x + size / 2 + 2)).toFixed(1)}px;top:${(cy - (phone ? 52 : 64)).toFixed(1)}px">${FX.mascot('happy')}</div>` : '');
+        y += GAP;
+      });
+      let d = '';
+      pts.forEach((p, i) => { if (!i) { d = `M${p[0]} ${p[1]}`; return; } const q = pts[i - 1], my = (q[1] + p[1]) / 2; d += ` C${q[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}`; });
+      const ci = rows.filter((r) => r.v).findIndex((r) => r.v === cur);
+      let dDone = '';
+      pts.slice(0, ci + 1).forEach((p, i, a) => { if (!i) { dDone = `M${p[0]} ${p[1]}`; return; } const q = a[i - 1], my = (q[1] + p[1]) / 2; dDone += ` C${q[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}`; });
+      host.style.height = (y + 20) + 'px';
+      host.innerHTML = `<svg class="pm-svg" width="${W}" height="${y + 20}" viewBox="0 0 ${W} ${y + 20}"><path class="pm-road" d="${d}"/><path class="pm-road done" d="${dDone}"/></svg>${html}`;
+    };
+    draw();
+    const nowEl = $('.pm-node.now', host);
+    if (nowEl) { const box = $('.modal', ov) || ov; const r = nowEl.getBoundingClientRect(), br = box.getBoundingClientRect(); box.scrollTop += r.top - br.top - br.height / 2 + r.height / 2; }
     $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); };
     ov.addEventListener('click', (e) => {
       const b = e.target.closest('[data-unit]'); if (!b) return;
@@ -17891,7 +18178,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const semPending = Logic.semesterDiagPending(S);
     const stepLine = (!ust.done && ust.stage === 4 && Logic.stepsOf(st.level).length) ? `<div class="today-step">${stepLabel(st.level)}</div>` : '';
     const el = mount(h(`<div class="screen home">
-      <header class="topbar"><div class="brand">${FX.mascot(dayDone ? 'happy' : '')}<span>${t('appName')}</span></div>
+      <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}">${FX.mascot(dayDone ? 'happy' : '')}<span>${t('appName')}</span></div>
         <div class="top-actions"><button class="icon-btn" data-act="full" aria-label="${t('fullscreen')}">${FX.icons.full}</button><button class="icon-btn" data-act="fullmap" aria-label="${t('mapAll')}">${FX.icons.map}</button><button class="icon-btn" data-act="parent" aria-label="${t('parentBtn')}">${FX.icons.lock}</button></div></header>
       <div class="home-body">
         ${semPending ? `<div class="card sem-card"><div class="sem-txt"><b>${t('semCardTitle')}</b></div>
@@ -17927,6 +18214,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       else if (a === 'parent') openParent();
       else if (a === 'claim') claimFlow();
       else if (a === 'full') toggleFull();
+      else if (a === 'brandhome') { document.querySelectorAll('.overlay').forEach((o) => o.remove()); window.scrollTo(0, 0); home(); }
       else if (a === 'nextLevel') nextLevelWithPin();
     });
   }
@@ -18585,6 +18873,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         mixMode: stage === 3 ? 'zero' : (mode === 'flow' || mode === 'practice' || mode === 'mix' ? 'sheet' : '')
       });
     }
+    // 예제는 '보여 주며 함께 푸는' 단계: 그 단원에서 배운 셈만, 그리고 모두 교구 그림이 있는 문제로(사고력·처음 보는 유형은 예제에 넣지 않는다)
+    if (mode === 'example') {
+      const core = (p) => p && !/^t_/.test(String(p.kind || '')) && ['nmore', 'skip', 'place', 'ncmp', 'ngrid'].indexOf(p.kind) < 0 && !!visOf(p);
+      const keep = probs.filter(core);
+      for (let g = 0; g < 12 && keep.length < 3; g++) {
+        const more = buildProbs(u, [{ form: 'h', n: 6 }], { step: 0 });
+        more.forEach((p) => { if (keep.length < 3 && core(p) && !keep.some((k) => k.key === p.key)) keep.push(p); });
+      }
+      if (keep.length) probs = keep.slice(0, Math.max(3, Math.min(keep.length, Logic.EXAMPLE_N || 3)));
+    }
     // 영어 모드: 문장이 영어로 있는 문제는 영어 문장으로 바꿔 보여 준다(답·키는 그대로)
     if (S.settings.lang === 'en') probs.forEach((p) => { if (p.en) p.text = p.en; });
     const SW = sheetWidths(probs);
@@ -18632,13 +18930,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let finished = false;
 
     const hintOk = mode === 'example';       // (4c-13 A9) 단추는 늘 그리고, 문제마다 보일지만 정한다
-    const el = mount(h(`<div class="screen sheet one-screen">
+    const el = mount(h(`<div class="screen sheet one-screen${mode === 'example' ? ' ex-mode' : ''}">
       <header class="sheet-bar">
         <button class="icon-btn home-btn" data-act="back" aria-label="${t('homeBtn')}">${FX.icons.home}</button>
         <div class="progwrap" data-role="progress"><span class="prog"><i></i></span></div>
         <button class="hint-btn hidden" data-act="hint">${t('hintLabel')}</button>
       </header>
-      <div class="one-body"><div class="one-card" data-role="problem"><button class="speak-btn side" data-role="speak" aria-label="${t('speakBtn')}">${FX.icons.speaker}</button></div></div>
+      <div class="one-body"><div class="one-card" data-role="problem"></div></div>
       <section class="pad" data-role="pad">
         <div class="pad-tools">
           <button class="tbtn on" data-padmode="ans">${t('padAns')}</button>
@@ -18674,10 +18972,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       it.fitTries = 0;
       it.forceV = false; it.c9Tried = false;   // (4c-14 C9) 문제마다 처음부터 다시 잰다
       it.picScale = 1; it.picWrap = null; it.picGrow = 0;   // (4c-15 12) 그림 줄이기도 문제마다 처음부터
-      host.innerHTML = `<button class="speak-btn side" data-role="speak" aria-label="${t('speakBtn')}">${FX.icons.speaker}</button>` +
+      host.innerHTML = '' +
         `<div class="prob k-${it.L.kind}${con}${it.L.kind === 'vertical' ? ' prob-v' : ''}">` + probHtml(it.p, it.idx, it.L, showPic) + '</div>';
       host.className = 'one-card';                   // 앞 문제의 배치 클래스를 지운다(4c-4)
-      document.querySelectorAll('.askrewrite').forEach((b) => b.remove());
+      // 화면(body)에 띄운 안내는 문제가 바뀌면 모두 걷는다(앞 문제의 말풍선·후보가 남지 않게)
+      document.querySelectorAll('.askrewrite, .sameans, [data-role=cand]').forEach((b) => b.remove());
+      { const s0 = $('[data-say]', el); if (s0) s0.textContent = ''; }
       el.classList.remove('revealing'); { const rl = $('.rv-layer', el); if (rl) rl.remove(); }
       it.pick = null;                                // (4c-17 0-2) 앞 문제의 고른 기호를 가져오지 않는다
       syncCmpSym(it);
@@ -18701,6 +19001,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       mountPic(it);
       updateActive();
       if (picReq(it)) { buildPicGrid(it); sizePicProblem(it); } else fitOne();
+      if (window.Manip && Manip.motion) Manip.motion.enter(host, $('.vis-pane', el));   // 문제 등장(0.8초 안, 누르면 끝)
+      maybeIntro(it);                                // 처음 보는 유형이면 예제부터(Deanna 2026-12-02)
       const hb = $('.hint-btn', el);
       if (hb) hb.classList.toggle('hidden', !hintFor(mode, it.p));
     }
@@ -18714,6 +19016,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (!q) return;                                   // 세로 카드만 있는 문제는 카드 오른쪽 위(css)
       b.classList.remove('side'); b.classList.add('spk');
       // 글 끝 낱말과 스피커가 떨어지지 않게 한 덩이로 묶는다(스피커만 다음 줄로 내려가지 않는다)
+      const lastEl = q.lastElementChild;
+      if (lastEl && lastEl.tagName === 'SPAN' && !lastEl.children.length && /[가-힣]/.test(lastEl.textContent) && q.matches('.expr')) {
+        const nw = h('<span class="spk-nw"></span>'); q.insertBefore(nw, lastEl); nw.append(lastEl, b); return;
+      }
       const last = q.lastChild, m = last && last.nodeType === 3 && /[가-힣]/.test(last.data) ? /\S+\s*$/.exec(last.data) : null;
       if (m && q.matches('.expr, .itxt')) {
         const nw = h('<span class="spk-nw"></span>');
@@ -18754,6 +19060,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       host.classList.add('vis-card');
     }
     // 오답 시각 해설: 교구의 변화 + 수식 + 한 줄(해요체). 다 쓴 필기 칸까지 덮어 크게 보인다
+    // 해설 움직임: 그림 → 수식 → 정답·말 차례(3초 안), [다시 보기] 단추
+    function revealMotion(layer, headSpan) {
+      if (!window.Manip || !Manip.motion) return;
+      Manip.motion.reveal(layer);
+      if (Manip.motion.reduced() || !headSpan) return;
+      headSpan.insertAdjacentHTML('beforeend', `<button class="spk rv-replay" data-rvreplay aria-label="${t('replay')}"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6.5 3.5v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`);
+      $('[data-rvreplay]', layer).onclick = (e) => { e.stopPropagation(); FX.sound('tap'); Manip.motion.replay(layer); };
+    }
     function showVisReveal(it, mineText) {
       const old = $('.rv-layer', el); if (old) old.remove();
       const a = it.p.answer, at = it.p.visAnswer || (a && typeof a === 'object' && a.d != null ? Problems.normAnswer(a) : undefined);
@@ -18763,8 +19077,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       el.insertBefore(layer, $('.pad', el));
       document.querySelectorAll('.askrewrite, .sameans').forEach((b) => b.remove());
       const s = $('.rv-head > span', layer);
-      s.insertAdjacentHTML('beforeend', `<button class="spk" data-rvspeak aria-label="${t('speakBtn')}">${FX.icons.speaker}</button>`);
-      $('[data-rvspeak]', layer).onclick = (e) => { e.stopPropagation(); if (FX.speak) FX.speak(Manip.revealSpeech(o)); };
+      revealMotion(layer, s);
       el.classList.add('revealing');
       if (window.FX && FX.say) FX.say(Manip.revealSpeech(o));
     }
@@ -18795,8 +19108,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       el.insertBefore(layer, $('.pad', el));
       document.querySelectorAll('.askrewrite, .sameans').forEach((b) => b.remove());
       const said = '정답은 ' + (shape ? '이 모양이에요' : Manip.ye(a)) + '. ' + o.say;
-      $('.rv-head > span', layer).insertAdjacentHTML('beforeend', `<button class="spk" data-rvspeak aria-label="${t('speakBtn')}">${FX.icons.speaker}</button>`);
-      $('[data-rvspeak]', layer).onclick = (e) => { e.stopPropagation(); if (FX.speak) FX.speak(said); };
+      revealMotion(layer, $('.rv-head > span', layer));
       el.classList.add('revealing');
       if (window.FX && FX.say) FX.say(said);
       const nb = $('[data-role="confirm"]', el);
@@ -19095,7 +19407,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         checkPicture();
         // 답 칸이 여럿이라 교구까지 두면 넘치는 예제는 교구를 접는다(틀렸을 때 해설에서 크게 보인다)
         const small = it.visShown && $$('[data-role="slot"]', host).some((b) => b.getBoundingClientRect().height < minBox - 4);
-        if (it.visShown && (over() || edgeOut(host) > 1 || small) && it.p.form !== 'pickpic') {
+        // 예제는 그림이 주인공이라 답 칸이 실제로 잘릴 때만 접는다
+        if (it.visShown && (mode === 'example' ? slotCut() : (over() || edgeOut(host) > 1 || small)) && it.p.form !== 'pickpic') {
           const vp = $('.vis-pane', el); if (vp) vp.remove();
           $('.one-body', el).classList.remove('has-vis'); host.classList.remove('vis-card'); it.visShown = false;
           fitOne();
@@ -19103,6 +19416,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       });
     }
 
+    // 답 칸(□)이 문제 영역 밖으로 잘렸는가
+    function slotCut() { const pd = $('[data-role="pad"]', el); const lim = pd ? pd.getBoundingClientRect().top : window.innerHeight; return $$('[data-role="slot"]', host).some((b) => { const r = b.getBoundingClientRect(); return r.bottom > lim + 1 || r.top < 60; }); }
     // (4c-7 a) 한 덩이(글·□)가 문제 영역 밖으로 나간 만큼(px)
     function overOf(el) {
       const hr = el.parentElement.getBoundingClientRect();
@@ -19580,6 +19895,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const box = it.boxes[k]; if (!box) return null;
       candEl = h(`<div class="cand" data-role="cand"><button data-cand="${a}">${a}</button><button data-cand="${b}">${b}</button></div>`);
       candEl.dataset.key = k;
+      // 후보 단추는 화면(body)에 붙어 있어 장 화면의 클릭 처리에 닿지 않는다 — 여기서 바로 받는다
+      candEl.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      candEl.addEventListener('click', (ev) => { const cb = ev.target.closest('[data-cand]'); if (cb) { ev.stopPropagation(); pickCand(String(cb.dataset.cand)); } });
       // (4c-13 A15) 늘 □ 아래·필기 영역 쪽에 띄운다 — 문제 글·그림·범례를 덮지 않는다
       document.body.appendChild(candEl);
       const br = box.getBoundingClientRect();
@@ -19598,6 +19916,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       candEl.style.left = Math.round(left) + 'px';
       candEl.style.top = Math.round(top) + 'px';
       return { a: a, b: b };
+    }
+    function pickCand(v) {
+      if (!candEl) return;
+      const it = items[cur];
+      const k = candEl.dataset.key || active;
+      // 글씨가 없는 칸은 후보로 채울 수 없다(찍기 방지, Q1 E2)
+      if (it.revealed || !strokesOf(k).length) { clearCand(); return; }
+      vals[cur + '|' + k] = v;
+      const tgt = targetOf(k); if (tgt) paint(tgt);
+      const first = (grps[cur + '|' + k] || [])[0];
+      if (first && first.digit != null) noteMisread(first.digit, +v, first.strokes, 'cand');
+      clearCand(); FX.sound('tap');
     }
     function showCandIfAny() {
       clearCand();
@@ -20072,6 +20402,42 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         if (dx) m.style.transform = (m.style.transform || '') + ' translateX(' + Math.round(dx) + 'px)';
       });
     }
+    // ---- 처음 보는 유형: 같은 유형의 다른 문제를 풀이까지 먼저 보여 준다 ----
+    //   강의에서 다루지 않는 교과·사고력 유형(시계·수 배열표·규칙 등)이 연습·섞기에 처음 나올 때 한 번만
+    const INTRO_SKIP = { example: 1, diag: 1, semDiag: 1, unitTest: 1 };
+    const CONCEPT_KINDS = ['nmore', 'skip', 'place', 'ncmp', 'ngrid'];
+    function maybeIntro(it) {
+      try {
+        if (INTRO_SKIP[mode] || !it || !it.p) return;
+        const k = String(it.p.kind || '');
+        if (!(/^t_/.test(k) || CONCEPT_KINDS.indexOf(k) >= 0)) return;
+        S.seenKinds = S.seenKinds || {};
+        if (S.seenKinds[k]) return;
+        let ex = null;
+        for (let g = 0; g < 16 && !ex; g++) {
+          let q = null;
+          if (/^t_/.test(k) && window.Think && Think.make) q = Think.make(u, Math.random, k);
+          else if (Problems.conceptProblem) q = Problems.conceptProblem(u, Math.random, k, g % 4);
+          if (q && q.kind === k && q.key !== it.p.key && q.text !== it.p.text) ex = q;
+        }
+        if (!ex) return;
+        S.seenKinds[k] = 1; save();
+        const v = visOf(ex);
+        const ans = Problems.normAnswer(ex.answer);
+        let body = '';
+        if (v) body = (ex.pic ? '<div class="ix-pic ix-pic-s" data-ixpic></div>' : '') + `<div class="ix-rv">${Manip.reveal({ spec: v, mine: '', answerText: ex.visAnswer || (ex.answer && typeof ex.answer === 'object' && ex.answer.d != null ? ans : undefined) })}</div>`;
+        else {
+          const exl = window.Explain ? (function () { try { return Explain.of(ex); } catch (e) { return null; } })() : null;
+          const lines = ((exl && exl.lines) || []).map((l) => `<p class="ix-line">${esc(Manip.yo(l))}</p>`).join('');
+          body = `<div class="ix-pic" data-ixpic></div><p class="ix-ans">${S.settings.lang === 'en' ? t('introAns', { a: esc(ans) }) : '정답은 ' + esc(Manip.ye(ans))}</p>${lines}`;
+        }
+        const ov = modal(`<div class="intro-ex"><p class="ix-tag">${t('introTag')}</p><p class="ix-q">${esc(ex.text || '')}</p>${body}<div class="row"><button class="btn yellow big" data-x>${t('introGo')}</button></div></div>`, { modalCls: 'intro-modal', cls: 'introov' });
+        const slot = $('[data-ixpic]', ov);
+        if (slot && !ex.pic) slot.remove();             // 그림이 없는 유형은 빈 자리를 두지 않는다
+        if (slot && ex.pic && window.Scene && Scene.mini) { try { const m = Scene.mini(ex.pic); if (m) slot.appendChild(m.el); } catch (e) { /* */ } }
+        $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); };
+      } catch (e) { /* 예제를 못 만들면 그냥 문제로 간다 */ }
+    }
     function nextProblem() {
       if (cur + 1 >= items.length) { finishSheet(); return; }
       cur += 1; active = items[cur].targets.length ? items[cur].targets[0].key : null;
@@ -20284,7 +20650,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         return;
       }
       const cd = e.target.closest('[data-cand]');
-      if (cd && candEl) {
+      if (cd && candEl) { pickCand(String(cd.dataset.cand)); return; }
+      if (false) {
         const it = items[cur];
         const k = candEl.dataset.key || active;
         // 글씨가 없는 칸은 후보로 채울 수 없다(찍기 방지, Q1 E2)
@@ -20581,7 +20948,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const draft = Object.assign({}, st);
     let dirty = {};
     // (4c-9 3) '전체화면' 토글도 [저장]으로 확정되는 항목이다
-    const SAVED_KEYS = ['sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardRobux', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
+    const SAVED_KEYS = ['calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardRobux', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
     const el = mount(h(`<div class="screen parent"><header class="topbar"><div class="brand"><button class="icon-btn" data-act="home">${FX.icons.back}</button><span>${t('parentTitle')}</span></div><div class="top-actions"><button class="icon-btn" data-do="calib" aria-label="${t('calibBtn')}">${FX.icons.pen}</button><button class="icon-btn lang" data-act="lang" aria-label="${t('langBtn')}">${t('langBtn')}</button></div></header>
       <div class="tabs">${['records', 'settings', 'writing'].map((k) => `<button class="tab ${k === tab ? 'on' : ''}" data-tab="${k}">${t('tab' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
       <div class="panel"></div></div>`));
@@ -20672,16 +21039,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <div class="set-row${dirty.gaugeSize ? ' chgd' : ''}"><span>${t('setGauge')}${changedTag('gaugeSize')}<br><small class="note">${t('gaugeNote')}</small></span>${stepper('gaugeSize', draft.gaugeSize, 10, 20, 300)}</div>
         <div class="set-row${dirty.rewardRobux ? ' chgd' : ''}"><span>${t('setRobux')}${changedTag('rewardRobux')}</span>${stepper('rewardRobux', draft.rewardRobux, 40, 40, 800)}</div>
         <div class="set-row${dirty.sound ? ' chgd' : ''}"><span>${t('setSound')}${changedTag('sound')}</span>${tog('sound')}</div>
-        <div class="set-row${dirty.voice ? ' chgd' : ''}"><span>${t('setVoice')}${changedTag('voice')}</span>${tog('voice')}</div>
         <div class="set-row${dirty.showReco ? ' chgd' : ''}"><span>${t('setReco')}${changedTag('showReco')}</span>${tog('showReco')}</div>
+        <div class="set-row"><span>${t('setCalm')}<br><small class="note">${t('setCalmNote')}</small></span>${tog('calmMotion')}</div>
         <div class="set-row${dirty.timeCrit ? ' chgd' : ''}"><span>${t('setTimeCrit')}${changedTag('timeCrit')}<br><small class="note">${t('setTimeCritNote')}</small></span>${tog('timeCrit')}</div>
         <div class="set-row${dirty.inkDelay ? ' chgd' : ''}"><span>${t('setInkDelay')}${changedTag('inkDelay')}<br><small class="note">${t('setInkDelayNote')}</small></span>${stepper('inkDelay', inkD, 100, 500, 1500)}</div>
         <div class="set-row"><span>${t('setFull')}<br><small class="note">${t('setFullNote')}</small></span><span style="display:flex;gap:8px;align-items:center">${tog('fullscreen')}<button class="pbtn" data-do="full">${t('fullNow')}</button></span></div>
         <div class="set-row"><span>${t('setPin')}</span><button class="pbtn" data-do="pin">${t('setPin')}</button></div>
         <div class="set-row"><span>${t('backup')}</span><span style="display:flex;gap:8px"><button class="pbtn" data-do="backup">${t('backup')}</button><label class="pbtn">${t('restore')}<input type="file" accept=".json,application/json" data-do="restore" hidden></label></span></div>
         <div class="set-row"><span>${t('reset')}</span><button class="pbtn danger" data-do="reset">${t('reset')}</button></div>
-        <p class="note">${st.lang === 'en' ? 'Records are saved inside this tablet’s browser. Save a backup now and then.' : '기록은 이 태블릿의 브라우저 안에 저장돼요. 가끔 백업 파일을 저장해 두세요. 별은 하루 장수×10문제까지만 쌓여요 (처음에 맞힌 문제만).'}</p>
-        <div class="set-savebar"><button class="btn mint" data-do="saveSet" ${isDirty() ? '' : 'disabled'}>${t('saveBtn')}</button></div>`;
+        <p class="note">${st.lang === 'en' ? 'Records are saved inside this tablet’s browser. Save a backup now and then.' : '기록은 이 태블릿의 브라우저 안에 저장돼요. 가끔 백업 파일을 저장해 두세요. 별은 하루 장수×10문제까지만 쌓여요 (처음에 맞힌 문제만).'}</p>`;
     }
     // 초안을 확정한다(4d): 저장 실패하면 이유를 보이고 바꾼 값을 화면에 남긴다
     function commitDraft() {
@@ -20772,14 +21138,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const cur = draft[k] != null ? draft[k] : st[k];
         draft[k] = Math.max(+b.dataset.min, Math.min(+b.dataset.max, cur + +b.dataset.d));
         if (draft[k] === st[k]) delete dirty[k]; else dirty[k] = 1;
-        return settings();
+        commitDraft(); return settings();   // 고르면 바로 저장(저장 단추 없음)
       }
       if (b.dataset.tog) {
         const k = b.dataset.tog;
         const cur = draft[k] != null ? draft[k] : st[k];
         draft[k] = !cur;
         if (draft[k] === st[k]) delete dirty[k]; else dirty[k] = 1;
-        return settings();
+        commitDraft(); return settings();
       }
       const d = b.dataset.do;
       if (d === 'saveSet') { commitDraft(); return; }
