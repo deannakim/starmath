@@ -1792,6 +1792,16 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 /* 받아올림 칸은 쓰일 때(.on)만 보인다 */
 .vt-ccell:not(.on) { border-color: transparent !important; background: transparent !important; }
 
+/* 보상 고르기 (부모 설정·처음 설정) */
+.rks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.rk { min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 1px solid var(--line); background: transparent; font-size: 17px; }
+.rk.on { background: #FFF4C7; border-color: #F2C230; font-weight: 700; }
+.rk-sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.rk-sub b { font-weight: 700; }
+.rk-text { flex: 1 1 180px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 17px; }
+.reward-modal .rks { justify-content: center; }
+.claim-coin .gift { animation: none; }
+
 </style>
 <style data-from="css/manip.css">
 /* 시각 교구·오답 시각 해설 (Claude 담당). 글자 크기는 칸 크기(cqw/cqh)를 따라 커지고, 하한만 정한다 */
@@ -10526,9 +10536,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n로벅스를 받을 수 있어요!', heroReady: '별을 다 모았어요!\n로벅스 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
+      hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
-      gaugeTo: '{r} 로벅스까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r} 로벅스', claim: '로벅스 받기!', claimLocked: '별을 다 모으면 열려요',
+      gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
       weekTitle: '이번 주', days: ['월', '화', '수', '목', '금', '토', '일'],
       calibBtn: '글씨 연습', parentBtn: '엄마 아빠', fullscreen: '전체화면',
       fullHint: '오른쪽 위 [전체화면]을 누르면 화면이 꽉 차요',
@@ -10582,16 +10592,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       levelDone: '{n}단원 끝!', levelBonus: '별 +{n}개 보너스', nextLevel: '다음 단원 시작!', lastLevel: '마지막 단원이에요!',
       learned: '별이가 글씨 {n}개를 배웠어요',
       // 보상
-      claimTitle: '{r} 로벅스 받기!', claimSub: '엄마 아빠에게 보여 주세요', claimPin: '엄마 아빠 비밀번호',
-      claimDone: '로벅스 받았어요!', claimDoneSub: '다음 별 모으기 시작!', wrongPin: '비밀번호가 달라요',
+      claimTitle: '{r} 받기!', claimSub: '엄마 아빠에게 보여 주세요', claimPin: '엄마 아빠 비밀번호',
+      claimDone: '보상을 받았어요!', claimDoneSub: '다음 별 모으기 시작!', wrongPin: '비밀번호가 달라요',
       // 엄마
       parentTitle: '엄마 아빠 화면', pinEnter: '비밀번호 4자리', pinSet: '새 비밀번호 4자리', pinAgain: '한 번 더',
       tabRecords: '기록', tabSettings: '설정', tabWriting: '글씨',
       colDate: '날짜', colSolved: '문제', colFirst: '처음 정답', colRate: '정답률', colTime: '시간', colStars: '별',
-      noRecords: '아직 기록이 없어요', weakTitle: '자주 틀리는 문제', weakCount: '{s}번 중 {w}번 틀림', weakOther: '문제', avgSec: '한 문제 평균 {n}초', rewardsTitle: '로벅스 지급 기록',
+      noRecords: '아직 기록이 없어요', weakTitle: '자주 틀리는 문제', weakCount: '{s}번 중 {w}번 틀림', weakOther: '문제', avgSec: '한 문제 평균 {n}초', rewardsTitle: '보상 기록',
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
-      setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상 로벅스',
+      setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
       setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
@@ -10623,9 +10633,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get Robux!', heroReady: 'You filled it!\nTap Get Robux', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
+      hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
-      gaugeTo: '{r} Robux goal', gaugeLine: 'Stars {cur} / {size} · {r} Robux when full', claim: 'Get Robux!', claimLocked: 'Fill the stars to unlock',
+      gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
       weekTitle: 'This week', days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
       calibBtn: 'Writing practice', parentBtn: 'Parents', fullscreen: 'Fullscreen',
       fullHint: 'Tap [Fullscreen] at the top right to fill the screen',
@@ -10676,15 +10686,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       levelBonusHint: 'Finish a level for +{n} stars', levelDoneShort: 'Level {n} complete! Start the next one',
       levelDone: 'Level {n} done!', levelBonus: '+{n} bonus stars', nextLevel: 'Start next level!', lastLevel: 'Last level!',
       learned: 'Starry learned {n} of your numbers',
-      claimTitle: 'Get {r} Robux!', claimSub: 'Show this to Mom or Dad', claimPin: 'Parent PIN',
-      claimDone: 'Robux received!', claimDoneSub: 'Start collecting again!', wrongPin: 'Wrong PIN',
+      claimTitle: 'Get {r}!', claimSub: 'Show this to Mom or Dad', claimPin: 'Parent PIN',
+      claimDone: 'Reward received!', claimDoneSub: 'Start collecting again!', wrongPin: 'Wrong PIN',
       parentTitle: 'Parents', pinEnter: '4-digit PIN', pinSet: 'New 4-digit PIN', pinAgain: 'Once more',
       tabRecords: 'Records', tabSettings: 'Settings', tabWriting: 'Handwriting',
       colDate: 'Date', colSolved: 'Solved', colFirst: 'First try', colRate: 'Rate', colTime: 'Time', colStars: 'Stars',
-      noRecords: 'No records yet', weakTitle: 'Often missed', weakCount: 'missed {w} of {s}', weakOther: 'problem', avgSec: 'average {n}s per problem', rewardsTitle: 'Robux given',
+      noRecords: 'No records yet', weakTitle: 'Often missed', weakCount: 'missed {w} of {s}', weakOther: 'problem', avgSec: 'average {n}s per problem', rewardsTitle: 'Rewards given',
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
-      setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward Robux',
+      setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
       setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
@@ -17716,8 +17726,41 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const out = Object.assign(d, j, { settings: Object.assign(d.settings, j.settings), stars: Object.assign(d.stars, j.stars) });
     // (2026-12-02 Deanna) 지금 기기 목소리는 듣기 어색해 읽어 주기를 기본으로 끈다 — 고품질 음성이 들어오면 다시 켠다
     if (out.settings.voiceV !== 2) { out.settings.voice = false; out.settings.voiceV = 2; }
+    // (2026-12-02 Deanna) 보상은 부모가 정한다. 이미 쓰던 기록(설정을 마친 아이)은 로벅스 그대로, 새로 시작하면 '선물'
+    if (out.settings.rewardKind == null) out.settings.rewardKind = (j.settings && j.settings.setupDone) ? 'robux' : 'gift';
+    if (out.settings.rewardMoney == null) out.settings.rewardMoney = 1000;
+    if (out.settings.rewardMins == null) out.settings.rewardMins = 30;
+    if (out.settings.rewardText == null) out.settings.rewardText = '';
     return out;
   }
+  // ---------- 보상 (부모가 정함: 로벅스·용돈·게임 시간·간식·선물·직접 쓰기) ----------
+  const REWARD_KINDS = ['robux', 'money', 'time', 'snack', 'gift', 'custom'];
+  // 수량이 있는 보상만 [설정 키, 한 칸, 최소, 최대]
+  const REWARD_AMT = { robux: ['rewardRobux', 40, 40, 800], money: ['rewardMoney', 500, 500, 50000], time: ['rewardMins', 10, 10, 180] };
+  const REWARD_KEYS = ['rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText'];
+  const capW = (x) => x[0].toUpperCase() + x.slice(1);
+  function rewardKindOf(st) { return REWARD_KINDS.indexOf(st && st.rewardKind) >= 0 ? st.rewardKind : 'gift'; }
+  // 화면에 그대로 쓰는 보상 이름(직접 쓴 글은 넣는 곳에서 esc)
+  function rewardLabel(st) {
+    st = st || S.settings;
+    const k = rewardKindOf(st);
+    if (k === 'custom') return String(st.rewardText || '').trim() || t('rlGift');
+    const a = REWARD_AMT[k];
+    return t('rl' + capW(k), { n: a ? Number(st[a[0]] || 0).toLocaleString() : '' });
+  }
+  function giftSvg(cls) {
+    return '<svg class="coin gift ' + (cls || '') + '" viewBox="0 0 100 100"><rect x="14" y="42" width="72" height="48" rx="8" fill="#FF8FA3"/><rect x="8" y="30" width="84" height="18" rx="6" fill="#FF6B86"/><rect x="44" y="30" width="12" height="60" fill="#FFD84D"/><path d="M50 30 C38 8 16 16 32 30 Z M50 30 C62 8 84 16 68 30 Z" fill="#FFD84D"/></svg>';
+  }
+  function rewardPic(st) { st = st || S.settings; return rewardKindOf(st) === 'robux' ? FX.coin('', String(st.rewardRobux)) : giftSvg(); }
+  // 보상 고르기 칸(설정 화면·처음 설정 같이 씀). 쓰지 않는 칸은 그리지 않는다: 수량은 수량 있는 보상만, 글 칸은 '직접 쓰기'만
+  function rewardPicker(st, stepperFn) {
+    const k = rewardKindOf(st);
+    const a = REWARD_AMT[k];
+    return `<div class="rks">${REWARD_KINDS.map((x) => `<button class="rk ${x === k ? 'on' : ''}" data-rk="${x}">${t('rk' + capW(x))}</button>`).join('')}</div>` +
+      (a ? `<div class="rk-sub"><span>${t('setRewardAmt')} · <b>${esc(rewardLabel(st))}</b></span>${stepperFn(a[0], st[a[0]], a[1], a[2], a[3])}</div>` : '') +
+      (k === 'custom' ? `<div class="rk-sub"><span>${t('setRewardText')}</span><input class="rk-text" data-rtext maxlength="20" value="${esc(st.rewardText || '')}" placeholder="${esc(t('rewardPh'))}"></div>` : '');
+  }
+
   function backupFailToast() {
     const ko = !S || !S.settings || S.settings.lang !== 'en';
     toast(ko ? '옛 기록 복사본을 저장하지 못했어요. 공간을 비우기 전에는 새 기록이 저장되지 않아요.' : 'Could not save a copy of the old records. New records are not saved until space is free.');
@@ -17880,7 +17923,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 게이지 ----------
   function gaugeHtml(cur, size) {
     const r = Math.min(1, cur / size);
-    return `<div class="gauge-wrap"><div class="gauge ${r >= 1 ? 'full' : ''}"><div class="gauge-fill" style="width:${r * 100}%"></div><div class="gauge-shine"></div><div class="gauge-ticks"><i></i><i></i><i></i></div><div class="gauge-num"><span data-cur>${cur}</span>&nbsp;/ ${size}</div></div>${FX.coin(r >= 1 ? 'lit' : 'dim')}</div>`;
+    return `<div class="gauge-wrap"><div class="gauge ${r >= 1 ? 'full' : ''}"><div class="gauge-fill" style="width:${r * 100}%"></div><div class="gauge-shine"></div><div class="gauge-ticks"><i></i><i></i><i></i></div><div class="gauge-num"><span data-cur>${cur}</span>&nbsp;/ ${size}</div></div>${rewardKindOf(S.settings) === 'robux' ? FX.coin(r >= 1 ? 'lit' : 'dim') : giftSvg(r >= 1 ? 'lit' : 'dim')}</div>`;
   }
   function setGauge(root, cur, size) {
     const r = Math.min(1, cur / size); const g = $('.gauge', root);
@@ -17888,7 +17931,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     g._target = r; g.classList.toggle('full', r >= 1);
     const c = $('.coin', root); c.classList.toggle('dim', r < 1); c.classList.toggle('lit', r >= 1);
     const gl = $('[data-glabel]', root.closest('.gauge-card') || root);
-    if (gl) gl.textContent = t('gaugeLine', { cur, size, r: S.settings.rewardRobux });
+    if (gl) gl.textContent = t('gaugeLine', { cur, size, r: rewardLabel() });
   }
 
   // ---------- PIN ----------
@@ -17932,13 +17975,34 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const ov = modal(`${FX.mascot('happy')}<h2>${t('appName')}</h2><p>${t('setupPin')}</p><div class="row"><button class="btn ghost" data-full>${t('fullscreen')}</button><button class="btn yellow big" data-go>${t('setupNext')}</button></div>`);
     const fb2 = $('[data-full]', ov); if (fb2) fb2.onclick = () => toggleFull();      // (4c-13 A7) 카드 밖 버튼 대신 카드 안에
     // 4d: 첫 실행은 비밀번호 → 단원 → 홈 (글씨 학습은 엄마 화면 '글씨'에서)
-    $('[data-go]', ov).onclick = () => { FX.sound('tap'); ov.remove(); setPinFlow(() => chooseLevel(() => { S.settings.setupDone = true; save(); toast(t('saved')); home(); }), t('setupPin')); };
+    $('[data-go]', ov).onclick = () => { FX.sound('tap'); ov.remove(); setPinFlow(() => chooseReward(() => chooseLevel(() => { S.settings.setupDone = true; save(); toast(t('saved')); home(); })), t('setupPin')); };
   }
   function levelGrid(sel) {
     return `<div class="levels by-grade">${gradeRows().map((r) => `<div class="lvrow"><span class="lvgrade">${t('gradeN', { n: r.g })}</span><div class="lvrow-in">${r.units.map((v) => {
       const l = unitInfo(v);
       return `<button class="lv ${v === sel ? 'on' : ''}" data-lv="${v}"><b>${t('levelN', { n: v })} · ${S.settings.lang === 'en' ? l.en : l.ko}</b><span>${l.ex}</span></button>`;
     }).join('')}</div></div>`).join('')}</div>`;
+  }
+  // 처음 설정: 별을 다 모으면 무엇을 줄지(부모가 정함)
+  function chooseReward(onDone) {
+    const st = S.settings;
+    const step = (k, val, d, min, max) => `<div class="stepper"><button data-rstep="${k}" data-d="${-d}" data-min="${min}" data-max="${max}">−</button><b>${Number(val).toLocaleString()}</b><button data-rstep="${k}" data-d="${d}" data-min="${min}" data-max="${max}">+</button></div>`;
+    const ov = modal(`<h2>${t('setupReward')}</h2><div data-rx></div><p class="note">${t('setupRewardNote')}</p><div class="row stick"><button class="btn yellow" data-go>${t('setupNext')}</button></div>`, { modalCls: 'pick-modal reward-modal' });
+    const box = $('[data-rx]', ov);
+    const draw = () => { box.innerHTML = rewardPicker(st, step); };
+    draw();
+    ov.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rk],[data-rstep]'); if (!b) return;
+      FX.sound('tap');
+      if (b.dataset.rk) st.rewardKind = b.dataset.rk;
+      else { const k = b.dataset.rstep; st[k] = Math.max(+b.dataset.min, Math.min(+b.dataset.max, (+st[k] || 0) + +b.dataset.d)); }
+      draw();
+    });
+    ov.addEventListener('change', (e) => { if (e.target.matches('[data-rtext]')) st.rewardText = String(e.target.value || '').trim().slice(0, 20); });
+    $('[data-go]', ov).onclick = () => {
+      const inp = $('[data-rtext]', ov); if (inp) st.rewardText = String(inp.value || '').trim().slice(0, 20);
+      save(); ov.remove(); onDone();
+    };
   }
   function chooseLevel(onDone) {
     // (4c-13 A11) [다음]은 목록 끝이 아니라 창 아래에 고정한다
@@ -18189,7 +18253,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           ${stepLine}
           <div class="sheet-dots">${Array.from({ length: st.sheetsPerDay }, (_, i) => `<div class="sheet-dot ${i < done ? 'done' : i === done ? 'now' : ''}">${t('sheetN', { n: i + 1 })}</div>`).join('')}</div>
           ${dayDone ? `<div class="today-done">${t('todayDone')}</div><button class="small-link" data-act="practice">${t('practice')}</button>` : `<button class="btn big yellow${ust.done ? ' long' : ''}" data-act="start">${ust.done ? t('startDone') : t('start')}</button>`}</div>
-        <div class="card gauge-card"><h3><span style="display:flex;align-items:center;gap:6px"><span class="gico">${FX.star()}</span><span data-glabel>${t('gaugeLine', { cur: initDisp, size: st.gaugeSize, r: st.rewardRobux })}</span></span></h3>
+        <div class="card gauge-card"><h3><span style="display:flex;align-items:center;gap:6px"><span class="gico">${FX.star()}</span><span data-glabel>${t('gaugeLine', { cur: initDisp, size: st.gaugeSize, r: esc(rewardLabel()) })}</span></span></h3>
           ${gaugeHtml(initDisp, st.gaugeSize)}
           <div class="claim-row"><span class="hint">${Logic.canClaim(S) ? '' : t('claimLocked')}</span><button class="btn claim ${Logic.canClaim(S) ? 'ready' : ''}" data-act="claim" ${Logic.canClaim(S) ? '' : 'disabled'}>${t('claim')}</button></div></div>
       </div></div>`));
@@ -20861,20 +20925,20 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     $('[data-ok]', ov).onclick = () => { ov.remove(); };
   }
 
-  // ---------- 로벅스 받기 ----------
+  // ---------- 보상 받기 ----------
   function claimFlow() {
     if (!Logic.canClaim(S)) return;
     if (!S.settings.pin) { setPinFlow(claimFlow); return; }
-    const r = S.settings.rewardRobux;
-    const ov = modal(`<div class="claim-coin">${FX.coin('', String(r))}</div><h2>${t('claimTitle', { r })}</h2><p>${t('claimSub')}</p><div style="font-size:20px;color:var(--sub)">${t('claimPin')}</div><div data-pad></div><div class="row"><button class="btn ghost" data-x>${t('close')}</button></div>`, { modalCls: 'claim-modal' });
+    const r = rewardLabel(), pic = rewardPic();
+    const ov = modal(`<div class="claim-coin">${pic}</div><h2>${t('claimTitle', { r: esc(r) })}</h2><p>${t('claimSub')}</p><div style="font-size:20px;color:var(--sub)">${t('claimPin')}</div><div data-pad></div><div class="row"><button class="btn ghost" data-x>${t('close')}</button></div>`, { modalCls: 'claim-modal' });
     ov.insertAdjacentHTML('afterbegin', '<div class="rays"></div>');
     FX.fireworks(5); FX.sound('fanfare'); FX.say(t('claimSub'));
     $('[data-x]', ov).onclick = () => ov.remove();
     const pad = pinPad($('[data-pad]', ov), (p) => {
       if (p !== S.settings.pin) return pad.fail();
-      Logic.claim(S); save();
+      const rec = Logic.claim(S); if (rec) { rec.kind = rewardKindOf(S.settings); rec.label = r; } save();
       const m = $('.modal', ov);
-      m.innerHTML = `<div class="claim-coin">${FX.coin('', String(r))}</div><div class="stamp-done">${t('claimDone')}</div><p>${t('claimDoneSub')}</p><div class="row"><button class="btn yellow big" data-ok>${t('homeBtn')}</button></div>`;
+      m.innerHTML = `<div class="claim-coin">${pic}</div><div class="stamp-done">${t('claimDone')}</div><p>${t('claimDoneSub')}</p><div class="row"><button class="btn yellow big" data-ok>${t('homeBtn')}</button></div>`;
       FX.sound('stamp'); FX.confetti(220); FX.fireworks(6);
       $('[data-ok]', m).onclick = () => { ov.remove(); shownStars = S.stars.current + st0; home(); };
     });
@@ -20948,7 +21012,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const draft = Object.assign({}, st);
     let dirty = {};
     // (4c-9 3) '전체화면' 토글도 [저장]으로 확정되는 항목이다
-    const SAVED_KEYS = ['calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardRobux', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
+    const SAVED_KEYS = ['calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
     const el = mount(h(`<div class="screen parent"><header class="topbar"><div class="brand"><button class="icon-btn" data-act="home">${FX.icons.back}</button><span>${t('parentTitle')}</span></div><div class="top-actions"><button class="icon-btn" data-do="calib" aria-label="${t('calibBtn')}">${FX.icons.pen}</button><button class="icon-btn lang" data-act="lang" aria-label="${t('langBtn')}">${t('langBtn')}</button></div></header>
       <div class="tabs">${['records', 'settings', 'writing'].map((k) => `<button class="tab ${k === tab ? 'on' : ''}" data-tab="${k}">${t('tab' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
       <div class="panel"></div></div>`));
@@ -21025,7 +21089,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <div class="stats"><div class="stat"><b>${S.stars.current} / ${st.gaugeSize}</b><span>${t('starsNow', { c: '', g: '' }).replace(/\s*\/\s*$/, '').trim()}</span></div><div class="stat"><b>${S.stars.total}</b><span>${t('starsTotal', { t: '' }).trim()}</span></div><div class="stat"><b>${S.rewards.length}${st.lang === 'en' ? '×' : '번'}</b><span>${t('rewardsTitle')}</span></div><div class="stat"><b>${t('levelN', { n: st.level })}</b><span>${t('unitNow')}</span></div></div>
         <h4>${t('tabRecords')}</h4>${sums.length ? `<table class="rec"><tr><th>${t('colDate')}</th><th>${t('colSolved')}</th><th>${t('colFirst')}</th><th>${t('colRate')}</th><th>${t('colTime')}</th><th>${t('colStars')}</th></tr>${sums.map((d) => `<tr><td>${d.day.slice(5).replace('-', '/')}</td><td>${d.total}</td><td>${d.ok}</td><td><span class="rate-bar"><i style="width:${Math.round(d.rate * 100)}%"></i></span>${Math.round(d.rate * 100)}%</td><td>${fmtT(d.secs)}</td><td>${d.stars}</td></tr>`).join('')}</table>` : `<p class="note">${t('noRecords')}</p>`}
         <h4>${t('weakTitle')}</h4>${weak.length ? `<div class="weak">${weak.map((w) => `<span>${weakLabel(w)}</span>`).join('')}</div>` : `<p class="note">${t('noRecords')}</p>`}
-        <h4>${t('rewardsTitle')}</h4>${S.rewards.length ? `<table class="rec">${S.rewards.slice().reverse().map((r) => `<tr><td>${new Date(r.at).toLocaleDateString()}</td><td>${r.robux} Robux</td><td>★ ${r.stars}</td></tr>`).join('')}</table>` : `<p class="note">${t('noRecords')}</p>`}`;
+        <h4>${t('rewardsTitle')}</h4>${S.rewards.length ? `<table class="rec">${S.rewards.slice().reverse().map((r) => `<tr><td>${new Date(r.at).toLocaleDateString()}</td><td>${esc(r.label || t('rlRobux', { n: r.robux }))}</td><td>★ ${r.stars}</td></tr>`).join('')}</table>` : `<p class="note">${t('noRecords')}</p>`}`;
     }
     function stepper(k, val, step, min, max) { return `<div class="stepper"><button data-step="${k}" data-d="${-step}" data-min="${min}" data-max="${max}">−</button><b>${val}</b><button data-step="${k}" data-d="${step}" data-min="${min}" data-max="${max}">+</button></div>`; }
     function tog(k) { return `<button class="toggle ${(draft[k] != null ? draft[k] : st[k]) ? 'on' : ''}" data-tog="${k}"></button>`; }
@@ -21037,7 +21101,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <div class="set-row${dirty.sheetsPerDay ? ' chgd' : ''}"><span>${t('setSheets')}${changedTag('sheetsPerDay')}</span>${stepper('sheetsPerDay', draft.sheetsPerDay, 1, 1, 4)}</div>
         <div class="set-row${dirty.levelBonus ? ' chgd' : ''}"><span>${t('setLevelBonus')}${changedTag('levelBonus')}<br><small class="note">${t('levelBonusHint', { n: draft.levelBonus })}</small></span>${stepper('levelBonus', draft.levelBonus, 10, 0, 100)}</div>
         <div class="set-row${dirty.gaugeSize ? ' chgd' : ''}"><span>${t('setGauge')}${changedTag('gaugeSize')}<br><small class="note">${t('gaugeNote')}</small></span>${stepper('gaugeSize', draft.gaugeSize, 10, 20, 300)}</div>
-        <div class="set-row${dirty.rewardRobux ? ' chgd' : ''}"><span>${t('setRobux')}${changedTag('rewardRobux')}</span>${stepper('rewardRobux', draft.rewardRobux, 40, 40, 800)}</div>
+        <div class="set-row rk-row" style="display:block"><div>${t('setRobux')}</div>${rewardPicker(draft, stepper)}</div>
         <div class="set-row${dirty.sound ? ' chgd' : ''}"><span>${t('setSound')}${changedTag('sound')}</span>${tog('sound')}</div>
         <div class="set-row${dirty.showReco ? ' chgd' : ''}"><span>${t('setReco')}${changedTag('showReco')}</span>${tog('showReco')}</div>
         <div class="set-row"><span>${t('setCalm')}<br><small class="note">${t('setCalmNote')}</small></span>${tog('calmMotion')}</div>
@@ -21126,7 +21190,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     const tabs = { records, settings, writing }; tabs[tab]();
     el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-act],[data-tab],[data-step],[data-tog],[data-do],[data-lv],[data-sug],[data-rv]'); if (!b) return;
+      const b = e.target.closest('[data-act],[data-tab],[data-step],[data-tog],[data-do],[data-lv],[data-sug],[data-rv],[data-rk]'); if (!b) return;
       if (b.dataset.act === 'home') return leaveGuard(() => home());
       if (b.dataset.act === 'lang') return leaveGuard(() => { st.lang = st.lang === 'ko' ? 'en' : 'ko'; save(); syncFx(); parent(tab); });
       if (b.dataset.tab) return leaveGuard(() => parent(b.dataset.tab));
@@ -21140,6 +21204,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         if (draft[k] === st[k]) delete dirty[k]; else dirty[k] = 1;
         commitDraft(); return settings();   // 고르면 바로 저장(저장 단추 없음)
       }
+      if (b.dataset.rk) {
+        FX.sound('tap'); draft.rewardKind = b.dataset.rk;
+        if (draft.rewardKind === st.rewardKind) delete dirty.rewardKind; else dirty.rewardKind = 1;
+        commitDraft(); return settings();
+      }
       if (b.dataset.tog) {
         const k = b.dataset.tog;
         const cur = draft[k] != null ? draft[k] : st[k];
@@ -21152,7 +21221,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (d === 'pin') setPinFlow(() => toast(t('saved')));
       else if (d === 'semdiag') startSemesterDiag();
       else if (d === 'backup') { const blob = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `starmath2-backup-${today()}.json`; a.click(); }
-      else if (d === 'reset') confirmBox(t('resetAsk'), () => { const keep = { pin: st.pin }; S = Logic.defaultState(); S.settings.pin = keep.pin; S.settings.setupDone = true; save(); R.setSamples([]); shownStars = 0; sessionStorage.setItem('sm2.shown', 0); parent('records'); });
+      else if (d === 'reset') confirmBox(t('resetAsk'), () => { const keep = Object.assign({}, st); S = Logic.defaultState(); S.settings.pin = keep.pin; REWARD_KEYS.forEach((k) => { S.settings[k] = keep[k]; }); S.settings.setupDone = true; save(); R.setSamples([]); shownStars = 0; sessionStorage.setItem('sm2.shown', 0); parent('records'); });
       else if (d === 'calib') calib({ first: false });
       else if (d === 'calibShort') calib({ first: false, digits: [1, 3, 4, 5, 7, 9] });   // 4d: 짧은 연습
       else if (d === 'export') exportWriting();
@@ -21160,6 +21229,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       else if (d === 'clearSamples') confirmBox(t('wrClearAsk'), () => { S.samples = []; save(); R.setSamples([]); parent('writing'); });
     });
     el.addEventListener('change', (e) => {
+      if (e.target.matches && e.target.matches('[data-rtext]')) {
+        draft.rewardText = String(e.target.value || '').trim().slice(0, 20);
+        if (draft.rewardText === st.rewardText) delete dirty.rewardText; else dirty.rewardText = 1;
+        commitDraft(); return settings();
+      }
       if (e.target.dataset.do !== 'restore') return; const f = e.target.files[0]; if (!f) return;
       // 백업 파일은 옛 형식(version 1)과 새 형식(version 2) 둘 다 받는다
       f.text().then((txt) => {
