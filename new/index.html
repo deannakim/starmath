@@ -1800,7 +1800,7 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .rk-sub b { font-weight: 700; }
 .rk-text { flex: 1 1 180px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 17px; }
 .reward-modal .rks { justify-content: center; }
-.claim-coin .gift { animation: none; }
+.claim-coin:has(.chest) { animation: coinIn 1s cubic-bezier(.34, 1.56, .64, 1); }
 
 </style>
 <style data-from="css/manip.css">
@@ -17748,10 +17748,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const a = REWARD_AMT[k];
     return t('rl' + capW(k), { n: a ? Number(st[a[0]] || 0).toLocaleString() : '' });
   }
-  function giftSvg(cls) {
-    return '<svg class="coin gift ' + (cls || '') + '" viewBox="0 0 100 100"><rect x="14" y="42" width="72" height="48" rx="8" fill="#FF8FA3"/><rect x="8" y="30" width="84" height="18" rx="6" fill="#FF6B86"/><rect x="44" y="30" width="12" height="60" fill="#FFD84D"/><path d="M50 30 C38 8 16 16 32 30 Z M50 30 C62 8 84 16 68 30 Z" fill="#FFD84D"/></svg>';
+  // 보상 그림: 어떤 보상이든 보물 상자(Deanna 2026-12-03). 다 모으면 뚜껑 사이로 빛이 난다
+  function chestSvg(cls) {
+    return '<svg class="coin chest ' + (cls || '') + '" viewBox="0 0 100 100">' +
+      '<path d="M14 44 Q14 20 50 20 Q86 20 86 44 Z" fill="#C77B3A"/><path d="M14 44 Q14 20 50 20 Q86 20 86 44" fill="none" stroke="#8A4F1F" stroke-width="3"/>' +
+      '<rect x="22" y="22" width="9" height="22" fill="#F2C230"/><rect x="69" y="22" width="9" height="22" fill="#F2C230"/>' +
+      '<rect x="10" y="44" width="80" height="8" rx="2" fill="#F2C230"/>' +
+      '<circle cx="30" cy="44" r="5" fill="#FFE27A"/><circle cx="42" cy="42" r="5" fill="#FFD84D"/><circle cx="58" cy="42" r="5" fill="#FFE27A"/><circle cx="70" cy="44" r="5" fill="#FFD84D"/>' +
+      '<rect x="14" y="52" width="72" height="36" rx="5" fill="#B0682D"/><rect x="14" y="52" width="72" height="36" rx="5" fill="none" stroke="#8A4F1F" stroke-width="3"/>' +
+      '<rect x="22" y="52" width="9" height="36" fill="#F2C230"/><rect x="69" y="52" width="9" height="36" fill="#F2C230"/>' +
+      '<rect x="42" y="46" width="16" height="20" rx="3" fill="#FFD84D" stroke="#C9971A" stroke-width="2"/><circle cx="50" cy="55" r="3" fill="#8A4F1F"/><rect x="49" y="56" width="2" height="6" fill="#8A4F1F"/>' +
+      '</svg>';
   }
-  function rewardPic(st) { st = st || S.settings; return rewardKindOf(st) === 'robux' ? FX.coin('', String(st.rewardRobux)) : giftSvg(); }
+  function rewardPic() { return chestSvg(); }
   // 보상 고르기 칸(설정 화면·처음 설정 같이 씀). 쓰지 않는 칸은 그리지 않는다: 수량은 수량 있는 보상만, 글 칸은 '직접 쓰기'만
   function rewardPicker(st, stepperFn) {
     const k = rewardKindOf(st);
@@ -17923,7 +17932,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 게이지 ----------
   function gaugeHtml(cur, size) {
     const r = Math.min(1, cur / size);
-    return `<div class="gauge-wrap"><div class="gauge ${r >= 1 ? 'full' : ''}"><div class="gauge-fill" style="width:${r * 100}%"></div><div class="gauge-shine"></div><div class="gauge-ticks"><i></i><i></i><i></i></div><div class="gauge-num"><span data-cur>${cur}</span>&nbsp;/ ${size}</div></div>${rewardKindOf(S.settings) === 'robux' ? FX.coin(r >= 1 ? 'lit' : 'dim') : giftSvg(r >= 1 ? 'lit' : 'dim')}</div>`;
+    return `<div class="gauge-wrap"><div class="gauge ${r >= 1 ? 'full' : ''}"><div class="gauge-fill" style="width:${r * 100}%"></div><div class="gauge-shine"></div><div class="gauge-ticks"><i></i><i></i><i></i></div><div class="gauge-num"><span data-cur>${cur}</span>&nbsp;/ ${size}</div></div>${chestSvg(r >= 1 ? 'lit' : 'dim')}</div>`;
   }
   function setGauge(root, cur, size) {
     const r = Math.min(1, cur / size); const g = $('.gauge', root);
