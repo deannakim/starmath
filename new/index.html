@@ -2006,6 +2006,9 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 @media (min-width: 700px) { .pad-tools .fold { display: none; } }
 /* 좁은 폰에서 연습장을 펴면 도구 줄이 6px 넘쳤다(넘침 전수 검사) — 간격만 줄이고 '채점 안 돼요'는 남긴다 */
 @media (max-width: 420px) { .sheet.one-screen > .pad .pad-tools { gap: 5px; } .sheet.one-screen > .pad .pad-tools .tbtn { padding: 0 8px; } }
+/* 임시 검수 모드(부모 설정): 상단 바의 ◀ 해설 ▶ */
+.rvnav { display: inline-flex; gap: 6px; flex: none; }
+.rvnav .rvb { height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px; background: #EEF4FF; border: 1px solid #C9DAF8; color: #1F4FA0; font-size: 17px; font-weight: 700; }
 
 </style>
 </head>
@@ -3462,6 +3465,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return hasJongWord(v) ? two[1] : two[0];
   }
   const withJ = (v, pair) => String(v) + josa(v, pair);
+  // (14차) 끝말 '입 니다' 를 '이에요/예요' 로 — 숫자·단위는 읽는 소리의 받침으로 고른다
+  function copula(v) {
+    const str = String(v == null ? '' : v).trim();
+    const ch = str.slice(-1);
+    if (/[0-9]/.test(ch)) return '2459'.indexOf(ch) >= 0 ? '예요' : '이에요';   // 2(이)·4(사)·5(오)·9(구)는 받침 없음
+    const code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return (code - 0xAC00) % 28 ? '이에요' : '예요';
+    if (/kg$/i.test(str)) return '이에요';                                      // 킬로그램
+    return '예요';                                                              // cm·m·L·mL …
+  }
 
   function semesterOf(unit) {
     const u = Number(unit) || 1;
@@ -3550,7 +3563,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return { target: target, n: n, list: shuffle(rnd, list), t: ri(rnd, 0, 2) };
     },
     text: (p) => {
-      // (4c-10 3-12) 1학년은 '삼각형'이 아니라 '세모'. '몇 개 있습니다?'는 틀린 물음꼴 → '있을까요?'
+      // (4c-10 3-12) 1학년은 '삼각형'이 아니라 '세모'. '몇 개 있어요?'는 틀린 물음꼴 → '있을까요?'
       const w = p.target === 'circle' ? '동그라미' : p.target === 'triangle' ? '세모' : '네모';
       return TPL(p, [
         '그림에서 ' + w + josa(w, 'eun') + ' 몇 개일까요?',
@@ -3564,7 +3577,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   def('t_more', ['1-1'], {
     // 세 가지를 그림에서 견주어 고른다: 길이(막대) · 수(점 무리) · 무게(양팔저울)
     //   (4c-7 a4) 무게는 '양팔저울에서 내려간 쪽이 무겁다'로만 보여 준다.
-    //   '클수록 무겁습니다' 같은 크기=무게 문구를 없애고, 무게만 보기를 둘(가·나)로 둔다.
+    //   '클수록 무거워요' 같은 크기=무게 문구를 없애고, 무게만 보기를 둘(가·나)로 둔다.
     gen: (rnd) => {
       const mode = pickOne(rnd, ['len', 'many', 'heavy', 'heavy']);
       if (mode === 'heavy') {
@@ -3581,7 +3594,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const w = p.askMax ? '무거운' : '가벼운';
         return TPL(p, [
           '양팔저울에서 더 ' + w + ' 것을 고르세요.',
-          '저울이 기울었습니다. 더 ' + w + ' 쪽을 고르세요.',
+          '저울이 기울었어요. 더 ' + w + ' 쪽을 고르세요.',
           '양팔저울을 보고 더 ' + w + ' 것을 찾으세요.'
         ]);
       }
@@ -3632,18 +3645,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const i = p.item;
       if (p.join) {
         return TPL(p, [
-          i + josa(i, 'i') + ' ' + p.a + '개 있습니다. ' + p.b + '개를 더 받았습니다. 모두 몇 개일까요?',
-          '접시에 ' + i + josa(i, 'i') + ' ' + p.a + '개 담겨 있습니다. ' + p.b + '개를 더 담으면 모두 몇 개일까요?',
-          i + josa(i, 'i') + ' ' + p.a + '개, ' + p.b + '개 있습니다. 두 무리를 모으면 모두 몇 개일까요?'
+          i + josa(i, 'i') + ' ' + p.a + '개 있어요. ' + p.b + '개를 더 받았어요. 모두 몇 개일까요?',
+          '접시에 ' + i + josa(i, 'i') + ' ' + p.a + '개 담겨 있어요. ' + p.b + '개를 더 담으면 모두 몇 개일까요?',
+          i + josa(i, 'i') + ' ' + p.a + '개, ' + p.b + '개 있어요. 두 무리를 모으면 모두 몇 개일까요?'
         ]);
       }
       // (4c-10 3-13) 공·구슬·블록은 먹을 수 없다 — 먹는 말은 사탕·사과에만
-      const eat = (p.item === '사탕' || p.item === '사과') ? '먹었습니다.' : '동생에게 주었습니다.';
+      const eat = (p.item === '사탕' || p.item === '사과') ? '먹었어요.' : '동생에게 주었어요.';
       return TPL(p, [
-        i + josa(i, 'i') + ' ' + p.a + '개 있습니다. ' + p.b + '개를 동생에게 주었습니다. 남은 것은 몇 개일까요?',
-        i + josa(i, 'i') + ' ' + p.a + '개 있습니다. ' + p.b + '개를 ' + eat + ' 남은 것은 몇 개일까요?',
+        i + josa(i, 'i') + ' ' + p.a + '개 있어요. ' + p.b + '개를 동생에게 주었어요. 남은 것은 몇 개일까요?',
+        i + josa(i, 'i') + ' ' + p.a + '개 있어요. ' + p.b + '개를 ' + eat + ' 남은 것은 몇 개일까요?',
         // (4c-10 4) 1단원은 뺄셈 전이라 '가르기' 말이 맞다 — 7은 3과 □
-        withJ(p.a, 'eun') + ' ' + withJ(p.b, 'wa') + ' □로 가를 수 있습니다. 빈칸에 알맞은 수를 쓰세요.'
+        withJ(p.a, 'eun') + ' ' + withJ(p.b, 'wa') + ' □로 가를 수 있어요. 빈칸에 알맞은 수를 쓰세요.'
       ]);
     },
     ans: (p) => (p.join ? p.a + p.b : p.a - p.b)
@@ -3655,9 +3668,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     gen: (rnd) => {
       const big = ri(rnd, 4, 9), small = ri(rnd, 1, big - 2);
       const manyFirst = chance(rnd, 0.5);
-      const i1 = pickOne(rnd, ['사과', '구슬', '꽃', '연필']);
-      const i2 = pickOne(rnd, ['배', '별', '풍선', '사탕']);
-      return { many: manyFirst ? i1 : i2, few: manyFirst ? i2 : i1, nBig: big, nSmall: small, t: ri(rnd, 0, 2) };
+      // (14차) 견주는 두 물건은 같은 묶음에서 고른다 — '배와 구슬'처럼 섞이지 않게
+      const CATS = [['사과', '배', '귤', '딸기'], ['연필', '지우개', '자'], ['공', '풍선', '블록'], ['사탕', '과자'], ['구슬', '별']];
+      const cat = pickOne(rnd, CATS);
+      const i1 = pickOne(rnd, cat);
+      let i2 = pickOne(rnd, cat);
+      for (let t2 = 0; t2 < 20 && i2 === i1; t2++) i2 = pickOne(rnd, cat);
+      if (i2 === i1) i2 = cat[(cat.indexOf(i1) + 1) % cat.length];
+      return { many: manyFirst ? i1 : i2, few: manyFirst ? i2 : i1, nBig: big, nSmall: small, cat: cat.slice(), t: ri(rnd, 0, 2) };
     },
     text: (p) => TPL(p, [
       withJ(p.many, 'eun') + ' ' + p.few + '보다 몇 개 더 많을까요?',
@@ -3696,8 +3714,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const list = [0, 1, 2, 3].map((k) => p.start + k * p.d).join(', ') + ', □';
       return TPL(p, [
         list,
-        '같은 규칙으로 이어지는 수입니다. ' + list,
-        '수를 ' + p.d + '씩 뛰어 세었습니다. ' + list
+        '같은 규칙으로 이어지는 수예요. ' + list,
+        '수를 ' + p.d + '씩 뛰어 세었어요. ' + list
       ]);
     },
     ans: (p) => p.start + 4 * p.d
@@ -3773,14 +3791,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     text: (p) => {
       // (4c-10 4) '모두'는 준 것·받은 것을 다 더하라는 말로도 읽힌다 → '지금 몇 개'
-      //   같은 문장을 두 번 쓰지 않는다('더 받았습니다. 더 받았습니다' → '…또 받았습니다')
-      const v1 = p.o1 === '+' ? '더 받았습니다.' : '동생에게 주었습니다.';
-      const v2 = p.o2 === '+' ? (p.o1 === '+' ? '또 받았습니다.' : '받았습니다.') : (p.o1 === '-' ? '친구에게 또 주었습니다.' : '친구에게 주었습니다.');
+      //   같은 문장을 두 번 쓰지 않는다('더 받았어요. 더 받았어요' → '…또 받았어요')
+      const v1 = p.o1 === '+' ? '더 받았어요.' : '동생에게 주었어요.';
+      const v2 = p.o2 === '+' ? (p.o1 === '+' ? '또 받았어요.' : '받았어요.') : (p.o1 === '-' ? '친구에게 또 주었어요.' : '친구에게 주었어요.');
       const ask = p.o2 === '+' ? '지금 몇 개일까요?' : '남은 것은 몇 개일까요?';
       return TPL(p, [
-        p.item + josa(p.item, 'i') + ' ' + p.a + '개 있었습니다. ' + p.b + '개를 ' + v1 + ' ' + p.c + '개를 ' + v2 + ' ' + ask,
-        '상자에 ' + p.item + josa(p.item, 'i') + ' ' + p.a + '개 있습니다. ' + p.b + '개를 ' + v1 + ' ' + p.c + '개를 ' + v2 + ' ' + ask,
-        p.a + '개가 있었습니다. ' + p.b + '개를 ' + v1 + ' ' + p.c + '개를 ' + v2 + ' ' + ask
+        p.item + josa(p.item, 'i') + ' ' + p.a + '개 있었어요. ' + p.b + '개를 ' + v1 + ' ' + p.c + '개를 ' + v2 + ' ' + ask,
+        '상자에 ' + p.item + josa(p.item, 'i') + ' ' + p.a + '개 있어요. ' + p.b + '개를 ' + v1 + ' ' + p.c + '개를 ' + v2 + ' ' + ask,
+        p.a + '개가 있었어요. ' + p.b + '개를 ' + v1 + ' ' + p.c + '개를 ' + v2 + ' ' + ask
       ]);
     },
     ans: (p) => {
@@ -3926,22 +3944,22 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     text: (p) => {
       // (4c-10 3-2) 무엇이 몇 개인지 밝히고, 두 번째 같은 일에는 '또'를 붙인다.
-      //   예전 글은 '책이 60권 있었습니다. 27권을 꽂고 5권을 꽂았습니다. 몇 권일까요?'라
+      //   예전 글은 '책이 60권 있었어요. 27권을 꽂고 5권을 꽂았어요. 몇 권일까요?'라
       //   어디에 꽂는지가 없어 '책 수는 그대로'로도 읽혔다.
       const again = (o, a1, a2) => (p.o1 === o ? a2 : a1);          // 앞에서 같은 일을 했으면 '또 ○'
       const plus = '+', minus = '-';
       if (p.t === 1) {
-        return '가게에 물건이 ' + p.a + '개 있었습니다. ' + p.b + '개를 ' + (p.o1 === plus ? '들여놓고' : '팔고') + ' '
-          + p.c + '개를 ' + again(p.o2, p.o2 === plus ? '들여놓았습니다' : '팔았습니다', p.o2 === plus ? '또 들여놓았습니다' : '또 팔았습니다')
+        return '가게에 물건이 ' + p.a + '개 있었어요. ' + p.b + '개를 ' + (p.o1 === plus ? '들여놓고' : '팔고') + ' '
+          + p.c + '개를 ' + again(p.o2, p.o2 === plus ? '들여놓았어요' : '팔았어요', p.o2 === plus ? '또 들여놓았어요' : '또 팔았어요')
           + '. 지금 가게에 있는 물건은 몇 개일까요?';
       }
       if (p.t === 2) {
-        return '책꽂이에 책이 ' + p.a + '권 꽂혀 있었습니다. ' + p.b + '권을 ' + (p.o1 === plus ? '더 꽂고' : '빼고') + ' '
-          + p.c + '권을 ' + again(p.o2, p.o2 === plus ? '꽂았습니다' : '뺐습니다', p.o2 === plus ? '또 꽂았습니다' : '또 뺐습니다')
+        return '책꽂이에 책이 ' + p.a + '권 꽂혀 있었어요. ' + p.b + '권을 ' + (p.o1 === plus ? '더 꽂고' : '빼고') + ' '
+          + p.c + '권을 ' + again(p.o2, p.o2 === plus ? '꽂았어요' : '뺐어요', p.o2 === plus ? '또 꽂았어요' : '또 뺐어요')
           + '. 지금 책꽂이에 있는 책은 몇 권일까요?';
       }
-      return '버스에 ' + p.a + '명이 타고 있었습니다. ' + p.b + '명이 ' + (p.o1 === plus ? '타고' : '내리고') + ' '
-        + p.c + '명이 ' + again(p.o2, p.o2 === plus ? '탔습니다' : '내렸습니다', p.o2 === plus ? '또 탔습니다' : '또 내렸습니다')
+      return '버스에 ' + p.a + '명이 타고 있었어요. ' + p.b + '명이 ' + (p.o1 === plus ? '타고' : '내리고') + ' '
+        + p.c + '명이 ' + again(p.o2, p.o2 === plus ? '탔어요' : '내렸어요', p.o2 === plus ? '또 탔어요' : '또 내렸어요')
         + '. 지금 버스에 탄 사람은 몇 명일까요?';
     },
     ans: (p) => {
@@ -3953,9 +3971,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 묶어 세기(10단원부터)
     gen: (rnd) => { const each = ri(rnd, 2, 5), groups = ri(rnd, 2, 4); return { each: each, groups: groups, item: itemOf(rnd), t: ri(rnd, 0, 2) }; },
     text: (p) => TPL(p, [
-      p.item + josa(p.item, 'i') + ' ' + p.each + '개씩 ' + p.groups + '묶음 있습니다. 모두 몇 개일까요?',
-      '한 봉지에 ' + p.each + '개씩 ' + p.groups + '봉지에 담았습니다. 모두 몇 개일까요?',
-      '접시 ' + p.groups + '개에 ' + p.item + josa(p.item, 'i') + ' ' + p.each + '개씩 놓여 있습니다. 모두 몇 개일까요?'
+      p.item + josa(p.item, 'i') + ' ' + p.each + '개씩 ' + p.groups + '묶음 있어요. 모두 몇 개일까요?',
+      '한 봉지에 ' + p.each + '개씩 ' + p.groups + '봉지에 담았어요. 모두 몇 개일까요?',
+      '접시 ' + p.groups + '개에 ' + p.item + josa(p.item, 'i') + ' ' + p.each + '개씩 놓여 있어요. 모두 몇 개일까요?'
     ]),
     ans: (p) => p.each * p.groups,
     picOf: (p) => pic('groups', { each: p.each, groups: p.groups, item: p.item })
@@ -3969,8 +3987,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     text: (p) => TPL(p, [
       // (4c-10 4) 무엇이 몇 배인지 밝힌다
-      p.each + '개씩 ' + p.groups + '묶음이 있습니다. ' + withJ(p.item + ' 수', 'eun') + ' ' + p.each + '의 몇 배일까요?',
-      p.item + '이 ' + p.each + '개씩 ' + p.groups + '묶음 있습니다. ' + withJ(p.item + ' 수', 'eun') + ' ' + p.each + '의 몇 배일까요?',
+      p.each + '개씩 ' + p.groups + '묶음이 있어요. ' + withJ(p.item + ' 수', 'eun') + ' ' + p.each + '의 몇 배일까요?',
+      p.item + '이 ' + p.each + '개씩 ' + p.groups + '묶음 있어요. ' + withJ(p.item + ' 수', 'eun') + ' ' + p.each + '의 몇 배일까요?',
       (p.each * p.groups) + josa(p.each * p.groups, 'eun') + ' ' + p.each + '의 몇 배일까요?'
     ]),
     ans: (p) => p.groups,
@@ -4011,7 +4029,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const a = p.h1 + '시' + (p.m1 ? ' ' + p.m1 + '분' : ''), b = p.h2 + '시' + (p.m2 ? ' ' + p.m2 + '분' : '');
       return TPL(p, [
         a + '부터 ' + b + '까지 몇 분 걸렸을까요?',
-        '영화가 ' + a + '에 시작해서 ' + b + '에 끝났습니다. 몇 분 동안 하였을까요?',
+        '영화가 ' + a + '에 시작해서 ' + b + '에 끝났어요. 몇 분 동안 하였을까요?',
         a + '에서 ' + b + '까지는 몇 분일까요?'
       ]);
     },
@@ -4068,9 +4086,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   def('t_mulstory', ['2-2'], {
     gen: (rnd) => { const a = ri(rnd, 2, 9), b = ri(rnd, 2, 9); return { a: a, b: b, item: itemOf(rnd), t: ri(rnd, 0, 2) }; },
     text: (p) => TPL(p, [
-      '한 봉지에 ' + p.a + '개씩 ' + p.b + '봉지에 담았습니다. 모두 몇 개일까요?',
-      p.item + josa(p.item, 'i') + ' ' + p.a + '개씩 ' + p.b + '줄로 놓여 있습니다. 모두 몇 개일까요?',
-      '한 상자에 ' + p.a + '개씩 ' + p.b + '상자가 있습니다. 모두 몇 개일까요?'
+      '한 봉지에 ' + p.a + '개씩 ' + p.b + '봉지에 담았어요. 모두 몇 개일까요?',
+      p.item + josa(p.item, 'i') + ' ' + p.a + '개씩 ' + p.b + '줄로 놓여 있어요. 모두 몇 개일까요?',
+      '한 상자에 ' + p.a + '개씩 ' + p.b + '상자가 있어요. 모두 몇 개일까요?'
     ]),
     ans: (p) => p.a * p.b
   });
@@ -4190,7 +4208,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   });
   def('t_timeadd', ['3-1'], {
     // 초 단위·시간의 덧셈과 뺄셈
-    //   (4c-10 3-17·4) '놀이를 하다가 13초를 쉬었습니다'는 놀이 시간에서 쉰 시간을 빼는 일이 뜻이 없고,
+    //   (4c-10 3-17·4) '놀이를 하다가 13초를 쉬었어요'는 놀이 시간에서 쉰 시간을 빼는 일이 뜻이 없고,
     //   '41초 + 13초는 몇 초입니까'처럼 이야기 뒤에 식을 그대로 적으면 계산 문제가 아니라 읽기 문제가 된다.
     gen: (rnd) => {
       const m = pickOne(rnd, ['sec', 'secsub', 'minsec', 'hourmin']);
@@ -4202,29 +4220,29 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     text: (p) => {
       if (p.m === 'sec') {
         return TPL(p, [
-          '술래잡기를 ' + p.a + '초 하고 숨바꼭질을 ' + p.b + '초 했습니다. 모두 몇 초 동안 놀이를 했을까요?',
-          '줄넘기와 훌라후프를 ' + p.a + '초, ' + p.b + '초 동안 했습니다. 모두 몇 초 동안 했을까요?',
-          '숙제를 ' + p.a + '초 하고 책을 ' + p.b + '초 읽었습니다. 모두 몇 초 했을까요?'
+          '술래잡기를 ' + p.a + '초 하고 숨바꼭질을 ' + p.b + '초 했어요. 모두 몇 초 동안 놀이를 했을까요?',
+          '줄넘기와 훌라후프를 ' + p.a + '초, ' + p.b + '초 동안 했어요. 모두 몇 초 동안 했을까요?',
+          '숙제를 ' + p.a + '초 하고 책을 ' + p.b + '초 읽었어요. 모두 몇 초 했을까요?'
         ]);
       }
       if (p.m === 'secsub') {
         return TPL(p, [
-          '줄넘기를 ' + p.a + '초 동안 하기로 했습니다. ' + p.b + '초를 했습니다. 더 해야 하는 시간은 몇 초일까요?',
-          '이어 달리기를 ' + p.a + '초 동안 하려고 합니다. 지금까지 ' + p.b + '초를 뛰었습니다. 남은 시간은 몇 초일까요?',
-          '모래시계가 ' + p.a + '초 동안 흐릅니다. ' + p.b + '초가 지났습니다. 남은 시간은 몇 초일까요?'
+          '줄넘기를 ' + p.a + '초 동안 하기로 했어요. ' + p.b + '초를 했어요. 더 해야 하는 시간은 몇 초일까요?',
+          '이어 달리기를 ' + p.a + '초 동안 하려고 해요. 지금까지 ' + p.b + '초를 뛰었어요. 남은 시간은 몇 초일까요?',
+          '모래시계가 ' + p.a + '초 동안 흐릅니다. ' + p.b + '초가 지났어요. 남은 시간은 몇 초일까요?'
         ]);
       }
       if (p.m === 'minsec') {
         return TPL(p, [
-          '그림을 ' + p.a + '분 ' + p.b + '초 동안 그리고 ' + p.c + '초를 더 그렸습니다. 모두 몇 초 동안 그렸을까요?',
-          '노래를 ' + p.a + '분 ' + p.b + '초 듣고 ' + p.c + '초를 더 들었습니다. 모두 몇 초 들었을까요?',
-          p.a + '분 ' + p.b + '초가 걸리는 일을 하고 ' + p.c + '초가 걸리는 일을 더 했습니다. 모두 몇 초일까요?'
+          '그림을 ' + p.a + '분 ' + p.b + '초 동안 그리고 ' + p.c + '초를 더 그렸어요. 모두 몇 초 동안 그렸을까요?',
+          '노래를 ' + p.a + '분 ' + p.b + '초 듣고 ' + p.c + '초를 더 들었어요. 모두 몇 초 들었을까요?',
+          p.a + '분 ' + p.b + '초가 걸리는 일을 하고 ' + p.c + '초가 걸리는 일을 더 했어요. 모두 몇 초일까요?'
         ]);
       }
       return TPL(p, [
-        p.a + '시간 ' + p.b + '분 동안 영화를 보고 ' + p.c + '분 동안 쉬었습니다. 영화를 본 시간과 쉰 시간은 모두 몇 분일까요?',
-        '공부를 ' + p.a + '시간 ' + p.b + '분 하고 ' + p.c + '분을 더 했습니다. 모두 몇 분 했을까요?',
-        '기차를 ' + p.a + '시간 ' + p.b + '분 타고 ' + p.c + '분을 더 탔습니다. 모두 몇 분 탔을까요?'
+        p.a + '시간 ' + p.b + '분 동안 영화를 보고 ' + p.c + '분 동안 쉬었어요. 영화를 본 시간과 쉰 시간은 모두 몇 분일까요?',
+        '공부를 ' + p.a + '시간 ' + p.b + '분 하고 ' + p.c + '분을 더 했어요. 모두 몇 분 했을까요?',
+        '기차를 ' + p.a + '시간 ' + p.b + '분 타고 ' + p.c + '분을 더 탔어요. 모두 몇 분 탔을까요?'
       ]);
     },
     ans: (p) => {
@@ -4241,7 +4259,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return { w: w, h: h, t: ri(rnd, 0, 2) };
     },
     text: (p) => (p.w === p.h
-      ? TPL(p, ['정사각형의 둘레는 몇 cm일까요?', '한 변이 ' + p.w + 'cm인 정사각형의 둘레를 쓰세요.', '네 변의 길이가 모두 ' + p.w + 'cm입니다. 둘레는 몇 cm일까요?'])
+      ? TPL(p, ['정사각형의 둘레는 몇 cm일까요?', '한 변이 ' + p.w + 'cm인 정사각형의 둘레를 쓰세요.', '네 변의 길이가 모두 ' + p.w + 'cm' + copula('cm') + '. 둘레는 몇 cm일까요?'])
       : TPL(p, ['직사각형의 둘레는 몇 cm일까요?', '네 변의 길이를 모두 더한 둘레를 쓰세요.', '직사각형의 둘레를 구하세요.'])),
     ans: (p) => 2 * (p.w + p.h),
     picOf: (p) => pic('rect', { w: p.w, h: p.h, unit: 'cm' })
@@ -4254,8 +4272,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     text: (p) => TPL(p, [
       '한 봉지에 ' + p.each + '개씩 ' + p.bags + '봉지에 든 수를 구하는 식을 고르세요.',
-      p.item + josa(p.item, 'i') + ' ' + p.each + '개씩 ' + p.bags + '묶음 있습니다. 모두 몇 개인지 구하는 식일까요?',
-      p.each + '개씩 ' + p.bags + '줄로 놓았습니다. 모두 몇 개인지 구하는 식을 고르세요.'
+      p.item + josa(p.item, 'i') + ' ' + p.each + '개씩 ' + p.bags + '묶음 있어요. 모두 몇 개인지 구하는 식일까요?',
+      p.each + '개씩 ' + p.bags + '줄로 놓았어요. 모두 몇 개인지 구하는 식을 고르세요.'
     ]),
     ans: (p) => p.each + ' × ' + p.bags,
     opts: (p, rnd) => shuffle(rnd, [p.each + ' × ' + p.bags, p.each + ' + ' + p.bags, p.each + ' − ' + p.bags])
@@ -4267,7 +4285,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 물어보는 것이 아닌 쪽을 그림에 적는다(반지름을 물으면 지름을)
     gen: (rnd) => { const r = ri(rnd, 2, 9); return { r: r, ask: ri(rnd, 0, 1), t: ri(rnd, 0, 2) }; },
     text: (p) => (p.ask === 0
-      ? TPL(p, ['원의 지름은 몇 cm일까요?', '그림에서 반지름이 ' + p.r + 'cm입니다. 지름은 몇 cm일까요?', '원의 중심에서 원 위의 한 점까지가 ' + p.r + 'cm입니다. 지름을 쓰세요.'])
+      ? TPL(p, ['원의 지름은 몇 cm일까요?', '그림에서 반지름이 ' + p.r + 'cm' + copula('cm') + '. 지름은 몇 cm일까요?', '원의 중심에서 원 위의 한 점까지가 ' + p.r + 'cm' + copula('cm') + '. 지름을 쓰세요.'])
       : TPL(p, ['원의 반지름은 몇 cm일까요?', '지름이 ' + (p.r * 2) + 'cm인 원의 반지름은 몇 cm일까요?', '원의 지름을 보고 반지름을 쓰세요.'])),
     ans: (p) => (p.ask === 0 ? p.r * 2 : p.r),
     picOf: (p) => pic('circle', { r: p.r, ask: p.ask })
@@ -4347,8 +4365,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const it0 = p.item, eun = josa(it0, 'eun');
       return TPL(p, [
         it0 + ' ' + N + '개를 한 상자에 ' + p.per + '개씩 담으면, 상자에 못 담고 남는 ' + it0 + eun + ' 몇 개일까요?',
-        withJ(it0, 'i') + ' ' + N + '개 있습니다. 한 상자에 ' + p.per + '개씩 담으면, 상자에 담고 남는 ' + it0 + eun + ' 몇 개일까요?',
-        '한 상자에 ' + it0 + josa(it0, 'eul') + ' ' + p.per + '개씩 담습니다. ' + withJ(it0, 'i') + ' ' + N + '개면 상자에 못 담고 남는 ' + it0 + eun + ' 몇 개일까요?'
+        withJ(it0, 'i') + ' ' + N + '개 있어요. 한 상자에 ' + p.per + '개씩 담으면, 상자에 담고 남는 ' + it0 + eun + ' 몇 개일까요?',
+        '한 상자에 ' + it0 + josa(it0, 'eul') + ' ' + p.per + '개씩 담아요. ' + withJ(it0, 'i') + ' ' + N + '개면 상자에 못 담고 남는 ' + it0 + eun + ' 몇 개일까요?'
       ]);
     },
     ans: (p) => { const q = TK.t_remain.qr(p); return p.ask === 0 ? q[1] : (q[1] > 0 ? q[0] + 1 : q[0]); }
@@ -4365,7 +4383,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       p.whole + '의 ' + p.n + '/' + p.d + josa(p.n + '/' + p.d, 'eun') + ' 얼마일까요?',
       p.whole + '개의 ' + p.item + ' 중 ' + p.d + '분의 ' + p.n + josa(String(p.n), 'eun') + ' 몇 개일까요?',
       // (4c-10 3-15) 문제표는 '분수만큼'이다 — 묶음 수만 물으면 분수가 글이 안 나온다
-      p.whole + '개를 ' + p.d + '묶음으로 똑같이 나누었습니다. ' + p.whole + '의 ' + p.n + '/' + p.d + josa(p.n + '/' + p.d, 'eun') + ' 몇 개일까요?'
+      p.whole + '개를 ' + p.d + '묶음으로 똑같이 나누었어요. ' + p.whole + '의 ' + p.n + '/' + p.d + josa(p.n + '/' + p.d, 'eun') + ' 몇 개일까요?'
     ]),
     ans: (p) => (p.whole / p.d) * p.n,
     only: (u) => u >= 18
@@ -4384,11 +4402,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return { m: m, s: s2, d: k2, seq: [0, 1, 2, 3].map((k) => s2 * Math.pow(k2, k)), t: ri(rnd, 0, 2), answer: s2 * Math.pow(k2, 4) };
     },
     text: (p) => {
-      // (4c-10 4) '4씩 커지는 규칙입니다'처럼 규칙을 글로 알려 주면 찾는 문제가 아니다 — 수만 보여 준다
+      // (4c-10 4) '4씩 커지는 규칙이에요'처럼 규칙을 글로 알려 주면 찾는 문제가 아니다 — 수만 보여 준다
       const list = p.seq.join(', ') + ', □';
       return TPL(p, [
         list,
-        '같은 규칙으로 이어지는 수입니다. ' + list,
+        '같은 규칙으로 이어지는 수예요. ' + list,
         '규칙을 찾아 □에 알맞은 수를 쓰세요. ' + list
       ]);
     },
@@ -4471,21 +4489,21 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     text: (p) => {
       if (p.m === 'sum') {
         return TPL(p, [
-          '한 각이 ' + p.a + '도이고 다른 각이 ' + p.b + '도입니다. 두 각을 합하면 몇 도일까요?',
-          '각도가 ' + p.a + '도인 각과 ' + p.b + '도인 각이 있습니다. 두 각을 이어 붙이면 몇 도일까요?',
-          '부채를 ' + p.a + '도만큼 펼친 뒤 ' + p.b + '도를 더 펼쳤습니다. 펼쳐진 각은 모두 몇 도일까요?'
+          '한 각이 ' + p.a + '도이고 다른 각이 ' + p.b + '도예요. 두 각을 합하면 몇 도일까요?',
+          '각도가 ' + p.a + '도인 각과 ' + p.b + '도인 각이 있어요. 두 각을 이어 붙이면 몇 도일까요?',
+          '부채를 ' + p.a + '도만큼 펼친 뒤 ' + p.b + '도를 더 펼쳤어요. 펼쳐진 각은 모두 몇 도일까요?'
         ]);
       }
       if (p.m === 'sub') {
         return TPL(p, [
-          p.a + '도인 각에서 ' + p.b + '도만큼 덜어 냈습니다. 남은 각은 몇 도일까요?',
+          p.a + '도인 각에서 ' + p.b + '도만큼 덜어 냈어요. 남은 각은 몇 도일까요?',
           p.a + '도인 각보다 ' + p.b + '도만큼 작은 각은 몇 도일까요?',
           p.a + '도에서 ' + p.b + '도만큼 작은 각은 몇 도일까요?'
         ]);
       }
       return TPL(p, [
         p.a + '도는 직각보다 몇 도 더 클까요?',
-        '직각은 90도입니다. ' + p.a + '도인 각은 직각보다 몇 도 더 클까요?',
+        '직각은 90도예요. ' + p.a + '도인 각은 직각보다 몇 도 더 클까요?',
         p.a + '도인 각에서 직각을 덜어 내면 몇 도가 남을까요?'
       ]);
     },
@@ -4569,24 +4587,24 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (p.m === 'of') {
         const f1 = p.n1 + '/' + p.d1, f2 = p.n2 + '/' + p.d2;
         return TPL(p, [
-          '리본 ' + f1 + ' m의 ' + f2 + '만큼을 잘랐습니다. 자른 리본은 몇 m일까요?',
-          '우유 ' + f1 + ' L 중 ' + f2 + '만큼을 마셨습니다. 마신 우유는 몇 L일까요?',
-          '길이가 ' + f1 + ' m인 막대의 ' + f2 + '만큼을 색칠했습니다. 색칠한 길이는 몇 m일까요?'
+          '리본 ' + f1 + ' m의 ' + f2 + '만큼을 잘랐어요. 자른 리본은 몇 m일까요?',
+          '우유 ' + f1 + ' L 중 ' + f2 + '만큼을 마셨어요. 마신 우유는 몇 L일까요?',
+          '길이가 ' + f1 + ' m인 막대의 ' + f2 + '만큼을 색칠했어요. 색칠한 길이는 몇 m일까요?'
         ]);
       }
       if (p.m === 'nat') {
         const f1 = p.n1 + '/' + p.d1;
         return TPL(p, [
-          '한 병에 우유가 ' + f1 + ' L씩 들어 있습니다. ' + p.k + '병에 담긴 우유는 모두 몇 L일까요?',
+          '한 병에 우유가 ' + f1 + ' L씩 들어 있어요. ' + p.k + '병에 담긴 우유는 모두 몇 L일까요?',
           f1 + ' m짜리 끈 ' + p.k + '도막을 이으면 모두 몇 m일까요?',
-          '달팽이가 한 번에 ' + f1 + ' m씩 ' + p.k + '번 기어갔습니다. 간 거리는 모두 몇 m일까요?'
+          '달팽이가 한 번에 ' + f1 + ' m씩 ' + p.k + '번 기어갔어요. 간 거리는 모두 몇 m일까요?'
         ]);
       }
       if (p.m === 'left') {
         return TPL(p, [
-          '우유 1 L 중 ' + withJ(p.n + '/' + p.d, 'eul') + ' 마셨습니다. 남은 우유는 몇 L일까요?',
-          '전체의 ' + withJ(p.n + '/' + p.d, 'eul') + ' 색칠했습니다. 색칠하지 않은 부분은 전체의 얼마일까요?',
-          '리본 1 m에서 ' + withJ(p.n + '/' + p.d, 'eul') + ' 잘랐습니다. 남은 리본은 몇 m일까요?'
+          '우유 1 L 중 ' + withJ(p.n + '/' + p.d, 'eul') + ' 마셨어요. 남은 우유는 몇 L일까요?',
+          '전체의 ' + withJ(p.n + '/' + p.d, 'eul') + ' 색칠했어요. 색칠하지 않은 부분은 전체의 얼마일까요?',
+          '리본 1 m에서 ' + withJ(p.n + '/' + p.d, 'eul') + ' 잘랐어요. 남은 리본은 몇 m일까요?'
         ]);
       }
       const f1 = p.n + '/' + p.d, f2 = p.n2 + '/' + p.d;
@@ -4642,8 +4660,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const A = TK.t_decstory.dec(p.a);
       if (p.m === 'mul') {
         return TPL(p, [
-          '물을 한 병에 ' + A + ' L씩 ' + p.k + '병에 담았습니다. 모두 몇 L일까요?',
-          '한 봉지에 ' + A + ' kg씩 ' + p.k + '봉지가 있습니다. 모두 몇 kg일까요?',
+          '물을 한 병에 ' + A + ' L씩 ' + p.k + '병에 담았어요. 모두 몇 L일까요?',
+          '한 봉지에 ' + A + ' kg씩 ' + p.k + '봉지가 있어요. 모두 몇 kg일까요?',
           A + ' m짜리 끈 ' + p.k + '도막을 이으면 모두 몇 m일까요?'
         ]);
       }
@@ -4651,7 +4669,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const B = TK.t_decstory.dec(p.b);
         return TPL(p, [
           A + ' m의 ' + B + '배는 몇 m일까요?',
-          '넓이가 ' + A + ' m²인 밭의 ' + B + '배만큼에 씨를 뿌렸습니다. 씨를 뿌린 넓이는 몇 m²일까요?',
+          '넓이가 ' + A + ' m²인 밭의 ' + B + '배만큼에 씨를 뿌렸어요. 씨를 뿌린 넓이는 몇 m²일까요?',
           A + ' L의 ' + B + '배에 해당하는 물은 몇 L일까요?'
         ]);
       }
@@ -4664,8 +4682,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         ]);
       }
       return TPL(p, [
-        '물 ' + A + ' L 중 ' + B + ' L를 썼습니다. 남은 물은 몇 L일까요?',
-        A + ' m에서 ' + B + ' m를 잘랐습니다. 남은 것은 몇 m일까요?',
+        '물 ' + A + ' L 중 ' + B + ' L를 썼어요. 남은 물은 몇 L일까요?',
+        A + ' m에서 ' + B + ' m를 잘랐어요. 남은 것은 몇 m일까요?',
         A + ' L − ' + B + ' L는 몇 L일까요?'
       ]);
     },
@@ -5031,12 +5049,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return { k: k, b: b, x: x, t: ri(rnd, 0, 2) };
     },
     text: (p) => {
-      // (4c-10 4) '○와 □가 ○ × 2의 관계입니다'는 문장이 어색하다 → '□ = ○ × 2입니다'
+      // (4c-10 4) '○와 □가 ○ × 2의 관계예요'는 문장이 어색하다 → '□ = ○ × 2' 꼴로
       const rel = '○ × ' + p.k + (p.b ? ' + ' + p.b : '');
       return TPL(p, [
-        '□ = ' + rel + '입니다. ○가 ' + p.x + '일 때 □는 얼마일까요?',
-        '○가 ' + p.x + '일 때 □ = ' + rel + '입니다. □는 얼마일까요?',
-        '□ = ' + rel + '입니다. ○가 ' + p.x + '일 때 □를 구하세요.'
+        '□ = ' + rel + copula(rel) + '. ○가 ' + p.x + '일 때 □는 얼마일까요?',
+        '○가 ' + p.x + '일 때 □ = ' + rel + copula(rel) + '. □는 얼마일까요?',
+        '□ = ' + rel + copula(rel) + '. ○가 ' + p.x + '일 때 □를 구하세요.'
       ]);
     },
     ans: (p) => p.x * p.k + p.b
@@ -5082,7 +5100,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       // (4c-10 3-4) '몇 가지'는 1명을 빼고 세게 된다 — '1명도 셉니다'를 밝히고, '뛰어 세어'는 0부터 세게 된다
       ? TPL(p, [
         p.n + '의 약수는 모두 몇 개일까요?',
-        '사탕 ' + p.n + '개를 남김없이 똑같이 나누어 주려고 합니다. 나누어 줄 수 있는 사람 수는 모두 몇 가지일까요? (1명도 셉니다.)',
+        '사탕 ' + p.n + '개를 남김없이 똑같이 나누어 주려고 해요. 나누어 줄 수 있는 사람 수는 모두 몇 가지일까요? (1명도 셉니다.)',
         withJ(p.n, 'eul') + ' 나누어떨어지게 하는 수는 모두 몇 개일까요?'
       ])
       : TPL(p, [
@@ -5257,8 +5275,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const w = { face: '면', edge: '모서리', vert: '꼭짓점', hidEdge: '보이지 않는 모서리', visVert: '보이는 꼭짓점' }[p.ask];
       // 글은 두 줄 안에 — 길면 390×548 에서 □ 가 47px 밑으로 줄어든다
       return TPL(p, [
-        withJ(p.obj, 'eun') + ' 직육면체 모양입니다. ' + withJ(w, 'eun') + ' 몇 개일까요?',
-        '직육면체 모양 ' + p.obj + '의 겨냥도입니다. ' + withJ(w, 'eun') + ' 모두 몇 개일까요?',
+        withJ(p.obj, 'eun') + ' 직육면체 모양이에요. ' + withJ(w, 'eun') + ' 몇 개일까요?',
+        '직육면체 모양 ' + p.obj + '의 겨냥도예요. ' + withJ(w, 'eun') + ' 모두 몇 개일까요?',
         '겨냥도를 보고 ' + w + '의 수를 쓰세요.'
       ]);
     },
@@ -5319,7 +5337,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const A = p.a + ' : ' + p.b, B = (p.a * p.k) + ' : □';
       return TPL(p, [
         A + ' = ' + B + '에서 □에 알맞은 수를 쓰세요.',
-        '비례식 ' + A + ' = ' + B + '입니다. □는 얼마일까요?',
+        '비례식 ' + A + ' = ' + B + copula(B) + '. □는 얼마일까요?',
         // (4c-11 3) '4 : 8와'는 틀린다 — 8은 '팔'이라 '과'. 비는 마지막 수를 읽은 소리로 조사를 고른다
         '두 비 ' + withJ(A, 'wa') + ' ' + B + '의 비율이 같아지려면 □는 얼마일까요?'
       ]);
@@ -5352,9 +5370,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     only: (u) => u >= 31 });
   def('t_divdec', ['6-1', '6-2'], {
     // 분수 나눗셈 문장제 — 단위분수로 나눈다
-    gen: (rnd) => {
-      // (4c-10 4) 문제표의 '나눗셈 문장제(분수/소수)' — 소수 ÷ 자연수를 섞는다
-      if (chance(rnd, 0.4)) {
+    gen: (rnd, ctx) => {
+      // (14차) 배운 것만 나온다: 29·32는 분수만, 30·33은 소수만
+      const u0 = (ctx && ctx.unit) || 29;
+      const fracOnly = (u0 === 29 || u0 === 32);
+      const decOnly = (u0 === 30 || u0 === 33);
+      if (!fracOnly && (decOnly || chance(rnd, 0.4))) {
         for (let k = 0; k < 200; k++) {
           const kk = ri(rnd, 2, 6), A = ri(rnd, 12, 49);      // 0.1 단위 소수 ÷ 자연수
           const res = A / kk;
@@ -5407,6 +5428,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (n >= d) { w += Math.floor(n / d); n = n % d; if (n === 0) return { w: w, n: 0, d: 1 }; }
     return { w: w, n: n, d: d };
   }
+  // (14차) 분수 칸의 자연수 칸은 정답에 자연수부가 있을 때만
+  function fixFracInput(inp, ans) {
+    if (!inp || inp.type !== 'frac') return inp;
+    const w = ans && typeof ans === 'object' && ans.d != null ? (ans.w || 0) : 0;
+    const out = Object.assign({}, inp);
+    if (w > 0) { out.mixed = true; out.wCells = Math.max(1, String(w).length); }
+    else { out.mixed = false; out.wCells = 0; }
+    return out;
+  }
   function make(unit, rnd, id) {
     const sem = semesterOf(unit);
     const ids = id ? [id] : kindsFor(unit);
@@ -5423,7 +5453,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const text = k.text(p);
     // (4c-7 b) 분수·소수 답은 종류마다 입력 칸 모양을 고정한다(inputOf)
     let input;
-    if (k.inputOf) input = k.inputOf(p);
+    if (k.inputOf) input = fixFracInput(k.inputOf(p), answer);
     else if (opts) input = { type: 'pick', options: opts };
     else input = { type: 'digits', cells: CELLS[kid] || (String(answer).replace(/[^0-9]/g, '').length || 1) };
     const body = {
@@ -5536,6 +5566,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function r100(n) { return Math.round(n / 100) * 100; }
 
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  // (14차) 분수 답 칸의 자연수(대분수) 칸은 정답에 자연수 부분이 있을 때만 둔다.
+  //   예: 1/3 ÷ 3 = 1/9 — 자연수 칸 없이 분자·분모 칸 두 개만.
+  function fixFracInput(inp, ans) {
+    if (!inp || inp.type !== 'frac') return inp;
+    const w = ans && typeof ans === 'object' && ans.d != null ? (ans.w || 0) : 0;
+    const out = Object.assign({}, inp);
+    if (w > 0) { out.mixed = true; out.wCells = Math.max(1, digitCount(w)); }
+    else { out.mixed = false; out.wCells = 0; }
+    return out;
+  }
   // (13차) 정답으로 보여 주는 분수는 언제나 기약분수 — 대분수의 분수 부분도 줄인다.
   //   채점은 크기로 하므로(fracCheck 'value') 값은 그대로다.
   function reduceAnswer(a) {
@@ -5698,7 +5738,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 1단원 가르기는 기호 없이: '7은 3과 □' / '5는 □와 2' (부록 A·8.3)
     if (+unit === 1) text = (p.blank === 'a') ? (numJosa(p.s, 'eun') + ' □와 ' + answer) : (numJosa(p.s, 'eun') + ' ' + numJosa(p.a, 'wa') + ' □');
     else if (form === 'blank') text = p.a + ' + □ = ' + p.s;
-    else if (form === 'word') text = '사탕 ' + p.s + '개를 두 접시에 나누어 담았습니다. 한 접시에 ' + p.a + '개라면 다른 접시에는 몇 개일까요?';
+    else if (form === 'word') text = '사탕 ' + p.s + '개를 두 접시에 나누어 담았어요. 한 접시에 ' + p.a + '개라면 다른 접시에는 몇 개일까요?';
     else text = p.s + ' ⟶ ' + p.a + ', □';
     const body = { answer: answer, input: digitsInput(digitCount(answer)), text: text };
     // 1단원은 형식과 상관없이 가르기 나무를 붙인다
@@ -5762,8 +5802,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return binaryBody(p.a, '-', p.b, p.blank || 'c', form, { word: wordFor(unit, 'sub', p), pic: picFor(unit, 'sub', p) });
   };
   WORD[2] = function (kind, p) {
-    if (kind === 'add') return '사탕이 ' + p.a + '개 있습니다. ' + p.b + '개를 더 받으면 모두 몇 개일까요?';
-    return '사탕 ' + p.a + '개 중에서 ' + p.b + '개를 먹었습니다. 남은 것은 몇 개일까요?';
+    if (kind === 'add') return '사탕이 ' + p.a + '개 있어요. ' + p.b + '개를 더 받으면 모두 몇 개일까요?';
+    return '사탕 ' + p.a + '개 중에서 ' + p.b + '개를 먹었어요. 남은 것은 몇 개일까요?';
   };
   PIC[2] = function (kind, p) {
     if (kind === 'add') return { model: 'tenFrame', filled: p.a, added: p.b, item: p.item || 'candy' };
@@ -5784,7 +5824,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const a = p.a, rest = 10 - a;
     const first = p.side === 'first';
     let text;
-    if (form === 'word') text = '사탕이 ' + a + '개 있습니다. 모두 10개가 되려면 몇 개 더 있어야 할까요?';
+    if (form === 'word') text = '사탕이 ' + a + '개 있어요. 모두 10개가 되려면 몇 개 더 있어야 할까요?';
     else text = first ? a + ' + □ = 10' : '□ + ' + a + ' = 10';
     const body = { answer: rest, input: digitsInput(digitCount(rest)), text: text };
     if (form === 'pic') body.pic = picFor(unit, 'make10', p);
@@ -5821,7 +5861,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return body;
   };
   WORD[3] = function (kind, p) {
-    if (kind === 'from10') return '사탕 10개 중에서 ' + p.a + '개를 먹었습니다. 남은 것은 몇 개일까요?';
+    if (kind === 'from10') return '사탕 10개 중에서 ' + p.a + '개를 먹었어요. 남은 것은 몇 개일까요?';
     if (kind === 'split10') return '사탕 10개를 ' + p.a + '개와 몇 개로 나누면 될까요?';
     return null;
   };
@@ -5843,8 +5883,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { kind: isAdd ? 'add' : 'sub', params: { a: a, b: b, blank: form === 'blank' ? (chance(rnd, 0.5) ? 'a' : 'b') : 'c' } };
   };
   WORD[4] = function (kind, p) {
-    if (kind === 'add') return '연필이 ' + p.a + '자루 있습니다. ' + p.b + '자루를 더 받으면 모두 몇 자루일까요?';
-    return '구슬이 ' + p.a + '개 있습니다. ' + p.b + '개를 잃어버리면 몇 개가 남을까요?';
+    if (kind === 'add') return '연필이 ' + p.a + '자루 있어요. ' + p.b + '자루를 더 받으면 모두 몇 자루일까요?';
+    return '구슬이 ' + p.a + '개 있어요. ' + p.b + '개를 잃어버리면 몇 개가 남을까요?';
   };
 
   // ===== 5단원: 두 자리 ± 두 자리 (받아올림 없음) =====
@@ -5866,8 +5906,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { kind: isAdd ? 'add' : 'sub', params: { a: a, b: b, blank: form === 'blank' ? (chance(rnd, 0.5) ? 'a' : 'b') : 'c' } };
   };
   WORD[5] = function (kind, p) {
-    if (kind === 'add') return '학생이 ' + p.a + '명 있습니다. ' + p.b + '명이 더 오면 모두 몇 명일까요?';
-    return '학생이 ' + p.a + '명 있습니다. ' + p.b + '명이 집에 가면 몇 명이 남을까요?';
+    if (kind === 'add') return '학생이 ' + p.a + '명 있어요. ' + p.b + '명이 더 오면 모두 몇 명일까요?';
+    return '학생이 ' + p.a + '명 있어요. ' + p.b + '명이 집에 가면 몇 명이 남을까요?';
   };
 
   PIC[4] = function (kind, p) {
@@ -5906,7 +5946,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (p.blank === 'a') text = '□ ' + sym(p.o1) + ' ' + p.b + ' ' + sym(p.o2) + ' ' + p.c + ' = ' + fin;
     else text = p.a + ' ' + sym(p.o1) + ' ' + p.b + ' ' + sym(p.o2) + ' ' + p.c + ' = □';
     if (form === 'word') {
-      text = '사탕이 ' + p.a + '개 있습니다. ' + p.b + '개를 ' + (p.o1 === '+' ? '더 받고' : '먹고') + ' ' + p.c + '개를 '
+      text = '사탕이 ' + p.a + '개 있어요. ' + p.b + '개를 ' + (p.o1 === '+' ? '더 받고' : '먹고') + ' ' + p.c + '개를 '
         + (p.o2 === '+' ? '더 받으면 모두 몇 개일까요?' : '먹으면 몇 개가 남을까요?');
     }
     const body = { answer: answer, input: digitsInput(digitCount(answer)), text: text };
@@ -5925,7 +5965,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { kind: 'add', params: { a: a, b: b, blank: form === 'blank' ? 'a' : 'c' } };
   };
   WORD[7] = function (kind, p) {
-    return '사과가 ' + p.a + '개, 배가 ' + p.b + '개 있습니다. 모두 몇 개일까요?';
+    return '사과가 ' + p.a + '개, 배가 ' + p.b + '개 있어요. 모두 몇 개일까요?';
   };
   PIC[7] = function (kind, p) {
     const pic = { model: 'tenFrame', filled: p.a, added: p.b, item: p.item || 'apple' };
@@ -5940,7 +5980,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { kind: 'sub', params: { a: a, b: b, blank: form === 'blank' ? 'b' : 'c' } };
   };
   WORD[8] = function (kind, p) {
-    return '사탕이 ' + p.a + '개 있습니다. ' + p.b + '개를 먹으면 몇 개가 남을까요?';
+    return '사탕이 ' + p.a + '개 있어요. ' + p.b + '개를 먹으면 몇 개가 남을까요?';
   };
   PIC[8] = function (kind, p) {
     return { model: 'blocks', tens: 1, ones: p.a - 10, sub: { tens: 0, ones: p.b } };
@@ -5974,7 +6014,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   BUILD.three2 = BUILD.three;
   WORD[9] = function (kind, p) {
-    if (kind === 'add') return '학생이 ' + p.a + '명, 선생님이 ' + p.b + '명 있습니다. 모두 몇 명일까요?';
+    if (kind === 'add') return '학생이 ' + p.a + '명, 선생님이 ' + p.b + '명 있어요. 모두 몇 명일까요?';
     return '사탕 ' + p.a + '개 중에서 ' + p.b + '개를 나누어 주면 몇 개가 남을까요?';
   };
 
@@ -6014,7 +6054,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return binaryBody(p.each, '×', p.groups, p.blank || 'c', form, {});
   };
   WORD[10] = function (kind, p) {
-    if (kind === 'groups') return '접시 ' + p.groups + '개에 사탕이 ' + p.each + '개씩 있습니다. 모두 몇 개일까요?';
+    if (kind === 'groups') return '접시 ' + p.groups + '개에 사탕이 ' + p.each + '개씩 있어요. 모두 몇 개일까요?';
     return null;
   };
 
@@ -6111,8 +6151,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       : { kind: 'sub', params: { a: 402, b: 178, blank: 'c' } };
   };
   WORD[13] = function (kind, p) {
-    if (kind === 'add') return '도서관에 책이 ' + p.a + '권 있습니다. ' + p.b + '권을 더 사 오면 모두 몇 권일까요?';
-    return '창고에 상자가 ' + p.a + '개 있습니다. ' + p.b + '개를 실어 내면 몇 개가 남을까요?';
+    if (kind === 'add') return '도서관에 책이 ' + p.a + '권 있어요. ' + p.b + '권을 더 사 오면 모두 몇 권일까요?';
+    return '창고에 상자가 ' + p.a + '개 있어요. ' + p.b + '개를 실어 내면 몇 개가 남을까요?';
   };
 
   // ===== 14단원: 나눗셈의 뜻 =====
@@ -6174,14 +6214,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     return { kind: 'mul', params: { a: a, b: b, blank: form === 'blank' ? (chance(rnd, 0.5) ? 'a' : 'b') : 'c' } };
   };
-  WORD[15] = function (kind, p) { return '한 상자에 ' + p.a + '개씩 ' + p.b + '상자에 담았습니다. 모두 몇 개일까요?'; };
+  WORD[15] = function (kind, p) { return '한 상자에 ' + p.a + '개씩 ' + p.b + '상자에 담았어요. 모두 몇 개일까요?'; };
 
   // ===== 16단원: (세 자리)×(한 자리), (두 자리)×(두 자리) =====
   GEN[16] = function (form, rnd) {
     if (chance(rnd, 0.5)) return { kind: 'mul', params: { a: ri(rnd, 100, 999), b: ri(rnd, 2, 9), blank: form === 'blank' ? (chance(rnd, 0.5) ? 'a' : 'b') : 'c' } };
     return { kind: 'mul', params: { a: ri(rnd, 11, 99), b: ri(rnd, 11, 99), blank: form === 'blank' ? (chance(rnd, 0.5) ? 'a' : 'b') : 'c' } };
   };
-  WORD[16] = function (kind, p) { return '한 줄에 ' + p.a + '개씩 ' + p.b + '줄로 놓았습니다. 모두 몇 개일까요?'; };
+  WORD[16] = function (kind, p) { return '한 줄에 ' + p.a + '개씩 ' + p.b + '줄로 놓았어요. 모두 몇 개일까요?'; };
 
   // ===== 17단원: (두·세 자리)÷(한 자리) =====
   // 가로·섞기·문장제는 나누어떨어지는 문제도 나머지 칸을 보여 준다(divr 모양 → 답의 모양으로 힌트를 주지 않음)
@@ -6256,7 +6296,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return {
       answer: '0.' + p.k,
       input: { type: 'dec', intCells: 1, fracCells: 1 },
-      text: '10칸 중에서 ' + p.k + '칸을 색칠했습니다. 소수로 나타내면 □',
+      text: '10칸 중에서 ' + p.k + '칸을 색칠했어요. 소수로 나타내면 □',
       pic: { model: 'bar', parts: 10, shade: p.k }
     };
   };
@@ -6282,7 +6322,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   GEN[19] = function (form, rnd) {
     return { kind: 'mul', params: { a: ri(rnd, 100, 999), b: ri(rnd, 10, 99), blank: form === 'blank' ? (chance(rnd, 0.5) ? 'a' : 'b') : 'c' } };
   };
-  WORD[19] = function (kind, p) { return '사과가 한 상자에 ' + p.a + '개씩 ' + p.b + '상자에 들어 있습니다. 모두 몇 개일까요?'; };
+  WORD[19] = function (kind, p) { return '사과가 한 상자에 ' + p.a + '개씩 ' + p.b + '상자에 들어 있어요. 모두 몇 개일까요?'; };
 
   // ===== 20단원: ÷(두 자리) =====
   // 17단원과 같게 가로·섞기·문장제는 나누어떨어져도 나머지 칸을 보여 준다(divr)
@@ -6354,7 +6394,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return {
       answer: sum <= p.money ? '예' : '아니오',
       input: { type: 'pick', options: ['예', '아니오'] },
-      text: p.p1 + '원짜리와 ' + p.p2 + '원짜리를 사려고 합니다. ' + p.money + '원이면 살 수 있을까요?'
+      text: p.p1 + '원짜리와 ' + p.p2 + '원짜리를 사려고 해요. ' + p.money + '원이면 살 수 있을까요?'
     };
   };
 
@@ -6377,7 +6417,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const d = p.d;
     const left = fracText(p.a[0], p.a[1], d), right = fracText(p.b[0], p.b[1], d);
     // (4c-9 2) 'L'은 '리터'로 읽어 받침이 없다 → 1/12L를 · 몇 L가
-    if (p.op === '+') return '주스가 ' + left + 'L' + josa('L', 'i') + ' 있습니다. ' + right + 'L' + josa('L', 'eul') + ' 더 사 오면 모두 몇 L일까요?';
+    if (p.op === '+') return '주스가 ' + left + 'L' + josa('L', 'i') + ' 있어요. ' + right + 'L' + josa('L', 'eul') + ' 더 사 오면 모두 몇 L일까요?';
     return '주스 ' + left + 'L에서 ' + right + 'L' + josa('L', 'eul') + ' 마시면 몇 L' + josa('L', 'i') + ' 남을까요?';
   };
   BUILD.fracop = function (unit, form, p) {
@@ -6420,8 +6460,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   WORD[23] = function (kind, p) {
     const A = fmtInt100(p.a), B = fmtInt100(p.b);
-    if (p.op === '+') return '물통에 물이 ' + A + 'L 있습니다. ' + B + 'L을 더 부으면 모두 몇 L일까요?';
-    return '물통에 물이 ' + A + 'L 있습니다. ' + B + 'L을 마시면 몇 L가 남을까요?';
+    if (p.op === '+') return '물통에 물이 ' + A + 'L 있어요. ' + B + 'L을 더 부으면 모두 몇 L일까요?';
+    return '물통에 물이 ' + A + 'L 있어요. ' + B + 'L을 마시면 몇 L가 남을까요?';
   };
 
   // ===== 24단원: 혼합 계산 =====
@@ -6738,7 +6778,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const A = operandText(p.a), B = operandText(p.b);
     const nat = p.a.k === 'n' ? p.a.v : p.b.k === 'n' ? p.b.v : null;
     const part = p.a.k === 'n' ? B : A;
-    if (nat != null) return '한 봉지에 ' + part + 'kg씩 ' + nat + '봉지가 있습니다. 모두 몇 kg일까요?';
+    if (nat != null) return '한 봉지에 ' + part + 'kg씩 ' + nat + '봉지가 있어요. 모두 몇 kg일까요?';
     return '가로 ' + A + 'm, 세로 ' + B + 'm인 직사각형의 넓이는 몇 m²일까요?';
   };
   BUILD.fmul = function (unit, form, p) {
@@ -8180,7 +8220,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (form === 'pic' && !b.pic) { const pic = picFor(unit, kind, params); if (pic) b.pic = pic; }
     // 문장제도 문제 위에 작은 그림을 붙인다(문제 params 로 그릴 수 있는 것만, 없으면 생략 — 설계안 13장)
     if (form === 'word' && !b.pic) { const pic = picFor(unit, kind, params); if (pic) b.pic = pic; }
-    const out = { unit: unit, kind: kind, key: makeKey(unit, kind, form, params), form: form, answer: reduceAnswer(b.answer), input: b.input, text: b.text };
+    const ansOut = reduceAnswer(b.answer);
+    const inOut = fixFracInput(b.input, ansOut);
+    const out = { unit: unit, kind: kind, key: makeKey(unit, kind, form, params), form: form, answer: ansOut, input: inOut, text: b.text };
     if (b.pic) out.pic = b.pic;
     if (b.view) out.view = b.view;            // 화면 그리기용(뛰어 세기 줄 등). key 에는 넣지 않는다
     if (b.en) out.en = b.en;                  // 영어 모드 문장
@@ -8643,7 +8685,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     isConceptProblem: isConceptProblem, conceptSecOfKey: conceptSecOfKey,
     CONCEPT: CONCEPT, BIG_UNITS: BIG_UNITS,
     check: check, normAnswer: normAnswer, answerKindOf: answerKindOf, answerCells: answerCells,
-    conceptCells: conceptCells, cellsFor: cellsFor, sheetWidths: sheetWidths, reduceAnswer: reduceAnswer,
+    conceptCells: conceptCells, cellsFor: cellsFor, sheetWidths: sheetWidths, reduceAnswer: reduceAnswer, fixFracInput: fixFracInput,
     josa: josa, numJosa: numJosa, hasJong: hasJong,
     countCarries: countCarries, countBorrows: countBorrows,
     helpers: { gcd: gcd, lcm: lcm, divisorsOf: divisorsOf, normDec: normDec }
@@ -10963,7 +11005,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
       setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
-      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
+      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
       setPin: '비밀번호 바꾸기', backup: '백업 파일 저장', restore: '백업 불러오기', reset: '모든 기록 지우기',
@@ -11056,7 +11098,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
       setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
-      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
+      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
       setPin: 'Change PIN', backup: 'Save backup file', restore: 'Load backup', reset: 'Erase all records',
@@ -14944,17 +14986,22 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         + (blank === 'c' ? d.ask(W / 2, H - 42, 100, 74) : d.text(W / 2, H - 42, c, { size: 60 })), '모으기');
     }
     if (s.op === 'pair') {
-      const W = Math.max(wOf(Math.max(a, b)), 420) + 20, ys = [44, 190];
-      let o = '';
-      for (let i = 0; i < b; i++) o += d.line(xOf(i) + R + 10, ys[0], xOf(i) + R + 10, ys[1], { stroke: C.line, sw: 6 });
+      // (2026-12-04) 문제가 말한 물건 이름을 줄 앞에 붙인다 — '사과보다 배가'인데 그림·해설은 '구슬'이던 어긋남
+      const labs = Array.isArray(s.labels) && s.labels.length === 2 ? s.labels.map(String) : null;
+      const LX = labs ? Math.max(...labs.map((t) => t.length)) * 36 + 24 : 0;
+      const pxOf = (i) => xOf(i) + LX, pwOf = (n) => (n ? pxOf(n - 1) + 2 * R : 0);
+      const W = Math.max(wOf(Math.max(a, b)), 420) + 20 + LX, ys = [44, 190];
+      let o = labs ? d.text(LX / 2, ys[0], labs[0], { size: 34, fill: C.aD }) + d.text(LX / 2, ys[1], labs[1], { size: 34, fill: C.bD }) : '';
+
+      for (let i = 0; i < b; i++) o += d.line(pxOf(i) + R + 10, ys[0], pxOf(i) + R + 10, ys[1], { stroke: C.line, sw: 6 });
       for (let i = 0; i < a; i++) {
         const ex = i >= b && state === 'solve';
-        const g = d.bead(xOf(i) + R + 10, ys[0], R, ex ? 'ok' : 'a', ex ? i - b + 1 : null);
+        const g = d.bead(pxOf(i) + R + 10, ys[0], R, ex ? 'ok' : 'a', ex ? i - b + 1 : null);
         o += ex ? d.pop(g, i - b) : g;
       }
-      for (let i = 0; i < b; i++) o += d.bead(xOf(i) + R + 10, ys[1], R, 'b');
-      if (state === 'solve' && c > 0) o += d.rect(xOf(b) + 2, 4, wOf(a) - xOf(b) + 16, 80, { stroke: C.ok, sw: 5, r: 40, dash: '2 12' }) + d.ans((xOf(b) + wOf(a)) / 2 + 10, ys[1] - 4, 92, 68, c);
-      else if (state === 'ask' && c > 0) o += d.ask((xOf(b) + wOf(a)) / 2 + 10, ys[1] - 4, 92, 68);
+      for (let i = 0; i < b; i++) o += d.bead(pxOf(i) + R + 10, ys[1], R, 'b');
+      if (state === 'solve' && c > 0) o += d.rect(pxOf(b) + 2, 4, pwOf(a) - pxOf(b) + 16, 80, { stroke: C.ok, sw: 5, r: 40, dash: '2 12' }) + d.ans((pxOf(b) + pwOf(a)) / 2 + 10, ys[1] - 4, 92, 68, c);
+      else if (state === 'ask' && c > 0) o += d.ask((pxOf(b) + pwOf(a)) / 2 + 10, ys[1] - 4, 92, 68);
       return d.svg(W, 236, o, '짝지어 견주기');
     }
     // 한 줄 구슬판: 모으기 해설 · 가르기 · 덜어 내기
@@ -15022,7 +15069,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     say(s) {
       const c = C_of(s), k = s.blank || (s.op === 'split' ? 'b' : 'c');
       if (s.op === 'take') return s.b === 0 ? '하나도 안 뺐으니 그대로예요.' : c === 0 ? '모두 빼서 하나도 안 남았어요.' : `${s.b}개를 빼고 남은 구슬을 세어 봐요.`;
-      if (s.op === 'pair') return c === 0 ? '모두 짝이 있어요. 수가 같아요.' : '짝이 없는 초록 구슬만큼 더 많아요.';
+      if (s.op === 'pair') { const L = Array.isArray(s.labels) && s.labels.length === 2 ? s.labels : null; return c === 0 ? '모두 짝이 있어요. 수가 같아요.' : (L ? `짝이 없는 ${L[0]} ${c}개만큼 더 많아요.` : '짝이 없는 초록 구슬만큼 더 많아요.'); }
       if (k !== 'c') return `${c}개가 되려면 ${k === 'a' ? '파란' : '주황'} 구슬이 이만큼 있어야 해요.`;
       if (!s.a || !s.b) return '0개를 더하면 수가 그대로예요.';
       return `파란 구슬 다음부터 ${s.b <= 3 ? Array.from({ length: s.b }, (_, i) => s.a + 1 + i).join(', ') : (s.a + 1) + ', ' + (s.a + 2) + ' … ' + c} 이어서 세어요.`;
@@ -15756,7 +15803,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }
       if (s.op === 'divn') {
         const N = a[1] * s.k;
-        return d.svg(W, solve ? 300 : 150, bar(X, 8, a[1], rep(a[0], A_)) + lab(8, F(a[0], a[1]), C.aD) + (solve ? bar(X, 120, N, rep(a[0], OK).concat(rep(a[0] * (s.k - 1), [C.aL, C.offD]))) + d.ans(X + BW / 2, 248, 130, 92, fracAns(s)) : ''), '분수 나누기');
+        // (2026-12-04) 물음에서도 '÷ k'를 보여 준다: 칠한 부분을 k조각씩 잘게 자른 막대 + ? (1/5만 보이면 문제와 그림이 안 맞아 보였다)
+        if (!solve) return d.svg(W, 300, bar(X, 8, a[1], rep(a[0], A_)) + lab(8, F(a[0], a[1]), C.aD)
+          + d.text(64, 120 + BH / 2, '÷' + s.k, { size: 40, fill: C.bD }) + bar(X, 120, N, rep(a[0] * s.k, [C.aL, C.offD])) + d.ask(X + BW / 2, 248, 100, 72), '분수 나누기');
+        return d.svg(W, 300, bar(X, 8, a[1], rep(a[0], A_)) + lab(8, F(a[0], a[1]), C.aD) + bar(X, 120, N, rep(a[0], OK).concat(rep(a[0] * (s.k - 1), [C.aL, C.offD]))) + d.ans(X + BW / 2, 248, 130, 92, fracAns(s)), '분수 나누기');
       }
       // of: 전체를 분모만큼 묶고 분자만큼 칠한다
       const per = s.whole / a[1], R = 22, cols = Math.min(5, per), rows = Math.ceil(per / cols), gw = cols * 54 + 26, gh = rows * 54 + 26, pc = Math.min(4, a[1]);
@@ -16264,7 +16314,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   BUILD.t_diff = function (p) {
     const big = N(G(p, 'nBig')), small = N(G(p, 'nSmall'));
     if (!isI(big, 0, 10) || !isI(small, 0, big)) return null;
-    return { vis: { type: 'bead-group', op: 'pair', a: big, b: small, blank: 'c' }, ask: true };
+    const lab = (G(p, 'many') && G(p, 'few')) ? [String(G(p, 'many')), String(G(p, 'few'))] : null;   // 문제의 물건 이름 그대로
+    return { vis: Object.assign({ type: 'bead-group', op: 'pair', a: big, b: small, blank: 'c' }, lab ? { labels: lab } : {}), ask: true };
   };
 
   // ② 십배열판: 10 만들기 · 20까지 · 두·세 자리는 blocks
@@ -19489,6 +19540,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <button class="icon-btn home-btn" data-act="back" aria-label="${t('homeBtn')}">${FX.icons.home}</button>
         <div class="progwrap" data-role="progress"><span class="prog"><i></i></span></div>
         <button class="hint-btn hidden" data-act="hint">${t('hintLabel')}</button>
+        ${S.settings.reviewMode ? `<span class="rvnav"><button class="rvb" data-act="rvprev" aria-label="${t('rvPrev')}">◀</button><button class="rvb" data-act="rvshow">${t('rvShow')}</button><button class="rvb" data-act="rvnext" aria-label="${t('rvNext')}">▶</button></span>` : ''}
       </header>
       <div class="one-main">
         <div class="one-body"><div class="one-card" data-role="problem"></div></div>
@@ -19829,7 +19881,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const boxFromW = Math.round((availW * 0.52) / Math.max(1, maxCells * 0.62));
       const cardKind = (kind === 'vmul' || kind === 'longdiv' || kind === 'vdec' || kind === 'vertical');
       let vh = Math.round(Math.max(48, Math.min(84, availH * 0.22)));
-      fs = Math.round(Math.max(minFs, Math.min(texty ? (phone ? 30 : 60) : (phone ? 48 : (cardKind ? 64 : 104)), availH * 0.26)));
+      fs = Math.round(Math.max(minFs, Math.min(texty ? (phone ? 30 : 42) : (phone ? 48 : (cardKind ? 64 : 104)), availH * 0.26)));   // (2026-12-04) 숫자판은 옛 필기 칸보다 낮아 문제 칸이 커졌다 — 문장 글씨는 42px까지(60이면 '갑자기 커짐')
       box = Math.round(Math.max(minBox, Math.min(texty ? (phone ? 52 : 92) : (phone ? 72 : (cardKind ? 96 : 132)), availH * (cardKind ? 0.24 : 0.28), boxFromW)));
       // 다시 맞출 때는 지금 크기에서 이어서 줄인다(매번 처음 크기로 돌아가면 안 줄어든다)
       if (resume) {
@@ -21269,14 +21321,27 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (!b) return;
       if (b.dataset.role === 'confirm') {                 // [확인] / [다음]
         FX.sound('tap');
-        if (b.getAttribute('data-next')) { nextProblem(); return; }
+        if (b.getAttribute('data-next')) { if (S.settings.reviewMode) { reviewGo(cur + 1); return; } nextProblem(); return; }
         confirmPress(); return;
       }
       if (b.hasAttribute('data-go') || b.hasAttribute('data-home') || b.hasAttribute('data-next')) return;  // 모달 단추는 자기 핸들러가 처리
       FX.sound('tap');
       if (b.dataset.act === 'back') { home(); return; }
       if (b.dataset.act === 'hint') { showHint(); return; }
+      // (2026-12-04 Deanna) 임시 검수 모드: 풀지 않고 앞뒤로 넘기고, 해설을 바로 본다. 채점·별 기록은 하지 않는다
+      if (b.dataset.act === 'rvprev' || b.dataset.act === 'rvnext') { reviewGo(cur + (b.dataset.act === 'rvnext' ? 1 : -1)); return; }
+      if (b.dataset.act === 'rvshow') { const it = items[cur]; if (!it.revealed) { gradedCur = true; el.classList.add('revealing'); showAnswerThenNext(it); } return; }
     });
+    function reviewGo(k) {
+      if (k < 0 || k >= items.length) { FX.sound('no'); return; }
+      cur = k; active = items[cur].targets.length ? items[cur].targets[0].key : null;
+      gradedCur = false; finished = false; memo = [];
+      el.classList.remove('revealing'); { const rl = $('.rv-layer', el); if (rl) rl.remove(); }
+      items[cur].revealed = false; items[cur].done = false; items[cur].vis = null; items[cur].visShown = false;
+      const btn = $('[data-role="confirm"]', el);
+      if (btn) { btn.textContent = t('confirm'); btn.removeAttribute('data-next'); btn.classList.add('mint'); btn.classList.remove('yellow'); }
+      say(''); renderOne(); fitPad(); setProgress(); checkPicture();
+    }
     function showHint() {
       const it = items[cur];
       const old = $('.hintbox', it.el);
@@ -21525,7 +21590,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const draft = Object.assign({}, st);
     let dirty = {};
     // (4c-9 3) '전체화면' 토글도 [저장]으로 확정되는 항목이다
-    const SAVED_KEYS = ['calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
+    const SAVED_KEYS = ['reviewMode', 'calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
     const el = mount(h(`<div class="screen parent"><header class="topbar"><div class="brand"><button class="icon-btn" data-act="home">${FX.icons.back}</button><span>${t('parentTitle')}</span></div><div class="top-actions"><button class="icon-btn lang" data-act="lang" aria-label="${t('langBtn')}">${t('langBtn')}</button></div></header>
       <div class="tabs">${['records', 'settings'].map((k) => `<button class="tab ${k === tab ? 'on' : ''}" data-tab="${k}">${t('tab' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
       <div class="panel"></div></div>`));
@@ -21617,6 +21682,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <div class="set-row rk-row" style="display:block"><div>${t('setRobux')}</div>${rewardPicker(draft, stepper)}</div>
         <div class="set-row${dirty.sound ? ' chgd' : ''}"><span>${t('setSound')}${changedTag('sound')}</span>${tog('sound')}</div>
         <div class="set-row"><span>${t('setCalm')}<br><small class="note">${t('setCalmNote')}</small></span>${tog('calmMotion')}</div>
+        <div class="set-row"><span>${t('setReview')}<br><small class="note">${t('setReviewNote')}</small></span>${tog('reviewMode')}</div>
         <div class="set-row${dirty.timeCrit ? ' chgd' : ''}"><span>${t('setTimeCrit')}${changedTag('timeCrit')}<br><small class="note">${t('setTimeCritNote')}</small></span>${tog('timeCrit')}</div>
         <div class="set-row"><span>${t('setFull')}<br><small class="note">${t('setFullNote')}</small></span><span style="display:flex;gap:8px;align-items:center">${tog('fullscreen')}<button class="pbtn" data-do="full">${t('fullNow')}</button></span></div>
         <div class="set-row"><span>${t('setPin')}</span><button class="pbtn" data-do="pin">${t('setPin')}</button></div>
