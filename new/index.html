@@ -2019,6 +2019,10 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 /* 임시 검수 모드(부모 설정): 상단 바의 ◀ 해설 ▶ */
 .rvnav { display: inline-flex; gap: 6px; flex: none; }
 .rvnav .rvb { height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px; background: #EEF4FF; border: 1px solid #C9DAF8; color: #1F4FA0; font-size: 17px; font-weight: 700; }
+/* 검수 모드: 홈의 단계 이름 단추 */
+.rv-stages .rvstage { padding: 6px 12px; border-radius: 999px; background: #EEF4FF; border: 1px solid #C9DAF8; color: #1F4FA0; font-size: 16px; font-weight: 700; }
+.rv-stages .rvstage.now { background: #1F4FA0; color: #fff; }
+.today-done.rv-note { color: #1F4FA0; font-size: 16px; }
 
 </style>
 </head>
@@ -11040,7 +11044,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
       setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
-      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
+      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', rvHome: '검수 모드: 위 단계 이름을 누르면 그 단계가 바로 열려요', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
       setPin: '비밀번호 바꾸기', backup: '백업 파일 저장', restore: '백업 불러오기', reset: '모든 기록 지우기',
@@ -11133,7 +11137,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
       setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
-      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
+      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', rvHome: 'Review mode: tap a stage name above to open it', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
       setPin: 'Change PIN', backup: 'Save backup file', restore: 'Load backup', reset: 'Erase all records',
@@ -18463,6 +18467,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const st = uStage(u);
     const labelOf = (n) => (n === 5 ? (st.mixedDone ? t('stage5b') : t('stage5a')) : stageLabel(n));
     // 명세 B7: 단계 번호(①②③…)는 쓰지 않고 이름만 보여 준다. 지금 단계만 진하게.
+    // (2026-12-04) 검수 모드: 단계 이름이 곧 단추 — 진도·'오늘 할 일 끝'과 상관없이 그 단계를 바로 연다(진도·별은 바뀌지 않음)
+    if (S.settings.reviewMode) return `<div class="stagenames rv-stages">${nums.map((n) => `<button class="rvstage${n === cur ? ' now' : ''}" data-act="rvstage" data-stage="${n}">${labelOf(n)}</button>`).join('<span class="sep">·</span>')}</div>`;
     return `<div class="stagenames">${nums.map((n) => `<i class="${n < cur ? 'done' : ''}${n === cur ? ' now' : ''}">${labelOf(n)}</i>`).join('<span class="sep">·</span>')}</div>`;
   }
   // ---------- 전체화면 ----------
@@ -18806,6 +18812,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (ust.done) { unitDoneBox(u); return; }
     goStage(u, ust.stage);
   }
+  // 검수 모드에서 단계를 바로 열기: 강의는 다시 보기(진도 안 바뀜), 나머지는 그 단계의 장(검수 모드라 별·기록 없음)
+  function reviewStage(u, stage) {
+    if (stage === 1) { lesson(u, () => home(), { replay: true }); return; }
+    if (stage === 2) { sheet({ mode: 'example', stage: 2 }); return; }
+    sheet({ mode: 'flow', stage: stage });
+  }
   function unitDoneBox(u) {
     const ov = modal(`${FX.mascot('happy')}<h2>${t('levelDone', { n: u })}</h2><p>${t('unitDoneAsk')}</p>
       <div class="row"><button class="btn yellow big" data-parent>${t('parentBtn')}</button><button class="btn ghost" data-x>${t('close')}</button></div>`);
@@ -18884,7 +18896,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           <div class="today-stage">${stageStrip(st.level, ust.done ? 5 : ust.stage)}</div>
           ${stepLine}
           <div class="sheet-dots">${Array.from({ length: st.sheetsPerDay }, (_, i) => `<div class="sheet-dot ${i < done ? 'done' : i === done ? 'now' : ''}">${t('sheetN', { n: i + 1 })}</div>`).join('')}</div>
-          ${dayDone ? `<div class="today-done">${t('todayDone')}</div><button class="small-link" data-act="practice">${t('practice')}</button>` : `<button class="btn big yellow${ust.done ? ' long' : ''}" data-act="start">${ust.done ? t('startDone') : t('start')}</button>`}</div>
+          ${S.settings.reviewMode ? `<div class="today-done rv-note">${t('rvHome')}</div>` : dayDone ? `<div class="today-done">${t('todayDone')}</div><button class="small-link" data-act="practice">${t('practice')}</button>` : `<button class="btn big yellow${ust.done ? ' long' : ''}" data-act="start">${ust.done ? t('startDone') : t('start')}</button>`}</div>
         <div class="card gauge-card"><h3><span style="display:flex;align-items:center;gap:6px"><span class="gico">${FX.star()}</span><span data-glabel>${t('gaugeLine', { cur: initDisp, size: st.gaugeSize, r: esc(rewardLabel()) })}</span></span></h3>
           ${gaugeHtml(initDisp, st.gaugeSize)}
           <div class="claim-row"><span class="hint">${Logic.canClaim(S) ? '' : t('claimLocked')}</span><button class="btn claim ${Logic.canClaim(S) ? 'ready' : ''}" data-act="claim" ${Logic.canClaim(S) ? '' : 'disabled'}>${t('claim')}</button></div></div>
@@ -18901,6 +18913,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const b = e.target.closest('[data-act]'); if (!b) return; FX.sound('tap');
       const a = b.dataset.act;
       if (a === 'start') startFlow();
+      else if (a === 'rvstage') reviewStage(S.settings.level, +b.dataset.stage);
       else if (a === 'semdiag') startSemesterDiag();
       else if (a === 'semskip') skipSemesterDiag();
       else if (a === 'practice') sheet({ mode: 'practice' });
