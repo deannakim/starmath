@@ -1902,6 +1902,19 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .ls-parts .pt-c1 { width: min(90vw, 620px); height: min(36vh, 300px); display: flex; align-items: center; justify-content: center; }
 .ls-parts .pt-c1 > svg { width: 100%; height: 100%; }
 @media (orientation: landscape) { .ls-parts .pt-c1 { width: min(52vw, 600px); height: min(48vh, 320px); } }
+/* 연습장 펜 굵기 단추: 점 크기로 지금 굵기를 보여 준다 */
+.pad-tools .pen-dot { display: inline-block; border-radius: 50%; background: #1f2a44; width: 10px; height: 10px; }
+.pad-tools .pen-dot[data-pen="s"] { width: 5px; height: 5px; }
+.pad-tools .pen-dot[data-pen="l"] { width: 16px; height: 16px; }
+@media (max-width: 420px) { .pad-tools .pen-size .lbl { display: none; } }
+.c1-card.is-locked { opacity: .6; }
+/* 1학년 홈: 카드가 늘면 위아래로 넘쳐 겹치던 것(옛 홈은 한 화면 고정·가운데 정렬) → 자기 높이 그대로 쌓고 홈을 스크롤 */
+.c1-home .home-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.c1-home .home-body > * { flex: 0 0 auto; }
+.c1-home .today-card { flex: 0 0 auto; justify-content: flex-start; }
+.one-card.pic-req.pr-v.c1q { grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "pic pic" "spk txt" "ans ans"; }
+.one-card.pic-req.pr-v.c1q > .prob.pr-txt { align-self: start; }
+@media (max-width: 420px) { .sheet.one-screen > .pad .pad-tools .pad-note { display: none; } }
 
 </style>
 <style data-from="css/manip.css">
@@ -8915,7 +8928,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (v === 'same') b = a;
     else if (v === 'left' || a === b) b = a === 9 ? a - 1 : a + 1;
     const ans = a > b ? '>' : a < b ? '<' : '=';
-    return mk(1, 't_c1_ncmp', a + ' □ ' + b + '에서 □에 알맞은 것을 고르세요.', ans, pickInput(['>', '<', '='], rnd),
+    // 식 '3 □ 0' 은 앱의 비교 식 칸(cmprow)이 그리고, 글에는 묻는 말만 남긴다
+    return mk(1, 't_c1_ncmp', a + ' □ ' + b + '에 알맞은 것을 고르세요.', ans, pickInput(['>', '<', '='], rnd),
       { a: a, b: b }, { variant: 'cmp', pic: { model: 'numPair', a: a, b: b } });
   };
 
@@ -9034,7 +9048,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const a = ri(rnd, 10, 50);
     let b = ri(rnd, 10, 50);
     if (a === b) b = a === 50 ? 49 : a + 1;
-    return mk(5, 't_c1_cmp50', a + ' □ ' + b + '에서 □에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd),
+    return mk(5, 't_c1_cmp50', a + ' □ ' + b + '에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd),
       { a: a, b: b }, { variant: 'cmp', pic: { model: 'numPair', a: a, b: b } });
   };
 
@@ -9054,7 +9068,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const a = ri(rnd, 10, 99);
     let b = ri(rnd, 10, 99);
     if (a === b) b = a === 99 ? 98 : a + 1;
-    return mk(6, 't_c1_cmp99', a + ' □ ' + b + '에서 □에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd),
+    return mk(6, 't_c1_cmp99', a + ' □ ' + b + '에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd),
       { a: a, b: b }, { variant: 'cmp', pic: { model: 'numPair', a: a, b: b } });
   };
   GEN.parity = (rnd, v) => {
@@ -9285,8 +9299,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 오늘의 연산 — 갈래마다 '가르친 개념'(taught)을 적어 둔다 ----------
   // after:true 는 그 개념을 마친 다음 날부터(□ 구하기).
   const OPS = {
-    1: [{ g: 'cnt', v: 'count', taught: 'u1c1' }],
-    2: [{ g: 'cnt', v: 'count', taught: 'u1c1' }],
     3: [{ g: 'join', v: 'result', taught: 'u3c1' }, { g: 'split', v: 'result', taught: 'u3c2' }],
     4: [{ g: 'join', v: 'result', taught: 'u3c1' }, { g: 'split', v: 'result', taught: 'u3c2' }],
     5: [{ g: 'make10', v: 'make10', taught: 'u5c1' }, { g: 'split10', v: 'split10', taught: 'u5c2' }],
@@ -9305,11 +9317,56 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     11: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' },
       { g: 'blankSolve', v: 'middle', taught: 'u7c4', after: true, args: [2] }]
   };
+  // 1·2단원은 셈이 없는 단원 — 오늘의 연산은 '앞에서 배운 수 개념'을 섞어 익히는 자리다
+  const POOL = [
+    { g: 'cnt', v: 'count', taught: 'u1c1' },
+    { g: 'ordinal', v: 'front', taught: 'u1c2' }, { g: 'ordinal', v: 'back', taught: 'u1c2' },
+    { g: 'nmore', v: 'more', taught: 'u1c3' }, { g: 'nmore', v: 'less', taught: 'u1c3' },
+    { g: 'zero', v: 'add', taught: 'u1c4', args: [1] }, { g: 'zero', v: 'sub', taught: 'u1c4', args: [1] },
+    { g: 'ncmp', v: 'cmp', taught: 'u1c5' },
+    { g: 'teen', v: 'teen', taught: 'u5c3' },
+    { g: 'tens', v: 'count', taught: 'u5c4', args: [5] }, { g: 'tens', v: 'read', taught: 'u5c4', args: [5] },
+    { g: 'order50', v: 'next', taught: 'u5c5' }, { g: 'cmp50', v: 'cmp', taught: 'u5c6' },
+    { g: 'upto99', v: 'read', taught: 'u6c2' }, { g: 'order99', v: 'next', taught: 'u6c3' }, { g: 'cmp99', v: 'cmp', taught: 'u6c4' }
+  ];
+  // 생성기 → 문제 kind (오늘 개념과 같은 꼴을 빼려면 kind 로 견줘야 한다)
+  const KIND_OF = {
+    cnt: 't_c1_cnt', ordinal: 't_c1_ordinal', nmore: 't_c1_nmore', zero: 't_c1_zero', ncmp: 't_c1_ncmp',
+    solid3d: 't_c1_solid3d', solidprop: 't_c1_solidprop', solidCount: 't_c1_solidCount',
+    join: 't_c1_join', split: 't_c1_split', storyAdd: 't_c1_storyAdd', storySub: 't_c1_storySub',
+    cmpLength: 't_c1_cmpLength', cmpWeight: 't_c1_cmpWeight', cmpArea: 't_c1_cmpArea', cmpCap: 't_c1_cmpCap',
+    make10: 't_c1_make10', split10: 't_c1_split10', teen: 't_c1_teen', tens: 't_c1_tens',
+    order50: 't_c1_order50', cmp50: 't_c1_cmp50', upto99: 't_c1_upto99', order99: 't_c1_order99',
+    cmp99: 't_c1_cmp99', parity: 't_c1_parity',
+    add2_1: 't_c1_add2_1', sub2_1: 't_c1_sub2_1', add2_2: 't_c1_add2_2', blankSolve: 't_c1_blank',
+    shpcnt: 't_c1_shpcnt', clock: 't_c1_clock',
+    three: 't_c1_three', threeSub: 't_c1_threeSub', make10back: 't_c1_make10back', from10: 't_c1_from10',
+    make10add: 't_c1_make10add', pattern: 't_c1_pattern', numrule: 't_c1_numrule', numgrid: 't_c1_numgrid',
+    makeRule: 't_c1_makeRule', carryAdd: 't_c1_carryAdd', borrowSub: 't_c1_borrowSub', multiWay: 't_c1_multiWay'
+  };
+  function opsListOf(unit) { return unit === 1 || unit === 2 ? POOL : (OPS[unit] || OPS[3]); }
   // 그날 낼 수 있는 연산 갈래 (ci = 지금까지 마친 개념 수)
+  //   ci 는 '마친' 수이므로, 그 갈래를 가르친 개념의 자리(idx)보다 커야 한다(마친 다음 날부터).
+  //   배우는 날의 갈래까지 넣으면 아직 안 배운 꼴이 나온다(18차 결함 5).
   function opsAllowed(unit, ci) {
-    const list = OPS[unit] || OPS[1];
+    const list = opsListOf(unit);
     if (typeof ci !== 'number') return list.slice();
-    return list.filter((e) => (e.after ? ci > idxOf[e.taught] : ci >= idxOf[e.taught]));
+    return list.filter((e) => ci > idxOf[e.taught]);
+  }
+  // 오늘 개념의 kind — 화면이 state.course1.today 로 넘긴다
+  function todayKindOf(state) {
+    if (!state || !state.course1) return null;
+    const t = state.course1.today;
+    const id = t && typeof t === 'object' ? t.id : t;
+    if (typeof id !== 'string') return null;
+    return byId[id] ? byId[id].kind : null;
+  }
+  // 오늘 개념과 같은 꼴은 빼고, 모자라면 앞 단원 연산으로 채운다
+  function opsToday(unit, ci, todayKind) {
+    const drop = (list) => (todayKind ? list.filter((e) => KIND_OF[e.g] !== todayKind) : list.slice());
+    let list = drop(opsAllowed(unit, ci));
+    for (let u = unit - 1; u >= 1 && !list.length; u--) list = drop(opsAllowed(u, ci));
+    return list;
   }
 
   // ---------- 진도 ----------
@@ -9332,7 +9389,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const concept = CONCEPTS[idx];
     return {
       concept: { id: concept.id, name: concept.name, unit: concept.unit, kind: concept.kind, variants: concept.variants, ex: 2, n: 5 },
-      ops: { unit: concept.unit, count: 10, variants: opsAllowed(concept.unit, idx).map((e) => e.v) },
+      // 오늘 개념과 같은 꼴은 오늘의 연산에서 뺀다(19차)
+      ops: { unit: concept.unit, count: 10, variants: opsToday(concept.unit, idx, concept.kind).map((e) => e.v) },
       review: !!c.reviewDue,
       day: c.day | 0
     };
@@ -9362,9 +9420,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   function makeOps(unit, rnd, n, state) {
     const ci = state ? prog(state).ci : null;
-    // 아직 아무 갈래도 배우지 않은 날(그 단원 첫 개념을 배우는 날)에는 내지 않는다 —
-    //   몰래 '안 배운 갈래'로 채우지 않는다(18차 결함 5).
-    const list = opsAllowed(unit, ci);
+    // 오늘 개념과 같은 꼴은 빼고(19차), 아직 아무 갈래도 안 배운 날에는 내지 않는다(18차 결함 5).
+    //   낼 것이 없으면 [] — 화면이 '내일부터 열려요'로 닫는다(빈 꼴로 채우지 않는다).
+    const list = opsToday(unit, ci, todayKindOf(state));
     if (!list.length) return [];
     const r = rnd || Math.random, total = Math.max(1, n || 10);
     return batch(total, (i) => {
@@ -11738,7 +11796,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 10문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      penSize: '펜 굵기', c1OpsLater: '오늘의 개념을 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 10문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -11836,7 +11894,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 10 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      penSize: 'Pen size', c1OpsLater: "Opens after today's idea", c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 10 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -20400,6 +20458,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     onDone(opts.replay ? null : 'lessonSkipped');
   }
 
+  // 연습장 펜 굵기: [화면 높이에 대한 비율, 최소 px] (Deanna 2026-12-04)
+  const PEN_W = { s: [0.016, 2], m: [0.035, 3.2], l: [0.06, 5.5] };
   // ---------- 1학년 코스(2026-12-04, 기획안2_1학년): 하루 = 오늘의 개념 + 오늘의 연산, 개념 6개마다 복습 날 ----------
   //   옛 1~34단원 흐름은 지우지 않고 S.settings.course === 'old' 일 때만 쓴다.
   function c1On() { return !!(window.Course1 && Logic.courseToday) && S.settings.course !== 'old'; }
@@ -20428,11 +20488,25 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     go();
   }
-  function c1StartOps(unit, practice) { sheet({ mode: 'flow', c1: 'ops', c1unit: unit, practice: !!practice, items: Course1.makeOps(unit, Math.random, 10, S) }); }
+  // 오늘의 연산은 '배운 갈래'만 낸다(course1.js). 오늘 개념을 한 날은 그 개념까지 배운 것으로 센다(틀려서 내일 또 해도 오늘 배운 것은 배운 것).
+  //   검수 모드에서 단원을 골라 열 때(any)는 그 단원 연산 전부.
+  function c1OpsList(unit) {
+    const c = Logic.courseState(S), pl = c1Plan();
+    const idx = (Course1.CONCEPTS || []).findIndex((x) => x.id === pl.cid);
+    const taught = Math.max(c.ci | 0, pl.conceptDone && idx >= 0 ? idx + 1 : 0);
+    // today: 오늘 개념 id — 오늘의 연산은 오늘 개념과 같은 문제를 내지 않는다(course1.js 가 뺀다)
+    return Course1.makeOps(unit, Math.random, 10, { course1: Object.assign({}, c, { ci: taught, today: pl.cid || null }) }) || [];
+  }
+  function c1StartOps(unit, practice, any) {
+    const items = any ? Course1.makeOps(unit, Math.random, 10) : c1OpsList(unit);
+    if (!items || !items.length) { toast(t('c1OpsLater')); home(); return; }
+    sheet({ mode: 'flow', c1: 'ops', c1unit: unit, practice: !!practice, items: items });
+  }
   function c1StartReview() { sheet({ mode: 'flow', c1: 'review', items: Course1.makeReview(S, Math.random, 10) }); }
-  function c1Card(cls, title, name, sub, act, done) {
+  // locked: 아직 열 수 없는 카드는 단추를 그리지 않는다(누를 수 있어 보이는데 반응 없는 칸을 두지 않음)
+  function c1Card(cls, title, name, sub, act, done, locked) {
     return `<div class="c1-card ${cls}${done ? ' is-done' : ''}"><div class="c1-ct">${title}</div><div class="c1-cn">${esc(name)}</div>${sub ? `<div class="c1-cs">${esc(sub)}</div>` : ''}
-      ${done ? `<div class="c1-ok">✓ ${t('c1Done')}</div>` : `<button class="btn big yellow" data-act="${act}">${t('c1Go')}</button>`}</div>`;
+      ${done ? `<div class="c1-ok">✓ ${t('c1Done')}</div>` : locked ? '' : `<button class="btn big yellow" data-act="${act}">${t('c1Go')}</button>`}</div>`;
   }
   function c1PickerHtml() {
     return `<div class="card c1-pick"><h3>${t('c1Pick')}</h3>${(Course1.UNITS || []).map((un) => `<div class="c1-pu"><div class="c1-pun">${t('c1Unit', { n: un.id })} ${esc(un.name)}</div>
@@ -20442,6 +20516,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const st = S.settings;
     const pl = c1Plan();
     const c = Logic.courseState(S);
+    // 개념을 마쳤는데 낼 연산이 없는 날(아직 배운 셈이 없는 첫날 등)은 연산 카드를 '내일부터'로 닫는다
+    if (!pl.done && !pl.review && pl.conceptDone && !pl.opsDone && !c1OpsList(pl.opsUnit).length) { pl.opsDone = true; pl.opsNone = true; save(); }
     const allDone = c1PlanDone(pl);
     const initDisp = shownStars > S.stars.current ? Math.min(shownStars, st.gaugeSize) : shownStars;
     const bubble = Logic.canClaim(S) ? t('heroReady') : allDone ? t('c1AllDone') : t('hello');
@@ -20452,7 +20528,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const cc = c1Concept(pl.cid) || { name: '', unit: 0 };
       const cu = c1Unit(cc.unit), ou = c1Unit(pl.opsUnit);
       cards = c1Card('c1-concept', t('c1Concept'), cc.name, cu ? t('c1Unit', { n: cu.id }) + ' ' + cu.name : '', 'c1concept', pl.conceptDone)
-        + c1Card('c1-ops', t('c1Ops'), ou ? ou.name : '', t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }), 'c1ops', pl.opsDone);
+        + c1Card('c1-ops' + (pl.conceptDone ? '' : ' is-locked'), t('c1Ops'), ou ? ou.name : '', pl.opsNone ? t('c1OpsTomorrow') : pl.conceptDone ? t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }) : t('c1OpsLater'), 'c1ops', pl.opsDone && !pl.opsNone, !pl.conceptDone || pl.opsNone);
     }
     const el = mount(h(`<div class="screen home c1-home">
       <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}">${FX.mascot(allDone ? 'happy' : '')}<span>${t('appName')}</span></div>
@@ -20475,7 +20551,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const cb = e.target.closest('[data-cid]');
       if (cb) { FX.sound('tap'); c1StartConcept(cb.dataset.cid); return; }
       const ob = e.target.closest('[data-opsunit]');
-      if (ob) { FX.sound('tap'); c1StartOps(+ob.dataset.opsunit, true); return; }
+      if (ob) { FX.sound('tap'); c1StartOps(+ob.dataset.opsunit, true, true); return; }
       const b = e.target.closest('[data-act]'); if (!b) return; FX.sound('tap');
       const a = b.dataset.act;
       if (a === 'c1concept') c1StartConcept(pl.cid);
@@ -21042,6 +21118,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const q = w.split(' ').filter((x) => x !== '=').map((x) => (x === '' ? '' : (/^[+−×÷]$/.test(x) ? `<span class="op">${x}</span>` : `<span>${fracify(x)}</span>`))).join(' ');
       return `<div class="qline wordline"><div class="expr small word">${q}</div></div><div class="ansrow">${box}</div>`;
     }
+    // 글이 '식 하나'(한글 낱말 없음, □가 하나)이면 식 그대로, □ 자리에 답 칸 — '5 + 2 = □'에서 '= □'를 지우던 문장용 처리를 타지 않게
+    if (p.text && !isSentenceText(p.text) && (String(p.text).match(/□/g) || []).length === 1 && /=/.test(p.text)) {
+      const q = String(p.text).replace(/\s+/g, ' ').trim().split(' ').map((x) => (x === '□' ? `<span class="blank boxed">${box}</span>`
+        : /^[+−×÷=]$/.test(x) ? `<span class="op">${x}</span>` : `<span>${fracify(x)}</span>`)).join(' ');
+      return `<div class="qline"><div class="expr">${q}</div></div>`;
+    }
     // 사고력 문제도 글 그대로(숫자·낱말·□) 보여 주고 답 칸은 아래에
     if (p.kind && p.kind.indexOf('t_') === 0 && p.text) {
       // (4c-7 a3) 식·단위는 한 덩이로 묶어 줄이 바뀌지 않게 한다
@@ -21281,6 +21363,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       <section class="pad" data-role="pad">
         <div class="pad-tools">
           <b class="pad-name">${t('padMemo')}</b><span class="pad-note">${t('memoNote')}</span>
+          <button class="tbtn pen-size" data-tool="pensize" aria-label="${t('penSize')}"><i class="pen-dot" data-pen="${PEN_W[S.settings.penSize] ? S.settings.penSize : 'm'}"></i><span class="lbl">${t('penSize')}</span></button>
           <button class="tbtn" data-tool="eraser">${FX.icons.eraser}<span class="lbl">${t('eraser')}</span></button>
           <button class="tbtn" data-tool="rewrite">${t('clearAll')}</button>
           <button class="tbtn fold" data-act="memofold"><span class="when-fold">${t('memoOpen')}</span><span class="when-open">${t('memoFold')}</span></button>
@@ -21877,6 +21960,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         host0.appendChild(ansCell);
         prob.classList.add('pr-txt');
         host0.classList.add('pic-req');
+        // 1학년 코스: 그림을 먼저 보고, 글과 답(보기 단추)은 붙여서 아래에(Deanna 2026-12-04 — 부등호 고르기가 그림과 떨어져 어색)
+        host0.classList.toggle('c1q', !!(it.p && it.p.course1));
         it.prPic = picCell;
         it.prAns = ansCell;
       }
@@ -22167,7 +22252,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const all = list();
       for (const s of all) {
         pctx.strokeStyle = s.color || '#1f2a44'; pctx.fillStyle = s.color || '#1f2a44';
-        pctx.lineWidth = Math.max(3.2, padH * 0.035);
+        // 펜 굵기는 그 획을 그을 때의 굵기(굵기를 바꿔도 이미 쓴 획은 그대로)
+        const pw = PEN_W[s.w] || PEN_W.m;
+        pctx.lineWidth = Math.max(pw[1], padH * pw[0]);
         const P = s.pts.map((p) => ({ x: p.x * padW, y: p.y * padH }));
         if (P.length === 1) { pctx.beginPath(); pctx.arc(P[0].x, P[0].y, pctx.lineWidth / 2, 0, Math.PI * 2); pctx.fill(); continue; }
         pctx.beginPath(); pctx.moveTo(P[0].x, P[0].y);
@@ -22312,7 +22399,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         clearCand();
         const tt = activeTarget(); if (tt) paint(tt);
       }
-      pcur = { id: e.pointerId, stroke: { color: '#1f2a44', pts: [p] } };
+      pcur = { id: e.pointerId, stroke: { color: '#1f2a44', w: S.settings.penSize || 'm', pts: [p] } };
       addStroke(pcur.stroke);
       drawPad();
     });
@@ -23076,7 +23163,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const tl = e.target.closest('[data-tool]');
       if (tl) {
         const what = tl.dataset.tool;
-        if (what === 'eraser') {
+        if (what === 'pensize') {
+          // 가늘게 → 보통 → 굵게 차례로. 누르면 펜으로 돌아오고, 고른 굵기는 기억한다
+          const order = ['s', 'm', 'l'];
+          S.settings.penSize = order[(order.indexOf(S.settings.penSize || 'm') + 1) % order.length];
+          save();
+          tool = 'pen';
+          $$('.tbtn[data-tool="eraser"]', el).forEach((b) => b.classList.remove('on'));
+          $$('.pen-dot', el).forEach((d) => { d.dataset.pen = S.settings.penSize; });
+          FX.sound('tap');
+        } else if (what === 'eraser') {
           tool = tool === 'eraser' ? 'pen' : 'eraser';
           $$('.tbtn[data-tool="eraser"]', el).forEach((b) => b.classList.toggle('on', tool === 'eraser'));
         } else if (what === 'rewrite') {
