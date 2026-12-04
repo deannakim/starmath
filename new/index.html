@@ -5395,6 +5395,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return true;
     });
   }
+  // (13차) 사고력 분수 답도 언제나 기약분수(대분수의 분수 부분 포함)
+  function gcdT(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function reduceAns(a) {
+    if (!a || typeof a !== 'object' || a.d == null) return a;
+    let w = a.w || 0, n = a.n || 0, d = a.d || 1;
+    if (!d) return a;
+    if (n === 0) return { w: w, n: 0, d: 1 };
+    const g = gcdT(n, d);
+    n = n / g; d = d / g;
+    if (n >= d) { w += Math.floor(n / d); n = n % d; if (n === 0) return { w: w, n: 0, d: 1 }; }
+    return { w: w, n: n, d: d };
+  }
   function make(unit, rnd, id) {
     const sem = semesterOf(unit);
     const ids = id ? [id] : kindsFor(unit);
@@ -5406,7 +5418,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let p = null;
     try { p = k.gen(rnd, ctx); } catch (e) { return null; }
     if (!p) return null;
-    const answer = k.ans(p);
+    const answer = reduceAns(k.ans(p));
     const opts = k.opts ? k.opts(p, rnd) : null;
     const text = k.text(p);
     // (4c-7 b) 분수·소수 답은 종류마다 입력 칸 모양을 고정한다(inputOf)
@@ -5524,6 +5536,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function r100(n) { return Math.round(n / 100) * 100; }
 
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  // (13차) 정답으로 보여 주는 분수는 언제나 기약분수 — 대분수의 분수 부분도 줄인다.
+  //   채점은 크기로 하므로(fracCheck 'value') 값은 그대로다.
+  function reduceAnswer(a) {
+    if (!a || typeof a !== 'object' || a.d == null) return a;
+    let w = a.w || 0, n = a.n || 0, d = a.d || 1;
+    if (!d) return a;
+    if (n === 0) return { w: w, n: 0, d: 1 };
+    const g = gcd(n, d);
+    n = n / g; d = d / g;
+    if (n >= d) { w += Math.floor(n / d); n = n % d; if (n === 0) return { w: w, n: 0, d: 1 }; }
+    return { w: w, n: n, d: d };
+  }
   function lcm(a, b) { return a / gcd(a, b) * b; }
   function divisorsOf(n) { const out = []; for (let i = 1; i <= n; i++) if (n % i === 0) out.push(i); return out; }
   function commonDivisors(a, b) { return divisorsOf(gcd(a, b)); }
@@ -8156,7 +8180,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (form === 'pic' && !b.pic) { const pic = picFor(unit, kind, params); if (pic) b.pic = pic; }
     // 문장제도 문제 위에 작은 그림을 붙인다(문제 params 로 그릴 수 있는 것만, 없으면 생략 — 설계안 13장)
     if (form === 'word' && !b.pic) { const pic = picFor(unit, kind, params); if (pic) b.pic = pic; }
-    const out = { unit: unit, kind: kind, key: makeKey(unit, kind, form, params), form: form, answer: b.answer, input: b.input, text: b.text };
+    const out = { unit: unit, kind: kind, key: makeKey(unit, kind, form, params), form: form, answer: reduceAnswer(b.answer), input: b.input, text: b.text };
     if (b.pic) out.pic = b.pic;
     if (b.view) out.view = b.view;            // 화면 그리기용(뛰어 세기 줄 등). key 에는 넣지 않는다
     if (b.en) out.en = b.en;                  // 영어 모드 문장
@@ -8619,7 +8643,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     isConceptProblem: isConceptProblem, conceptSecOfKey: conceptSecOfKey,
     CONCEPT: CONCEPT, BIG_UNITS: BIG_UNITS,
     check: check, normAnswer: normAnswer, answerKindOf: answerKindOf, answerCells: answerCells,
-    conceptCells: conceptCells, cellsFor: cellsFor, sheetWidths: sheetWidths,
+    conceptCells: conceptCells, cellsFor: cellsFor, sheetWidths: sheetWidths, reduceAnswer: reduceAnswer,
     josa: josa, numJosa: numJosa, hasJong: hasJong,
     countCarries: countCarries, countBorrows: countBorrows,
     helpers: { gcd: gcd, lcm: lcm, divisorsOf: divisorsOf, normDec: normDec }
@@ -9085,6 +9109,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return '';
   }
   function fr(n, d) { return n + '/' + d; }
+  // (2026-12-04) 계산한 분수 뒤에 정답 칸과 같은 꼴(기약분수·대분수)을 잇는다 — '2/12'로 끝나면 정답 칸 '1/6'과 달라 보인다
+  function frR(n, d) {
+    n = Number(n); d = Number(d);
+    const g = (x, y) => (y ? g(y, x % y) : x);
+    const k = g(Math.abs(n), Math.abs(d)) || 1;
+    const rn = n / k, rd = d / k;
+    let fin = rn % rd === 0 ? String(rn / rd) : (rn > rd ? Math.floor(rn / rd) + ' ' + (rn % rd) + '/' + rd : rn + '/' + rd);
+    const orig = fr(n, d);
+    return fin === orig ? orig : orig + ' = ' + fin;
+  }
   // (4c-16 2) 문제가 묻는 단위 — 푸는 법의 마지막 단위를 문제와 같게 맞춘다
   const UNITS_Q = ['cm²', 'cm³', 'mL', 'kg', 'km', 'cm', 'mm', 'L', 'g', 'm', '초', '분', '시간', '명', '개', '마리', '장', '권',
     '가지', '줄', '접시', '봉지', '상자', '그릇', '병', '사람', '모둠', '송이', '자루', '컵', '벌', '켤레', '대', '채', '판'];
@@ -9622,10 +9656,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---- 4-2 · 5-2 분수·소수 문장제 ----
   TH.t_fracstory = function (p) {
     const d = N(p.d), n = N(p.n), n2 = N(p.n2), d1 = N(p.d1), d2 = N(p.d2), k = N(p.k);
-    if (p.m === 'of') return { hint: '전체의 몇 분의 몇인지 두 분수를 곱해 봐', lines: ['분자는 분자끼리, 분모는 분모끼리 곱해. ' + fr(n1n(p), d1) + ' × ' + fr(n2n(p), d2) + ' = ' + fr(n1n(p) * n2n(p), d1 * d2) + '야.'], facts: [[n1n(p), '×', n2n(p), n1n(p) * n2n(p)], [d1, '×', d2, d1 * d2]] };
-    if (p.m === 'nat') return { hint: '같은 분수를 몇 번 더하는지 세어 봐', lines: [fr(n1n(p), d1) + '을 ' + k + '번 더하면 ' + fr(n1n(p) * k, d1) + '야. 분자에 ' + k + '를 곱해.'], facts: [[n1n(p), '×', k, n1n(p) * k]] };
-    if (p.m === 'left') return { hint: '전체 1에서 덜어 낸 만큼을 빼 봐', lines: ['전체 1은 ' + fr(d, d) + '야. 분모는 그대로 ' + d + ', 분자끼리 ' + d + ' − ' + n + ' = ' + (d - n) + '이니까 ' + fr(d - n, d) + '가 남아.'], facts: [[d, '−', n, d - n]] };
-    return { hint: '분모가 같으니 분자끼리 더해 봐', lines: ['분모는 그대로 ' + d + ', 분자끼리 ' + n + ' + ' + n2 + ' = ' + (n + n2) + '야. 그래서 ' + fr(n + n2, d) + '야.'], facts: [[n, '+', n2, n + n2]] };
+    if (p.m === 'of') return { hint: '전체의 몇 분의 몇인지 두 분수를 곱해 봐', lines: ['분자는 분자끼리, 분모는 분모끼리 곱해. ' + fr(n1n(p), d1) + ' × ' + fr(n2n(p), d2) + ' = ' + frR(n1n(p) * n2n(p), d1 * d2) + '야.'], facts: [[n1n(p), '×', n2n(p), n1n(p) * n2n(p)], [d1, '×', d2, d1 * d2]] };
+    if (p.m === 'nat') return { hint: '같은 분수를 몇 번 더하는지 세어 봐', lines: [fr(n1n(p), d1) + '을 ' + k + '번 더하면 ' + frR(n1n(p) * k, d1) + '야. 분자에 ' + k + '를 곱해.'], facts: [[n1n(p), '×', k, n1n(p) * k]] };
+    if (p.m === 'left') return { hint: '전체 1에서 덜어 낸 만큼을 빼 봐', lines: ['전체 1은 ' + fr(d, d) + '야. 분모는 그대로 ' + d + ', 분자끼리 ' + d + ' − ' + n + ' = ' + (d - n) + '이니까 ' + frR(d - n, d) + '가 남아.'], facts: [[d, '−', n, d - n]] };
+    return { hint: '분모가 같으니 분자끼리 더해 봐', lines: ['분모는 그대로 ' + d + ', 분자끼리 ' + n + ' + ' + n2 + ' = ' + (n + n2) + '야. 그래서 ' + frR(n + n2, d) + '야.'], facts: [[n, '+', n2, n + n2]] };
   };
   function n1n(p) { return N(p.n1); }
   function n2n(p) { return N(p.n2); }
@@ -9817,7 +9851,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return { hint: '똑같이 나누는 셈을 세워 봐', lines: [A + ' ÷ ' + k + ' = ' + tail(withUnit(p, ans), '이야.', '야.')], facts: [[N(ans), '×', k, N(A)]] };
     }
     const n = N(p.n), d = N(p.d), k = N(p.k);
-    return { hint: '분수를 나누면 분모에 나누는 수를 곱해', lines: [fr(n, d) + '을 ' + k + '로 나누면 분모에 ' + k + '를 곱해 ' + fr(n, d * k) + '야.'], facts: [[d, '×', k, d * k]] };
+    return { hint: '분수를 나누면 분모에 나누는 수를 곱해', lines: [fr(n, d) + '을 ' + k + '로 나누면 분모에 ' + k + '를 곱해 ' + frR(n, d * k) + '야.'], facts: [[d, '×', k, d * k]] };
   };
 
   // 셈 문제(연산·수 개념)의 첫걸음 — 답을 말하지 않는다
