@@ -1937,6 +1937,70 @@ div.pm-node { cursor: default; }
 .one-card.pic-req.pr-v.c1q .pic-slot, .one-card.pic-req.pr-v.c1q .pic-mini, .one-card.pic-req.pr-v.c1q .pt-c1 { height: auto; max-height: 52vh; }
 .one-card.pic-req.pr-v.c1q .pt-c1 > svg { width: 100%; height: auto; max-height: 52vh; }
 .c1-art { image-rendering: auto; }
+/* 하루 끝: 지도 길에서 내일 칸으로 걸어가기 */
+.c1dd-map { position: relative; padding: 56px 4px 8px; margin: 8px 0; }
+.c1dd-row { display: flex; align-items: center; justify-content: center; }
+.c1dd-road { flex: 1 1 auto; min-width: 10px; max-width: 46px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #FFC83D 0 6px, transparent 6px 10px); }
+.c1dd-node { position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.c1dd-node.done { background: linear-gradient(160deg, #FFE27A, #FFC83D); }
+.c1dd-node.done svg { width: 60%; height: 60%; }
+.c1dd-node.todo { background: #ECEEF3; color: #9AA1B4; }
+.c1dd-node.next { background: #fff; color: #c98a00; border: 3px dashed #FFC83D; }
+.c1dd-tag { position: absolute; top: 100%; margin-top: 6px; font-size: 14px; font-weight: 700; color: #c98a00; white-space: nowrap; }
+.c1dd-hero { position: absolute; top: 0; width: 54px; height: 54px; transform: translateX(-50%); opacity: 0; transition: left 1.1s cubic-bezier(.4,1.4,.5,1), opacity .3s; }
+.c1dd-hero.ready { opacity: 1; }
+.c1dd-hero.walk { animation: c1hop .35s ease-in-out 3; }
+.c1dd-hero svg, .c1dd-hero .mascot { width: 100%; height: 100%; }
+@keyframes c1hop { 50% { transform: translate(-50%, -12px); } }
+.c1dd-txt { font-size: 18px; margin-top: 18px; }
+/* 입체 모양 고르기: 보기 단추가 그림 */
+.ipick-art { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.pickbtn.pr-art { width: clamp(96px, 26vw, 150px); height: clamp(96px, 26vw, 150px); padding: 10px; display: grid; place-items: center; }
+.pickbtn.pr-art img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/* 강의 움직임(c1pic animate) */
+.c1-anim .c1-pop { transform-box: fill-box; transform-origin: center; animation: c1pop .42s cubic-bezier(.3,1.6,.5,1) both; animation-delay: var(--d, 0s); }
+@keyframes c1pop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.c1-anim .c1-gone > :first-child { animation: c1dim .5s ease both; animation-delay: var(--d, 0s); }
+@keyframes c1dim { from { opacity: 1; } to { opacity: .32; } }
+.c1-anim .c1-gone .c1-x { stroke-dasharray: 100; stroke-dashoffset: 100; animation: c1draw .35s ease forwards; animation-delay: calc(var(--d, 0s) + .3s); }
+@keyframes c1draw { to { stroke-dashoffset: 0; } }
+.c1-floor { stroke: #d9cfb6; stroke-width: 3; stroke-linecap: round; }
+.c1-roll { animation: c1rollx 2.6s ease-in-out infinite alternate; }
+.c1-spin { transform-box: fill-box; transform-origin: center; animation: c1spin 2.6s ease-in-out infinite alternate; }
+.c1-spin.lying { transform: rotate(90deg); animation-name: c1spinL; }
+@keyframes c1rollx { from { transform: translateX(0); } to { transform: translateX(300px); } }
+@keyframes c1spin { from { transform: rotate(0); } to { transform: rotate(540deg); } }
+@keyframes c1spinL { from { transform: rotate(90deg); } to { transform: rotate(630deg); } }
+.c1-drop { animation: c1drop 1.1s cubic-bezier(.5,0,.6,1.4) .6s both; }
+@keyframes c1drop { from { transform: translateY(-120px); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .c1-anim .c1-pop, .c1-roll, .c1-spin, .c1-drop { animation: none !important; } }
+/* 눕힌 둥근기둥은 재주넘기 없이 옆으로 굴러감 */
+.c1-spin.lying { animation: none; transform: rotate(90deg); }
+/* 축하 화면 */
+.cb-modal { text-align: center; }
+.cb-hero { position: relative; width: 120px; height: 120px; margin: 4px auto 0; animation: cbIn .7s cubic-bezier(.3,1.7,.5,1) both; }
+.cb-hero .mascot, .cb-hero svg { width: 100%; height: 100%; }
+@keyframes cbIn { 0% { transform: translateY(80px) scale(.3) rotate(-30deg); opacity: 0; } 60% { transform: translateY(-14px) scale(1.15) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+.cb-bubble { position: absolute; left: 92%; top: -4px; background: #FFC83D; color: #5a3d00; font-weight: 800; font-size: 20px; padding: 6px 12px; border-radius: 16px; white-space: nowrap; animation: cbPop .4s .55s cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes cbPop { from { transform: scale(0); } to { transform: none; } }
+.cb-title { font-size: 32px; margin: 8px 0 12px; animation: cbPop .45s .7s cubic-bezier(.3,1.8,.5,1) both; }
+.cb-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.cb-card { border-radius: 16px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: cbUp .45s cubic-bezier(.3,1.5,.5,1) both; }
+.cb-card:nth-child(1) { background: #FFF4C7; border: 2px solid #FFC83D; animation-delay: .85s; }
+.cb-card:nth-child(2) { background: #E6F7EE; border: 2px solid #6ccf9a; animation-delay: 1s; }
+.cb-card:nth-child(3) { background: #E8F2FF; border: 2px solid #8cc4ff; animation-delay: 1.15s; }
+@keyframes cbUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cb-card b { font-size: 14px; color: #6a6a80; }
+.cb-num { font-size: 26px; font-weight: 800; color: #33334a; }
+.cb-bar { display: block; width: 100%; height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; }
+.cb-bar > i { display: block; height: 100%; width: var(--w); background: #2ecc9a; border-radius: 4px; animation: cbFill 1s 1.3s ease-out both; }
+.cb-prog .cb-bar > i { background: #4a9eff; }
+@keyframes cbFill { from { width: 0; } to { width: var(--w); } }
+.cb-level { display: inline-block; margin: 4px 0 8px; padding: 8px 18px; border-radius: 22px; font-size: 20px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #ff9f43, #ff6b6b); box-shadow: 0 5px 0 #d9534f; animation: cbLevel .6s 1.7s cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes cbLevel { 0% { transform: scale(0) rotate(-12deg); } 100% { transform: none; } }
+.cb-line { font-size: 17px; color: #5a5a70; animation: cbUp .4s 1.4s both; }
+@media (max-width: 420px) { .cb-num { font-size: 22px; } .cb-title { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { .cb-hero, .cb-bubble, .cb-title, .cb-card, .cb-bar > i, .cb-level, .cb-line { animation: none !important; } }
 
 </style>
 <style data-from="css/manip.css">
@@ -8986,6 +9050,21 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 2. 여러 가지 모양 — 1-1 은 입체(상자·둥근기둥·공)
   const SOLIDS = [{ name: '상자 모양', key: 'box' }, { name: '둥근기둥 모양', key: 'cyl' }, { name: '공 모양', key: 'ball' }];
   const SOLID_NAME = { box: '상자 모양', cyl: '둥근기둥 모양', ball: '공 모양' };
+  // 입체 모양 성질표(21차) — 이 표로만 물음을 만들어 '정답이 꼭 하나'가 되게 한다
+  //   roll: 'any' 어느 쪽으로나 굴러감 · 'side' 눕히면 · 'none' 안 굴러감
+  //   stack: 'any' 어느 쪽으로나 쌓임 · 'upright' 세우면 · 'none' 안 쌓임
+  const SOLID = {
+    box: { name: '상자 모양', flat: true, point: true, roll: 'none', stack: 'any' },
+    cyl: { name: '둥근기둥 모양', flat: true, point: false, roll: 'side', stack: 'upright' },
+    ball: { name: '공 모양', flat: false, point: false, roll: 'any', stack: 'none' }
+  };
+  const SOLID_KEYS = ['box', 'cyl', 'ball'];
+  // 물음마다 보기 셋 중 성질이 맞는 모양이 꼭 하나가 되는 것만 쓴다
+  const PROP_Q = {
+    rollAll: { text: '어느 쪽으로 굴려도 잘 굴러가는 모양은 어느 것일까요?', ok: (s) => s.roll === 'any' },
+    stackAll: { text: '어느 쪽으로 놓아도 잘 쌓을 수 있는 모양은 어느 것일까요?', ok: (s) => s.stack === 'any' },
+    cylBoth: { text: '눕히면 굴러가고, 세우면 쌓을 수 있는 모양은 어느 것일까요?', ok: (s) => s.roll === 'side' && s.stack === 'upright' }
+  };
   GEN.solid3d = (rnd, v) => {
     const want = SOLIDS.filter((s) => s.key === v)[0] || pickOne(rnd, SOLIDS);
     const others = SOLIDS.filter((s) => s.key !== want.key);
@@ -8994,10 +9073,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { variant: want.key, pic: { model: 'solidPick', keys: shuffle(rnd, [want.key].concat(others.map((s) => s.key))) } });
   };
   GEN.solidprop = (rnd, v) => {
-    const roll = v !== 'stack';
-    return mk(2, 't_c1_solidprop', roll ? '굴러가는 모양은 어느 것일까요?' : '쌓을 수 있는 모양은 어느 것일까요?',
-      roll ? '공 모양' : '상자 모양', pickInput(['공 모양', '상자 모양', '둥근기둥 모양'], rnd), { prop: roll ? 'roll' : 'stack' },
-      { variant: roll ? 'roll' : 'stack', pic: { model: 'solidPick', keys: shuffle(rnd, ['ball', 'box', 'cyl']) } });
+    // roll 갈래: '어느 쪽으로 굴려도'(공) 또는 '눕히면 굴러가고 세우면 쌓을 수 있는'(둥근기둥)
+    // stack 갈래: '어느 쪽으로 놓아도 쌓을 수 있는'(상자) 또는 둥근기둥 물음 — 새 갈래는 만들지 않는다
+    const want = v === 'stack' ? 'stack' : 'roll';
+    const form = pickOne(rnd, want === 'stack' ? ['stackAll', 'cylBoth'] : ['rollAll', 'cylBoth']);
+    const q = PROP_Q[form];
+    const correct = SOLID_KEYS.filter((k) => q.ok(SOLID[k]));      // 표에서 정답을 다시 센다(반드시 1개)
+    const ans = SOLID[correct[0]].name;
+    return mk(2, 't_c1_solidprop', q.text, ans, pickInput(SOLID_KEYS.map((k) => SOLID[k].name), rnd),
+      { prop: want, form: form, solid: correct[0] },
+      { variant: want, pic: { model: 'solidPick', keys: shuffle(rnd, SOLID_KEYS) } });
   };
   GEN.solidCount = (rnd, v) => {
     // 18차 결함 2: ○△□ 덧셈이 아니라 입체 모양 세기
@@ -9047,23 +9132,32 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       pickInput(['가', '나'], rnd), { a: a, b: b, longer: longer, item: item },
       { variant: longer ? 'long' : 'short', pic: { model: 'barCompare', a: a, b: b, item: item } });
   };
+  // 비교는 '그림의 사실(side)'과 '묻는 말'을 따로 둔다 — 그래야 '더 가벼운 것'의 답이 그림과 어긋나지 않는다(21차)
   GEN.cmpWeight = (rnd, v) => {
-    const heavy = v !== 'light';
+    const askHeavy = v !== 'light';
+    const heavySide = rnd() < 0.5 ? 'a' : 'b';                       // 그림: 어느 쪽이 무거운가
     const hi = pickOne(rnd, ['사과', '블록', '사탕']), li = pickOne(rnd, ['풍선', '꽃', '연필']);
-    const pic = { model: 'balance', heavy: heavy ? 'a' : 'b', a: heavy ? hi : li, b: heavy ? li : hi };
-    return mk(4, 't_c1_cmpWeight', '수평 저울이 기울었어요. 더 ' + (heavy ? '무거운' : '가벼운') + ' 것을 고르세요.',
-      heavy ? '가' : '나', pickInput(['가', '나'], rnd), { heavy: heavy, a: pic.a, b: pic.b },
-      { variant: heavy ? 'heavy' : 'light', pic: pic });
+    const pic = { model: 'balance', heavy: heavySide, a: heavySide === 'a' ? hi : li, b: heavySide === 'a' ? li : hi };
+    const ansSide = askHeavy ? heavySide : (heavySide === 'a' ? 'b' : 'a');
+    return mk(4, 't_c1_cmpWeight', '수평 저울이 기울었어요. 더 ' + (askHeavy ? '무거운' : '가벼운') + ' 것을 고르세요.',
+      ansSide === 'a' ? '가' : '나', pickInput(['가', '나'], rnd), { heavy: askHeavy, side: heavySide, a: pic.a, b: pic.b },
+      { variant: askHeavy ? 'heavy' : 'light', pic: pic });
   };
   GEN.cmpArea = (rnd, v) => {
-    const wide = v !== 'narrow';
-    return mk(4, 't_c1_cmpArea', (wide ? '더 넓은 ' : '더 좁은 ') + '것을 고르세요.', wide ? '가' : '나', pickInput(['가', '나'], rnd),
-      { wide: wide }, { variant: wide ? 'wide' : 'narrow', pic: { model: 'areaCompare', wide: wide ? 'a' : 'b' } });
+    const askWide = v !== 'narrow';
+    const wideSide = rnd() < 0.5 ? 'a' : 'b';                        // 그림: 어느 쪽이 넓은가
+    const ansSide = askWide ? wideSide : (wideSide === 'a' ? 'b' : 'a');
+    return mk(4, 't_c1_cmpArea', (askWide ? '더 넓은 ' : '더 좁은 ') + '것을 고르세요.', ansSide === 'a' ? '가' : '나',
+      pickInput(['가', '나'], rnd), { wide: askWide, side: wideSide },
+      { variant: askWide ? 'wide' : 'narrow', pic: { model: 'areaCompare', wide: wideSide } });
   };
   GEN.cmpCap = (rnd, v) => {
-    const more = v !== 'less';
-    return mk(4, 't_c1_cmpCap', (more ? '더 많이 담을 수 있는 ' : '더 적게 담을 수 있는 ') + '것을 고르세요.', more ? '가' : '나',
-      pickInput(['가', '나'], rnd), { more: more }, { variant: more ? 'more' : 'less', pic: { model: 'capCompare', more: more ? 'a' : 'b' } });
+    const askMore = v !== 'less';
+    const moreSide = rnd() < 0.5 ? 'a' : 'b';                        // 그림: 어느 쪽에 더 많이 담기는가
+    const ansSide = askMore ? moreSide : (moreSide === 'a' ? 'b' : 'a');
+    return mk(4, 't_c1_cmpCap', (askMore ? '더 많이 담을 수 있는 ' : '더 적게 담을 수 있는 ') + '것을 고르세요.',
+      ansSide === 'a' ? '가' : '나', pickInput(['가', '나'], rnd), { more: askMore, side: moreSide },
+      { variant: askMore ? 'more' : 'less', pic: { model: 'capCompare', more: moreSide } });
   };
 
   // 5. 50까지의 수
@@ -9542,7 +9636,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     defaultProgress: defaultProgress, progress: prog,
     today: today, makeConcept: makeConcept, makeOps: makeOps, makeReview: makeReview,
     recordConcept: recordConcept, recordReview: recordReview, recordOps: recordOps, startDay: startDay,
-    ITEMS: ITEMS, readK: readK, josa: josa, GROUPS: GROUPS, groupOf: groupOf, verbOf: verbOf
+    ITEMS: ITEMS, readK: readK, josa: josa, GROUPS: GROUPS, groupOf: groupOf, verbOf: verbOf,
+    SOLID: SOLID, SOLID_KEYS: SOLID_KEYS, PROP_Q: PROP_Q
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Course1 = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -11846,7 +11941,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 보기', c1Redo: '다시 풀기 (별 없음)', penSize: '펜 굵기', c1OpsLater: '오늘의 개념을 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 10문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘 공부 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 보기', c1Redo: '다시 풀기 (별 없음)', penSize: '펜 굵기', c1OpsLater: '오늘의 개념을 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 10문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -11944,7 +12039,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Watch lesson', c1Redo: 'Solve again (no stars)', penSize: 'Pen size', c1OpsLater: "Opens after today's idea", c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 10 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: 'All done today!', c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Watch lesson', c1Redo: 'Solve again (no stars)', penSize: 'Pen size', c1OpsLater: "Opens after today's idea", c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 10 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -15406,7 +15501,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const g = mk('g', { class: 'c1-gone' });
     node.setAttribute('opacity', '.32');
     g.appendChild(node);
-    g.appendChild(mk('path', { d: 'M' + f1(cx - r * .7) + ' ' + f1(cy - r * .7) + 'L' + f1(cx + r * .7) + ' ' + f1(cy + r * .7) + 'M' + f1(cx + r * .7) + ' ' + f1(cy - r * .7) + 'L' + f1(cx - r * .7) + ' ' + f1(cy + r * .7), class: 'c1-x' }));
+    g.appendChild(mk('path', { pathLength: 100, d: 'M' + f1(cx - r * .7) + ' ' + f1(cy - r * .7) + 'L' + f1(cx + r * .7) + ' ' + f1(cy + r * .7) + 'M' + f1(cx + r * .7) + ' ' + f1(cy - r * .7) + 'L' + f1(cx - r * .7) + ' ' + f1(cy + r * .7), class: 'c1-x' }));
     return g;
   }
   const ghost = (cx, cy, r) => mk('circle', { cx: f1(cx), cy: f1(cy), r: f1(r * .78), class: 'c1-ghost' });
@@ -15423,6 +15518,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { w: cols * CELL, h: rows * CELL };
   }
   const C = 46, R = 19;
+  // 묶음마다 <g>: 둘째 묶음부터는 '바뀜'(강의에서 나중에 나타남)
+  function setG(s, gi) { const g = mk('g', { class: gi ? 'c1-chg-set' : 'c1-base-set' }); s.appendChild(g); return g; }
   function items(p) {
     const name = p.item || '구슬';
     if (Array.isArray(p.sets)) {
@@ -15439,7 +15536,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           const x0 = 52 + (VW - 60 - ws[gi]) / 2;
           if (gi > 0) sv.appendChild(label(24, y + hs[gi] / 2 + 10, '+', 30, 'c1-op'));
           sv.appendChild(mk('rect', { x: x0 - 4, y: y - 4, width: ws[gi] + 8, height: hs[gi] + 8, rx: 12, class: 'c1-set c1-set' + gi }));
-          groupBox(sv, x0, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+          groupBox(setG(sv, gi), x0, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
           y += hs[gi] + VG;
         });
         return sv;
@@ -15450,7 +15547,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const y = 8 + (H - 16 - hs[gi]) / 2;
         s.appendChild(mk('rect', { x: x - 4, y: y - 4, width: ws[gi] + 8, height: hs[gi] + 8, rx: 12, class: 'c1-set c1-set' + gi }));
         if (n === 0) s.appendChild(label(x + ws[gi] / 2, y + hs[gi] / 2 + 7, '0', 22, 'c1-zero'));
-        groupBox(s, x, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+        groupBox(setG(s, gi), x, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
         x += ws[gi];
         if (gi < sets.length - 1) { s.appendChild(label(x + GAP / 2, H / 2 + 9, '+', 30, 'c1-op')); x += GAP; }
       });
@@ -15653,7 +15750,34 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     s.appendChild(g);
   }
+  // 강의 움직임: 굴러가요(공은 굴러가고, 둥근기둥은 눕혀서 굴러감) · 쌓여요(상자·둥근기둥 위에 하나 더 내려앉음)
+  function solidMotion(p) {
+    const s = svg(420, 200);
+    if (p.motion === 'roll') {
+      const lane = (y, key, lying) => {
+        s.appendChild(mk('line', { x1: 10, y1: y + 36, x2: 410, y2: y + 36, class: 'c1-floor' }));
+        const g = mk('g', { class: 'c1-roll' });
+        const inner = mk('g', { class: 'c1-spin' + (lying ? ' lying' : '') });
+        if (ART(key)) inner.appendChild(artImg(ART(key), 50, y, 64)); else solid(inner, key, 50, y + 32, 64);
+        g.appendChild(inner); s.appendChild(g);
+      };
+      lane(52, 'ball', false); lane(150, 'cyl', true);
+      return s;
+    }
+    // stack
+    const col = (x, key) => {
+      s.appendChild(mk('line', { x1: x - 70, y1: 188, x2: x + 70, y2: 188, class: 'c1-floor' }));
+      const sz = key === 'box' ? 86 : 70;
+      if (ART(key)) {
+        s.appendChild(artImg(ART(key), x, 188 - sz / 2, sz));
+        const top = mk('g', { class: 'c1-drop' }); top.appendChild(artImg(ART(key), x, 188 - sz * (key === 'box' ? 1.13 : 1.38), sz)); s.appendChild(top);
+      }
+    };
+    col(120, 'box'); col(300, 'cyl');
+    return s;
+  }
   function solidPick(p) {
+    if (p.motion) return solidMotion(p);
     const keys = (p.keys || []).slice(0, 4);
     const W = keys.length * 110 + 20, H = 120;
     const s = svg(W, H);
@@ -15796,8 +15920,29 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (!fn) return null;
     const box = document.createElement('div');
     box.className = 'pt pt-thinkpic pt-c1 c1-' + pic.model;
-    box.appendChild(fn(pic));
+    const sv = fn(pic);
+    box.appendChild(sv);
+    if (pic.anim) animate(sv);
     return box;
+  }
+  // 강의 움직임(그림 원칙 1을 움직임으로): 처음 것이 하나씩 톡톡 나타나고(세기), 그다음 '바뀜'(더해 오는 묶음·파란 점·
+  //   흐린 자리·뺀 것의 흐려짐과 ✕·물음표·뛰어 세기 화살)이 차례로 나온다. 문제 화면에는 쓰지 않는다(강의만 pic.anim).
+  const CHG = '.c1-chg-set, .c1-dot.c1-b, .c1-ghost, .c1-one-add, .c1-gone, .c1-jump, .c1-ring, .c1-cnt, .c1-askbox, .c1-ask, .c1-q';
+  function animate(sv) {
+    sv.classList.add('c1-anim');
+    const isChg = (n) => !!n.closest(CHG);
+    const base = Array.from(sv.querySelectorAll('.c1-art, .c1-dot.c1-a, .c1-one, .c1-rod, .c1-shp, .c1-pt')).filter((n) => !isChg(n));
+    base.forEach((n, i) => { n.classList.add('c1-pop'); n.style.setProperty('--d', (0.15 + i * 0.09).toFixed(2) + 's'); });
+    let t0 = 0.4 + base.length * 0.09 + 0.5;
+    const chg = Array.from(sv.querySelectorAll(CHG)).filter((n) => !n.parentElement.closest(CHG));
+    chg.forEach((n) => {
+      if (n.classList.contains('c1-chg-set')) {
+        Array.from(n.children).forEach((c) => { c.classList.add('c1-pop'); c.style.setProperty('--d', t0.toFixed(2) + 's'); t0 += 0.14; });
+        t0 += 0.3; return;
+      }
+      if (n.classList.contains('c1-gone')) { n.style.setProperty('--d', t0.toFixed(2) + 's'); t0 += 0.22; return; }
+      n.classList.add('c1-pop'); n.style.setProperty('--d', t0.toFixed(2) + 's'); t0 += 0.2;
+    });
   }
   // 세로셈은 답 칸이 이미 세로셈 틀이라 그림을 겹치지 않는다
   function has(pic) { return !!(pic && (DRAW[pic.model] || pic.model === 'clock')); }
@@ -15878,9 +16023,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       case 'fanfare': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => tone(f, k === 6 ? 0.6 : 0.16, 'triangle', 0.18, k * 0.12)); break;
       case 'stamp': tone(180, 0.18, 'square', 0.12, 0, 90); tone(1200, 0.25, 'sine', 0.1, 0.05); break;
       case 'level': [784, 988, 1175, 1568].forEach((f, k) => tone(f, 0.14, 'sine', 0.16, k * 0.07)); break;
+      // 짜잔: 짧은 북 소리가 차오르다가 밝은 화음 + 반짝(축하 화면)
+      case 'tada': {
+        for (let k = 0; k < 8; k++) tone(140 + k * 6, 0.05, 'triangle', 0.05 + k * 0.012, k * 0.055);
+        [523, 659, 784].forEach((f) => tone(f, 0.55, 'triangle', 0.14, 0.48));
+        [1047, 1319, 1568, 2093].forEach((f, k) => tone(f, 0.18, 'sine', 0.08, 0.62 + k * 0.07));
+        break;
+      }
+      case 'levelup': [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => tone(f, k === 5 ? 0.5 : 0.12, 'square', 0.07, k * 0.09)); break;
     }
   };
   FX.unlock = () => ctx();
+  // 진동(지원하는 기기만 — 아이폰 사파리는 진동 API가 없어 조용히 넘어간다)
+  FX.buzz = function (pattern) { try { if (FX.soundOn && navigator.vibrate) navigator.vibrate(pattern || [40, 30, 40, 30, 120]); } catch (e) { /* */ } };
 
   // ---- 읽어 주기 ----
   // 한국어로 소리 내어 읽을 글: 셀 때는 고유어(아홉 개·세 시·둘째), 수식은 말로(더하기·곱하기), 분수는 '4분의 3'
@@ -19693,12 +19848,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 장면 하나: 말 + 그림(c1) + 식(있으면)
   function sc(say, pic, eq, mascot) {
     const show = [];
-    if (pic) show.push({ type: 'c1', id: 'p', c1: pic });
+    if (pic) show.push({ type: 'c1', id: 'p', c1: Object.assign({ anim: true }, pic) });
     if (eq) show.push({ type: 'equation', id: 'eq', text: eq });
     const act = [{ type: 'appear' }];
     if (pic && pic.blink) act.push({ type: 'blink', target: 'p' });
     if (eq) act.push({ type: 'fill', target: 'eq' });
-    act.push({ type: 'wait', ms: 900 });
+    act.push({ type: 'wait', ms: pic ? 2600 : 900 });   // 그림 움직임이 끝날 때까지
     return { say: say, sayEn: say, show: show, act: act, mascot: mascot || 'happy' };
   }
   const I = (item, n, extra) => Object.assign({ model: 'items', item: item, n: n }, extra || {});
@@ -19754,8 +19909,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   K.t_c1_solidprop = {
     intro: [sc('모양마다 잘 굴러가는지, 잘 쌓이는지가 달라요.', { model: 'solidPick', keys: ['box', 'cyl', 'ball'] })],
     v: {
-      roll: [sc('공 모양은 어느 쪽으로나 잘 굴러가요. 둥근기둥 모양은 눕히면 굴러가요.', { model: 'solidPick', keys: ['ball', 'cyl'] }, null, 'wow')],
-      stack: [sc('상자 모양은 평평한 면이 있어서 잘 쌓여요. 둥근기둥 모양도 세우면 쌓을 수 있어요.', { model: 'solidPick', keys: ['box', 'cyl'] }, null, 'think')]
+      roll: [sc('공 모양은 어느 쪽으로 굴려도 잘 굴러가요. 둥근기둥 모양은 눕히면 굴러가요.', { model: 'solidPick', motion: 'roll', keys: ['ball', 'cyl'] }, null, 'wow')],
+      stack: [sc('상자 모양은 어느 쪽으로 놓아도 잘 쌓여요. 둥근기둥 모양은 세우면 쌓을 수 있어요.', { model: 'solidPick', motion: 'stack', keys: ['box', 'cyl'] }, null, 'think')]
     }
   };
   const BUILD = { model: 'solidCount', box: 2, cyl: 1, ball: 1 };
@@ -20696,6 +20851,23 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       <div class="c1m-unit">${t('c1Unit', { n: un.id })} ${esc(un.name)}</div><div class="c1m-row">${nodes}</div></div>`;
   }
 
+  // 하루 끝 장면(Deanna 2026-12-05): 지도 길에서 캐릭터가 오늘 칸에서 내일 칸으로 걸어간다. 내일 칸은 내일 열린다.
+  function c1DayDone(cid, again) {
+    const list = Course1.CONCEPTS || [];
+    const i = Math.max(0, list.findIndex((x) => x.id === cid));
+    const td = Logic.courseToday(S) || {};
+    const nextI = again ? i : Math.min(list.length - 1, i + 1);
+    const nextName = again ? (list[i] || {}).name : (!S.settings.reviewMode && td.review) ? t('c1Review') : (list[nextI] || {}).name || '';
+    const idxs = [i - 1, i, i + 1, i + 2].filter((k) => k >= 0 && k < list.length);
+    const pos = (k) => idxs.indexOf(k);
+    const nodes = idxs.map((k) => `<div class="c1dd-node ${k < i || (k === i && !again) ? 'done' : k === nextI ? 'next' : 'todo'}">${k < i || (k === i && !again) ? FX.star() : k + 1}${k === nextI ? `<span class="c1dd-tag">${t('c1Tomorrow')}</span>` : ''}</div>`).join('<i class="c1dd-road"></i>');
+    const ov = modal(`<h2>${t('c1DayEnd')}</h2><div class="c1dd-map"><div class="c1dd-row">${nodes}</div><div class="c1dd-hero">${FX.mascot('happy')}</div></div>
+      <p class="c1dd-txt">${again ? t('c1AgainTomorrow') : t('c1NextIs', { name: esc(nextName) })}</p><div class="row"><button class="btn mint big" data-home>${t('c1Home')}</button></div>`, { modalCls: 'c1dd' });
+    const hero = $('.c1dd-hero', ov), row = $('.c1dd-row', ov);
+    const place = (k) => { const n = row.children[pos(k) * 2]; if (!n) return; const r = n.getBoundingClientRect(), b = $('.c1dd-map', ov).getBoundingClientRect(); hero.style.left = (r.left - b.left + r.width / 2) + 'px'; };
+    requestAnimationFrame(() => { place(i); hero.classList.add('ready'); setTimeout(() => { if (!again) { hero.classList.add('walk'); place(nextI); FX.sound('level'); } }, 700); });
+    $('[data-home]', ov).onclick = () => { FX.sound('tap'); ov.remove(); home(); };
+  }
   function c1Home() {
     const st = S.settings;
     const pl = c1Plan();
@@ -21097,6 +21269,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const opts = L.options || [];
     let marks = null;
     try { marks = (p && p.pic && p.pic.required && window.Scene && Scene.optMarks) ? Scene.optMarks(p.pic) : null; } catch (e) { marks = null; }
+    // 1학년 입체 모양 고르기: 보기 자체를 그림으로(이름을 보고 고르는 게 아니라 모양을 보고 고르게)
+    if (p && p.course1 && p.picChoices && window.C1ART) {
+      const KEY = { '상자 모양': 'box', '둥근기둥 모양': 'cyl', '공 모양': 'ball' };
+      if (opts.every((o) => C1ART[KEY[o]])) {
+        return `<div class="ipick ipick-art" data-slot="pick">${opts.map((o) => `<button class="pickbtn pr-art" data-pick="${esc(o)}" aria-label="${esc(o)}"><img src="${C1ART[KEY[o]]}" alt=""></button>`).join('')}</div>`;
+      }
+    }
     const shape = !!(marks && marks.length === opts.length && marks.every((m) => !!m));
     const body = opts.map((o, i) => (shape
       ? `<button class="pickbtn pr-shape" data-pick="${esc(o)}" aria-label="${esc(o)}">${marks[i]}</button>`
@@ -21464,7 +21643,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     } else if (opt.c1) {
       probs = prepProbs((opt.items || []).map((p) => Object.assign({}, p)), { nocap: true });
       // 1학년 그림은 문제의 일부(세기·몇째·비교·모양·시각): 그림 자리를 크게 잡는 '그림 문제' 배치로
-      probs.forEach((p) => { if (p.pic && !(window.C1Pic && C1Pic.has(p.pic))) delete p.pic; else if (p.pic) p.pic = Object.assign({}, p.pic, { required: true }); });
+      probs.forEach((p) => {
+        if (p.pic && p.pic.model === 'solidPick' && window.C1ART) { p.picChoices = true; delete p.pic; return; }   // 보기 단추가 곧 그림
+        if (p.pic && !(window.C1Pic && C1Pic.has(p.pic))) delete p.pic; else if (p.pic) p.pic = Object.assign({}, p.pic, { required: true });
+      });
     } else if (mode === 'unitTest') {
       probs = prepProbs(Problems.unitTestSheet(u, Math.random), { nocap: true });
     } else {
@@ -22199,7 +22381,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
       // (4c-13 A12) 여러 묶음을 견주는 그림은 폰에서 위아래로 놓아 그림이 좁은 칸에 갇히지 않게 한다
       const wideMany = it.p.pic && it.p.pic.kind === 'cmp3' && it.p.pic.mode === 'many' && W < 620;
-      const hMode = !it.forceV && W >= H * 1.1 && !wideMany;   // 가로가 세로의 1.1배 이상이면 좌 그림 · 우 글
+      // 1학년 코스는 늘 위아래(그림 → 글 → 답): 태블릿 가로에서 그림이 왼쪽 가운데에 작게, 글이 오른쪽 아래로 흩어지던 것(Deanna 2026-12-05)
+      const hMode = !it.forceV && !it.p.course1 && W >= H * 1.1 && !wideMany;   // 가로가 세로의 1.1배 이상이면 좌 그림 · 우 글
       host0.classList.toggle('pr-h', hMode);
       host0.classList.toggle('pr-v', !hMode);
       const gap = 8;
@@ -22867,7 +23050,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       gradeMarks(it);
       FX.sound(g.ok ? 'ok' : 'no');
       setProgress();
-      if (g.ok) { it.done = true; if (first) learnCorrect(it); say(t('goodJob')); setProgress(); setTimeout(() => { if (S.settings.reviewMode) reviewGo(Math.min(items.length - 1, cur + 1)); else nextProblem(); }, 820); return; }
+      if (g.ok) { it.done = true; if (first) learnCorrect(it); say(t('goodJob')); setProgress(); setTimeout(() => { if (S.settings.reviewMode && cur + 1 < items.length) reviewGo(cur + 1); else nextProblem(); }, 820); return; }
       if (sess.attempts(cur) < 2) {                       // 한 번 더
         gradedCur = false;
         it.wrongSig = answerSig(it);
@@ -23234,13 +23417,32 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const again = opt.c1 === 'concept' && m - n >= 3;
       const toOps = opt.c1 === 'concept' && !noRec && !pl.opsDone && !pl.review;
       const line = opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
-      const ov = modal(`${FX.mascot(n >= m * 0.7 ? 'happy' : '')}<h2>${t('c1Score', { n: n, m: m })}</h2>
-        <div class="result-stars">${Array.from({ length: stars }, (_, k) => `<span style="animation-delay:${k * 60}ms;display:inline-block">${FX.star()}</span>`).join('')}</div>
-        <p>${line}</p>
-        <div class="row">${toOps ? `<button class="btn yellow big" data-ops>${t('c1ToOps')}</button><button class="btn ghost" data-home>${t('c1Home')}</button>` : `<button class="btn mint big" data-home>${t('c1Home')}</button>`}</div>`);
-      if (n === m) { FX.confetti(120); FX.sound('fanfare'); }
+      // 축하 화면(Deanna 2026-12-05 '짜잔~ 참 잘했어요', 듀오링고처럼): 캐릭터가 튀어나오고, 소리·진동, 별·정답·진도 카드가 차례로 차오르고, 단원을 마치면 레벨 업
+      const praise = n === m ? t('cbPerfect') : n >= m * 0.8 ? t('cbGreat') : n >= m * 0.6 ? t('cbGood') : t('cbTried');
+      const list = Course1.CONCEPTS || [], cNow = Logic.courseState(S);
+      const ci = Math.min(list.length, cNow.ci | 0);
+      const cIdx = list.findIndex((x) => x.id === opt.cid);
+      const unitDone = opt.c1 === 'concept' && !again && !noRec && cIdx >= 0 && (!list[cIdx + 1] || list[cIdx + 1].unit !== list[cIdx].unit);
+      const un = cIdx >= 0 ? c1Unit(list[cIdx].unit) : null;
+      const pct = m ? Math.round((n / m) * 100) : 0;
+      const ov = modal(`<div class="cb-hero"><div class="cb-bubble">${t('cbTada')}</div>${FX.mascot('happy')}</div>
+        <h2 class="cb-title">${praise}</h2>
+        <div class="cb-cards">
+          <div class="cb-card cb-star"><b>${t('cbStars')}</b><span class="cb-num" data-cnt="${stars}">0</span></div>
+          <div class="cb-card cb-acc"><b>${t('cbRight')}</b><span class="cb-num">${n}/${m}</span><i class="cb-bar"><i style="--w:${pct}%"></i></i></div>
+          <div class="cb-card cb-prog"><b>${t('cbProgress')}</b><span class="cb-num">${ci}/${list.length}</span><i class="cb-bar"><i style="--w:${Math.round((ci / Math.max(1, list.length)) * 100)}%"></i></i></div>
+        </div>
+        ${unitDone ? `<div class="cb-level">${t('cbLevelUp', { n: un ? un.id : '' })}</div>` : ''}
+        <p class="cb-line">${line}</p>
+        <div class="row">${toOps ? `<button class="btn yellow big" data-ops>${t('c1ToOps')}</button><button class="btn ghost" data-home>${t('c1Home')}</button>` : `<button class="btn mint big" data-home>${t('c1Home')}</button>`}</div>`, { modalCls: 'cb-modal', cls: 'cb-ov' });
+      FX.sound('tada'); FX.buzz();
+      if (n >= m * 0.6) setTimeout(() => FX.confetti(n === m ? 160 : 90), 450);
+      { const cn = $('[data-cnt]', ov); if (cn && stars) setTimeout(() => FX.countUp(cn, 0, stars, 700), 900); else if (cn) cn.textContent = '0'; }
+      if (unitDone) setTimeout(() => { FX.sound('levelup'); FX.buzz([60, 40, 60, 40, 200]); FX.fireworks && FX.fireworks(3); }, 1700);
       const ob = $('[data-ops]', ov); if (ob) ob.onclick = () => { FX.sound('tap'); ov.remove(); c1StartOps(pl.opsUnit, false); };
-      $('[data-home]', ov).onclick = () => { FX.sound('tap'); ov.remove(); home(); };
+      // 오늘 할 일을 다 했으면(검수 모드에서는 개념·연산 장을 끝낼 때마다 미리 보기로) 지도에서 내일로 걸어가는 장면
+      const dayEnd = opt.c1 !== 'ex' && !opt.practice && (S.settings.reviewMode || c1PlanDone(c1Plan()));
+      $('[data-home]', ov).onclick = () => { FX.sound('tap'); ov.remove(); if (dayEnd) c1DayDone(opt.cid || c1Plan().cid, again); else home(); };
     }
     function exampleDone(snap) {
       const allOk = snap.every((s) => s.firstOk);
@@ -23377,7 +23579,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (!b) return;
       if (b.dataset.role === 'confirm') {                 // [확인] / [다음]
         FX.sound('tap');
-        if (b.getAttribute('data-next')) { if (S.settings.reviewMode) { reviewGo(cur + 1); return; } nextProblem(); return; }
+        if (b.getAttribute('data-next')) { if (S.settings.reviewMode && cur + 1 < items.length) { reviewGo(cur + 1); return; } nextProblem(); return; }
         confirmPress(); return;
       }
       if (b.hasAttribute('data-go') || b.hasAttribute('data-home') || b.hasAttribute('data-next')) return;  // 모달 단추는 자기 핸들러가 처리
@@ -23385,7 +23587,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (b.dataset.act === 'back') { home(); return; }
       if (b.dataset.act === 'hint') { showHint(); return; }
       // (2026-12-04 Deanna) 임시 검수 모드: 풀지 않고 앞뒤로 넘기고, 해설을 바로 본다. 채점·별 기록은 하지 않는다
-      if (b.dataset.act === 'rvprev' || b.dataset.act === 'rvnext') { reviewGo(cur + (b.dataset.act === 'rvnext' ? 1 : -1)); return; }
+      if (b.dataset.act === 'rvprev' || b.dataset.act === 'rvnext') {
+        // 검수 모드: 마지막 문제에서 ▶ 는 장을 끝낸다(마지막 문제에서 맴돌던 것)
+        if (b.dataset.act === 'rvnext' && cur + 1 >= items.length) { finishSheet(); return; }
+        reviewGo(cur + (b.dataset.act === 'rvnext' ? 1 : -1)); return;
+      }
       if (b.dataset.act === 'rvshow') { const it = items[cur]; if (!it.revealed) { gradedCur = true; el.classList.add('revealing'); showAnswerThenNext(it); } return; }
     });
     function reviewGo(k) {
