@@ -1890,12 +1890,22 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .c1-cell { fill: #fff; stroke: #cfc6b2; stroke-width: 1.4; }
 .c1-arrowline { stroke: #b0b0c0; stroke-width: 2; stroke-dasharray: 4 4; }
 
-/* 1학년 코스 홈: 오늘의 개념 · 오늘의 연산 카드 */
+/* 1학년 코스 홈: 오늘의 별빛 모험 원버튼 카드 */
 .c1-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
 .c1-card { border-radius: 18px; padding: 14px 16px; background: #fff7e6; border: 2px solid #ffe0a3; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .c1-card.c1-ops { background: #eef6ff; border-color: #c4defa; }
 .c1-card.c1-review { background: #f0fbef; border-color: #c6e9c1; }
+.c1-card.c1-adv { padding: 18px 20px; gap: 8px; }
+.c1-card.c1-adv-step1 { background: linear-gradient(155deg, #fff8e4, #ffefc2); border-color: #ffd06b; }
+.c1-card.c1-adv-step2 { background: linear-gradient(155deg, #eef6ff, #dceeff); border-color: #9ec8fa; }
+.c1-card.c1-adv-done { background: linear-gradient(155deg, #f2fbf3, #e3f7e6); border-color: #a9dfae; opacity: 1; }
+.c1-card.c1-adv .c1-ct { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.c1-card.c1-adv-step1 .c1-ct { color: #b26b00; }
+.c1-card.c1-adv-step2 .c1-ct { color: #2b6cb0; }
+.c1-card.c1-adv-done .c1-ct { color: #2e7d32; }
+.c1-card.c1-adv .btn { font-size: 20px; padding: 14px 18px; }
 .c1-card.is-done { opacity: .75; }
+.c1-card.c1-adv-done.is-done { opacity: 1; }
 .c1-ct { font-size: 15px; font-weight: 700; color: #8a7a5a; }
 .c1-cn { font-size: 24px; font-weight: 800; color: #33334a; }
 .c1-cs { font-size: 15px; color: #6a6a80; }
@@ -2017,6 +2027,7 @@ div.pm-node { cursor: default; }
 .cb-level { display: inline-block; margin: 4px 0 8px; padding: 8px 18px; border-radius: 22px; font-size: 20px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #ff9f43, #ff6b6b); box-shadow: 0 5px 0 #d9534f; animation: cbLevel .6s 1.7s cubic-bezier(.3,1.8,.5,1) both; }
 @keyframes cbLevel { 0% { transform: scale(0) rotate(-12deg); } 100% { transform: none; } }
 .cb-line { font-size: 17px; color: #5a5a70; animation: cbUp .4s 1.4s both; }
+.cb-line.cb-ask { font-size: 19px; font-weight: 800; color: #3d3524; background: #fff7dd; border: 1.5px solid #ffe08a; border-radius: 14px; padding: 10px 14px; margin: 8px 0; }
 @media (max-width: 420px) { .cb-num { font-size: 22px; } .cb-title { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { .cb-hero, .cb-bubble, .cb-title, .cb-card, .cb-bar > i, .cb-level, .cb-line { animation: none !important; } }
 /* H-3: 자기평가 표정 */
@@ -12966,7 +12977,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘 공부 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 보기', c1Redo: '다시 풀기 (별 없음)', penSize: '펜 굵기', c1OpsLater: '오늘의 개념을 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 15문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 보기', c1Redo: '다시 풀기 (별 없음)', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -13064,7 +13075,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: 'All done today!', c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Watch lesson', c1Redo: 'Solve again (no stars)', penSize: 'Pen size', c1OpsLater: "Opens after today's idea", c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 15 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Watch lesson', c1Redo: 'Solve again (no stars)', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -22163,9 +22174,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   function c1StartReview() { sheet({ mode: 'flow', c1: 'review', items: Course1.makeReview(S, Math.random, 10) }); }
   // locked: 아직 열 수 없는 카드는 단추를 그리지 않는다(누를 수 있어 보이는데 반응 없는 칸을 두지 않음)
-  function c1Card(cls, title, name, sub, act, done, locked) {
+  function c1Card(cls, title, name, sub, act, done, locked, btnLabel) {
     return `<div class="c1-card ${cls}${done ? ' is-done' : ''}"><div class="c1-ct">${title}</div><div class="c1-cn">${esc(name)}</div>${sub ? `<div class="c1-cs">${esc(sub)}</div>` : ''}
-      ${done ? `<div class="c1-ok">✓ ${t('c1Done')}</div>` : locked ? '' : `<button class="btn big yellow" data-act="${act}">${t('c1Go')}</button>`}</div>`;
+      ${done ? `<div class="c1-ok">✓ ${t('c1Done')}</div>` : locked ? '' : `<button class="btn big yellow" data-act="${act}">${btnLabel || t('c1Go')}</button>`}</div>`;
   }
   function c1PickerHtml() {
     return `<div class="card c1-pick"><h3>${t('c1Pick')}</h3>${(Course1.UNITS || []).map((un) => `<div class="c1-pu"><div class="c1-pun">${t('c1Unit', { n: un.id })} ${esc(un.name)}</div>
@@ -22450,13 +22461,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let cards = '';
     if (pl.done) cards = `<div class="today-done">${t('c1Finish')}</div>`;
     else if (pl.review) cards = c1Card('c1-review', t('c1Review'), t('c1Review'), t('c1ReviewSub'), 'c1review', pl.reviewDone);
-    else {
+    else if (!pl.conceptDone) {
       const cc = c1Concept(pl.cid) || { name: '', unit: 0 };
-      const cu = c1Unit(cc.unit), ou = c1Unit(pl.opsUnit);
-      const opsAvail = !pl.opsNone && (!!Course1.makeOpsDrill || c1OpsList(pl.opsUnit).length > 0);
-      const opsLock = !opsAvail && !pl.opsDone;
-      cards = c1Card('c1-concept', t('c1Concept'), cc.name, cu ? t('c1Unit', { n: cu.id }) + ' ' + cu.name : '', 'c1concept', pl.conceptDone)
-        + c1Card('c1-ops' + (opsLock ? ' is-locked' : ''), t('c1Ops'), ou ? ou.name : '', pl.opsNone ? t('c1OpsTomorrow') : opsAvail ? t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }) : t('c1OpsLater'), 'c1ops', pl.opsDone && !pl.opsNone, opsLock);
+      const cu = c1Unit(cc.unit);
+      cards = c1Card('c1-adv c1-adv-step1 c1-concept', t('c1Step1Tag'), cc.name, cu ? t('c1Unit', { n: cu.id }) + ' ' + cu.name : '', 'c1concept', false, false, t('c1AdvStart'));
+    } else if (!pl.opsDone) {
+      const ou = c1Unit(pl.opsUnit);
+      cards = c1Card('c1-adv c1-adv-step2 c1-ops', t('c1Step2Tag'), ou ? ou.name : t('c1Ops'), t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }), 'c1ops', false, false, t('c1AdvContinue'));
+    } else {
+      cards = c1Card('c1-adv c1-adv-done', t('c1Today'), t('c1AdvDone'), t('c1AdvDoneSub'), '', true, false);
     }
     const streakHtml = sr && sr.now > 0
       ? `<span class="streak-pill">✨ ${t('streakBadge', { n: sr.now })}${sr.rest > 0 ? ` · ${t('streakRest', { n: sr.rest })}` : ''}</span>`
@@ -25129,6 +25142,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const payload = items.map((it, i) => ({ key: it.p.key, answer: it.p.answer, first: snap[i].first, firstOk: snap[i].firstOk, review: false }));
         const fs = Logic.recordFirstSubmit(S, key, { level: 'c1', stage: null, kind: 'c1' + opt.c1, noadvance: true, secs: secs, items: payload });
         stars = fs.stars || 0;
+        // 1단계(별의 비밀 찾기): 5문제를 끝까지 풀면 점수에 관계없이 고정 3별 지급
+        if (opt.c1 === 'concept' && stars !== 3) {
+          const diff = 3 - stars;
+          stars = 3;
+          S.stars.current = Math.max(0, (S.stars.current || 0) + diff);
+          S.stars.total = Math.max(0, (S.stars.total || 0) + diff);
+          const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
+          if (dRec) {
+            dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) + diff);
+            const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
+            if (lastSheet && lastSheet.kind === 'c1concept') lastSheet.stars = 3;
+          }
+        }
         // 연산 드릴(15문제)을 개념보다 먼저 풀어도 연산만으로 하루 15별을 다 먹어 개념 5별이 0개가 되지 않도록 최대 10별 상한 보정
         if (opt.c1 === 'ops' && stars > 10) {
           const excess = stars - 10;
@@ -25151,12 +25177,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           if (streakRes && !streakRes.already && !streakRes.clockBack && streakRes.bonus > 0) stars += streakRes.bonus;
         }
         save();
-        flyStars(items.filter((it, i) => snap[i].firstOk).slice(0, stars), stars, items, snap);
+        flyStars(opt.c1 === 'concept' ? Array.from({ length: stars }) : items.filter((it, i) => snap[i].firstOk).slice(0, stars), stars, items, snap);
       }
       const n = res.filter((r) => r.ok).length, m = res.length;
       const again = !noRec && opt.c1 === 'concept' && m - n >= 3;
-      const toOps = opt.c1 === 'concept' && !noRec && !pl.opsDone && !pl.review;
-      const line = noRec ? t(S.settings.reviewMode ? 'c1NoRecReview' : 'c1NoRecPractice') : opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
+      const toMap = !!(opt.fromMap || S.settings.reviewMode);
+      const toOps = opt.c1 === 'concept' && !noRec && !pl.opsDone && !pl.review && !toMap;
+      const line = noRec ? t(S.settings.reviewMode ? 'c1NoRecReview' : 'c1NoRecPractice') : toOps ? t('c1ToOpsAsk') : opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
       // 축하 화면(Deanna 2026-12-05 '짜잔~ 참 잘했어요', 듀오링고처럼): 캐릭터가 튀어나오고, 소리·진동, 별·정답·진도 카드가 차례로 차오르고, 단원을 마치면 레벨 업
       const praise = n === m ? t('cbPerfect') : n >= m * 0.8 ? t('cbGreat') : n >= m * 0.6 ? t('cbGood') : t('cbTried');
       const list = Course1.CONCEPTS || [], cNow = Logic.courseState(S);
@@ -25169,7 +25196,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         ? `<div class="cb-streak">${streakRes.reset ? t('streakReset') : `✨ ${t('streakHit', { n: streakRes.now })}`}${streakRes.usedRest > 0 ? `<small>${t('streakUsedRest', { n: streakRes.usedRest })}</small>` : ''}${streakRes.bonus > 0 ? `<b>${t('streakBonus', { b: streakRes.bonus })}</b>` : ''}</div>`
         : '';
       const pct = m ? Math.round((n / m) * 100) : 0;
-      const toMap = !!(opt.fromMap || S.settings.reviewMode);
       const backLabel = toMap ? t('mapAll') : t('c1Home');
       // 검수 모드: 지도 들르지 않고 다음 개념(또는 다음 단원 연산)으로 곧바로 이어서 검수
       const nextConcept = (S.settings.reviewMode && opt.c1 === 'concept' && cIdx >= 0 && list[cIdx + 1]) ? list[cIdx + 1] : null;
@@ -25180,7 +25206,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         ? `<button class="btn yellow big" data-rvnext>${t('rvNextConcept')}</button><button class="btn ghost" data-home>${backLabel}</button>`
         : nextOpsUnit
           ? `<button class="btn yellow big" data-rvnext>${t('rvNextOps')}</button><button class="btn ghost" data-home>${backLabel}</button>`
-          : toOps ? `<button class="btn yellow big" data-ops>${t('c1ToOps')}</button><button class="btn ghost" data-home>${backLabel}</button>`
+          : toOps ? `<button class="btn yellow big" data-ops>${t('c1ToOpsYes')}</button><button class="btn ghost" data-home>${t('c1ToOpsNo')}</button>`
           : `<button class="btn mint big" data-home>${backLabel}</button>`;
       // H-3: 개념·연산 마칠 때 자기평가 표정 3개(점수 무관, 아이 기분 기록)
       const moodSvg = (k) => {
@@ -25201,7 +25227,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         </div>
         ${streakBanner}
         ${unitDone ? `<div class="cb-level">${journeyRes && journeyRes.evolved ? t('journeyEvolve', { n: journeyRes.form }) : t('cbLevelUp', { n: un ? un.id : '' })}</div>` : ''}
-        <p class="cb-line">${lineShow}</p>
+        <p class="cb-line${toOps ? ' cb-ask' : ''}">${lineShow}</p>
         <div class="cb-mood"><div class="cb-mood-q" data-mood-q>${t('cbMoodAsk')}</div><div class="cb-mood-row" role="radiogroup" aria-label="${t('cbMoodAsk')}">${['good', 'ok', 'hard'].map((mk2) => `<button type="button" class="cb-mood-btn" data-mood="${mk2}" aria-label="${mk2}">${moodSvg(mk2)}</button>`).join('')}</div></div>
         <div class="row">${actBtns}</div>`, { modalCls: 'cb-modal', cls: 'cb-ov' });
       $$('[data-mood]', ov).forEach((mb) => {
