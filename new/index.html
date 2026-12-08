@@ -2171,10 +2171,14 @@ div.pm-node { cursor: default; }
 .hero-name { font-size: 22px; font-weight: 900; color: #2b3048; line-height: 1.2; }
 .lv-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #ffe98a, #ffd24d); border: 1.5px solid #e6a800; color: #6b4200; font-size: 13px; font-weight: 900; letter-spacing: .02em; }
 .hero-star-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.hero-stars { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; background: #fff9e6; border: 1.5px solid #f0d78a; font-size: 15px; font-weight: 800; color: #6b4200; }
-.hero-stars .gico-sm { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.hero-stars { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 999px; background: #fff9e6; border: 1.5px solid #f0d78a; font-size: 14px; font-weight: 800; color: #6b4200; line-height: 1; white-space: nowrap; }
+.hero-stars .gico-sm { width: 17px; height: 17px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.hero-stars .gico-sm svg { width: 100%; height: 100%; display: block; }
 .hero-stars-lbl { font-weight: 700; color: #8a6420; }
-.hero-closet-btn { padding: 6px 13px !important; font-size: 14px !important; min-height: 0 !important; border-radius: 999px !important; line-height: 1.2; }
+.hero-stars-val { display: inline-flex; align-items: baseline; }
+.hero-closet-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 14px; border-radius: 999px; background: #ffdf5d; border: 1.5px solid #e6b822; box-shadow: none; font-size: 14px; font-weight: 800; color: #5a3d00; line-height: 1; white-space: nowrap; cursor: pointer; transition: background .15s, transform .12s; }
+.hero-closet-btn:hover { background: #ffd43b; }
+.hero-closet-btn:active { transform: scale(.96); }
 .hero-streak { font-size: 13px; font-weight: 700; color: #b86b00; background: #fff4d6; border: 1px solid #f2d48c; border-radius: 10px; padding: 4px 10px; line-height: 1.3; }
 .guide-bubble { flex: 1; min-width: 0; font-size: 15px; padding: 8px 12px; }
 .prob-sub { font-size: clamp(16px, 2.3vh, 20px); font-weight: 700; color: #5a5242; background: #fff9eb; border: 1.5px solid #f0dfba; border-radius: 12px; padding: 5px 14px; margin-bottom: 4px; line-height: 1.35; text-align: center; word-break: keep-all; max-width: 100%; }
@@ -2182,7 +2186,8 @@ div.pm-node { cursor: default; }
 @media (max-width: 460px) {
   .hero-cat { width: 114px; height: 114px; border-radius: 22px; }
   .hero-name { font-size: 19px; }
-  .hero-stars { font-size: 14px; padding: 4px 9px; }
+  .hero-stars { height: 32px; font-size: 13.5px; padding: 0 10px; }
+  .hero-closet-btn { height: 32px; font-size: 13.5px; padding: 0 12px; }
   .guide-bubble { font-size: 14px; padding: 7px 10px; }
 }
 .nick-modal { width: min(92vw, 420px); text-align: center; }
@@ -2197,8 +2202,15 @@ div.pm-node { cursor: default; }
 .prof-set-row label { font-size: 15px; font-weight: 700; color: #3a3220; }
 .prof-set-ctrl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .prof-inp { padding: 7px 11px; border-radius: 10px; border: 2px solid #e0d6be; background: #fff; font-size: 15px; font-weight: 700; color: #2b3048; width: 150px; }
-.prof-pin-inp { width: 104px; text-align: center; letter-spacing: .16em; }
 .prof-cloud-note { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #f2f7ff; border: 1.5px solid #d5e5ff; font-size: 13px; font-weight: 700; color: #365a8a; }
+.set-sec-title { font-size: 17px; font-weight: 800; color: #2b3048; margin-bottom: 10px; }
+.c1-prog-card { padding: 12px 14px; border-radius: 14px; background: #fffdf5; border: 1.5px solid #f0dfba; }
+.c1-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.c1-prog-top b { font-size: 16px; color: #3a3220; }
+.c1-prog-pct { font-size: 14px; font-weight: 800; color: #b87400; background: #fff4cc; padding: 2px 9px; border-radius: 999px; }
+.c1-prog-sub { font-size: 14px; color: #6e6656; margin-top: 4px; }
+.c1-prog-bar { height: 8px; border-radius: 999px; background: #f2ead8; overflow: hidden; margin-top: 8px; }
+.c1-prog-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffd24d, #f5a623); }
 
 </style>
 <style data-from="css/manip.css">
@@ -13212,7 +13224,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 + 풀기', c1Redo: '문제만 풀기 (별 없음)', c1RedoReview: '문제만 풀기', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기 (+1별)', c1ExtraStarMsg: '추가 공부 보너스로 별 {n}개를 받았어요!', nickTitle: '안녕! 너를 뭐라고 불러주면 좋겠어?', nickPh: '별명을 입력해요 (예: 하윤)', nickSave: '이 이름으로 할래요!', nickSkip: '건너뛰기', profileName: '{name} 별냥이', profileDefaultName: '내 별냥이', profTitle: '프로필 관리', profId: '프로필 아이디', profNick: '아이 별명', profPin: '간편 로그인 PIN (숫자 4자리)', profPinPh: '숫자 4자리', profPinSet: '설정됨', profPinUnset: '미설정', profPinClear: '지우기', profPinErr: '숫자 4자리를 입력해 주세요', profCloudSoon: '☁️ 구글·카카오 간편 로그인 백업이 곧 추가될 예정이에요.', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1PickOps: '{n}단원 별빛 모으기(연산 15문제) 검수', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 + 풀기', c1Redo: '문제만 풀기 (별 없음)', c1RedoReview: '문제만 풀기', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기 (+1별)', c1ExtraStarMsg: '추가 공부 보너스로 별 {n}개를 받았어요!', nickTitle: '안녕! 너를 뭐라고 불러주면 좋겠어?', nickPh: '별명을 입력해요 (예: 하윤)', nickSave: '이 이름으로 할래요!', nickSkip: '건너뛰기', profileName: '{name} 별냥이', profileDefaultName: '내 별냥이', profTitle: '프로필 관리', profId: '프로필 아이디', profNick: '아이 별명', profCloudSoon: '☁️ 구글·카카오 간편 로그인 백업이 곧 추가될 예정이에요.', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1PickOps: '{n}단원 별빛 모으기(연산 15문제) 검수', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -13278,7 +13290,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       noRecords: '아직 기록이 없어요', weakTitle: '자주 틀리는 문제', weakCount: '{s}번 중 {w}번 틀림', weakOther: '문제', avgSec: '한 문제 평균 {n}초', rewardsTitle: '보상 기록',
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
-      setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
+      setProgress: '학습 진도', setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
       setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', rvHome: '검수 모드: 위 단계 이름을 누르면 그 단계가 바로 열려요', rvNextConcept: '다음 개념 ▶', rvNextOps: '다음 단원 연산 ▶', rvNextIs: '다음: 「{name}」', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
@@ -13310,7 +13322,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Lesson + Quiz', c1Redo: 'Quiz only (no stars)', c1RedoReview: 'Quiz only', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight (+1 star)', c1ExtraStarMsg: 'You got +{n} bonus star for extra practice!', nickTitle: 'Hi! What should I call you?', nickPh: 'Enter a nickname (e.g. Hayoon)', nickSave: 'Use this name!', nickSkip: 'Skip', profileName: "{name}'s StarCat", profileDefaultName: 'My StarCat', profTitle: 'Profile', profId: 'Profile ID', profNick: 'Nickname', profPin: 'Quick login PIN (4 digits)', profPinPh: '4 digits', profPinSet: 'Set', profPinUnset: 'Not set', profPinClear: 'Clear', profPinErr: 'Please enter 4 digits', profCloudSoon: '☁️ Google & Kakao cloud backup is coming soon.', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1PickOps: 'Unit {n} Collect Starlight (15 ops) review', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Lesson + Quiz', c1Redo: 'Quiz only (no stars)', c1RedoReview: 'Quiz only', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight (+1 star)', c1ExtraStarMsg: 'You got +{n} bonus star for extra practice!', nickTitle: 'Hi! What should I call you?', nickPh: 'Enter a nickname (e.g. Hayoon)', nickSave: 'Use this name!', nickSkip: 'Skip', profileName: "{name}'s StarCat", profileDefaultName: 'My StarCat', profTitle: 'Profile', profId: 'Profile ID', profNick: 'Nickname', profCloudSoon: '☁️ Google & Kakao cloud backup is coming soon.', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1PickOps: 'Unit {n} Collect Starlight (15 ops) review', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -13372,7 +13384,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       noRecords: 'No records yet', weakTitle: 'Often missed', weakCount: 'missed {w} of {s}', weakOther: 'problem', avgSec: 'average {n}s per problem', rewardsTitle: 'Rewards given',
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
-      setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
+      setProgress: 'Learning progress', setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
       setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', rvHome: 'Review mode: tap a stage name above to open it', rvNextConcept: 'Next idea ▶', rvNextOps: 'Next unit ▶', rvNextIs: 'Next: {name}', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
@@ -22793,12 +22805,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const nn = (p.nickname || '').trim();
     return nn ? t('profileName', { name: nn }) : t('profileDefaultName');
   }
-  function hashProfilePin(pin) {
-    let h1 = 2166136261;
-    const s = 'sm-pin:' + String(pin);
-    for (let i = 0; i < s.length; i++) { h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 16777619); }
-    return 'p4:' + (h1 >>> 0).toString(16).padStart(8, '0');
-  }
   function profileHeroHtml(bubble, opt) {
     opt = (opt && typeof opt === 'object') ? opt : {};
     const worn = Logic.closetInfo ? Logic.closetInfo(S).worn : {};
@@ -22806,7 +22812,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const st = S.settings;
     const sr = opt.sr || null;
     const starRow = opt.showWallet
-      ? `<div class="hero-star-row"><span class="hero-stars"><span class="gico-sm">${FX.star()}</span><span class="hero-stars-lbl">${t('cbStars')}</span> <strong data-cur>${opt.initDisp != null ? opt.initDisp : (S.stars.current | 0)}</strong>${st.lang === 'en' ? '' : '개'}</span><button type="button" class="btn yellow hero-closet-btn" data-act="c1closet">${t('closetBtn')}</button></div>`
+      ? `<div class="hero-star-row"><span class="hero-stars"><span class="gico-sm" aria-hidden="true">${FX.star()}</span><span class="hero-stars-lbl">${t('cbStars')}</span><span class="hero-stars-val"><strong data-cur>${opt.initDisp != null ? opt.initDisp : (S.stars.current | 0)}</strong>${st.lang === 'en' ? '' : '개'}</span></span><button type="button" class="hero-closet-btn" data-act="c1closet">${t('closetBtn')}</button></div>`
       : '';
     const streakLine = (sr && sr.now > 0)
       ? `<div class="hero-streak">✨ ${t('streakBadge', { n: sr.now })}${sr.rest > 0 ? ` · ${t('streakRest', { n: sr.rest })}` : ''}${sr.nextAt && sr.nextBonus ? ` · ${t('streakNext', { n: sr.nextAt, b: sr.nextBonus })}` : ''}</div>`
@@ -26232,21 +26238,35 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     function tog(k) { return `<button class="toggle ${(draft[k] != null ? draft[k] : st[k]) ? 'on' : ''}" data-tog="${k}"></button>`; }
     const isDirty = () => Object.keys(dirty).length > 0;
     function changedTag(k) { return dirty[k] ? `<b class="chg">${t('changed')}</b>` : ''; }
+    function c1ProgressBox() {
+      const hasC1 = !!(window.Course1 && Logic.courseToday);
+      const c1St = hasC1 ? Logic.courseState(S) : null;
+      const c1List = hasC1 ? (Course1.CONCEPTS || []) : [];
+      const c1Idx = c1St ? Math.min(c1List.length, c1St.ci | 0) : 0;
+      const c1Cur = c1List[Math.min(c1Idx, Math.max(0, c1List.length - 1))];
+      const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(c1Cur.name)} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
+      const pct = c1List.length ? Math.round((c1Idx / c1List.length) * 100) : 0;
+      const switchBtn = (!c1On() && hasC1) ? `<button type="button" class="pbtn" data-lv="1" style="margin-top:8px">${t('c1CourseName')}</button>` : '';
+      return `<div class="c1-prog-card">
+        <div class="c1-prog-top"><b>${t('c1CourseName')}</b><span class="c1-prog-pct">${pct}%</span></div>
+        <div class="c1-prog-sub">${c1Sub}</div>
+        <div class="c1-prog-bar"><i style="width:${pct}%"></i></div>
+        ${switchBtn}
+      </div>`;
+    }
     function settings() {
-      const prof = Logic.profileOf ? Logic.profileOf(S) : { id: '', nickname: '', hasPin: false };
+      const prof = Logic.profileOf ? Logic.profileOf(S) : { id: '', nickname: '' };
       const lv = Logic.levelOf ? Logic.levelOf(S).level : 1;
       const maxLen = Logic.NICK_MAX || 12;
       panel.innerHTML = `<div class="set-row prof-set" style="display:block">
           <div class="prof-set-head"><b>${t('profTitle')}</b><span class="lv-badge">Lv.${lv}</span><span class="prof-id-tag">${t('profId')}: ${esc(prof.id || '-')}</span></div>
           <div class="prof-set-row"><label>${t('profNick')}</label><span class="prof-set-ctrl"><input type="text" class="prof-inp" data-prof-nick maxlength="${maxLen}" value="${esc(prof.nickname || '')}" placeholder="${t('nickPh')}"><button class="pbtn" data-do="saveProfileNick">${t('saveBtn')}</button></span></div>
-          <div class="prof-set-row"><label>${t('profPin')} <small class="note">(${prof.hasPin ? t('profPinSet') : t('profPinUnset')})</small></label><span class="prof-set-ctrl"><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="prof-inp prof-pin-inp" data-prof-pin placeholder="${prof.hasPin ? '••••' : t('profPinPh')}"><button class="pbtn" data-do="saveProfilePin">${t('saveBtn')}</button>${prof.hasPin ? `<button class="pbtn" data-do="clearProfilePin">${t('profPinClear')}</button>` : ''}</span></div>
           <div class="prof-cloud-note">${t('profCloudSoon')}</div>
         </div>
-        <div class="set-row" style="display:block"><div>${t('setLevel')}</div>${levelGrid(st.level)}</div>
+        <div class="set-row" style="display:block"><div class="set-sec-title">${t('setProgress')}</div>${c1ProgressBox()}</div>
         <div class="set-row${dirty.sound ? ' chgd' : ''}"><span>${t('setSound')}${changedTag('sound')}</span>${tog('sound')}</div>
         <div class="set-row"><span>${t('setCalm')}<br><small class="note">${t('setCalmNote')}</small></span>${tog('calmMotion')}</div>
         <div class="set-row"><span>${t('setReview')}<br><small class="note">${t('setReviewNote')}</small></span>${tog('reviewMode')}</div>
-        <div class="set-row${dirty.timeCrit ? ' chgd' : ''}"><span>${t('setTimeCrit')}${changedTag('timeCrit')}<br><small class="note">${t('setTimeCritNote')}</small></span>${tog('timeCrit')}</div>
         <div class="set-row"><span>${t('setFull')}<br><small class="note">${t('setFullNote')}</small></span><span style="display:flex;gap:8px;align-items:center">${tog('fullscreen')}<button class="pbtn" data-do="full">${t('fullNow')}</button></span></div>
         <div class="set-row"><span>${t('setPin')}</span><button class="pbtn" data-do="pin">${t('setPin')}</button></div>
         <div class="set-row"><span>${t('backup')}</span><span style="display:flex;gap:8px"><button class="pbtn" data-do="backup">${t('backup')}</button><label class="pbtn">${t('restore')}<input type="file" accept=".json,application/json" data-do="restore" hidden></label></span></div>
@@ -26375,17 +26395,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const inp = $('[data-prof-nick]', panel);
         const val = inp ? String(inp.value || '').trim().slice(0, Logic.NICK_MAX || 12) : '';
         if (Logic.setProfile) Logic.setProfile(S, { nickname: val });
-        save(); toast(t('saved')); settings(); return;
-      }
-      if (d === 'saveProfilePin') {
-        const inp = $('[data-prof-pin]', panel);
-        const val = inp ? String(inp.value || '').trim() : '';
-        if (!/^\d{4}$/.test(val)) { toast(t('profPinErr')); return; }
-        if (Logic.setProfile) Logic.setProfile(S, { pinHash: hashProfilePin(val) });
-        save(); toast(t('saved')); settings(); return;
-      }
-      if (d === 'clearProfilePin') {
-        if (Logic.setProfile) Logic.setProfile(S, { pinHash: null });
         save(); toast(t('saved')); settings(); return;
       }
       if (d === 'pin') setPinFlow(() => toast(t('saved')));
