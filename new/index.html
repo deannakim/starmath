@@ -20911,7 +20911,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   K.t_c1_ncmp = {
     intro: [sc('두 수를 줄 맞추어 놓아 보면 어느 쪽이 더 많은지 보여요.', { model: 'numPair', a: 7, b: 4 })],
     v: { cmp: [
-      sc('7이 4보다 더 길어요. 7은 4보다 커요. 벌린 쪽이 큰 수를 봐요.', { model: 'numPair', a: 7, b: 4 }, '7 > 4', 'clap'),
+      sc('7이 4보다 더 커요. 벌린 쪽이 큰 수를 봐요.', { model: 'numPair', a: 7, b: 4 }, '7 > 4', 'clap'),
       sc('거꾸로 쓰면 4는 7보다 작아요.', { model: 'numPair', a: 4, b: 7 }, '4 < 7', 'think')
     ] }
   };
@@ -20920,7 +20920,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     v: {
       box: [sc('평평한 면과 뾰족한 곳이 있는 모양은 상자 모양이에요.', { model: 'solidPick', keys: ['box'] }, null, 'clap')],
       cyl: [sc('위와 아래가 평평하고 옆이 둥근 모양은 둥근기둥 모양이에요.', { model: 'solidPick', keys: ['cyl'] }, null, 'clap')],
-      ball: [sc('어느 쪽에서 보아도 둥근 모양은 공 모양이에요.', { model: 'solidPick', keys: ['ball'] }, null, 'clap')]
+      ball: [sc('어느 쪽에서 봐도 둥근 모양은 공 모양이에요.', { model: 'solidPick', keys: ['ball'] }, null, 'clap')]
     }
   };
   K.t_c1_solidprop = {
@@ -20963,14 +20963,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     ] }
   };
   K.t_c1_cmpLength = {
-    intro: [sc('길이를 견줄 때는 한쪽 끝을 똑같이 맞추어요.', { model: 'barCompare', a: 7, b: 4, item: '연필' })],
+    intro: [sc('어느 쪽이 더 긴지 볼 때는 한쪽 끝을 똑같이 맞춰요.', { model: 'barCompare', a: 7, b: 4, item: '연필' })],
     v: {
       long: [sc('끝을 맞추었더니 가가 더 많이 나왔어요. 가가 더 길어요.', { model: 'barCompare', a: 7, b: 4, item: '연필' }, null, 'clap')],
       short: [sc('나는 가보다 덜 나왔어요. 나가 더 짧아요.', { model: 'barCompare', a: 7, b: 4, item: '연필' }, null, 'think')]
     }
   };
   K.t_c1_cmpWeight = {
-    intro: [sc('저울에 두 물건을 올려 보아요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' })],
+    intro: [sc('저울에 두 물건을 올려 봐요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' })],
     v: {
       heavy: [sc('아래로 내려간 쪽이 더 무거워요. 가가 더 무거워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' }, null, 'clap')],
       light: [sc('위로 올라간 쪽이 더 가벼워요. 나가 더 가벼워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' }, null, 'think')]
@@ -21029,15 +21029,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   K.t_c1_order50 = ORDER; K.t_c1_order99 = ORDER;
   const CMP2 = {
-    intro: [sc('두 자리 수는 십 막대부터 견주어요.', { model: 'numPair', a: 34, b: 28 })],
+    intro: [sc('두 자리 수는 십 막대부터 봐요.', { model: 'numPair', a: 34, b: 28 })],
     v: { cmp: [
       sc('십 막대가 많은 34가 더 커요.', { model: 'numPair', a: 34, b: 28 }, '34 > 28', 'clap'),
-      sc('십 막대가 같으면 낱개를 견주어요. 35는 32보다 커요.', { model: 'numPair', a: 35, b: 32 }, '35 > 32', 'think')
+      sc('십 막대가 같으면 낱개를 봐요. 35가 32보다 커요.', { model: 'numPair', a: 35, b: 32 }, '35 > 32', 'think')
     ] }
   };
   K.t_c1_cmp50 = CMP2; K.t_c1_cmp99 = CMP2;
   K.t_c1_parity = {
-    intro: [sc('둘씩 짝을 지어 보아요.', { model: 'pairs', n: 6 })],
+    intro: [sc('둘씩 짝을 지어 봐요.', { model: 'pairs', n: 6 })],
     v: {
       even: [sc('남는 것 없이 둘씩 짝이 되면 짝수예요. 6은 짝수예요.', { model: 'pairs', n: 6 }, '6', 'clap')],
       odd: [sc('하나가 남으면 홀수예요. 7은 홀수예요.', { model: 'pairs', n: 7 }, '7', 'think')]
@@ -21059,38 +21059,38 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   K.t_c1_add2_2 = {
     intro: [{ say: '세로셈은 일의 자리끼리, 십의 자리끼리 줄을 맞추어 써요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+' }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
-    v: { vertical: [{ say: '일의 자리부터 더해요. 3 더하기 4는 7, 2 더하기 1은 3. 37이에요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+' }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
+    v: { vertical: [{ say: '일의 자리부터 더해요. 3 더하기 4는 7, 2 더하기 1은 3이라서 37이에요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+' }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
   };
   K.t_c1_sub2_2 = {
-    intro: [{ say: '두 자리 뺄셈도 일의 자리끼리, 십의 자리끼리 줄을 맞추어 써요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-' }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
-    v: { vertical: [{ say: '일의 자리부터 빼요. 7 빼기 3은 4, 4 빼기 1은 3. 34예요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-' }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
+    intro: [{ say: '두 자리 뺄셈도 일의 자리끼리, 십의 자리끼리 줄을 맞춰 써요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-' }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
+    v: { vertical: [{ say: '일의 자리부터 빼요. 7 빼기 3은 4, 4 빼기 1은 3이라서 34예요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-' }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
   };
   K.t_c1_same = {
-    intro: [sc('모양이 다른 식이어도 계산한 답이 같을 수 있어요.', { model: 'items', item: '사과', sets: [3, 4] }, '3 + 4 = 7')],
+    intro: [sc('식이 달라도 답이 똑같을 수 있어요.', { model: 'items', item: '사과', sets: [3, 4] }, '3 + 4 = 7')],
     v: { same: [
-      sc('3 더하기 4는 7이에요. 5 더하기 2도 계산하면 7이에요.', { model: 'items', item: '사과', sets: [5, 2] }, '5 + 2 = 7', 'think'),
-      sc('각각 계산해서 답을 견주어 보면 답이 같은 식을 찾을 수 있어요.', { model: 'items', item: '사과', sets: [3, 4] }, '3 + 4 = 5 + 2', 'clap')
+      sc('3 더하기 4도 7, 5 더하기 2도 7이에요.', { model: 'items', item: '사과', sets: [5, 2] }, '5 + 2 = 7', 'think'),
+      sc('둘 다 답이 7로 똑같아요! 이렇게 답이 같은 식을 찾아봐요.', { model: 'items', item: '사과', sets: [3, 4] }, '3 + 4 = 5 + 2', 'clap')
     ] }
   };
   K.t_c1_storyExpr = {
-    intro: [sc('이야기를 잘 읽고 더하는지 빼는지 생각해 보아요.', { model: 'items', item: '사과', sets: [3, 2] })],
+    intro: [sc('이야기를 읽고 더할지 뺄지 생각해 봐요.', { model: 'items', item: '사과', sets: [3, 2] })],
     v: {
-      add: [sc('더 받거나 모으는 이야기는 덧셈식(+)으로 나타내요.', { model: 'items', item: '사과', sets: [3, 2] }, '3 + 2', 'clap')],
-      sub: [sc('먹거나 날아가서 줄어드는 이야기는 뺄셈식(−)으로 나타내요.', I('과자', 5, { gone: 2 }), '5 − 2', 'wow')]
+      add: [sc('사과 3개에 2개를 더 받으면 더하기예요. 3 + 2로 써요.', { model: 'items', item: '사과', sets: [3, 2] }, '3 + 2', 'clap')],
+      sub: [sc('과자 5개에서 2개를 먹으면 빼기예요. 5 − 2로 써요.', I('과자', 5, { gone: 2 }), '5 − 2', 'wow')]
     }
   };
   K.t_c1_dotOrder = {
-    intro: [sc('1부터 차례대로 점을 누르면 멋진 모양이 그려져요.', NL(1, 5, [1, 2, 3, 4, 5]))],
+    intro: [sc('1부터 차례로 점을 누르면 멋진 모양이 그려져요.', NL(1, 5, [1, 2, 3, 4, 5]))],
     v: {
       tri: [sc('1, 2, 3 순서대로 이으면 세모 모양이 돼요.', { model: 'shapeCount', o: 0, t: 1, q: 0 }, '1 → 2 → 3', 'clap')],
-      square: [sc('1부터 4까지 차례대로 이으면 네모 모양이 돼요.', { model: 'shapeCount', o: 0, t: 0, q: 1 }, '1 → 2 → 3 → 4', 'clap')],
-      pent: [sc('1부터 5까지 순서대로 이어 보아요.', NL(1, 5, [1, 2, 3, 4, 5]), '1 → 5', 'think')],
-      hex: [sc('1부터 6까지 빠뜨리지 않고 차례대로 눌러요.', NL(1, 6, [1, 2, 3, 4, 5, 6]), '1 → 6', 'think')],
-      star: [sc('수를 순서대로 이으면 반짝이는 모양이 완성돼요.', NL(1, 5, [1, 2, 3, 4, 5]), '1 → 5', 'wow')]
+      square: [sc('1부터 4까지 차례로 이으면 네모 모양이 돼요.', { model: 'shapeCount', o: 0, t: 0, q: 1 }, '1 → 2 → 3 → 4', 'clap')],
+      pent: [sc('1부터 5까지 순서대로 이어 봐요.', NL(1, 5, [1, 2, 3, 4, 5]), '1 → 5', 'think')],
+      hex: [sc('1부터 6까지 빠뜨리지 않고 차례로 눌러요.', NL(1, 6, [1, 2, 3, 4, 5, 6]), '1 → 6', 'think')],
+      star: [sc('수를 순서대로 이으면 반짝이는 모양이 돼요.', NL(1, 5, [1, 2, 3, 4, 5]), '1 → 5', 'wow')]
     }
   };
   K.t_c1_expr = {
-    intro: [sc('그림을 보고 덧셈식이나 뺄셈식으로 직접 써 보아요.', { model: 'items', item: '사과', sets: [3, 2] })],
+    intro: [sc('그림을 보고 덧셈식이나 뺄셈식으로 써 봐요.', { model: 'items', item: '사과', sets: [3, 2] })],
     v: {
       add: [sc('사과 3개와 2개를 모으면 3 + 2 = 5예요.', { model: 'items', item: '사과', sets: [3, 2] }, '3 + 2 = 5', 'clap')],
       sub: [sc('과자 5개에서 2개를 빼면 5 − 2 = 3이에요.', I('과자', 5, { gone: 2 }), '5 − 2 = 3', 'wow')],
@@ -21098,15 +21098,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
   };
   K.t_c1_connectPair = {
-    intro: [sc('왼쪽 식을 먼저 계산하고, 오른쪽에서 같은 답을 찾아 이어 보아요.', { model: 'items', item: '사탕', sets: [3, 4] })],
+    intro: [sc('식을 먼저 풀고 같은 답을 찾아 선으로 이어 봐요.', { model: 'items', item: '사탕', sets: [3, 4] })],
     v: {
-      add: [sc('3 더하기 4는 7이에요. 3 + 4와 7을 이어요.', { model: 'items', item: '사탕', sets: [3, 4] }, '3 + 4 = 7', 'clap')],
-      sub: [sc('6 빼기 2는 4예요. 6 − 2와 4를 이어요.', I('과자', 6, { gone: 2 }), '6 − 2 = 4', 'think')],
-      mix: [sc('더하기와 빼기가 섞여 있을 때는 기호를 잘 보고 계산해요.', I('사과', 5, { gone: 1 }), '5 − 1 = 4', 'wow')]
+      add: [sc('사탕 3개와 4개를 더하면 7개예요. 답은 7이에요.', { model: 'items', item: '사탕', sets: [3, 4] }, '3 + 4 = 7', 'clap')],
+      sub: [sc('과자 6개에서 2개를 먹으면 4개가 남아요. 답은 4예요.', I('과자', 6, { gone: 2 }), '6 − 2 = 4', 'think')],
+      mix: [sc('더하기인지 빼기인지 기호를 잘 보고 풀어 봐요.', I('사과', 5, { gone: 1 }), '5 − 1 = 4', 'wow')]
     }
   };
   K.t_c1_coin = {
-    intro: [sc('10원 동전 1개는 10이에요. 10씩 묶어 세어 보아요.', { model: 'coins', tens: 3 })],
+    intro: [sc('10원 동전 1개는 10이에요. 10씩 세어 봐요.', { model: 'coins', tens: 3 })],
     v: {
       count: [sc('10원 동전이 5개면 10, 20, 30, 40, 50. 모두 50이에요.', { model: 'coins', tens: 5 }, '50', 'clap')]
     }
@@ -21174,7 +21174,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   K.t_c1_numrule = {
     intro: [sc('수가 몇씩 커지는지, 작아지는지 찾아봐요.', NL(10, 18, [11, 13, 15]))],
     v: {
-      up: [sc('11, 13, 15. 2씩 커져요. 다음 수는 17이에요.', NL(10, 18, [11, 13, 15], 17)), sc('15 다음은 17이에요.', NL(10, 18, [11, 13, 15, 17]), '11, 13, 15, 17', 'clap')],
+      up: [sc('11, 13, 15로 2씩 커져요. 다음 수는 17이에요.', NL(10, 18, [11, 13, 15], 17)), sc('15 다음은 17이에요.', NL(10, 18, [11, 13, 15, 17]), '11, 13, 15, 17', 'clap')],
       down: [sc('40, 38, 36. 2씩 작아져요.', NL(33, 41, [36, 38, 40], 34)), sc('36 다음은 34예요.', NL(33, 41, [34, 36, 38, 40]), '40, 38, 36, 34', 'clap')]
     }
   };
