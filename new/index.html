@@ -2143,6 +2143,41 @@ div.pm-node { cursor: default; }
 @keyframes catHeadPerk { 0%, 70%, 100% { transform: rotate(0) scaleY(1); } 76% { transform: rotate(-3deg) scaleY(1.028); } 82% { transform: rotate(2.2deg) scaleY(.99); } 88% { transform: rotate(0) scaleY(1); } }
 @keyframes catBlink { 0%, 44%, 49%, 100% { transform: scaleY(1); } 46.5% { transform: scaleY(.1); } }
 @media (prefers-reduced-motion: reduce) { .cat-svg .cat-all, .cat-svg .cat-tail, .cat-svg .cat-head, .cat-svg .cat-eyes-n { animation: none !important; } }
+/* Phase 1: 메인 프로필 카드(꾸민 흰 고양이 주인공 + 작은 노란 별냥이 길잡이) · 별명 온보딩 · 부모님 프로필 관리 */
+.home .hero.profile-hero { padding: 14px 16px; gap: 16px; align-items: center; }
+.hero-cat { position: relative; width: 118px; height: 118px; flex: none; padding: 0; border-radius: 24px; border: 2.5px solid #efe3c4; background: #fbf8f0; overflow: hidden; cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(107,52,32,.08); transition: transform .14s; }
+.hero-cat:active { transform: scale(.96); }
+.hero-cat .cat-svg { width: 100%; height: 100%; display: block; }
+.hero-cat-tag { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); padding: 2px 9px; border-radius: 999px; background: rgba(255,225,90,.94); border: 1.5px solid #e0a800; color: #5c3a00; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+.hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.hero-prof { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hero-name { font-size: 22px; font-weight: 900; color: #2b3048; line-height: 1.2; }
+.lv-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #ffe98a, #ffd24d); border: 1.5px solid #e6a800; color: #6b4200; font-size: 13px; font-weight: 900; letter-spacing: .02em; }
+.hero-guide { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.home .hero.profile-hero .guide-cat { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.home .hero.profile-hero .guide-cat .mascot { width: 44px; height: 44px; animation: bob 2.6s ease-in-out infinite; }
+.guide-bubble { flex: 1; min-width: 0; font-size: 15px; padding: 9px 13px; }
+.c1-more-btn { width: 100%; margin-top: 10px; font-size: 17px; padding: 12px 16px; min-height: 0; }
+@media (max-width: 460px) {
+  .hero-cat { width: 98px; height: 98px; border-radius: 20px; }
+  .hero-name { font-size: 19px; }
+  .home .hero.profile-hero .guide-cat, .home .hero.profile-hero .guide-cat .mascot { width: 38px; height: 38px; }
+  .guide-bubble { font-size: 14px; padding: 8px 11px; }
+}
+.nick-modal { width: min(92vw, 420px); text-align: center; }
+.nick-head { display: flex; justify-content: center; margin-bottom: 6px; }
+.nick-head .mascot { width: 84px; height: 84px; }
+.nick-input { width: 100%; box-sizing: border-box; margin: 12px 0 16px; padding: 13px 16px; border-radius: 16px; border: 2.5px solid #e5dcc6; background: #fffdf8; font-size: 20px; font-weight: 800; color: #2b3048; text-align: center; outline: none; }
+.nick-input:focus { border-color: #4a9eff; background: #fff; }
+.prof-set-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.prof-set-head b { font-size: 17px; color: #2b3048; }
+.prof-id-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: #7a7362; background: #f5f0e2; padding: 3px 8px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.prof-set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.prof-set-row label { font-size: 15px; font-weight: 700; color: #3a3220; }
+.prof-set-ctrl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.prof-inp { padding: 7px 11px; border-radius: 10px; border: 2px solid #e0d6be; background: #fff; font-size: 15px; font-weight: 700; color: #2b3048; width: 150px; }
+.prof-pin-inp { width: 104px; text-align: center; letter-spacing: .16em; }
+.prof-cloud-note { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #f2f7ff; border: 1.5px solid #d5e5ff; font-size: 13px; font-weight: 700; color: #365a8a; }
 
 </style>
 <style data-from="css/manip.css">
@@ -11928,9 +11963,25 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 (function (root) {
   'use strict';
 
+  const STORAGE_VERSION = 6;             // 저장 형식 판(옛 기록은 migrate 가 위로 올린다)
+  const TOTAL_UNITS = 11;                // 1학년 코스 단원 수(정거장 수와 같다)
+
+  // 계정 준비(Phase 1): 화면·클라우드 연결 전에 기록에 담아 두는 칸
+  //   pinHash 는 PIN 숫자가 아니라 해시만 담는다(원래 숫자는 저장하지 않는다)
+  function newId(now) {
+    const t = toNum(now) || Date.now();
+    return 'u' + t.toString(36) + Math.floor(Math.random() * 1679616).toString(36).padStart(4, '0');
+  }
+  function freshProfile(now) {
+    const at = now == null ? Date.now() : now;
+    return { id: newId(at), nickname: '', pinHash: null, invitedBy: null, cloudUid: null, createdAt: at };
+  }
+
   function defaultState() {
     return {
-      version: 5,
+      version: STORAGE_VERSION,
+      profile: freshProfile(),                 // 계정 준비(Phase 1): id·별명·PIN 해시·초대한 사람·클라우드 id
+      starLog: [],                             // 추가로 받은 별 기록(최근 200개만 남긴다)
       settings: { lang: 'ko', level: 1, levelTarget: 5, levelBonus: 50, fullscreen: true, sheetsPerDay: 2, perSheet: 10, gaugeSize: 100, rewardRobux: 80, sound: true, voice: true, showReco: true, inkDelay: 900, pin: null, setupDone: false, timeCrit: true },
       stars: { current: 0, total: 0, spent: 0 },   // current = 별 지갑(잔액)
       days: {},
@@ -12026,9 +12077,53 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   function journeyOf(state) { ensureTimeline(state); return state.journey; }
 
+  // ---------- 계정 준비(Phase 1): 프로필 ----------
+  //   화면·클라우드 연결은 나중이다. 지금은 기록에 id·별명·PIN 해시만 담아 둔다.
+  const NICK_MAX = 12;                     // 1학년이 읽기 쉬운 길이
+  const PROFILE_KEYS = ['nickname', 'pinHash', 'invitedBy', 'cloudUid'];   // id·createdAt 은 바꿀 수 없다
+  function ensureProfile(state, now) {
+    const at = now == null ? Date.now() : now;
+    if (!state || typeof state !== 'object') return freshProfile(at);
+    if (!state.profile || typeof state.profile !== 'object') state.profile = freshProfile(at);
+    const p = state.profile;
+    if (!p.id) p.id = newId(p.createdAt == null ? at : p.createdAt);
+    if (typeof p.nickname !== 'string') p.nickname = p.nickname == null ? '' : String(p.nickname);
+    if (p.pinHash === undefined) p.pinHash = null;
+    if (p.invitedBy === undefined) p.invitedBy = null;
+    if (p.cloudUid === undefined) p.cloudUid = null;
+    if (typeof p.createdAt !== 'number') p.createdAt = at;
+    return p;
+  }
+  // 화면에 보여 줄 프로필(PIN 은 해시도 숫자처럼 쓰지 않는다 — 있음/없음만 본다)
+  function profileOf(state) {
+    const p = ensureProfile(state);
+    return { id: p.id, nickname: p.nickname, hasPin: !!p.pinHash, pinHash: p.pinHash,
+      invitedBy: p.invitedBy, cloudUid: p.cloudUid, createdAt: p.createdAt };
+  }
+  // patch 는 PROFILE_KEYS 만 반영한다. 별명은 앞뒤 공백을 지우고 NICK_MAX 자까지, 빈 값이면 지운다.
+  function setProfile(state, patch, now) {
+    const p = ensureProfile(state, now);
+    const t = patch && typeof patch === 'object' ? patch : {};
+    const changed = [];
+    if (Object.prototype.hasOwnProperty.call(t, 'nickname')) {
+      const nn = t.nickname == null ? '' : String(t.nickname).trim().slice(0, NICK_MAX);
+      if (nn !== p.nickname) { p.nickname = nn; changed.push('nickname'); }
+    }
+    ['pinHash', 'invitedBy', 'cloudUid'].forEach((k) => {
+      if (!Object.prototype.hasOwnProperty.call(t, k)) return;
+      const v = t[k] == null ? null : String(t[k]);
+      if (v !== p[k]) { p[k] = v; changed.push(k); }
+    });
+    return { ok: true, changed: changed.length, keys: changed, profile: profileOf(state) };
+  }
+
   // 옛 기록에 새 칸이 없어도 여기서 채운다(저장 형식은 migrateV4toV5 가 맞춘다)
   function ensureTimeline(state) {
-    if (!state.stars || typeof state.stars !== 'object') state.stars = { current: 0, total: 0 };
+    ensureProfile(state);
+    if (!Array.isArray(state.starLog)) state.starLog = [];
+    if (!state.stars || typeof state.stars !== 'object') state.stars = { current: 0, total: 0, spent: 0 };
+    if (typeof state.stars.current !== 'number') state.stars.current = 0;
+    if (typeof state.stars.total !== 'number') state.stars.total = state.stars.current;
     if (typeof state.stars.spent !== 'number') state.stars.spent = 0;
     if (!state.journey || typeof state.journey !== 'object') state.journey = { stop: 0, form: 0, seen: [] };
     const j = state.journey;
@@ -12097,6 +12192,20 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       rest: s.rest, restRefilled: refilled, form: j.form, stop: j.stop };
   }
 
+  // ---------- 별 경제 (Phase 1) ----------
+  //   공부 하루치 기본 5별 = 1단계 '별의 비밀 찾기' 3별 + 2단계 '별빛 모으기' 2별.
+  //   계속 더 공부하면 awardExtraStars 로 준다(하루 상한에 막히지 않는다).
+  const DAY_STARS = { secret: 3, collect: 2, total: 5 };
+  const STAR_LOG_MAX = 200;
+  function dayStarFor(stage) {                     // 'secret'|'collect' 또는 1|2
+    if (stage === 'secret') return DAY_STARS.secret;
+    if (stage === 'collect') return DAY_STARS.collect;
+    const n = toNum(stage);
+    if (n === 1) return DAY_STARS.secret;
+    if (n === 2) return DAY_STARS.collect;
+    return 0;
+  }
+
   // ---------- 별 지갑 ----------
   function walletOf(state) {
     ensureTimeline(state);
@@ -12115,7 +12224,31 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { ok: true, stars: state.stars.current, need: 0, price: c.price, spent: state.stars.spent };
   }
 
+  // 계속 더 공부한 만큼 주는 별 — 하루 상한(dailyCap)에 막히지 않는다.
+  //   동의지갑(stars.current·stars.total)과 오늘 기록(days[오늘].starsEarned)에 같이 더하고, starLog 에 이유를 남긴다.
+  function awardExtraStars(state, amount, reason, now) {
+    const at = now == null ? Date.now() : now;
+    if (!state || typeof state !== 'object') return { ok: false, error: 'no-state', added: 0, stars: 0, total: 0 };
+    ensureTimeline(state);
+    const add = Math.floor(toNum(amount) || 0);
+    if (!(add > 0)) return { ok: false, error: 'bad-amount', added: 0, stars: state.stars.current, total: state.stars.total };
+    state.stars.current += add;
+    state.stars.total += add;
+    const key = dayKey4am(at);
+    const day = getDay(state, key);
+    if (typeof day.starsEarned !== 'number') day.starsEarned = 0;
+    day.starsEarned += add;
+    const log = Array.isArray(state.starLog) ? state.starLog : (state.starLog = []);
+    log.push({ at: at, day: key, amount: add, reason: reason == null ? null : String(reason) });
+    while (log.length > STAR_LOG_MAX) log.shift();
+    return { ok: true, added: add, stars: state.stars.current, total: state.stars.total,
+      day: key, starsEarned: day.starsEarned, reason: reason == null ? null : String(reason) };
+  }
+
   // ---------- 꾸미기 ----------
+  //   상점 가격표(최저가 15별). 화면은 이 값을 쓰고, 아이템 id 가 맞으면 같은 값을 쓴다.
+  const SHOP_PRICES = { ribbon: 15, glasses: 25, scarf: 40, overall: 50, crown: 60, wings: 100, starbg: 120 };
+  function shopPrice(id) { return SHOP_PRICES[id] == null ? null : SHOP_PRICES[id]; }
   function closetInfo(state) {
     ensureTimeline(state);
     return { stars: state.stars.current, owned: state.closet.owned.map((o) => Object.assign({}, o)), worn: Object.assign({}, state.closet.worn) };
@@ -12176,6 +12309,34 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { ok: true, already: false, day: dayKey4am(now), seen: id, stop: j.stop, form: formTo, formFrom: formFrom,
       evolved: formTo > formFrom, all: j.stop >= 11,
       stopData: stopInfo, tech: stopInfo ? stopInfo.tech : null, deco: stopInfo ? stopInfo.deco : null, say: stopInfo ? stopInfo.say : null };
+  }
+
+  // ---------- 단원 돌파 레벨 (Phase 1) ----------
+  //   Lv.1 에서 시작해 단원 하나를 마칠 때마다 +1 (Lv.1~Lv.12).
+  //   journey.seen 이 비었거나 모자라면 course1.ci 로 이미 지나온 단원 수를 안전하게 보태 준다.
+  function course1UnitsDone(state) {
+    const L = course1Lib();
+    if (!L || !Array.isArray(L.CONCEPTS)) return 0;
+    const c = state && state.course1;
+    if (!c || typeof c !== 'object') return 0;
+    const ci = toNum(c.ci) || 0;
+    const last = {};                                   // 단원별 마지막 개념 위치
+    L.CONCEPTS.forEach((con, i) => { const u = toNum(con.unit); if (u != null) last[u] = i; });
+    let n = 0;
+    Object.keys(last).forEach((u) => { if (last[u] < ci) n++; });   // 마지막 개념까지 지나갔으면 그 단원은 끝
+    return Math.min(TOTAL_UNITS, n);
+  }
+  function levelOf(state) {
+    ensureTimeline(state);
+    const seen = [];
+    (Array.isArray(state.journey.seen) ? state.journey.seen : []).forEach((u) => {
+      const n = toNum(u);
+      if (n != null && n >= 1 && n <= TOTAL_UNITS && seen.indexOf(n) < 0) seen.push(n);   // 같은 단원 두 번 안 셈
+    });
+    const fromJourney = seen.length;
+    const fromCourse = course1UnitsDone(state);
+    const unitsDone = Math.min(TOTAL_UNITS, Math.max(fromJourney, fromCourse));
+    return { level: 1 + unitsDone, unitsDone: unitsDone, totalUnits: TOTAL_UNITS, fromJourney: fromJourney, fromCourse: fromCourse };
   }
 
   function getDay(state, key) { if (!state.days[key]) state.days[key] = { sheets: [], starsEarned: 0 }; return state.days[key]; }
@@ -12802,16 +12963,32 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return out;
   }
 
+  // version 5 -> 6 (Phase 1 계정 준비): profile 칸만 더한다.
+  //   별·코스·여행·연속·꾸미기·days·moods 등 기존 기록은 하나도 건드리지 않는다(그대로 복사).
+  function migrateV5toV6(state, at) {
+    const out = clone(state);
+    out.version = STORAGE_VERSION;
+    if (out.migratedAt === undefined) out.migratedAt = at;
+    ensureProfile(out, at);
+    if (!Array.isArray(out.starLog)) out.starLog = [];
+    if (!out.stars || typeof out.stars !== 'object') out.stars = { current: 0, total: 0, spent: 0 };
+    if (typeof out.stars.current !== 'number') out.stars.current = 0;
+    if (typeof out.stars.total !== 'number') out.stars.total = out.stars.current;
+    if (typeof out.stars.spent !== 'number') out.stars.spent = 0;
+    return out;
+  }
+
   // version 1 기록 -> version 2 (입력은 그대로 두고 새 객체를 돌려준다)
   function migrate(state, now) {
     const at = now == null ? Date.now() : now;
     const d = defaultState();
     if (!state || typeof state !== 'object') { d.migratedFrom = 1; d.migratedAt = at; return d; }
     const out = clone(state);
-    if (out.version === 5) return out;                     // 지금 형식이면 그대로
-    if (out.version === 4) return migrateV4toV5(out, at);    // 야옹별 여행 B단계(연속·지갑·꾸미기)
-    if (out.version === 3) return migrateV4toV5(migrateV3toV4(out, at), at);   // 1학년 코스 칸(17차) → 5
-    if (out.version === 2) return migrateV4toV5(migrateV3toV4(migrateV2toV3(out, at), at), at);   // 6학년 6단원 → 5
+    if (out.version === STORAGE_VERSION) return out;       // 지금 형식이면 그대로
+    if (out.version === 5) return migrateV5toV6(out, at);    // Phase 1: 프로필 칸
+    if (out.version === 4) return migrateV5toV6(migrateV4toV5(out, at), at);    // 야옹별 여행 B단계(연속·지갑·꾸미기) → 6
+    if (out.version === 3) return migrateV5toV6(migrateV4toV5(migrateV3toV4(out, at), at), at);   // 1학년 코스 칸(17차) → 5 → 6
+    if (out.version === 2) return migrateV5toV6(migrateV4toV5(migrateV3toV4(migrateV2toV3(out, at), at), at), at);   // 6학년 6단원 → 6
     const curLevel = toNum(state.settings && state.settings.level);
     out.version = 2;
     out.migratedFrom = 1;
@@ -12845,7 +13022,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 단계 B에서 쓰는 새 칸
     out.unitStage = {};
     out.lessonSeen = {};
-    return migrateV4toV5(migrateV3toV4(migrateV2toV3(out, at), at), at);   // 이어서 3 → 4 → 5
+    return migrateV5toV6(migrateV4toV5(migrateV3toV4(migrateV2toV3(out, at), at), at), at);   // 이어서 2 → 3 → 4 → 5 → 6
   }
 
   // 백업 키 이름: starmath.backup.v1.YYYYMMDD-HHMMSS
@@ -12895,7 +13072,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     try { parsed = JSON.parse(raw); } catch (e) { res.error = 'bad-json'; return res; }
     if (!parsed || typeof parsed !== 'object') { res.error = 'bad-json'; return res; }
     res.version = toNum(parsed.version) || 0;
-    if (parsed.version === 5) { res.state = parsed; return res; }   // 지금 형식이면 그대로(야옹별 여행 B단계: version 5)
+    if (parsed.version === STORAGE_VERSION) {   // 지금 형식이면 그대로(프로필 칸이 없는 옛 v6 은 여기서 채운다)
+      res.state = parsed;
+      ensureProfile(parsed, at);
+      if (!Array.isArray(parsed.starLog)) parsed.starLog = [];
+      return res;
+    }
+    // version 2~5 기록은 백업해 두고 6으로 올린다(10차 6단원 · 17차 1학년 코스 · 야옹별 여행 · Phase 1 프로필)
     // version 2·3·4 기록은 백업해 두고 5로 올린다(10차 6단원 · 17차 1학년 코스 · 야옹별 여행)
     // ① 옛 원문을 먼저 백업한다 (같은 원문 백업이 이미 있으면 새로 만들지 않는다)
     let bk = findSameBackup(storage, raw);
@@ -12959,6 +13142,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
 
   const api = {
+    // 계정 준비(Phase 1)
+    profileOf, setProfile, ensureProfile, freshProfile,
+    levelOf, course1UnitsDone, TOTAL_UNITS, STORAGE_VERSION, NICK_MAX, PROFILE_KEYS,
+    awardExtraStars, DAY_STARS, dayStarFor, SHOP_PRICES, shopPrice,
+    migrateV5toV6,
     // 야옹별 여행 B단계(제미니 Hub 가 화면에서 부르는 함수)
     dayKey4am, weekKeyOf, daysBetween, bonusFor, formForStop,
     ensureTimeline, streakInfo, markDayDone,
@@ -12982,7 +13170,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 + 풀기', c1Redo: '문제만 풀기 (별 없음)', c1RedoReview: '문제만 풀기', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 + 풀기', c1Redo: '문제만 풀기 (별 없음)', c1RedoReview: '문제만 풀기', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기 (+1별)', c1ExtraStarMsg: '추가 공부 보너스로 별 {n}개를 받았어요!', nickTitle: '안녕! 너를 뭐라고 불러주면 좋겠어?', nickPh: '별명을 입력해요 (예: 하윤)', nickSave: '이 이름으로 할래요!', nickSkip: '건너뛰기', profileName: '{name} 별냥이', profileDefaultName: '내 별냥이', profTitle: '프로필 관리', profId: '프로필 아이디', profNick: '아이 별명', profPin: '간편 로그인 PIN (숫자 4자리)', profPinPh: '숫자 4자리', profPinSet: '설정됨', profPinUnset: '미설정', profPinClear: '지우기', profPinErr: '숫자 4자리를 입력해 주세요', profCloudSoon: '☁️ 구글·카카오 간편 로그인 백업이 곧 추가될 예정이에요.', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -13080,7 +13268,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Lesson + Quiz', c1Redo: 'Quiz only (no stars)', c1RedoReview: 'Quiz only', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Lesson + Quiz', c1Redo: 'Quiz only (no stars)', c1RedoReview: 'Quiz only', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight (+1 star)', c1ExtraStarMsg: 'You got +{n} bonus star for extra practice!', nickTitle: 'Hi! What should I call you?', nickPh: 'Enter a nickname (e.g. Hayoon)', nickSave: 'Use this name!', nickSkip: 'Skip', profileName: "{name}'s StarCat", profileDefaultName: 'My StarCat', profTitle: 'Profile', profId: 'Profile ID', profNick: 'Nickname', profPin: 'Quick login PIN (4 digits)', profPinPh: '4 digits', profPinSet: 'Set', profPinUnset: 'Not set', profPinClear: 'Clear', profPinErr: 'Please enter 4 digits', profCloudSoon: '☁️ Google & Kakao cloud backup is coming soon.', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -22334,21 +22522,26 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   // ---------- D단계: 흰 고양이 꾸미기 상점·옷장 (512x512 cat_default.svg 레이어 샌드위치 + 아이들/기쁨 애니메이션) ----------
   const CLOSET_ITEMS = [
-    { id: 'ribbon', slot: 'hat', name: '귀 리본', nameEn: 'Ear ribbon', price: 20,
+    { id: 'ribbon', slot: 'hat', name: '귀 리본', nameEn: 'Ear ribbon', price: 15,
       svg: '<g transform="translate(154,104) rotate(-26)"><ellipse cx="2" cy="14" rx="34" ry="11" fill="rgba(107,52,32,.14)"/><path d="M-10,0 C-36,-22 -46,16 -14,12 L0,4 Z" fill="#FF7B89" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M10,0 C36,-22 46,16 14,12 L0,4 Z" fill="#FF7B89" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><circle cx="0" cy="4" r="11" fill="#FFA5AE" stroke="#6B3420" stroke-width="10"/></g>' },
-    { id: 'glasses', slot: 'face', name: '동그란 안경', nameEn: 'Round glasses', price: 35,
+    { id: 'glasses', slot: 'face', name: '동그란 안경', nameEn: 'Round glasses', price: 25,
       svg: '<g><ellipse cx="186" cy="242" rx="36" ry="32" fill="rgba(107,52,32,.07)"/><ellipse cx="330" cy="242" rx="36" ry="32" fill="rgba(107,52,32,.07)"/><path d="M104 226 L150 232 M366 232 L412 226" stroke="#6B3420" stroke-width="8" stroke-linecap="round"/><circle cx="186" cy="236" r="34" fill="rgba(198,232,255,.32)" stroke="#6B3420" stroke-width="9"/><circle cx="330" cy="236" r="34" fill="rgba(198,232,255,.32)" stroke="#6B3420" stroke-width="9"/><path d="M220 234 Q258 222 296 234" fill="none" stroke="#6B3420" stroke-width="9" stroke-linecap="round"/><path d="M168 222 Q174 214 184 216" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M312 222 Q318 214 328 216" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>' },
-    { id: 'scarf', slot: 'neck', name: '노란 목도리', nameEn: 'Yellow scarf', price: 60,
+    { id: 'scarf', slot: 'neck', name: '노란 목도리', nameEn: 'Yellow scarf', price: 40,
       svg: '<g><path d="M168 312 Q256 346 344 312 L348 338 Q256 370 164 338 Z" fill="rgba(107,52,32,.14)"/><path d="M276 322 L302 390 Q282 398 264 390 L254 328 Z" fill="#FFCA3A" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M168 302 Q256 336 344 302 C352 318 350 330 342 336 Q256 368 170 336 C162 330 160 318 168 302 Z" fill="#FFE15A" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/></g>' },
-    { id: 'overall', slot: 'outfit', name: '하늘 멜빵옷', nameEn: 'Sky overalls', price: 70,
+    { id: 'overall', slot: 'outfit', name: '하늘 멜빵옷', nameEn: 'Sky overalls', price: 50,
       svg: '<g><rect x="150" y="346" width="212" height="106" fill="#7CC4FF"/><path d="M150 346 L362 346" stroke="#6B3420" stroke-width="10"/><path d="M206 296 L206 352 M306 296 L306 352" stroke="#6B3420" stroke-width="26" stroke-linecap="round"/><path d="M206 296 L206 352 M306 296 L306 352" stroke="#7CC4FF" stroke-width="10" stroke-linecap="round"/><circle cx="206" cy="364" r="7" fill="#FFE15A" stroke="#6B3420" stroke-width="5"/><circle cx="306" cy="364" r="7" fill="#FFE15A" stroke="#6B3420" stroke-width="5"/></g>' },
-    { id: 'crown', slot: 'hat', name: '별 왕관', nameEn: 'Star crown', price: 80,
+    { id: 'crown', slot: 'hat', name: '별 왕관', nameEn: 'Star crown', price: 60,
       svg: '<g transform="translate(256,112)"><ellipse cx="0" cy="14" rx="46" ry="8" fill="rgba(107,52,32,.15)"/><path d="M-44,10 L-50,-32 L-18,-8 L0,-44 L18,-8 L50,-32 L44,10 Q0,18 -44,10 Z" fill="#FFE15A" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><circle cx="0" cy="-6" r="8" fill="#FF7B89" stroke="#6B3420" stroke-width="6"/></g>' },
-    { id: 'wings', slot: 'back', name: '천사 날개', nameEn: 'Angel wings', price: 160,
+    { id: 'wings', slot: 'back', name: '천사 날개', nameEn: 'Angel wings', price: 100,
       svg: '<g><path d="M180 318 C118 286 78 326 106 368 C94 386 122 406 154 390 C168 382 178 364 182 350 Z" fill="#FFFDF9" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M116 352 Q140 348 162 354" fill="none" stroke="#E8DFD8" stroke-width="7" stroke-linecap="round"/><path d="M332 318 C394 286 434 326 406 368 C418 386 390 406 358 390 C344 382 334 364 330 350 Z" fill="#FFFDF9" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M396 352 Q372 348 350 354" fill="none" stroke="#E8DFD8" stroke-width="7" stroke-linecap="round"/></g>' },
-    { id: 'starbg', slot: 'bg', name: '밤하늘 배경', nameEn: 'Starry night', price: 200,
+    { id: 'starbg', slot: 'bg', name: '밤하늘 배경', nameEn: 'Starry night', price: 120,
       svg: '<g><rect width="512" height="512" fill="#23325C"/><circle cx="82" cy="78" r="6" fill="#FFE15A"/><circle cx="426" cy="108" r="7" fill="#FFE15A"/><circle cx="434" cy="402" r="5" fill="#A8D1FF"/><circle cx="72" cy="396" r="6" fill="#A8D1FF"/><path d="M402 52 A32 32 0 1 1 372 88 A24 24 0 1 0 402 52 Z" fill="#FFE15A"/></g>' }
   ];
+  function shopPriceOf(it) {
+    if (!it) return 0;
+    const p = Logic.shopPrice ? Logic.shopPrice(it.id) : (Logic.SHOP_PRICES && Logic.SHOP_PRICES[it.id]);
+    return p != null ? p : it.price;
+  }
   let closetSvgSeq = 0;
   function closetCatSvg(worn, mini) {
     const pfx = 'cc' + (++closetSvgSeq);
@@ -22438,13 +22631,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       grid.innerHTML = list.length ? list.map((it) => {
         const has = ownedSet.has(it.id), on = info.worn && info.worn[it.slot] === it.id;
         const trying = !!(preview && preview.id === it.id);
-        const badge = on ? `<span class="cl-b on">${t('closetWearing')}</span>` : has ? `<span class="cl-b">${t('closetOwned')}</span>` : `<span class="cl-b price">★ ${it.price}</span>`;
+        const price = shopPriceOf(it);
+        const badge = on ? `<span class="cl-b on">${t('closetWearing')}</span>` : has ? `<span class="cl-b">${t('closetOwned')}</span>` : `<span class="cl-b price">★ ${price}</span>`;
         return `<button class="cl-item${on ? ' on' : ''}${trying ? ' try' : ''}" data-citem="${it.id}"><svg class="cl-ico" viewBox="0 0 512 512">${it.svg}</svg><span class="cl-meta"><b>${esc(itemName(it))}</b>${badge}</span></button>`;
       }).join('') : `<div class="cl-empty">${t('closetEmpty')}</div>`;
       stage.innerHTML = closetCatSvg(shownWorn, false);
       if (preview) {
-        const canBuy = info.stars >= preview.price;
-        buyWrap.innerHTML = `<button class="btn yellow cl-buybtn" data-cbuy ${canBuy ? '' : 'disabled'}>${t('closetBuyBtn', { p: preview.price })}</button>`;
+        const pPrice = shopPriceOf(preview);
+        const canBuy = info.stars >= pPrice;
+        buyWrap.innerHTML = `<button class="btn yellow cl-buybtn" data-cbuy ${canBuy ? '' : 'disabled'}>${t('closetBuyBtn', { p: pPrice })}</button>`;
       } else {
         buyWrap.innerHTML = '';
       }
@@ -22458,9 +22653,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const buyBtn = e.target.closest('[data-cbuy]');
       if (buyBtn && preview) {
         const it = preview;
+        const pPrice = shopPriceOf(it);
         const info = Logic.closetInfo ? Logic.closetInfo(S) : { stars: S.stars.current };
-        const res = Logic.buyItem ? Logic.buyItem(S, { id: it.id, slot: it.slot, price: it.price, name: itemName(it) }) : { ok: false, need: it.price };
-        if (!res.ok) { FX.sound('no'); setMsg(t('closetNeed', { n: res.need || Math.max(1, it.price - info.stars) }), true); return; }
+        const res = Logic.buyItem ? Logic.buyItem(S, { id: it.id, slot: it.slot, price: pPrice, name: itemName(it) }) : { ok: false, need: pPrice };
+        if (!res.ok) { FX.sound('no'); setMsg(t('closetNeed', { n: res.need || Math.max(1, pPrice - info.stars) }), true); return; }
         if (Logic.wearItem) Logic.wearItem(S, it.id, true);
         preview = null;
         shownStars = S.stars.current; sessionStorage.setItem('sm2.shown', shownStars);
@@ -22487,11 +22683,63 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         preview = null; setMsg(t('closetHint'));
       } else {
         preview = it;
-        if (info.stars < it.price) setMsg(t('closetNeed', { n: it.price - info.stars }), true);
+        const pPrice = shopPriceOf(it);
+        if (info.stars < pPrice) setMsg(t('closetNeed', { n: pPrice - info.stars }), true);
         else setMsg(t('closetTry', { name: itemName(it) }));
       }
       draw();
     });
+  }
+
+  // ---------- Phase 1: 프로필 · 메인 꾸민 흰 고양이 + 노란 별냥이 길잡이 ----------
+  function profileDisplayName() {
+    const p = Logic.profileOf ? Logic.profileOf(S) : { nickname: '' };
+    const nn = (p.nickname || '').trim();
+    return nn ? t('profileName', { name: nn }) : t('profileDefaultName');
+  }
+  function hashProfilePin(pin) {
+    let h1 = 2166136261;
+    const s = 'sm-pin:' + String(pin);
+    for (let i = 0; i < s.length; i++) { h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 16777619); }
+    return 'p4:' + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+  function profileHeroHtml(bubble, guideMood) {
+    const worn = Logic.closetInfo ? Logic.closetInfo(S).worn : {};
+    const lv = Logic.levelOf ? Logic.levelOf(S).level : 1;
+    return `<div class="card hero profile-hero">
+      <button type="button" class="hero-cat" data-act="c1closet" aria-label="${t('closetBtn')}">${closetCatSvg(worn, false)}<span class="hero-cat-tag">${t('closetBtn')}</span></button>
+      <div class="hero-main">
+        <div class="hero-prof"><strong class="hero-name" data-prof-name>${esc(profileDisplayName())}</strong><span class="lv-badge" data-prof-lv>Lv.${lv}</span></div>
+        <div class="hero-guide"><span class="guide-cat" aria-hidden="true">${FX.mascot(guideMood || 'default')}</span><div class="bubble guide-bubble">${bubble}</div></div>
+      </div>
+    </div>`;
+  }
+  function maybePromptNickname() {
+    if (!S.settings.setupDone || S.settings.reviewMode) return;
+    const p = Logic.profileOf ? Logic.profileOf(S) : { nickname: '' };
+    if ((p.nickname || '').trim()) return;
+    if (sessionStorage.getItem('sm2.nickSkipped') === '1') return;
+    if (document.querySelector('.overlay')) return;
+    const maxLen = Logic.NICK_MAX || 12;
+    const ov = modal(`<div class="nick-head">${FX.mascot('happy')}</div>
+      <h2>${t('nickTitle')}</h2>
+      <input type="text" class="nick-input" data-nick-input maxlength="${maxLen}" placeholder="${t('nickPh')}" autocomplete="off">
+      <div class="row"><button class="btn yellow big" data-nick-save>${t('nickSave')}</button><button class="btn ghost" data-nick-skip>${t('nickSkip')}</button></div>`, { modalCls: 'nick-modal', cls: 'nick-ov' });
+    const inp = $('[data-nick-input]', ov);
+    const submit = () => {
+      const val = String(inp.value || '').trim().slice(0, maxLen);
+      if (!val) { inp.focus(); return; }
+      if (Logic.setProfile) Logic.setProfile(S, { nickname: val });
+      save(); FX.sound('ok'); ov.remove(); home();
+    };
+    $('[data-nick-save]', ov).onclick = submit;
+    $('[data-nick-skip]', ov).onclick = () => {
+      FX.sound('tap');
+      try { sessionStorage.setItem('sm2.nickSkipped', '1'); } catch (e) { /* */ }
+      ov.remove();
+    };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    setTimeout(() => inp && inp.focus(), 60);
   }
 
   function c1Home() {
@@ -22526,10 +22774,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}">${FX.mascot(allDone ? 'wink' : 'default')}<span>${t('appName')}</span></div>
         <div class="top-actions"><button class="icon-btn" data-act="full" aria-label="${t('fullscreen')}">${FX.icons.full}</button><button class="icon-btn" data-act="c1map" aria-label="${t('mapAll')}">${FX.icons.map}</button><button class="icon-btn" data-act="parent" aria-label="${t('parentBtn')}">${FX.icons.lock}</button></div></header>
       <div class="home-body">
-        <div class="card hero">${FX.mascot(allDone ? 'wink' : 'default')}<div class="bubble">${bubble}</div></div>
+        ${profileHeroHtml(bubble, allDone ? 'wink' : 'default')}
         <div class="card today-card c1-today"><h3><span>${t('c1Today')}</span><span class="today-meta">${streakHtml}<span class="today-lv">${t('c1Day', { n: Math.max(1, c.day | 0) })}</span></span></h3>
           <div class="c1-cards">${cards}</div>
-          ${allDone && !pl.done && !st.reviewMode ? `<button class="small-link" data-act="c1more">${t('c1More')}</button>` : ''}</div>
+          ${allDone && !pl.done && !st.reviewMode ? `<button class="btn mint c1-more-btn" data-act="c1more">${t('c1More')}</button>` : ''}</div>
         ${c1MapCard()}
         <div class="card wallet-card" data-act="c1closet" role="button"><div class="wallet-row"><span class="wallet-cat">${closetCatSvg(Logic.closetInfo ? Logic.closetInfo(S).worn : {}, true)}</span><div class="wallet-info"><div class="wallet-head"><b>${t('walletTitle')}</b><span class="wallet-num"><span class="gico-sm">${FX.star()}</span><span data-cur>${initDisp}</span>${st.lang === 'en' ? '' : '개'}</span></div><div class="wallet-sub">${walletSub}</div></div><span class="btn yellow wallet-btn">${t('closetBtn')}</span></div></div>
         ${st.reviewMode ? c1PickerHtml() : ''}
@@ -22538,6 +22786,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       setTimeout(() => { FX.countUp($('[data-cur]', el), initDisp, wal.stars, 600); }, 350);
     }
     shownStars = wal.stars; sessionStorage.setItem('sm2.shown', shownStars);
+    maybePromptNickname();
     el.addEventListener('click', (e) => {
       const nb = e.target.closest('[data-cnode]');
       if (nb) { FX.sound('tap'); c1NodePopup(nb.dataset.cnode); return; }
@@ -22575,7 +22824,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       <div class="home-body">
         ${semPending ? `<div class="card sem-card"><div class="sem-txt"><b>${t('semCardTitle')}</b></div>
           <div class="row"><button class="btn yellow" data-act="semdiag">${t('semCardGo')}</button><button class="btn ghost" data-act="semskip">${t('semCardSkip')}</button></div></div>` : ''}
-        <div class="card hero">${FX.mascot(dayDone ? 'happy' : '')}<div class="bubble">${bubble}</div></div>
+        ${profileHeroHtml(bubble, dayDone ? 'happy' : '')}
         <div class="card today-card"><h3><span>${t('todayTitle')}</span><span class="today-lv">${st.lang === 'en' ? lvInfo.en : lvInfo.ko}</span></h3>
           <div class="today-stage">${stageStrip(st.level, ust.done ? 5 : ust.stage)}</div>
           ${stepLine}
@@ -22591,12 +22840,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       setTimeout(() => { setGauge(el, S.stars.current, st.gaugeSize); FX.countUp($('[data-cur]', el), initDisp, S.stars.current, 600); if (S.stars.current > from) FX.sound('star', 4); }, 350);
     }
     shownStars = S.stars.current; sessionStorage.setItem('sm2.shown', shownStars);
+    maybePromptNickname();
     el.addEventListener('click', (e) => {
       const nb = e.target.closest('[data-unit]');
       if (nb) { FX.sound('tap'); nodePopup(+nb.dataset.unit); return; }
       const b = e.target.closest('[data-act]'); if (!b) return; FX.sound('tap');
       const a = b.dataset.act;
       if (a === 'start') startFlow();
+      else if (a === 'c1closet') c1Closet();
       else if (a === 'rvstage') reviewStage(S.settings.level, +b.dataset.stage);
       else if (a === 'semdiag') startSemesterDiag();
       else if (a === 'semskip') skipSemesterDiag();
@@ -25183,36 +25434,43 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         return;
       }
       const noRec = !!S.settings.reviewMode || !!opt.practice;
+      const isExtraOps = opt.c1 === 'ops' && !!opt.practice && !S.settings.reviewMode;
       let stars = 0, streakRes = null, journeyRes = null;
       const pl = c1Plan();
       if (!noRec) {
         const payload = items.map((it, i) => ({ key: it.p.key, answer: it.p.answer, first: snap[i].first, firstOk: snap[i].firstOk, review: false }));
         const fs = Logic.recordFirstSubmit(S, key, { level: 'c1', stage: null, kind: 'c1' + opt.c1, noadvance: true, secs: secs, items: payload });
         stars = fs.stars || 0;
-        // 1단계(별의 비밀 찾기): 5문제를 끝까지 풀면 점수에 관계없이 고정 3별 지급
-        if (opt.c1 === 'concept' && stars !== 3) {
-          const diff = 3 - stars;
-          stars = 3;
-          S.stars.current = Math.max(0, (S.stars.current || 0) + diff);
-          S.stars.total = Math.max(0, (S.stars.total || 0) + diff);
-          const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
-          if (dRec) {
-            dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) + diff);
-            const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
-            if (lastSheet && lastSheet.kind === 'c1concept') lastSheet.stars = 3;
+        // 1단계(별의 비밀 찾기): 완료 시 고정 3별(dayStarFor('secret'))
+        if (opt.c1 === 'concept') {
+          const target = (Logic.dayStarFor && Logic.dayStarFor('secret')) || 3;
+          if (stars !== target) {
+            const diff = target - stars;
+            stars = target;
+            S.stars.current = Math.max(0, (S.stars.current || 0) + diff);
+            S.stars.total = Math.max(0, (S.stars.total || 0) + diff);
+            const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
+            if (dRec) {
+              dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) + diff);
+              const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
+              if (lastSheet && lastSheet.kind === 'c1concept') lastSheet.stars = target;
+            }
           }
         }
-        // 연산 드릴(15문제)을 개념보다 먼저 풀어도 연산만으로 하루 15별을 다 먹어 개념 5별이 0개가 되지 않도록 최대 10별 상한 보정
-        if (opt.c1 === 'ops' && stars > 10) {
-          const excess = stars - 10;
-          stars = 10;
-          S.stars.current = Math.max(0, (S.stars.current || 0) - excess);
-          S.stars.total = Math.max(0, (S.stars.total || 0) - excess);
-          const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
-          if (dRec) {
-            dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) - excess);
-            const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
-            if (lastSheet && lastSheet.kind === 'c1ops') lastSheet.stars = Math.max(0, (lastSheet.stars || 0) - excess);
+        // 2단계(별빛 모으기): 완료 시 고정 2별(dayStarFor('collect')) -> 하루치 총 5별
+        if (opt.c1 === 'ops') {
+          const target = (Logic.dayStarFor && Logic.dayStarFor('collect')) || 2;
+          if (stars !== target) {
+            const diff = target - stars;
+            stars = target;
+            S.stars.current = Math.max(0, (S.stars.current || 0) + diff);
+            S.stars.total = Math.max(0, (S.stars.total || 0) + diff);
+            const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
+            if (dRec) {
+              dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) + diff);
+              const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
+              if (lastSheet && lastSheet.kind === 'c1ops') lastSheet.stars = target;
+            }
           }
         }
         if (opt.c1 === 'concept') { Logic.recordConcept(S, opt.cid, res); if (pl.cid === opt.cid) pl.conceptDone = true; }
@@ -25224,13 +25482,20 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           if (streakRes && !streakRes.already && !streakRes.clockBack && streakRes.bonus > 0) stars += streakRes.bonus;
         }
         save();
-        flyStars(opt.c1 === 'concept' ? Array.from({ length: stars }) : items.filter((it, i) => snap[i].firstOk).slice(0, stars), stars, items, snap);
+        flyStars((opt.c1 === 'concept' || opt.c1 === 'ops') ? Array.from({ length: stars }) : items.filter((it, i) => snap[i].firstOk).slice(0, stars), stars, items, snap);
+      } else if (isExtraOps && Logic.awardExtraStars) {
+        const exRes = Logic.awardExtraStars(S, 1, 'extra_ops');
+        if (exRes && exRes.ok) {
+          stars = exRes.added;
+          save();
+          flyStars(Array.from({ length: stars }), stars, items, snap);
+        }
       }
       const n = res.filter((r) => r.ok).length, m = res.length;
       const again = !noRec && opt.c1 === 'concept' && m - n >= 3;
       const toMap = !!(opt.fromMap || S.settings.reviewMode);
       const toOps = opt.c1 === 'concept' && !noRec && !pl.opsDone && !pl.review && !toMap;
-      const line = noRec ? t(S.settings.reviewMode ? 'c1NoRecReview' : 'c1NoRecPractice') : toOps ? t('c1ToOpsAsk') : opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
+      const line = (isExtraOps && stars > 0) ? t('c1ExtraStarMsg', { n: stars }) : noRec ? t(S.settings.reviewMode ? 'c1NoRecReview' : 'c1NoRecPractice') : toOps ? t('c1ToOpsAsk') : opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
       // 축하 화면(Deanna 2026-12-05 '짜잔~ 참 잘했어요', 듀오링고처럼): 캐릭터가 튀어나오고, 소리·진동, 별·정답·진도 카드가 차례로 차오르고, 단원을 마치면 레벨 업
       const praise = n === m ? t('cbPerfect') : n >= m * 0.8 ? t('cbGreat') : n >= m * 0.6 ? t('cbGood') : t('cbTried');
       const list = Course1.CONCEPTS || [], cNow = Logic.courseState(S);
@@ -25858,10 +26123,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const isDirty = () => Object.keys(dirty).length > 0;
     function changedTag(k) { return dirty[k] ? `<b class="chg">${t('changed')}</b>` : ''; }
     function settings() {
-      const inkD = draft.inkDelay != null ? draft.inkDelay : Logic.inkDelay(S);
-      panel.innerHTML = `<div class="set-row" style="display:block"><div>${t('setLevel')}</div>${levelGrid(st.level)}</div>
-        <div class="set-row${dirty.sheetsPerDay ? ' chgd' : ''}"><span>${t('setSheets')}${changedTag('sheetsPerDay')}</span>${stepper('sheetsPerDay', draft.sheetsPerDay, 1, 1, 4)}</div>
-        <div class="set-row${dirty.levelBonus ? ' chgd' : ''}"><span>${t('setLevelBonus')}${changedTag('levelBonus')}<br><small class="note">${t('levelBonusHint', { n: draft.levelBonus })}</small></span>${stepper('levelBonus', draft.levelBonus, 10, 0, 100)}</div>
+      const prof = Logic.profileOf ? Logic.profileOf(S) : { id: '', nickname: '', hasPin: false };
+      const lv = Logic.levelOf ? Logic.levelOf(S).level : 1;
+      const maxLen = Logic.NICK_MAX || 12;
+      panel.innerHTML = `<div class="set-row prof-set" style="display:block">
+          <div class="prof-set-head"><b>${t('profTitle')}</b><span class="lv-badge">Lv.${lv}</span><span class="prof-id-tag">${t('profId')}: ${esc(prof.id || '-')}</span></div>
+          <div class="prof-set-row"><label>${t('profNick')}</label><span class="prof-set-ctrl"><input type="text" class="prof-inp" data-prof-nick maxlength="${maxLen}" value="${esc(prof.nickname || '')}" placeholder="${t('nickPh')}"><button class="pbtn" data-do="saveProfileNick">${t('saveBtn')}</button></span></div>
+          <div class="prof-set-row"><label>${t('profPin')} <small class="note">(${prof.hasPin ? t('profPinSet') : t('profPinUnset')})</small></label><span class="prof-set-ctrl"><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="prof-inp prof-pin-inp" data-prof-pin placeholder="${prof.hasPin ? '••••' : t('profPinPh')}"><button class="pbtn" data-do="saveProfilePin">${t('saveBtn')}</button>${prof.hasPin ? `<button class="pbtn" data-do="clearProfilePin">${t('profPinClear')}</button>` : ''}</span></div>
+          <div class="prof-cloud-note">${t('profCloudSoon')}</div>
+        </div>
+        <div class="set-row" style="display:block"><div>${t('setLevel')}</div>${levelGrid(st.level)}</div>
         <div class="set-row${dirty.sound ? ' chgd' : ''}"><span>${t('setSound')}${changedTag('sound')}</span>${tog('sound')}</div>
         <div class="set-row"><span>${t('setCalm')}<br><small class="note">${t('setCalmNote')}</small></span>${tog('calmMotion')}</div>
         <div class="set-row"><span>${t('setReview')}<br><small class="note">${t('setReviewNote')}</small></span>${tog('reviewMode')}</div>
@@ -25870,7 +26141,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <div class="set-row"><span>${t('setPin')}</span><button class="pbtn" data-do="pin">${t('setPin')}</button></div>
         <div class="set-row"><span>${t('backup')}</span><span style="display:flex;gap:8px"><button class="pbtn" data-do="backup">${t('backup')}</button><label class="pbtn">${t('restore')}<input type="file" accept=".json,application/json" data-do="restore" hidden></label></span></div>
         <div class="set-row"><span>${t('reset')}</span><button class="pbtn danger" data-do="reset">${t('reset')}</button></div>
-        <p class="note">${st.lang === 'en' ? 'Records are saved inside this tablet’s browser. Save a backup now and then.' : '기록은 이 태블릿의 브라우저 안에 저장돼요. 가끔 백업 파일을 저장해 두세요. 별은 하루 장수×10문제까지만 쌓여요 (처음에 맞힌 문제만).'}</p>`;
+        <p class="note">${st.lang === 'en' ? 'Records are saved inside this tablet’s browser. Save a backup now and then.' : '기록은 이 태블릿의 브라우저 안에 저장돼요. 가끔 백업 파일을 저장해 두세요.'}</p>`;
     }
     // 초안을 확정한다(4d): 저장 실패하면 이유를 보이고 바꾼 값을 화면에 남긴다
     function commitDraft() {
@@ -25990,6 +26261,23 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }
       const d = b.dataset.do;
       if (d === 'saveSet') { commitDraft(); return; }
+      if (d === 'saveProfileNick') {
+        const inp = $('[data-prof-nick]', panel);
+        const val = inp ? String(inp.value || '').trim().slice(0, Logic.NICK_MAX || 12) : '';
+        if (Logic.setProfile) Logic.setProfile(S, { nickname: val });
+        save(); toast(t('saved')); settings(); return;
+      }
+      if (d === 'saveProfilePin') {
+        const inp = $('[data-prof-pin]', panel);
+        const val = inp ? String(inp.value || '').trim() : '';
+        if (!/^\d{4}$/.test(val)) { toast(t('profPinErr')); return; }
+        if (Logic.setProfile) Logic.setProfile(S, { pinHash: hashProfilePin(val) });
+        save(); toast(t('saved')); settings(); return;
+      }
+      if (d === 'clearProfilePin') {
+        if (Logic.setProfile) Logic.setProfile(S, { pinHash: null });
+        save(); toast(t('saved')); settings(); return;
+      }
       if (d === 'pin') setPinFlow(() => toast(t('saved')));
       else if (d === 'semdiag') startSemesterDiag();
       else if (d === 'backup') { const blob = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `starmath2-backup-${today()}.json`; a.click(); }
@@ -26010,9 +26298,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       // 백업 파일은 옛 형식(version 1)과 새 형식(version 2) 둘 다 받는다
       f.text().then((txt) => {
         const j = JSON.parse(txt);
-        // 저장 형식 1~4 모두 받는다(17차에 4가 됨). 1은 옮기고, 2~4는 load()가 차례로 올린다
-        if (!j || typeof j !== 'object' || [1, 2, 3, 4].indexOf(j.version) < 0) throw new Error('bad');
-        const next = j.version === 1 ? Logic.migrate(j) : j;
+        const maxVer = Logic.STORAGE_VERSION || 6;
+        const ver = Number(j && j.version);
+        if (!j || typeof j !== 'object' || !Number.isInteger(ver) || ver < 1 || ver > maxVer) throw new Error('bad');
+        const next = j.version === maxVer ? j : Logic.migrate(j);
         localStorage.setItem(KEY, JSON.stringify(next));
         saveBlocked = false; saveWarned = false;
         S = load(); R.setSamples(S.samples); syncFx(); toast(t('saved')); parent('records');
