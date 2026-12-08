@@ -1866,6 +1866,20 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .c1-hang { stroke: #9a8a6a; stroke-width: 2; }
 .c1-pan { fill: #c9b88f; }
 .c1-paper0 { fill: #ffe1a8; stroke: #d99a00; stroke-width: 2.4; } .c1-paper1 { fill: #cfe6ff; stroke: #2f86d6; stroke-width: 2.4; }
+.c1-area-slide { animation: c1AreaSlide 2.2s cubic-bezier(.35,.05,.25,1) forwards; }
+.c1-area-big rect { animation: c1AreaGlow 2.2s ease forwards; }
+@keyframes c1AreaSlide {
+  0%, 22% { transform: translateX(0); opacity: 1; }
+  65%, 100% { transform: translateX(var(--ov-dx, -170px)); opacity: .82; }
+}
+@keyframes c1AreaGlow {
+  0%, 60% { filter: none; }
+  80%, 100% { filter: drop-shadow(0 0 8px rgba(255,190,40,.65)); }
+}
+.c1-sub { fill: #7c7262; font-weight: 700; }
+.c1-tens-kor { fill: #c96f00; font-weight: 800; }
+.sheet-ctx { flex: 0 1 auto; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 12px; border-radius: 999px; background: #fff4d6; border: 1.5px solid #f5d37a; color: #6e4e12; font-size: 14px; font-weight: 800; }
+@media (max-width: 600px) { .sheet-ctx { max-width: 130px; font-size: 12px; padding: 4px 8px; } }
 .c1-cup { fill: #f6fbff; stroke: #6a8aa8; stroke-width: 2.6; stroke-linejoin: round; }
 .c1-water0, .c1-water1 { fill: #9fd2ff; opacity: .75; }
 .c1-rim { fill: none; stroke: #6a8aa8; stroke-width: 2.2; }
@@ -16821,16 +16835,49 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 비교하기 ----------
   function barCompare(p) {
     const a = Math.max(1, +p.a || 1), b = Math.max(1, +p.b || 1), mx = Math.max(a, b);
-    const unit = 300 / mx, W = 380, H = 130;
+    const unit = 300 / mx, W = 392, H = 136;
     const s = svg(W, H);
+    const id = ++uid;
+    const defs = mk('defs', {});
+    const mkG = (gid, stops) => {
+      const g = mk('linearGradient', { id: gid, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+      stops.forEach((st) => g.appendChild(mk('stop', { offset: st[0], 'stop-color': st[1] })));
+      defs.appendChild(g);
+    };
+    mkG('p0_' + id, [['0%', '#ffe47a'], ['45%', '#ffca28'], ['100%', '#e09e00']]);
+    mkG('p1_' + id, [['0%', '#a8ecc1'], ['45%', '#63cc8b'], ['100%', '#2f9b5e']]);
+    mkG('pe_' + id, [['0%', '#ffb8c9'], ['55%', '#f487a4'], ['100%', '#d96284']]);
+    mkG('pm_' + id, [['0%', '#f1f5f9'], ['45%', '#cbd5e1'], ['100%', '#94a3b8']]);
+    mkG('pw_' + id, [['0%', '#fbe2be'], ['55%', '#ecc089'], ['100%', '#d19b5e']]);
+    s.appendChild(defs);
     s.appendChild(mk('line', { x1: 54, y1: 10, x2: 54, y2: H - 10, class: 'c1-startline' }));
     [[a, 0, '가'], [b, 1, '나']].forEach((r) => {
-      const y = 22 + r[1] * 56, len = r[0] * unit;
-      s.appendChild(label(24, y + 20, r[2], 22, 'c1-mark'));
+      const y = 22 + r[1] * 58, len = Math.max(72, r[0] * unit);
+      s.appendChild(label(24, y + 21, r[2], 22, 'c1-mark'));
       const kind = p.item || '연필';
       if (kind === '연필') {
-        s.appendChild(mk('rect', { x: 54, y: y + 6, width: Math.max(8, len - 22), height: 22, rx: 3, class: 'c1-pencil' + r[1] }));
-        s.appendChild(mk('polygon', { points: [54 + len - 22, y + 6, 54 + len, y + 17, 54 + len - 22, y + 28].map(f1).join(' '), class: 'c1-pentip' }));
+        // 3-slice 입체 연필: 지우개(16) + 금속밴드(10) + 가변 몸통 + 나무원뿔(24) + 흑연촉
+        const x0 = 54, erW = 16, ferW = 10, tipW = 26, bodyW = Math.max(18, len - erW - ferW - tipW);
+        const by = y + 4, bh = 26;
+        const g = mk('g', {});
+        // 부드러운 바닥 그림자
+        g.appendChild(mk('rect', { x: x0 + 2, y: by + bh - 2, width: len - 8, height: 5, rx: 3, fill: 'rgba(60,40,20,.12)' }));
+        // 지우개 (좌)
+        g.appendChild(mk('rect', { x: x0, y: by, width: erW + 4, height: bh, rx: 7, fill: 'url(#pe_' + id + ')', stroke: '#b84c6b', 'stroke-width': 1.5 }));
+        // 금속 밴드
+        g.appendChild(mk('rect', { x: x0 + erW, y: by, width: ferW, height: bh, fill: 'url(#pm_' + id + ')', stroke: '#64748b', 'stroke-width': 1.3 }));
+        g.appendChild(mk('line', { x1: x0 + erW + 3.5, y1: by + 2, x2: x0 + erW + 3.5, y2: by + bh - 2, stroke: '#e2e8f0', 'stroke-width': 1.2 }));
+        g.appendChild(mk('line', { x1: x0 + erW + 6.5, y1: by + 2, x2: x0 + erW + 6.5, y2: by + bh - 2, stroke: '#94a3b8', 'stroke-width': 1.2 }));
+        // 가변 몸통 (육각 연필 입체선 포함)
+        const bx = x0 + erW + ferW;
+        g.appendChild(mk('rect', { x: bx, y: by, width: bodyW, height: bh, fill: 'url(#p' + r[1] + '_' + id + ')', stroke: r[1] ? '#267d4a' : '#b87d00', 'stroke-width': 1.5 }));
+        g.appendChild(mk('line', { x1: bx, y1: by + 8.5, x2: bx + bodyW, y2: by + 8.5, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1.5 }));
+        g.appendChild(mk('line', { x1: bx, y1: by + 17.5, x2: bx + bodyW, y2: by + 17.5, stroke: 'rgba(0,0,0,.10)', 'stroke-width': 1.4 }));
+        // 나무 원뿔 + 흑연촉 (우)
+        const tx = bx + bodyW, cy = by + bh / 2;
+        g.appendChild(mk('polygon', { points: [tx, by, tx + tipW, cy, tx, by + bh].map(f1).join(' '), fill: 'url(#pw_' + id + ')', stroke: '#9e6b36', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
+        g.appendChild(mk('polygon', { points: [tx + tipW * .66, cy - bh * .17, tx + tipW, cy, tx + tipW * .66, cy + bh * .17].map(f1).join(' '), fill: '#334155' }));
+        s.appendChild(g);
       } else {
         s.appendChild(mk('rect', { x: 54, y: y + 10, width: len, height: 14, rx: 7, class: 'c1-string' + r[1] }));
       }
@@ -16858,28 +16905,112 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const wide = p.wide === 'b' ? 'b' : 'a';
     const big = { w: 150, h: 110 }, small = { w: 86, h: 70 };
     const A = wide === 'a' ? big : small, B = wide === 'a' ? small : big;
-    const W = A.w + B.w + 80, H = 160;
+    const W = A.w + B.w + 80, H = 166;
     const s = svg(W, H);
-    s.appendChild(mk('rect', { x: 20, y: 130 - A.h, width: A.w, height: A.h, rx: 4, class: 'c1-paper0' }));
-    s.appendChild(mk('rect', { x: 60 + A.w, y: 130 - B.h, width: B.w, height: B.h, rx: 4, class: 'c1-paper1' }));
-    s.appendChild(label(20 + A.w / 2, 154, '가', 22, 'c1-mark'));
-    s.appendChild(label(60 + A.w + B.w / 2, 154, '나', 22, 'c1-mark'));
+    const ax = 20, ay = 132 - A.h, bx = 60 + A.w, by = 132 - B.h;
+    const gA = mk('g', { class: p.anim ? (wide === 'a' ? 'c1-area-big' : 'c1-area-slide') : '' });
+    const gB = mk('g', { class: p.anim ? (wide === 'b' ? 'c1-area-big' : 'c1-area-slide') : '' });
+    if (p.anim) {
+      // 작은 종이가 큰 종이의 왼쪽 아래 모서리에 맞춰 스르르 미끄러져 겹친다
+      const dx = wide === 'a' ? (ax - bx) : (bx - ax);
+      (wide === 'a' ? gB : gA).setAttribute('style', '--ov-dx:' + dx + 'px');
+    }
+    gA.appendChild(mk('rect', { x: ax, y: ay, width: A.w, height: A.h, rx: 6, class: 'c1-paper0' }));
+    gB.appendChild(mk('rect', { x: bx, y: by, width: B.w, height: B.h, rx: 6, class: 'c1-paper1' }));
+    // 큰 종이가 아래, 미끄러지는 작은 종이가 위로 올라오게 렌더 순서 배치
+    if (wide === 'a') { s.appendChild(gA); s.appendChild(gB); } else { s.appendChild(gB); s.appendChild(gA); }
+    s.appendChild(label(ax + A.w / 2, 156, '가', 22, 'c1-mark'));
+    s.appendChild(label(bx + B.w / 2, 156, '나', 22, 'c1-mark'));
     return s;
   }
+  // H-6: 넓이가 같고 모양이 다른 두 판 (같은 크기 모눈 6칸 = 6칸)
+  function areaEqual() {
+    const W = 330, H = 156, U = 36;
+    const s = svg(W, H);
+    const drawGrid = (x0, y0, cols, rows, cls) => {
+      s.appendChild(mk('rect', { x: x0, y: y0, width: cols * U, height: rows * U, rx: 4, class: cls }));
+      for (let c = 1; c < cols; c++) s.appendChild(mk('line', { x1: x0 + c * U, y1: y0, x2: x0 + c * U, y2: y0 + rows * U, stroke: 'rgba(120,80,20,.25)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+      for (let r = 1; r < rows; r++) s.appendChild(mk('line', { x1: x0, y1: y0 + r * U, x2: x0 + cols * U, y2: y0 + r * U, stroke: 'rgba(120,80,20,.25)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    };
+    drawGrid(28, 124 - 2 * U, 3, 2, 'c1-paper0');
+    drawGrid(196, 124 - 3 * U, 2, 3, 'c1-paper1');
+    s.appendChild(label(28 + 1.5 * U, 148, '가', 22, 'c1-mark'));
+    s.appendChild(label(196 + U, 148, '나', 22, 'c1-mark'));
+    return s;
+  }
+  function drawGlassCup(s, id, x, bottomY, w, h, waterRatio, tone) {
+    const topY = bottomY - h, bw = w * .76, bx0 = x + (w - bw) / 2, bx1 = bx0 + bw;
+    const wy = bottomY - h * waterRatio;
+    const t = (bottomY - wy) / h;
+    const wx0 = bx0 - (bx0 - x) * t, wx1 = bx1 + (x + w - bx1) * t;
+    // 바닥 그림자
+    s.appendChild(mk('ellipse', { cx: f1(x + w / 2), cy: bottomY + 3, rx: f1(bw * .52), ry: 5, fill: 'rgba(40,70,110,.14)' }));
+    // 유리컵 뒤쪽 몸체
+    s.appendChild(mk('path', { d: `M${f1(x)} ${f1(topY)} L${f1(bx0)} ${f1(bottomY)} Q${f1(x + w / 2)} ${f1(bottomY + 8)} ${f1(bx1)} ${f1(bottomY)} L${f1(x + w)} ${f1(topY)} Z`, fill: 'url(#cg_' + id + ')', stroke: '#6c8fb0', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+    // 물 몸체
+    s.appendChild(mk('path', { d: `M${f1(wx0 + 2)} ${f1(wy)} L${f1(bx0 + 2)} ${f1(bottomY - 1)} Q${f1(x + w / 2)} ${f1(bottomY + 6)} ${f1(bx1 - 2)} ${f1(bottomY - 1)} L${f1(wx1 - 2)} ${f1(wy)} Z`, fill: 'url(#cw' + tone + '_' + id + ')' }));
+    // 수면 타원
+    s.appendChild(mk('ellipse', { cx: f1(x + w / 2), cy: f1(wy), rx: f1((wx1 - wx0) / 2 - 2), ry: Math.max(4, f1(w * .07)), fill: tone ? '#bfe7ff' : '#a8dcff', stroke: '#6cb8f0', 'stroke-width': 1.2 }));
+    // 유리 세로 반사광
+    s.appendChild(mk('path', { d: `M${f1(x + w * .14)} ${f1(topY + 10)} L${f1(bx0 + bw * .12)} ${f1(bottomY - 10)}`, stroke: 'rgba(255,255,255,.72)', 'stroke-width': Math.max(3, f1(w * .06)), 'stroke-linecap': 'round' }));
+    // 컵 윗입구 타원
+    s.appendChild(mk('ellipse', { cx: f1(x + w / 2), cy: f1(topY), rx: f1(w / 2), ry: Math.max(5, f1(w * .08)), fill: 'rgba(255,255,255,.45)', stroke: '#6c8fb0', 'stroke-width': 2.2 }));
+  }
+  function cupDefs(s, id) {
+    const defs = mk('defs', {});
+    const mkG = (gid, stops) => {
+      const g = mk('linearGradient', { id: gid, x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+      stops.forEach((st) => g.appendChild(mk('stop', { offset: st[0], 'stop-color': st[1] })));
+      defs.appendChild(g);
+    };
+    mkG('cg_' + id, [['0%', '#f4faff'], ['50%', '#ffffff'], ['100%', '#e1effc']]);
+    mkG('cw0_' + id, [['0%', '#7ec8ff'], ['50%', '#a5daff'], ['100%', '#5cb1f5']]);
+    mkG('cw1_' + id, [['0%', '#8cd2ff'], ['50%', '#b5e3ff'], ['100%', '#6cc0f8']]);
+    s.appendChild(defs);
+  }
+  const CUP_IMG = 'data:image/webp;base64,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';
   function capCompare(p) {
     const more = p.more === 'b' ? 'b' : 'a';
-    const big = { w: 100, h: 120 }, small = { w: 64, h: 70 };
+    const big = { w: 108, h: 124 }, small = { w: 66, h: 76 };
     const A = more === 'a' ? big : small, B = more === 'a' ? small : big;
-    const W = A.w + B.w + 90, H = 170;
+    const W = A.w + B.w + 96, H = 178;
     const s = svg(W, H);
-    const cup = (x, c, k) => {
-      s.appendChild(mk('path', { d: 'M' + x + ' ' + (140 - c.h) + 'L' + f1(x + c.w * .08) + ' 140H' + f1(x + c.w * .92) + 'L' + (x + c.w) + ' ' + (140 - c.h) + 'Z', class: 'c1-cup' }));
-      s.appendChild(mk('path', { d: 'M' + f1(x + c.w * .03) + ' ' + f1(140 - c.h * .7) + 'L' + f1(x + c.w * .08) + ' 140H' + f1(x + c.w * .92) + 'L' + f1(x + c.w * .97) + ' ' + f1(140 - c.h * .7) + 'Z', class: 'c1-water' + k }));
-      s.appendChild(mk('ellipse', { cx: f1(x + c.w / 2), cy: 140 - c.h, rx: f1(c.w / 2), ry: 6, class: 'c1-rim' }));
+    const put = (x, c) => {
+      s.appendChild(mk('ellipse', { cx: f1(x + c.w / 2), cy: 143, rx: f1(c.w * .36), ry: 5, fill: 'rgba(40,70,110,.14)' }));
+      const im = mk('image', { x: f1(x), y: f1(142 - c.h), width: c.w, height: c.h, preserveAspectRatio: 'xMidYMax meet' });
+      im.setAttribute('href', CUP_IMG);
+      im.setAttributeNS('http://www.w3.org/1999/xlink', 'href', CUP_IMG);
+      s.appendChild(im);
     };
-    cup(22, A, 0); cup(62 + A.w, B, 1);
-    s.appendChild(label(22 + A.w / 2, 164, '가', 22, 'c1-mark'));
-    s.appendChild(label(62 + A.w + B.w / 2, 164, '나', 22, 'c1-mark'));
+    put(24, A); put(68 + A.w, B);
+    s.appendChild(label(24 + A.w / 2, 169, '가', 22, 'c1-mark'));
+    s.appendChild(label(68 + A.w + B.w / 2, 169, '나', 22, 'c1-mark'));
+    return s;
+  }
+  // H-6: 담기는 양이 같고 모양이 다른 두 컵 (넓고 낮은 컵 vs 좁고 높은 컵)
+  function capEqual() {
+    const W = 280, H = 176, s = svg(W, H), id = ++uid;
+    cupDefs(s, id);
+    drawGlassCup(s, id, 24, 142, 108, 76, 0.74, 0);
+    drawGlassCup(s, id, 176, 142, 68, 120, 0.74, 1);
+    s.appendChild(label(24 + 54, 168, '가', 22, 'c1-mark'));
+    s.appendChild(label(176 + 34, 168, '나', 22, 'c1-mark'));
+    return s;
+  }
+  // 몇십 읽기표 (5단원 10~50 열~쉰 / 6단원 60~90 예순~아흔)
+  function tensTable(p) {
+    const list = p.group === 6
+      ? [[60, '육십', '예순'], [70, '칠십', '일흔'], [80, '팔십', '여든'], [90, '구십', '아흔']]
+      : [[10, '십', '열'], [20, '이십', '스물'], [30, '삼십', '서른'], [40, '사십', '마흔'], [50, '오십', '쉰']];
+    const cw = 82, gap = 10, W = list.length * cw + (list.length - 1) * gap + 16, H = 114;
+    const s = svg(W, H);
+    list.forEach((r, i) => {
+      const x = 8 + i * (cw + gap);
+      s.appendChild(mk('rect', { x: x, y: 8, width: cw, height: 98, rx: 14, fill: '#fffdf7', stroke: '#e5cf9c', 'stroke-width': 2 }));
+      s.appendChild(label(x + cw / 2, 42, String(r[0]), 26, 'c1-mark'));
+      s.appendChild(label(x + cw / 2, 69, r[1], 15, 'c1-sub'));
+      s.appendChild(label(x + cw / 2, 92, r[2], 18, 'c1-tens-kor'));
+    });
     return s;
   }
   // ---------- 수 배열표 ----------
@@ -16927,7 +17058,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
 
-  const DRAW = { items: items, row: row, tenFrame: tenFrame, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeSeq: shapeSeq, barCompare: barCompare, balance: balance, areaCompare: areaCompare, capCompare: capCompare, numGrid: numGrid };
+  const DRAW = { items: items, row: row, tenFrame: tenFrame, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeSeq: shapeSeq, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
   function render(pic) {
     if (!pic || !pic.model) return null;
     if (pic.model === 'clock' && root.Scene) {
@@ -21006,15 +21137,28 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     intro: [sc('십 막대 1개는 낱개 10개를 이어 붙인 길이예요.', BK({ tens: 1, ones: 0 }), '10')],
     v: { teen: [sc('10과 낱개 3개를 모으면 13이에요. 십삼, 열셋이라고 읽어요.', BK({ tens: 1, ones: 3 }), '10 + 3 = 13', 'clap')] }
   };
-  const TENS = {
-    intro: [sc('십 막대를 하나씩 세면 10, 20, 30이 돼요.', BK({ tens: 3, ones: 0 }))],
+  K.t_c1_tens = {
+    intro: [
+      sc('십 막대를 하나씩 세면 10, 20, 30, 40, 50이 돼요.', BK({ tens: 3, ones: 0 })),
+      sc('10은 열, 20은 스물, 30은 서른, 40은 마흔, 50은 쉰이라고 읽어요.', { model: 'tensTable', group: 5 }, null, 'wow')
+    ],
     v: {
       tens: [sc('십 막대 3개는 30이에요. 삼십, 서른이라고 읽어요.', BK({ tens: 3, ones: 0 }), '30', 'clap')],
-      read: [sc('십 막대 4개는 40이에요.', BK({ tens: 4, ones: 0 }), '40', 'clap')],
+      read: [sc('십 막대 4개는 40이에요. 사십, 마흔이라고 읽어요.', BK({ tens: 4, ones: 0 }), '40', 'clap')],
       count: [sc('40은 십 막대가 몇 개일까요? 10, 20, 30, 40 하고 세면 4개예요.', BK({ tens: 4, ones: 0 }), '40 = 십 막대 4개', 'think')]
     }
   };
-  K.t_c1_tens = TENS; K.t_c1_tens100 = TENS;
+  K.t_c1_tens100 = {
+    intro: [
+      sc('50보다 큰 몇십도 십 막대로 10씩 세어요.', BK({ tens: 6, ones: 0 })),
+      sc('60은 예순, 70은 일흔, 80은 여든, 90은 아흔이라고 읽어요.', { model: 'tensTable', group: 6 }, null, 'wow')
+    ],
+    v: {
+      tens: [sc('십 막대 6개는 60이에요. 육십, 예순이라고 읽어요.', BK({ tens: 6, ones: 0 }), '60', 'clap')],
+      read: [sc('십 막대 7개는 70이에요. 칠십, 일흔이라고 읽어요.', BK({ tens: 7, ones: 0 }), '70', 'clap')],
+      count: [sc('80은 십 막대가 몇 개일까요? 10씩 8번 세면 8개예요.', BK({ tens: 8, ones: 0 }), '80 = 십 막대 8개', 'think')]
+    }
+  };
   K.t_c1_upto99 = {
     intro: [sc('십 막대는 십의 자리, 낱개는 일의 자리예요.', BK({ tens: 5, ones: 7 }))],
     v: { read: [sc('십 막대 5개와 낱개 7개는 57이에요. 오십칠, 쉰일곱이라고 읽어요.', BK({ tens: 5, ones: 7 }), '57', 'clap')] }
@@ -21201,7 +21345,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const C1 = root.Course1;
     const c = C1 && C1.concept ? C1.concept(cid) : null;
     if (!c) return null;
-    const k = K[c.kind];
+    const k = (cid === 'u6c1' && K.t_c1_tens100) ? K.t_c1_tens100 : K[c.kind];
     if (!k) return null;
     const vs = c.variants || [];
     if (vs.some((v) => !(k.v && k.v[v]))) return null;   // 가르칠 갈래 장면이 하나라도 없으면 강의를 내지 않는다(검사로 잡음)
@@ -21821,11 +21965,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const c = Logic.courseState(S), pl = c1Plan();
     const idx = (Course1.CONCEPTS || []).findIndex((x) => x.id === pl.cid);
     const taught = Math.max(c.ci | 0, pl.conceptDone && idx >= 0 ? idx + 1 : 0);
+    const opt = { course1: Object.assign({}, c, { ci: taught, today: pl.cid || null }) };
+    if (Course1.makeOpsDrill) return Course1.makeOpsDrill(unit, Math.random, 15, opt) || [];
     // today: 오늘 개념 id — 오늘의 연산은 오늘 개념과 같은 문제를 내지 않는다(course1.js 가 뺀다)
-    return Course1.makeOps(unit, Math.random, 10, { course1: Object.assign({}, c, { ci: taught, today: pl.cid || null }) }) || [];
+    return Course1.makeOps(unit, Math.random, 10, opt) || [];
   }
   function c1StartOps(unit, practice, any) {
-    const items = any ? Course1.makeOps(unit, Math.random, 10) : c1OpsList(unit);
+    const items = any
+      ? (Course1.makeOpsDrill ? Course1.makeOpsDrill(unit, Math.random, 15) : Course1.makeOps(unit, Math.random, 10))
+      : c1OpsList(unit);
     if (!items || !items.length) { toast(t('c1OpsLater')); home(); return; }
     sheet({ mode: 'flow', c1: 'ops', c1unit: unit, practice: !!practice, items: items });
   }
@@ -22121,8 +22269,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     else {
       const cc = c1Concept(pl.cid) || { name: '', unit: 0 };
       const cu = c1Unit(cc.unit), ou = c1Unit(pl.opsUnit);
+      const opsAvail = !pl.opsNone && (!!Course1.makeOpsDrill || c1OpsList(pl.opsUnit).length > 0);
+      const opsLock = !opsAvail && !pl.opsDone;
       cards = c1Card('c1-concept', t('c1Concept'), cc.name, cu ? t('c1Unit', { n: cu.id }) + ' ' + cu.name : '', 'c1concept', pl.conceptDone)
-        + c1Card('c1-ops' + (pl.conceptDone ? '' : ' is-locked'), t('c1Ops'), ou ? ou.name : '', pl.opsNone ? t('c1OpsTomorrow') : pl.conceptDone ? t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }) : t('c1OpsLater'), 'c1ops', pl.opsDone && !pl.opsNone, !pl.conceptDone || pl.opsNone);
+        + c1Card('c1-ops' + (opsLock ? ' is-locked' : ''), t('c1Ops'), ou ? ou.name : '', pl.opsNone ? t('c1OpsTomorrow') : opsAvail ? t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }) : t('c1OpsLater'), 'c1ops', pl.opsDone && !pl.opsNone, opsLock);
     }
     const streakHtml = sr && sr.now > 0
       ? `<span class="streak-pill">✨ ${t('streakBadge', { n: sr.now })}${sr.rest > 0 ? ` · ${t('streakRest', { n: sr.rest })}` : ''}</span>`
@@ -22993,9 +23143,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let finished = false;
 
     const hintOk = mode === 'example';       // (4c-13 A9) 단추는 늘 그리고, 문제마다 보일지만 정한다
+    const sheetCtx = (() => {
+      if (opt.c1 === 'concept' || opt.c1 === 'ex') {
+        const cc = c1Concept(opt.cid);
+        return cc ? `${t('c1Unit', { n: cc.unit })} · ${cc.name}` : '';
+      }
+      if (opt.c1 === 'ops' && opt.c1unit) return `${t('c1Unit', { n: opt.c1unit })} · ${t('c1Ops')}`;
+      if (opt.c1 === 'review') return t('c1Review');
+      return '';
+    })();
     const el = mount(h(`<div class="screen sheet one-screen${mode === 'example' ? ' ex-mode' : ''}">
       <header class="sheet-bar">
         <button class="icon-btn home-btn" data-act="back" aria-label="${t('homeBtn')}">${FX.icons.home}</button>
+        ${sheetCtx ? `<span class="sheet-ctx">${esc(sheetCtx)}</span>` : ''}
         <div class="progwrap" data-role="progress"><span class="prog"><i></i></span></div>
         <button class="hint-btn hidden" data-act="hint">${t('hintLabel')}</button>
         ${S.settings.reviewMode ? `<span class="rvnav"><button class="rvb" data-act="rvprev" aria-label="${t('rvPrev')}">◀</button><button class="rvb" data-act="rvshow">${t('rvShow')}</button><button class="rvb" data-act="rvnext" aria-label="${t('rvNext')}">▶</button></span>` : ''}
