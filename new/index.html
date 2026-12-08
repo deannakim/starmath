@@ -1661,6 +1661,10 @@ html, body { word-break: keep-all; overflow-wrap: normal; }
 .one-card > .hintbox { position: absolute; left: 46px; right: 0; top: 0; bottom: auto; height: auto; width: auto; max-width: none; margin: 0;
   font-size: 17px; line-height: 1.25; pointer-events: none; z-index: 2; }
 .one-card.pic-req > .hintbox { left: 0; }
+.hintbox.has-pic { padding: 6px 10px 8px; }
+.hintbox-pic { margin-top: 4px; display: flex; justify-content: center; align-items: center; }
+.hintbox-pic .pt-c1 { max-width: 100%; display: flex; justify-content: center; }
+.hintbox-pic svg { max-width: 100%; max-height: 88px; width: auto; height: auto; display: block; }
 /* 힌트가 떠도 보기·□·그림은 덮이지 않는다 — 겹침은 check_retry 가 0 으로 잰다 */
 
 /* ===== 4c-13 A4: 정답 공개가 넘치면 푸는 법을 한 줄로 ===== */
@@ -9245,6 +9249,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function digitsInput(n) { return { type: 'digits', cells: Math.max(1, n) }; }
   // 보기 차례를 섞어 정답이 늘 첫 자리에 오지 않게 한다
   function pickInput(opts, rnd) { return { type: 'pick', options: shuffle(rnd || Math.random, opts) }; }
+  // 가·나처럼 자리(그림 왼쪽/오른쪽)를 가리키는 보기는 섞지 않는다.
+  //   섞으면 아이가 그림을 보며 '왼쪽=첫째'로 익힌 규칙이 깨진다(Deanna 검수 ①).
+  function fixedPickInput(opts) { return { type: 'pick', options: opts.slice() }; }
   // 수직선: from = 가장 작은 수 − 1, to = 가장 큰 수 + 1, marks = 글에 나온 수, blank = □ 자리
   function line(marks, blank) {
     const all = marks.concat([blank]);
@@ -9260,6 +9267,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_same: '답이 같은 식 찾기', t_c1_storyExpr: '이야기에 맞는 식 고르기',
     t_c1_cmpLength: '길이 비교하기', t_c1_cmpWeight: '무게 비교하기', t_c1_cmpArea: '넓이 비교하기', t_c1_cmpCap: '담을 양 비교하기',
     t_c1_make10: '10 만들기', t_c1_split10: '10 가르기', t_c1_teen: '십몇 알기', t_c1_tens: '몇십 알기',
+    t_c1_tens100: '몇십 알기(예순부터)',
     t_c1_order50: '50까지 수의 순서', t_c1_cmp50: '50까지 수 비교', t_c1_upto99: '99까지 수 알기',
     t_c1_order99: '100까지 수의 순서', t_c1_cmp99: '100까지 수 비교', t_c1_parity: '짝수와 홀수',
     t_c1_add2_1: '두 자리 + 한 자리', t_c1_sub2_1: '두 자리 − 한 자리', t_c1_add2_2: '두 자리 + 두 자리',
@@ -9270,7 +9278,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_pattern: '무늬 규칙 찾기', t_c1_numrule: '수 규칙 찾기', t_c1_numgrid: '수 배열표', t_c1_makeRule: '규칙 만들기',
     t_c1_carryAdd: '받아올림 덧셈', t_c1_borrowSub: '받아내림 뺄셈', t_c1_multiWay: '여러 방법으로 셈하기',
     t_c1_dotOrder: '점을 이어 도형 만들기', t_c1_expr: '그림을 보고 식 쓰기',
-    t_c1_connectPair: '식과 답 잇기', t_c1_coin: '십 원 동전 세기'
+    t_c1_connectPair: '식과 답 잇기', t_c1_coin: '십 원 동전 세기',
+    t_drill: '연산 연습'
   };
 
   // ---------- 문제 만들기 ----------
@@ -9560,7 +9569,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const a = ri(rnd, 4, 9), b = ri(rnd, 2, a - 2);
     const item = pickOne(rnd, ['연필', '끈', '막대']);
     return mk(4, 't_c1_cmpLength', (longer ? '더 긴 ' : '더 짧은 ') + '것을 고르세요.', longer ? '가' : '나',
-      pickInput(['가', '나'], rnd), { a: a, b: b, longer: longer, item: item },
+      fixedPickInput(['가', '나']), { a: a, b: b, longer: longer, item: item },
       { variant: longer ? 'long' : 'short', pic: { model: 'barCompare', a: a, b: b, item: item } });
   };
   // 비교는 '그림의 사실(side)'과 '묻는 말'을 따로 둔다 — 그래야 '더 가벼운 것'의 답이 그림과 어긋나지 않는다(21차)
@@ -9571,7 +9580,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const pic = { model: 'balance', heavy: heavySide, a: heavySide === 'a' ? hi : li, b: heavySide === 'a' ? li : hi };
     const ansSide = askHeavy ? heavySide : (heavySide === 'a' ? 'b' : 'a');
     return mk(4, 't_c1_cmpWeight', '수평 저울이 기울었어요. 더 ' + (askHeavy ? '무거운' : '가벼운') + ' 것을 고르세요.',
-      ansSide === 'a' ? '가' : '나', pickInput(['가', '나'], rnd), { heavy: askHeavy, side: heavySide, a: pic.a, b: pic.b },
+      ansSide === 'a' ? '가' : '나', fixedPickInput(['가', '나']), { heavy: askHeavy, side: heavySide, a: pic.a, b: pic.b },
       { variant: askHeavy ? 'heavy' : 'light', pic: pic });
   };
   // 넓이·담을 양은 그림이 '가/나' 두 가지뿐이라 문제가 4가지에서 멈춘다.
@@ -9588,28 +9597,28 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   GEN.cmpArea = (rnd, v) => {
     if (v === 'equal') {
-      return mk(4, 't_c1_cmpArea', '가와 나의 넓이를 비교하면?', '넓이가 같아요',
-        pickInput(['가가 더 넓어요', '나가 더 넓어요', '넓이가 같아요'], rnd), { equal: true },
+      return mk(4, 't_c1_cmpArea', '가와 나 중 어느 쪽이 더 넓을까요?', '넓이가 같아요',
+        fixedPickInput(['가가 더 넓어요', '나가 더 넓어요', '넓이가 같아요']), { equal: true },
         { variant: 'equal', pic: { model: 'areaEqual' } });
     }
     const askWide = v !== 'narrow';
     const wideSide = rnd() < 0.5 ? 'a' : 'b';                        // 그림: 어느 쪽이 넓은가
     const ansSide = askWide ? wideSide : (wideSide === 'a' ? 'b' : 'a');
     return mk(4, 't_c1_cmpArea', (askWide ? '더 넓은 ' : '더 좁은 ') + '것을 고르세요.', ansSide === 'a' ? '가' : '나',
-      pickInput(['가', '나'], rnd), { wide: askWide, side: wideSide },
+      fixedPickInput(['가', '나']), { wide: askWide, side: wideSide },
       { variant: askWide ? 'wide' : 'narrow', pic: { model: 'areaCompare', wide: wideSide } });
   };
   GEN.cmpCap = (rnd, v) => {
     if (v === 'equal') {
-      return mk(4, 't_c1_cmpCap', '가와 나에 담을 수 있는 양을 비교하면?', '똑같이 담겨요',
-        pickInput(['가에 더 많이 담겨요', '나에 더 많이 담겨요', '똑같이 담겨요'], rnd), { equal: true },
+      return mk(4, 't_c1_cmpCap', '가와 나 중 어느 쪽에 더 많이 담을 수 있을까요?', '똑같이 담겨요',
+        fixedPickInput(['가에 더 많이 담겨요', '나에 더 많이 담겨요', '똑같이 담겨요']), { equal: true },
         { variant: 'equal', pic: { model: 'capEqual' } });
     }
     const askMore = v !== 'less';
     const moreSide = rnd() < 0.5 ? 'a' : 'b';                        // 그림: 어느 쪽에 더 많이 담기는가
     const ansSide = askMore ? moreSide : (moreSide === 'a' ? 'b' : 'a');
     return mk(4, 't_c1_cmpCap', (askMore ? '더 많이 담을 수 있는 ' : '더 적게 담을 수 있는 ') + '것을 고르세요.',
-      ansSide === 'a' ? '가' : '나', pickInput(['가', '나'], rnd), { more: askMore, side: moreSide },
+      ansSide === 'a' ? '가' : '나', fixedPickInput(['가', '나']), { more: askMore, side: moreSide },
       { variant: askMore ? 'more' : 'less', pic: { model: 'capCompare', more: moreSide } });
   };
 
@@ -9633,19 +9642,21 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   // 몇십을 읽는 말(1-2 '100까지의 수'에서 배우는 고유어 수사)
   const KOR_TENS = { 1: '열', 2: '스물', 3: '서른', 4: '마흔', 5: '쉰', 6: '예순', 7: '일흔', 8: '여든', 9: '아흔' };
+  // 5단원은 '열~쉰'(10~50)까지만 배운다 — 정답도 오답 보기도 그 안에서만 고른다(6단원 어휘 유출 금지)
   GEN.tens = (rnd, v, unit) => {
-    const u = unit || 5, t = ri(rnd, 1, u === 5 ? 5 : 9), val = t * 10;
+    const u = unit || 5, maxT = u === 5 ? 5 : 9, t = ri(rnd, 1, maxT), val = t * 10;
+    const kind = u >= 6 ? 't_c1_tens100' : 't_c1_tens';
     const variant = v === 'word' ? (u === 5 ? 'count' : 'count') : v;   // 갈래는 count/read 그대로
     const read = variant === 'read';
     if (v === 'word' || rnd() < 0.4) {                   // 그림을 보고 '예순'처럼 읽는 말 고르기
-      const others = Object.keys(KOR_TENS).filter((k) => +k !== t).map((k) => KOR_TENS[k]);
-      const wp = mk(u, 't_c1_tens', '이 수를 읽으면 어떻게 될까요?', KOR_TENS[t],
+      const others = Object.keys(KOR_TENS).filter((k) => +k !== t && +k <= maxT).map((k) => KOR_TENS[k]);
+      const wp = mk(u, kind, '이 수를 읽으면 어떻게 될까요?', KOR_TENS[t],
         pickInput([KOR_TENS[t]].concat(shuffle(rnd, others).slice(0, 2)), rnd), { tens: t, form: 'word' },
         { variant: variant, pic: { model: 'blocks', tens: t, ones: 0 } });
       wp.tag = '몇십 읽기';
       return wp;
     }
-    return mk(u, 't_c1_tens', read ? val + josa(val, 'eun') + ' 십 막대 몇 개일까요?' : '십 막대 ' + t + '개는 얼마일까요?',
+    return mk(u, kind, read ? val + josa(val, 'eun') + ' 십 막대 몇 개일까요?' : '십 막대 ' + t + '개는 얼마일까요?',
       read ? t : val, digitsInput(read ? 1 : 2), { tens: t, read: read, form: read ? 'read' : 'count' },
       { variant: variant, pic: { model: 'blocks', tens: t, ones: 0 } });
   };
@@ -9691,7 +9702,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   GEN.parity = (rnd, v) => {
     const n = ri(rnd, 3, 20), even = n % 2 === 0;
     return mk(6, 't_c1_parity', '점을 둘씩 짝지었어요. 이 수는 짝수일까요, 홀수일까요?', even ? '짝수' : '홀수',
-      pickInput(['짝수', '홀수'], rnd), { n: n, even: even },
+      fixedPickInput(['짝수', '홀수']), { n: n, even: even },
       { variant: 'parity', pic: { model: 'pairs', n: n } });
   };
 
@@ -9888,7 +9899,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       C('u5c7', 5, '십 원 동전 세어 보기', 't_c1_coin', ['count'], (r, v) => GEN.coin(r, v))
     ], 5),
     U(6, '1-2', '100까지의 수', [
-      C('u6c1', 6, '몇십을 알아요', 't_c1_tens', ['count', 'read'], (r, v) => GEN.tens100(r, v)),
+      C('u6c1', 6, '몇십을 알아요', 't_c1_tens100', ['count', 'read'], (r, v) => GEN.tens100(r, v)),
       C('u6c2', 6, '99까지 알아요', 't_c1_upto99', ['read'], (r, v) => GEN.upto99(r, v)),
       C('u6c3', 6, '100까지 순서', 't_c1_order99', ['next'], (r, v) => GEN.order99(r, v)),
       C('u6c4', 6, '100까지 크기 비교', 't_c1_cmp99', ['cmp'], (r, v) => GEN.cmp99(r, v)),
@@ -10029,13 +10040,185 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return byId[id] ? byId[id].kind : null;
   }
   // 오늘 개념과 같은 꼴은 빼고, 모자라면 앞 단원 연산으로 채운다
+  // 오늘의 연산 한 줄이 낼 문제 kind (5단원 tens 와 6단원 tens100 은 다른 꼴)
+  function kindOfEntry(e) {
+    if (e && e.g === 'tens' && e.args && e.args[0] >= 6) return 't_c1_tens100';
+    return KIND_OF[e && e.g];
+  }
   function opsToday(unit, ci, todayKind) {
-    const drop = (list) => (todayKind ? list.filter((e) => KIND_OF[e.g] !== todayKind) : list.slice());
+    const drop = (list) => (todayKind ? list.filter((e) => kindOfEntry(e) !== todayKind) : list.slice());
     let list = drop(opsAllowed(unit, ci));
     for (let u = unit - 1; u >= 1 && !list.length; u--) list = drop(opsAllowed(u, ci));
     return list;
   }
 
+
+  // ---------- 1학년 순수 연산 드릴 (교과 50 : 연산 50) ----------
+  //   교과서 문제를 그대로 베끼지 않는다. 식만 깔끔하게 보여 주고(pic: null),
+  //   틀렸을 때 띄울 힌트 그림만 hintPic 에 담아 둔다.
+  //   단원마다 '그때까지 배운 것'만 낸다 — 1·2단원은 수 감각만(5·10 가르기는 3·5단원 내용이라 뺀다).
+  const DRILL_BASE = ['seqNext', 'seqPrev', 'moreOne', 'lessOne', 'bigger', 'smaller'];
+  const DRILL_UNIT = {
+    1: DRILL_BASE,
+    2: DRILL_BASE,
+    3: ['add9', 'sub9', 'seqNext', 'bigger'],
+    4: ['add9', 'sub9', 'bigger', 'smaller'],
+    5: ['make10', 'split10', 'tensCount', 'tensAdd', 'tensSub', 'tensNext'],
+    6: ['tensCount', 'tensAdd', 'tensSub', 'tensRead', 'order99'],
+    7: ['add21', 'sub21', 'add9'],
+    8: ['add21', 'sub21', 'add22'],
+    9: ['make10add', 'threeAdd', 'threeSub'],
+    10: ['threeAdd', 'threeSub', 'add21'],
+    11: ['carry', 'borrow', 'threeAdd']
+  };
+  const DRILL_NAMES = ['seqNext', 'seqPrev', 'moreOne', 'lessOne', 'bigger', 'smaller',
+    'add9', 'sub9', 'make10', 'split10', 'tensCount', 'tensAdd', 'tensSub', 'tensNext', 'tensRead', 'order99',
+    'add21', 'sub21', 'add22', 'make10add', 'threeAdd', 'threeSub', 'carry', 'borrow'];
+  // 드릴 한 문제: 그림 없이 식만. hintPic 은 오답 해설용.
+  function drillQ(unit, name, text, answer, cells, params, hint) {
+    const p = mk(unit, 't_drill', text, answer, digitsInput(cells), Object.assign({ drill: name }, params || {}),
+      { variant: name, pic: null });
+    p.hintPic = hint || null;
+    p.drill = true;
+    return p;
+  }
+  const DRILL_GEN = {
+    // 1~2단원: 1~9 수 세기·1 큰/작은 수·크기 비교 (그림 없이 머리로)
+    seqNext: (r, u) => { const n = ri(r, 1, 8); return drillQ(u, 'seqNext', n + ' 바로 다음 수는 얼마일까요?', n + 1, 1, { n: n }, line([n], n + 1)); },
+    seqPrev: (r, u) => { const n = ri(r, 2, 9); return drillQ(u, 'seqPrev', n + ' 바로 앞의 수는 얼마일까요?', n - 1, 1, { n: n }, line([n], n - 1)); },
+    moreOne: (r, u) => { const n = ri(r, 1, 8); return drillQ(u, 'moreOne', n + '보다 1 큰 수는 얼마일까요?', n + 1, 1, { n: n }, line([n], n + 1)); },
+    lessOne: (r, u) => { const n = ri(r, 2, 9); return drillQ(u, 'lessOne', n + '보다 1 작은 수는 얼마일까요?', n - 1, 1, { n: n }, line([n], n - 1)); },
+    bigger: (r, u) => {
+      const a = ri(r, 1, 9); let b = ri(r, 1, 9);
+      if (a === b) b = a === 9 ? 8 : a + 1;
+      return drillQ(u, 'bigger', a + josa(a, 'wa') + ' ' + b + ' 중 큰 수는 얼마일까요?', Math.max(a, b), 1, { a: a, b: b }, { model: 'numPair', a: a, b: b });
+    },
+    smaller: (r, u) => {
+      const a = ri(r, 1, 9); let b = ri(r, 1, 9);
+      if (a === b) b = a === 9 ? 8 : a + 1;
+      return drillQ(u, 'smaller', a + josa(a, 'wa') + ' ' + b + ' 중 작은 수는 얼마일까요?', Math.min(a, b), 1, { a: a, b: b }, { model: 'numPair', a: a, b: b });
+    },
+    // 3~4단원: 합 9 이하 덧셈·뺄셈
+    add9: (r, u) => {
+      const a = ri(r, 1, 8), b = ri(r, 1, 9 - a);
+      return drillQ(u, 'add9', a + ' + ' + b + ' = □', a + b, 1, { a: a, b: b }, { model: 'blocks', a: a, add: b });
+    },
+    sub9: (r, u) => {
+      const a = ri(r, 2, 9), b = ri(r, 1, a - 1);
+      return drillQ(u, 'sub9', a + ' − ' + b + ' = □', a - b, 1, { a: a, b: b }, { model: 'blocks', a: a, gone: b });
+    },
+    // 5~6단원: 10 만들기·가르기, 몇십±몇
+    make10: (r, u) => {
+      const a = ri(r, 1, 9), back = r() < 0.5;
+      return drillQ(u, 'make10', back ? a + ' + □ = 10' : '□ + ' + a + ' = 10', 10 - a, 1, { a: a, back: back },
+        { model: 'tenFrame', start: a, target: 10 });
+    },
+    split10: (r, u) => {
+      let a = ri(r, 1, 9);
+      if (a === 5) a = 4;
+      return drillQ(u, 'split10', '10' + josa(10, 'eun') + ' ' + a + josa(a, 'wa') + ' □예요.', 10 - a, 1, { a: a },
+        { model: 'splitTree', total: 10, left: a });
+    },
+    tensCount: (r, u) => {
+      const maxT = u >= 6 ? 9 : 5, t = ri(r, 1, maxT);
+      return drillQ(u, 'tensCount', '십 막대 ' + t + '개는 얼마일까요?', t * 10, 2, { tens: t }, { model: 'blocks', tens: t, ones: 0 });
+    },
+    tensAdd: (r, u) => {
+      const maxT = u >= 6 ? 8 : 4, t = ri(r, 1, maxT), o = ri(r, 1, 9);
+      return drillQ(u, 'tensAdd', t * 10 + ' + ' + o + ' = □', t * 10 + o, 2, { tens: t, ones: o },
+        { model: 'blocks', tens: t, ones: o });
+    },
+    tensSub: (r, u) => {
+      const maxT = u >= 6 ? 9 : 5, t = ri(r, 1, maxT), o = ri(r, 1, 9);
+      return drillQ(u, 'tensSub', t * 10 + o + ' − ' + o + ' = □', t * 10, 2, { tens: t, ones: o },
+        { model: 'blocks', tens: t, ones: 0 });
+    },
+    tensNext: (r, u) => { const n = ri(r, 1, 49); return drillQ(u, 'tensNext', n + ' 바로 다음 수는 얼마일까요?', n + 1, 2, { n: n }, line([n], n + 1)); },
+    tensRead: (r, u) => {
+      const t = ri(r, 1, 9), o = ri(r, 1, 9);
+      return drillQ(u, 'tensRead', '십 막대 ' + t + '개와 낱개 ' + o + '개는 얼마일까요?', t * 10 + o, 2, { tens: t, ones: o },
+        { model: 'blocks', tens: t, ones: o });
+    },
+    order99: (r, u) => { const n = ri(r, 1, 98); return drillQ(u, 'order99', n + ' 바로 다음 수는 얼마일까요?', n + 1, 2, { n: n }, line([n], n + 1)); },
+    // 7~8단원: 두 자리 가로·세로셈(받아올림·받아내림 없이)
+    add21: (r, u) => {
+      const t = ri(r, 1, 8), o = ri(r, 0, 8), b = ri(r, 1, 9 - o);
+      return drillQ(u, 'add21', (t * 10 + o) + ' + ' + b + ' = □', t * 10 + o + b, 2, { a: t * 10 + o, b: b },
+        { model: 'blocks', tens: t, ones: o + b });
+    },
+    sub21: (r, u) => {
+      const t = ri(r, 1, 8), o = ri(r, 1, 9), b = ri(r, 1, o);
+      return drillQ(u, 'sub21', (t * 10 + o) + ' − ' + b + ' = □', t * 10 + o - b, 2, { a: t * 10 + o, b: b },
+        { model: 'blocks', tens: t, ones: o - b });
+    },
+    add22: (r, u) => {
+      const t1 = ri(r, 1, 4), o1 = ri(r, 0, 4), t2 = ri(r, 1, 4), o2 = ri(r, 0, 4);
+      const a = t1 * 10 + o1, b = t2 * 10 + o2;
+      return drillQ(u, 'add22', a + ' + ' + b + ' = □', a + b, 2, { a: a, b: b },
+        { model: 'blocks', tens: t1 + t2, ones: o1 + o2 });
+    },
+    // 9~11단원: 세 수 계산·받아올림·받아내림
+    make10add: (r, u) => {
+      const a = ri(r, 5, 9), b = ri(r, 11 - a, 9);
+      return drillQ(u, 'make10add', a + ' + ' + b + ' = □', a + b, 2, { a: a, b: b },
+        { model: 'tenFrame', start: a, add: b });
+    },
+    threeAdd: (r, u) => {
+      const a = ri(r, 1, 7), b = ri(r, 1, 9), c = ri(r, 1, 9);
+      return drillQ(u, 'threeAdd', a + ' + ' + b + ' + ' + c + ' = □', a + b + c, 2, { a: a, b: b, c: c },
+        { model: 'blocks', a: a, add: b + c });
+    },
+    threeSub: (r, u) => {
+      const a = ri(r, 6, 9), b = ri(r, 1, a - 2), c = ri(r, 1, a - b - 1);
+      return drillQ(u, 'threeSub', a + ' − ' + b + ' − ' + c + ' = □', a - b - c, 1, { a: a, b: b, c: c },
+        { model: 'blocks', a: a, gone: b + c });
+    },
+    carry: (r, u) => {
+      const a = ri(r, 5, 9), b = ri(r, 11 - a, 9);
+      return drillQ(u, 'carry', a + ' + ' + b + ' = □', a + b, 2, { a: a, b: b }, { model: 'tenFrame', start: a, add: b });
+    },
+    borrow: (r, u) => {
+      const a = ri(r, 11, 18);
+      let b = ri(r, a - 9, 9);
+      if (b === a - b) b = b > a - 9 ? b - 1 : b + 1;                    // 답 = 뺀 수 방지(그림이 답을 보여 준다)
+      return drillQ(u, 'borrow', a + ' − ' + b + ' = □', a - b, 1, { a: a, b: b }, { model: 'tenFrame', start: a, gone: b });
+    }
+  };
+  // 4번째 인자로 저장 상태를 받는다 — 1일차(ci 0)면 단원과 상관없이 1~9 수 감각 기초 드릴.
+  //   앱은 Course1.makeOpsDrill(unit, rnd, 15, state) 로 부른다.
+  function drillState(opt) {
+    if (!opt || typeof opt !== 'object') return null;
+    if (opt.course1 && typeof opt.course1 === 'object') return opt;            // 저장 상태 그대로
+    if (opt.state && opt.state.course1) return opt.state;                      // { state }
+    if (typeof opt.ci === 'number') return { course1: opt };                   // { ci: 0 }
+    return null;
+  }
+  function makeOpsDrill(unit, rnd, count, opt) {
+    const r = rnd || Math.random, total = Math.max(1, Math.round(count || 15));
+    const u = Math.min(11, Math.max(1, Math.round(unit || 1)));
+    const st = drillState(opt);
+    const dayOne = !!st && prog(st).ci === 0;                                  // 아직 아무 개념도 안 배운 날
+    const names = dayOne ? DRILL_BASE : (DRILL_UNIT[u] || DRILL_BASE);
+    const out = [], seen = {};
+    for (let i = 0; i < total; i++) {
+      let p = null;
+      for (let tryN = 0; tryN < 40; tryN++) {
+        const cand = DRILL_GEN[names[i % names.length]](r, u);
+        const key = cand.text + '|' + cand.answer;
+        if (!seen[key]) { seen[key] = 1; p = cand; break; }
+      }
+      if (!p) {                                                            // 좁은 범위에서 겹치면 다른 갈래로
+        for (let tryN = 0; tryN < 40 && !p; tryN++) {
+          const nm = names[Math.floor(r() * names.length)];
+          const cand = DRILL_GEN[nm](r, u);
+          const key = cand.text + '|' + cand.answer;
+          if (!seen[key]) { seen[key] = 1; p = cand; }
+        }
+      }
+      if (p) out.push(p);
+    }
+    return out;
+  }
   // ---------- 진도 ----------
   function defaultProgress() {
     return { ci: 0, day: 0, streak: {}, lastId: null, reviewDue: false, history: [], seen: {} };
@@ -10206,7 +10389,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     UNITS: UNITS, CONCEPTS: CONCEPTS, concept: (id) => byId[id] || null, indexOf: (id) => (idxOf[id] == null ? -1 : idxOf[id]),
     opsAllowed: opsAllowed, OPS: OPS,
     defaultProgress: defaultProgress, progress: prog,
-    today: today, makeConcept: makeConcept, makeOps: makeOps, makeReview: makeReview,
+    today: today, makeConcept: makeConcept, makeOps: makeOps, makeOpsDrill: makeOpsDrill, makeReview: makeReview,
+    DRILL_UNIT: DRILL_UNIT, DRILL_BASE: DRILL_BASE, DRILL_NAMES: DRILL_NAMES,
     recordConcept: recordConcept, recordReview: recordReview, recordOps: recordOps, startDay: startDay,
     ITEMS: ITEMS, readK: readK, josa: josa, GROUPS: GROUPS, groupOf: groupOf, verbOf: verbOf,
     SOLID: SOLID, SOLID_KEYS: SOLID_KEYS, PROP_Q: PROP_Q, TAGS: TAGS,
@@ -12782,7 +12966,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘 공부 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 보기', c1Redo: '다시 풀기 (별 없음)', penSize: '펜 굵기', c1OpsLater: '오늘의 개념을 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 10문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘 공부 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 보기', c1Redo: '다시 풀기 (별 없음)', penSize: '펜 굵기', c1OpsLater: '오늘의 개념을 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 공부', c1Day: '{n}일째', c1Concept: '오늘의 개념', c1Ops: '오늘의 연산', c1OpsSub: '{u} · 15문제', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘 공부 끝! 내일 또 만나요', c1More: '연산 더 풀기 (별 없음)', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '오늘의 연산 하기', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -12880,7 +13064,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     en: {
       appName: 'Star Math', langBtn: '한',
-      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: 'All done today!', c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Watch lesson', c1Redo: 'Solve again (no stars)', penSize: 'Pen size', c1OpsLater: "Opens after today's idea", c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 10 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: 'All done today!', c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Watch lesson', c1Redo: 'Solve again (no stars)', penSize: 'Pen size', c1OpsLater: "Opens after today's idea", c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's study", c1Day: 'Day {n}', c1Concept: "Today's idea", c1Ops: "Today's practice", c1OpsSub: '{u} · 15 problems', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: 'All done today! See you tomorrow', c1More: 'More practice (no stars)', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Go to today's practice", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -23034,6 +23218,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 4c-13 A9: 힌트는 예제와 교과·사고력 문제에만. 평가·점검은 시험이라 없다.
   function hintFor(m, p) {
     if (m === 'unitTest' || m === 'diag' || m === 'semDiag') return false;
+    if (p && !p.pic && p.hintPic && window.C1Pic && C1Pic.has(p.hintPic)) return true;
     return m === 'example' || isThinkEl(p);
   }
 
@@ -23318,7 +23503,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const picSvg = $$('svg', it.el).filter((x) => !x.closest('button') && !x.classList.contains('mark') && x.getBoundingClientRect().width > 60 && x.hasAttribute('viewBox'))[0];
       let pic = '';
       if (it.p.kind === 'decpic') pic = Manip.extraPic(it.p);
-      if (pic) { /* 교구 쪽 그림 */ } else if (picSvg) { const c = picSvg.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('width'); c.removeAttribute('height'); c.classList.add('mp-svg'); pic = c.outerHTML; }
+      else if (!it.p.pic && it.p.hintPic && window.C1Pic && C1Pic.has(it.p.hintPic)) {
+        try {
+          const hp = C1Pic.render(it.p.hintPic);
+          const hsv = hp && hp.querySelector ? hp.querySelector('svg') : null;
+          if (hsv) { hsv.removeAttribute('style'); hsv.removeAttribute('width'); hsv.removeAttribute('height'); hsv.classList.add('mp-svg'); pic = hsv.outerHTML; }
+          else if (hp && hp.outerHTML) pic = hp.outerHTML;
+        } catch (e) { /* */ }
+      }
+      if (pic) { /* 교구·힌트 그림 */ } else if (picSvg) { const c = picSvg.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('width'); c.removeAttribute('height'); c.classList.add('mp-svg'); pic = c.outerHTML; }
       else {
         const spec = { type: 'visual-slot', kind: 'steps', steps: facts.filter((f) => f.length === 4).slice(-4).map((f) => [f[0] + ' ' + f[1] + ' ' + f[2], String(f[3])]) };
         if (spec.steps.length && !Manip.check(spec).length) pic = Manip.render(spec, 'solve');
@@ -24936,6 +25129,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const payload = items.map((it, i) => ({ key: it.p.key, answer: it.p.answer, first: snap[i].first, firstOk: snap[i].firstOk, review: false }));
         const fs = Logic.recordFirstSubmit(S, key, { level: 'c1', stage: null, kind: 'c1' + opt.c1, noadvance: true, secs: secs, items: payload });
         stars = fs.stars || 0;
+        // 연산 드릴(15문제)을 개념보다 먼저 풀어도 연산만으로 하루 15별을 다 먹어 개념 5별이 0개가 되지 않도록 최대 10별 상한 보정
+        if (opt.c1 === 'ops' && stars > 10) {
+          const excess = stars - 10;
+          stars = 10;
+          S.stars.current = Math.max(0, (S.stars.current || 0) - excess);
+          S.stars.total = Math.max(0, (S.stars.total || 0) - excess);
+          const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
+          if (dRec) {
+            dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) - excess);
+            const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
+            if (lastSheet && lastSheet.kind === 'c1ops') lastSheet.stars = Math.max(0, (lastSheet.stars || 0) - excess);
+          }
+        }
         if (opt.c1 === 'concept') { Logic.recordConcept(S, opt.cid, res); if (pl.cid === opt.cid) pl.conceptDone = true; }
         else if (opt.c1 === 'ops') { Logic.recordOps(S, opt.c1unit, res); pl.opsDone = true; }
         else if (opt.c1 === 'review') { Logic.recordReview(S, res); pl.reviewDone = true; }
@@ -24945,7 +25151,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           if (streakRes && !streakRes.already && !streakRes.clockBack && streakRes.bonus > 0) stars += streakRes.bonus;
         }
         save();
-        flyStars(items.filter((it, i) => snap[i].firstOk), stars, items, snap);
+        flyStars(items.filter((it, i) => snap[i].firstOk).slice(0, stars), stars, items, snap);
       }
       const n = res.filter((r) => r.ok).length, m = res.length;
       const again = !noRec && opt.c1 === 'concept' && m - n >= 3;
@@ -25085,7 +25291,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         e.stopPropagation(); FX.sound('tap');
         // (4c-17 5) 힌트가 떠 있으면 문제 다음에 힌트도 읽는다
         const hb2 = $('.hintbox', items[cur].el);
-        const hintTxt = hb2 ? hb2.textContent.replace(/^\s*\S+\s+/, '').trim() : '';
+        const hintTxt = hb2 ? ($('.hintbox-txt', hb2) || hb2).textContent.replace(/^\s*\S+\s+/, '').trim() : '';
         const said2 = readableText(items[cur].p);
         if (window.FX && FX.speak) FX.speak(hintTxt ? said2 + ' ' + t('hintLabel') + ': ' + hintTxt : said2);
         else if (window.FX && FX.say) FX.say(said2 + (hintTxt ? ' ' + t('hintLabel') + ': ' + hintTxt : ''));
@@ -25248,7 +25454,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         return;
       }
       // 힌트는 문제 영역 안에 '자리로' 놓는다 — 보기·□·그림을 덮지 않는다(A3). 모자라면 그림부터 준다(B6)
-      const box = h(`<div class="hintbox"><b>${t('hintLabel')}</b> ${hintOfProb(it.p, u)}</div>`);
+      const box = h(`<div class="hintbox"><div class="hintbox-txt"><b>${t('hintLabel')}</b> ${hintOfProb(it.p, u)}</div></div>`);
+      if (!it.p.pic && it.p.hintPic && window.C1Pic && C1Pic.has(it.p.hintPic)) {
+        try {
+          const hp = C1Pic.render(it.p.hintPic);
+          if (hp) {
+            const wrap = document.createElement('div');
+            wrap.className = 'hintbox-pic';
+            wrap.appendChild(hp);
+            box.appendChild(wrap);
+            box.classList.add('has-pic');
+          }
+        } catch (e) { /* */ }
+      }
       const probEl = $('.prob', it.el);
       it.el.insertBefore(box, probEl || null);
       it.el.classList.add('has-hint');
@@ -25265,11 +25483,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }
       const refit = () => { setPad(); if (picReq(it)) sizePicProblem(it); else fitOne(); };
       refit();
-      // 그래도 카드 밖으로 나가면(좁은 화면 + 긴 글) 힌트를 13px까지 줄이고, 마지막에는 두 줄로 자른다
-      let g = 0;
-      while (overCard(it.el) && g++ < 8) {
+      // 그래도 카드 밖으로 나가면(좁은 화면 + 긴 글) 힌트 그림·글자를 단계적으로 줄인다
+      let g = 0, picMaxH = 88;
+      while (overCard(it.el) && g++ < 10) {
+        const hpSvg = $('.hintbox-pic svg', box);
         const fs = Math.round((parseFloat(getComputedStyle(box).fontSize) || 17) - 1);
-        if (fs >= 13) box.style.fontSize = fs + 'px';
+        if (hpSvg && picMaxH > 58) { picMaxH -= 12; hpSvg.style.maxHeight = picMaxH + 'px'; }
+        else if (fs >= 13) box.style.fontSize = fs + 'px';
         else if (!box.classList.contains('clip2')) { box.classList.add('clip2'); }
         else if (!box.classList.contains('clip1')) { box.classList.remove('clip2'); box.classList.add('clip1'); }
         else break;
