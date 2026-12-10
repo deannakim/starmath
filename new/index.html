@@ -22619,36 +22619,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const fb = $('[data-act="full"]'); if (fb) fb.onclick = () => toggleFull();
     const ov = modal(`${FX.mascot('happy')}<h2>${t('appName')}</h2><p>${t('setupPin')}</p><div class="row"><button class="btn ghost" data-full>${t('fullscreen')}</button><button class="btn yellow big" data-go>${t('setupNext')}</button></div>`);
     const fb2 = $('[data-full]', ov); if (fb2) fb2.onclick = () => toggleFull();      // (4c-13 A7) 카드 밖 버튼 대신 카드 안에
-    // 첫 실행은 비밀번호 → 단원 → 홈 (엄마 보상 단계 없음)
-    $('[data-go]', ov).onclick = () => { FX.sound('tap'); ov.remove(); setPinFlow(() => chooseLevel(() => { S.settings.setupDone = true; save(); toast(t('saved')); home(); }), t('setupPin')); };
-  }
-  function firstUnitOfGrade(g) {
-    const r = gradeRows().find((x) => x.g === g);
-    return r && r.units.length ? r.units[0] : 1;
-  }
-  function levelGrid(sel) {
-    const hasC1 = !!(window.Course1 && Logic.courseToday);
-    const isC1 = hasC1 && (S.settings.course === 'c1' || (S.settings.course !== 'old' && unitGrade(sel) === 1));
-    const curGrade = isC1 ? 1 : unitGrade(sel);
-    const rows = gradeRows();
-    const c1St = hasC1 ? Logic.courseState(S) : null;
-    const c1List = hasC1 ? (Course1.CONCEPTS || []) : [];
-    const c1Idx = c1St ? Math.min(c1List.length, c1St.ci | 0) : 0;
-    const c1Cur = c1List[Math.min(c1Idx, Math.max(0, c1List.length - 1))];
-    const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(NM(c1Cur))} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
-    const gTabs = `<div class="grade-tabs" role="group" aria-label="${t('setLevel')}">${rows.map((r) =>
-      `<button type="button" class="grade-tab${r.g === curGrade ? ' on' : ''}" data-grade="${r.g}" aria-pressed="${r.g === curGrade ? 'true' : 'false'}">${t('gradeN', { n: r.g })}</button>`
-    ).join('')}</div>`;
-    return `${gTabs}<div class="levels by-grade">${rows.map((r) => {
-      const gOn = r.g === curGrade;
-      if (r.g === 1 && hasC1) {
-        return `<div class="lvrow${gOn ? ' is-on' : ''}"><span class="lvgrade">${t('gradeN', { n: 1 })}</span><div class="lvrow-in"><button type="button" class="lv c1-lv${isC1 ? ' on' : ''}" data-lv="1" aria-pressed="${isC1 ? 'true' : 'false'}"><b>${t('c1CourseName')}</b><span>${c1Sub}</span></button></div></div>`;
-      }
-      return `<div class="lvrow${gOn ? ' is-on' : ''}"><span class="lvgrade">${t('gradeN', { n: r.g })}</span><div class="lvrow-in">${r.units.map((v) => {
-        const l = unitInfo(v), on = !isC1 && v === sel;
-        return `<button type="button" class="lv${on ? ' on' : ''}" data-lv="${v}" aria-pressed="${on ? 'true' : 'false'}"><b>${t('levelN', { n: v })} · ${S.settings.lang === 'en' ? l.en : l.ko}</b><span>${l.ex}</span></button>`;
-      }).join('')}</div></div>`;
-    }).join('')}</div>`;
+    // 첫 실행은 비밀번호 → 홈. 새 별모아는 1학년 전용이라 학년·단원을 고르지 않는다(Deanna 12-04·12-11)
+    $('[data-go]', ov).onclick = () => { FX.sound('tap'); ov.remove(); setPinFlow(() => { S.settings.setupDone = true; save(); toast(t('saved')); home(); }, t('setupPin')); };
   }
   // 처음 설정: 별을 다 모으면 무엇을 줄지(부모가 정함)
   function chooseReward(onDone) {
@@ -22671,23 +22643,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       save(); ov.remove(); onDone();
     };
   }
-  function chooseLevel(onDone) {
-    // (4c-13 A11) [다음]은 목록 끝이 아니라 창 아래에 고정한다
-    const ov = modal(`<h2>${t('setupLevel')}</h2><div data-lg>${levelGrid(S.settings.level)}</div><div class="row stick"><button class="btn yellow" data-go>${t('setupNext')}</button></div>`, { modalCls: 'pick-modal' });
-    const box = $('[data-lg]', ov);
-    ov.addEventListener('click', (e) => {
-      const gb = e.target.closest('[data-grade]');
-      const b = e.target.closest('[data-lv]');
-      if (!gb && !b) return;
-      FX.sound('tap');
-      const u = gb ? firstUnitOfGrade(+gb.dataset.grade) : +b.dataset.lv;
-      S.settings.level = u;
-      S.settings.course = (unitGrade(u) === 1 && window.Course1 && Logic.courseToday) ? 'c1' : 'old';
-      if (box) box.innerHTML = levelGrid(S.settings.level);
-    });
-    $('[data-go]', ov).onclick = () => { save(); ov.remove(); onDone(); };
-  }
-
   // ---------- 지도 ----------
   const MAP_N = Problems.LEVELS.length;   // 단원 수(29)
   const MAP_WINDOW = 5;                   // 카드에는 지금 단원 앞뒤 5개 노드만 (산길 창)
@@ -22920,13 +22875,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 연습장 펜 굵기: [화면 높이에 대한 비율, 최소 px] (Deanna 2026-12-04)
   const PEN_W = { s: [0.016, 2], m: [0.035, 3.2], l: [0.06, 5.5] };
   // ---------- 1학년 코스(2026-12-04, 기획안2_1학년): 하루 = 오늘의 개념 + 오늘의 연산, 개념 6개마다 복습 날 ----------
-  //   1학년은 Course1(야옹별 모험), 2~6학년은 옛 9~34단원 흐름(course === 'old')으로 전환한다.
-  function c1On() {
-    if (!(window.Course1 && Logic.courseToday)) return false;
-    if (S.settings.course === 'old') return false;
-    if (S.settings.course === 'c1') return true;
-    return unitGrade(S.settings.level) === 1;
-  }
+  //   새 별모아는 1학년 전용이다. 예전에 2~6학년을 골라 저장된 기록(course 'old')도 1학년 코스로 연다.
+  function c1On() { return !!(window.Course1 && Logic.courseToday); }
   function c1Unit(id) { return (Course1.UNITS || []).find((x) => x.id === id) || null; }
   // (2026-12-10 영어 모드) 단원·개념 이름: 영어면 nameEn(course1.js 22차)
   function brandLogo() { return `<span class="brand-logo">${S.settings.lang === 'en' ? 'STARMOA MATH' : '별모아 수학'}</span>`; }
@@ -23406,7 +23356,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   // ---------- 홈 ----------
   function home() {
-    if (c1On()) { c1Home(); return; }
+    if (c1On()) { if (unitGrade(S.settings.level) !== 1) S.settings.level = 1; c1Home(); return; }
     const st = S.settings, key = today(), done = Logic.sheetsDone(S, key), dayDone = Logic.isDayComplete(S, key);
     const initDisp = shownStars > S.stars.current ? Math.min(shownStars, st.gaugeSize) : shownStars;
     const lvInfo = Problems.LEVELS.find((l) => l.id === st.level);
@@ -26650,34 +26600,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return parts.length ? parts.join(' · ') : String(q).slice(0, 30);
     }
     function records() {
-      const sums = Logic.daySummaries(S), weak = Logic.weakProblems(S, 10), sug = Logic.suggestLevel(S);
-      const u0 = st.level, ust0 = uStage(u0), stg0 = ust0.done ? 5 : ust0.stage;
-      const finished = ust0.done || !!(S.progress[u0] && S.progress[u0].done);
-      const sugMsg = finished ? t('suggestDone', { n: sug }) : t('suggest', { n: sug });
-      // 단계 G: 소단계 진행·오래 머묾·단원 평가 표·복습 추천·다시 맞힌 문제 수
-      const si0 = stepInfo(u0);
-      const stuck = Logic.stuckAtStep(S, u0);
-      const testRows = [];
-      Object.keys(S.unitTests || {}).forEach((k) => {
-        (S.unitTests[k] || []).forEach((r) => testRows.push(Object.assign({ unit: +k }, r)));
-      });
-      testRows.sort((a, b) => (a.day === b.day ? b.unit - a.unit : (a.day < b.day ? 1 : -1)));
-      const rvSug = Logic.reviewSuggestions(S);
-      const rvWin = Logic.reviewWinCount(S);
-      panel.innerHTML = `${sug ? `<div class="suggest"><span>${sugMsg}</span><button class="pbtn" data-sug="${sug}">${t('suggestBtn')}</button></div>` : ''}
-        <h4>${t('parentStageTitle')}</h4>
-        <div class="pstage">${stageStrip(u0, stg0)}
-          <div class="note">${t('stageEcho', { unit: `${t('levelShort', { n: u0 })} ${unitName(u0)}`, stage: t('stageOf', { n: stg0, name: stageLabel(stg0) }) })}</div>
-          <div class="note">${finished ? t('levelDoneShort', { n: u0 }) : (si0.n ? `${stepLabel(u0)} · ${t('avgSec', { n: si0.s ? si0.s.sec : 20 })}` : stageLabel(4) + ' ' + ust0.hSheets + '/' + st.levelTarget + (unitInfo(u0).vertical ? ' · ' + t('vRunNow', { a: ust0.vRun }) : ''))}</div>
-          ${stuck ? `<div class="note stuck">${t('stuckNote', { n: ust0.hSheets })}</div>` : ''}
-          <div class="note">${t('reviewWinNote', { n: rvWin })}</div>
-        </div>
-        <div class="row" style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap"><button class="pbtn" data-do="semdiag">${t('semDiagBtn')}</button></div>
-        ${rvSug.length ? `<h4>${t('rvSugTitle')}</h4><div class="rvsug">${rvSug.map((x) => `<div class="rvrow"><span>${t('levelShort', { n: x.unit })} ${unitName(x.unit)} · ${Math.round(x.rate * 100)}% (${x.ok}/${x.n})</span><button class="pbtn" data-rv="${x.unit}">${t('rvStart')}</button></div>`).join('')}</div>` : ''}
-        <h4>${t('unitTestTitle')}</h4>
-        ${testRows.length ? `<table class="rec"><tr><th>${t('colUnit')}</th><th>${t('colDate')}</th><th>${t('colScore')}</th><th>${t('colTime')}</th></tr>${testRows.slice(0, 12).map((r) => `<tr><td>${t('levelShort', { n: r.unit })}</td><td>${String(r.day).slice(5).replace('-', '/')}</td><td>${r.score}/${r.total}</td><td>${fmtT(r.secs || 0)}</td></tr>`).join('')}</table>` : `<p class="note">${t('noRecords')}</p>`}
-        ${(S.diagnostics || []).length ? `<p class="note">${t('semDiagLast', { d: S.diagnostics[S.diagnostics.length - 1].day, n: S.diagnostics[S.diagnostics.length - 1].ok, m: S.diagnostics[S.diagnostics.length - 1].total })}</p>` : ''}
-        <div class="stats"><div class="stat"><b>${S.stars.current}</b><span>${t('walletTitle')}</span></div><div class="stat"><b>${S.stars.total}</b><span>${t('starsTotal', { t: '' }).trim()}</span></div><div class="stat"><b>${Logic.streakInfo ? t('streakBadge', { n: Logic.streakInfo(S).now }) : '0'}</b><span>${t('streakStat')}${Logic.streakInfo && Logic.streakInfo(S).best ? ` (${t('streakBest', { n: Logic.streakInfo(S).best })})` : ''}</span></div><div class="stat"><b>${c1On() ? t('gradeN', { n: 1 }) : t('levelN', { n: st.level })}</b><span>${t('unitNow')}</span></div></div>
+      const sums = Logic.daySummaries(S), weak = Logic.weakProblems(S, 10);
+      panel.innerHTML = `<div class="set-row" style="display:block"><div class="set-sec-title">${t('setProgress')}</div>${c1ProgressBox()}</div>
+        <div class="stats"><div class="stat"><b>${S.stars.current}</b><span>${t('walletTitle')}</span></div><div class="stat"><b>${S.stars.total}</b><span>${t('starsTotal', { t: '' }).trim()}</span></div><div class="stat"><b>${Logic.streakInfo ? t('streakBadge', { n: Logic.streakInfo(S).now }) : '0'}</b><span>${t('streakStat')}${Logic.streakInfo && Logic.streakInfo(S).best ? ` (${t('streakBest', { n: Logic.streakInfo(S).best })})` : ''}</span></div></div>
         <h4>${t('tabRecords')}</h4>${sums.length ? `<table class="rec"><tr><th>${t('colDate')}</th><th>${t('colSolved')}</th><th>${t('colFirst')}</th><th>${t('colRate')}</th><th>${t('colTime')}</th><th>${t('colStars')}</th></tr>${sums.map((d) => `<tr><td>${d.day.slice(5).replace('-', '/')}</td><td>${d.total}</td><td>${d.ok}</td><td><span class="rate-bar"><i style="width:${Math.round(d.rate * 100)}%"></i></span>${Math.round(d.rate * 100)}%</td><td>${fmtT(d.secs)}</td><td>${d.stars}</td></tr>`).join('')}</table>` : `<p class="note">${t('noRecords')}</p>`}
         <h4>${t('weakTitle')}</h4>${weak.length ? `<div class="weak">${weak.map((w) => `<span>${weakLabel(w)}</span>`).join('')}</div>` : `<p class="note">${t('noRecords')}</p>`}`;
     }
@@ -26693,12 +26618,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const c1Cur = c1List[Math.min(c1Idx, Math.max(0, c1List.length - 1))];
       const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(NM(c1Cur))} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
       const pct = c1List.length ? Math.round((c1Idx / c1List.length) * 100) : 0;
-      const switchBtn = (!c1On() && hasC1) ? `<button type="button" class="pbtn" data-lv="1" style="margin-top:8px">${t('c1CourseName')}</button>` : '';
       return `<div class="c1-prog-card">
         <div class="c1-prog-top"><b>${t('c1CourseName')}</b><span class="c1-prog-pct">${pct}%</span></div>
         <div class="c1-prog-sub">${c1Sub}</div>
         <div class="c1-prog-bar"><i style="width:${pct}%"></i></div>
-        ${switchBtn}
       </div>`;
     }
     function settings() {
@@ -26802,22 +26725,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (b.dataset.act === 'home') return leaveGuard(() => home());
       if (b.dataset.act === 'lang') return leaveGuard(() => { st.lang = st.lang === 'ko' ? 'en' : 'ko'; save(); syncFx(); parent(tab); });
       if (b.dataset.tab) return leaveGuard(() => parent(b.dataset.tab));
-      if (b.dataset.sug) { setUnit(+b.dataset.sug); FX.sound('level'); return parent('records'); }
-      if (b.dataset.rv) { FX.sound('tap'); return sheet({ mode: 'review', unit: +b.dataset.rv }); }
-      if (b.dataset.grade) {
-        const g = +b.dataset.grade;
-        const curG = c1On() ? 1 : unitGrade(st.level);
-        const u = g === 1 ? 1 : (curG === g ? st.level : firstUnitOfGrade(g));
-        setUnit(u);
-        toast(g === 1 ? t('gradeSwitchedC1') : t('gradeSwitched', { g: g, n: u }));
-        return settings();
-      }
-      if (b.dataset.lv) {
-        const u = setUnit(+b.dataset.lv);
-        const g = unitGrade(u);
-        toast(g === 1 && c1On() ? t('gradeSwitchedC1') : t('gradeSwitched', { g: g, n: u }));
-        return settings();
-      }
       if (b.dataset.step) {
         const k = b.dataset.step;
         const cur = draft[k] != null ? draft[k] : st[k];
@@ -26934,7 +26841,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }, 1600);
   }
   document.addEventListener('fullscreenchange', () => { const b = document.querySelector('[data-act="full"]'); if (b) b.style.display = inFull() ? 'none' : ''; });
-  // 1학년 콘텐츠 영문화 전까지 영어 모드를 막는다(안 B): 화면에 한글과 영어가 섞이지 않게 한국어로 고정
   if (!S.settings.setupDone) setup(); else home();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
