@@ -2216,10 +2216,9 @@ div.pm-node { cursor: default; }
 .c1-prog-bar { height: 8px; border-radius: 999px; background: #f2ead8; overflow: hidden; margin-top: 8px; }
 .c1-prog-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffd24d, #f5a623); }
 
-/* 상단바 로고(Deanna 시안 2026-12-11): 영어 STARMOA · 한국어 별모아수학. 가는 획·작은 별이 보이게 상단바에서 크게 */
-.brand .brand-logo { width: auto; height: 32px; flex: none; display: block; }
-.brand .brand-logo[aria-label="STARMOA"] { height: 26px; }
-@media (max-width: 560px) { .brand .brand-logo { height: 29px; } .brand .brand-logo[aria-label="STARMOA"] { height: 23px; } }
+/* 상단바 로고(Deanna 2026-12-11): 앱 글꼴 그대로, 금빛 노랑. 영어 STARMOA MATH · 한국어 별모아 수학 */
+.brand .brand-logo { font-weight: 900; font-size: clamp(18px, 5.8vw, 28px); line-height: 1.3; letter-spacing: -.01em; color: #F2A900; white-space: nowrap; }
+@media (max-width: 340px) { .brand .brand-logo[class] { font-size: 15px; } }
 
 </style>
 <style data-from="css/manip.css">
@@ -22930,9 +22929,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   function c1Unit(id) { return (Course1.UNITS || []).find((x) => x.id === id) || null; }
   // (2026-12-10 영어 모드) 단원·개념 이름: 영어면 nameEn(course1.js 22차)
-  const LOGO_EN = '<svg class="brand-logo" viewBox="36 36 2314 343" role="img" aria-label="STARMOA"><g fill="#0A1636" fill-rule="evenodd"><path d="M261,94L238,114C219,84 192,70 157,70C115,70 85,94 85,128C85,159 108,176 170,193C240,212 271,235 271,285C271,339 226,375 160,375C106,375 66,353 40,313L64,292C85,327 117,345 160,345C208,345 238,321 238,285C238,254 218,237 158,221C84,201 52,176 52,128C52,76 95,40 157,40C203,40 238,59 261,94Z"/><path d="M325,45H573V75H465V370H433V75H325Z"/><path d="M721,45H751L886,370H851L814,280H658L621,370H586ZM736.5,91L671,250H802Z"/><path d="M960,45H1085C1150,45 1191,86 1191,146C1191,195 1157,234 1108,242L1200,370H1161L1072,246H1046L1027,216H1081C1128,216 1158,187 1158,146C1158,105 1127,75 1080,75H993V370H960Z"/><path d="M1282,45H1313L1442,261L1570,45H1601V370H1569V108L1453,301H1430L1314,108V370H1282Z"/><path d="M1846,40C1940,40 2007,111 2007,207C2007,304 1940,375 1846,375C1752,375 1684,304 1684,207C1684,111 1752,40 1846,40ZM1846,70C1771,70 1717,128 1717,207C1717,287 1771,345 1846,345C1921,345 1974,287 1974,207C1974,128 1921,70 1846,70Z"/><path d="M2181,45H2211L2346,370H2310L2195.5,91L2081,370H2046Z"/></g><path fill="#D4AF3F" d="M2196,224C2203.68,252.8 2215.2,264.32 2244,272C2215.2,279.68 2203.68,291.2 2196,320C2188.32,291.2 2176.8,279.68 2148,272C2176.8,264.32 2188.32,252.8 2196,224Z"/></svg>';
-  const LOGO_KO = '<svg class="brand-logo" viewBox="37 38 1912 397" role="img" aria-label="별모아수학"><g fill="#0A1636" fill-rule="evenodd"><path d="M41,62H74V206H181V62H214V101H306V45H339V250H306V200H214V234H41ZM214,130V172H306V130Z"/><path d="M89,268H339V358H122V399H352V426H89V332H305V296H89Z"/><path d="M454,77H718V262H602V355H761V384H411V355H569V262H454ZM488,106V232H684V106Z"/><path d="M905,75C962,75 1003,133 1003,211C1003,289 962,347 905,347C848,347 808,289 808,211C808,133 848,75 905,75ZM905,107C868,107 842,150 842,211C842,272 868,315 905,315C942,315 969,272 969,211C969,150 942,107 905,107Z"/><path d="M1065,45H1099V202H1162V231H1099V431H1065Z"/><path d="M1353,58H1387V78C1387,128 1444,176 1527,193L1514,223C1447,209 1394,174 1370,134C1346,174 1293,209 1226,223L1213,193C1296,176 1353,128 1353,78Z"/><path d="M1197,264H1545V294H1387V431H1353V294H1197Z"/><path d="M1685,42H1719V87H1816V116H1588V87H1685Z"/><path d="M1702,137C1757,137 1795,166 1795,207C1795,248 1757,277 1702,277C1647,277 1609,248 1609,207C1609,166 1647,137 1702,137ZM1702,166C1668,166 1644,183 1644,207C1644,231 1668,248 1702,248C1736,248 1761,231 1761,207C1761,183 1736,166 1702,166Z"/><path d="M1852,45H1886V155H1945V184H1886V289H1852Z"/><path d="M1634,310H1886V431H1852V339H1634Z"/></g><path fill="#D4AF3F" d="M128,95C134.24,118.4 143.6,127.76 167,134C143.6,140.24 134.24,149.6 128,173C121.76,149.6 112.4,140.24 89,134C112.4,127.76 121.76,118.4 128,95Z"/></svg>';
-  function brandLogo() { return S.settings.lang === 'en' ? LOGO_EN : LOGO_KO; }
+  function brandLogo() { return `<span class="brand-logo">${S.settings.lang === 'en' ? 'STARMOA MATH' : '별모아 수학'}</span>`; }
   function NM(o) { return o ? ((S.settings.lang === 'en' && o.nameEn) ? o.nameEn : (o.name || '')) : ''; }
   function c1Concept(id) { return (Course1.CONCEPTS || []).find((x) => x.id === id) || null; }
   // 그날 할 일은 그날 처음 열 때 정하고, 하루 안에서는 바꾸지 않는다(개념을 끝내도 다음 개념은 내일)

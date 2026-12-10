@@ -1,7 +1,7 @@
 {
   "name": "새 별모아",
   "short_name": "새 별모아",
-  "start_url": "./index.html?v=106",
+  "start_url": "./index.html?v=107",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
