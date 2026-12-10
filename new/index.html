@@ -1155,7 +1155,7 @@ table.conf td.sum { background: #F0F2F6; }
 .top-actions { display: flex; gap: 8px; flex: none; }
 .top-actions .icon-btn { width: 48px; height: 48px; min-width: 0; padding: 0; font-size: 17px; flex: none; }
 .top-actions .icon-btn svg { width: 26px; height: 26px; }
-@media (max-width: 560px) { .brand > span, .top-actions .icon-btn > span { display: none; } .brand svg, .brand .mascot { width: 34px; height: 34px; } .brand { font-size: 20px; } }
+@media (max-width: 560px) { .top-actions .icon-btn > span { display: none; } .brand { font-size: 22px; } .brand-wordmark { font-size: 22px; } }
 
 /* 홈: 스크롤 없이 한 화면. 남기는 것 = 별이·오늘 단원/장·시작!·게이지·로벅스 받기 */
 .home-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; overflow: hidden; align-content: stretch; }
@@ -1903,7 +1903,7 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .c1-sub { fill: #7c7262; font-weight: 700; }
 .c1-tens-kor { fill: #c96f00; font-weight: 800; }
 .sheet-ctx { flex: 0 1 auto; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 12px; border-radius: 999px; background: #fff4d6; border: 1.5px solid #f5d37a; color: #6e4e12; font-size: 14px; font-weight: 800; }
-@media (max-width: 600px) { .sheet-ctx { max-width: 130px; font-size: 12px; padding: 4px 8px; } }
+@media (max-width: 600px) { .sheet-ctx { max-width: 132px; font-size: 11px; letter-spacing: -0.2px; padding: 4px 8px; } }
 .c1-cup { fill: #f6fbff; stroke: #6a8aa8; stroke-width: 2.6; stroke-linejoin: round; }
 .c1-water0, .c1-water1 { fill: #9fd2ff; opacity: .75; }
 .c1-rim { fill: none; stroke: #6a8aa8; stroke-width: 2.2; }
@@ -2054,12 +2054,6 @@ div.pm-node { cursor: default; }
 @media (max-width: 420px) { .cb-num { font-size: 22px; } .cb-title { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { .cb-hero, .cb-bubble, .cb-title, .cb-card, .cb-bar > i, .cb-level, .cb-line { animation: none !important; } }
 /* H-3: 자기평가 표정 */
-.cb-mood { margin: 6px 0 12px; padding: 10px 12px; border-radius: 16px; background: #faf8f1; border: 1.5px solid #efe7d1; }
-.cb-mood-q { font-size: 16px; font-weight: 700; color: #5c5442; margin-bottom: 8px; }
-.cb-mood-row { display: flex; justify-content: center; gap: 16px; }
-.cb-mood-btn { width: 54px; height: 54px; padding: 4px; border-radius: 50%; border: 3px solid transparent; background: #fff; cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
-.cb-mood-btn svg { width: 100%; height: 100%; display: block; }
-.cb-mood-btn.on { border-color: #2ecc9a; transform: scale(1.14); box-shadow: 0 4px 10px rgba(46,204,154,.28); }
 /* H-4: 10원 동전 숫자 */
 .c1-coin-num { fill: #fff6e0; font-weight: 800; paint-order: stroke; stroke: #7d3e0f; stroke-width: 2px; }
 /* H-1: 그림 보고 식 세우기 */
@@ -2118,7 +2112,8 @@ div.pm-node { cursor: default; }
 .wallet-btn { flex: none; font-size: 16px; padding: 10px 16px; min-height: 0; }
 .closet-modal { width: min(94vw, 640px); max-height: 90vh; overflow-y: auto; text-align: left; }
 .cl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.cl-head h2 { margin: 0; font-size: 24px; }
+.cl-head h2 { margin: 0; font-size: clamp(19px, 5vw, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-close { font-size: 15px; padding: 6px 12px; min-height: 0; box-shadow: 0 2px 0 rgba(0,0,0,.1); }
 .cl-head-r { display: flex; align-items: center; gap: 8px; }
 .cl-bal { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: #fff4c7; border: 2px solid #ffc83d; font-size: 18px; color: #8c5900; }
 .cl-bal svg { width: 20px; height: 20px; }
@@ -2132,20 +2127,23 @@ div.pm-node { cursor: default; }
 .cl-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
 .cl-tab { padding: 7px 14px; border-radius: 999px; border: 2px solid #e5dcc6; background: #fff; font-size: 15px; font-weight: 800; color: #6b6352; cursor: pointer; }
 .cl-tab.on { border-color: #2ecc9a; background: #2ecc9a; color: #fff; }
-.cl-slots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.cl-slot { padding: 4px 10px; border-radius: 999px; border: 1.5px solid #e5dcc6; background: #fff; font-size: 13px; font-weight: 700; color: #6b6352; cursor: pointer; }
+.cl-slots { display: flex; flex-wrap: nowrap; gap: 5px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cl-slots::-webkit-scrollbar { display: none; }
+.cl-slot { padding: 5px 9px; border-radius: 999px; border: 1.5px solid #e5dcc6; background: #fff; font-size: 12.5px; font-weight: 700; color: #6b6352; cursor: pointer; white-space: nowrap; flex: none; }
 .cl-slot.on { border-color: #4a9eff; background: #eef6ff; color: #1967d2; }
 .cl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cl-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; border: 2px solid #ebe3cf; background: #fff; text-align: left; cursor: pointer; transition: transform .12s, border-color .12s; }
 .cl-item:active { transform: scale(.97); }
 .cl-item.on { border-color: #2ecc9a; background: #effcf6; }
 .cl-item.try { border-color: #ffc83d; background: #fffbef; box-shadow: 0 0 0 2px rgba(255,200,61,.28); }
-.cl-buywrap { width: 100%; display: flex; justify-content: center; min-height: 44px; }
+.cl-buywrap { width: 100%; display: flex; justify-content: center; min-height: 0; }
+.cl-buywrap:empty { display: none; }
+.cl-left .small-link { margin-top: 2px; font-size: 15px; }
 .cl-buybtn { width: 100%; font-size: 16px; padding: 10px 14px; min-height: 0; }
 .cl-buybtn:disabled { opacity: .48; cursor: not-allowed; }
 .cl-ico { width: 42px; height: 42px; flex: none; border-radius: 10px; background: #faf7ef; border: 1px solid #ede5d2; }
-.cl-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.cl-meta b { font-size: 14px; color: #2b3048; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cl-meta b { font-size: 13.5px; color: #2b3048; line-height: 1.18; display: block; word-break: keep-all; }
 .cl-b { font-size: 13px; font-weight: 700; color: #7a7362; }
 .cl-b.on { color: #16a34a; }
 .cl-b.price { color: #d68a00; }
@@ -2179,10 +2177,16 @@ div.pm-node { cursor: default; }
 .hero-closet-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 14px; border-radius: 999px; background: #ffdf5d; border: 1.5px solid #e6b822; box-shadow: none; font-size: 14px; font-weight: 800; color: #5a3d00; line-height: 1; white-space: nowrap; cursor: pointer; transition: background .15s, transform .12s; }
 .hero-closet-btn:hover { background: #ffd43b; }
 .hero-closet-btn:active { transform: scale(.96); }
-.hero-streak { font-size: 13px; font-weight: 700; color: #b86b00; background: #fff4d6; border: 1px solid #f2d48c; border-radius: 10px; padding: 4px 10px; line-height: 1.3; }
+.hero-streak { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #8c5900; background: #fff4d6; border: 1px solid #f2d48c; border-radius: 12px; padding: 6px 10px; line-height: 1.3; }
+.hs-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1.5px solid #ffc83d; color: #8c5900; font-size: 13px; white-space: nowrap; }
+.hs-chip.hs-rest { border-color: #ffd9a8; background: #fff9ee; color: #a2660a; }
+.hs-next { flex: 1 0 100%; font-size: 13px; font-weight: 800; color: #b86b00; }
+.hs-next:empty { display: none; }
 .guide-bubble { flex: 1; min-width: 0; font-size: 15px; padding: 8px 12px; }
 .prob-sub { font-size: clamp(16px, 2.3vh, 20px); font-weight: 700; color: #5a5242; background: #fff9eb; border: 1.5px solid #f0dfba; border-radius: 12px; padding: 5px 14px; margin-bottom: 4px; line-height: 1.35; text-align: center; word-break: keep-all; max-width: 100%; }
-.c1-more-btn { width: 100%; margin-top: 10px; font-size: 17px; padding: 12px 16px; min-height: 0; }
+.c1-more-btn { width: 100%; margin-top: 10px; font-size: 17px; padding: 10px 16px; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.25; }
+.c1-more-btn b { font-size: 17px; }
+.c1-more-btn small { font-size: 12.5px; font-weight: 700; opacity: .82; }
 @media (max-width: 460px) {
   .hero-cat { width: 114px; height: 114px; border-radius: 22px; }
   .hero-name { font-size: 19px; }
@@ -9381,16 +9385,138 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_drill: '연산 연습'
   };
 
+
+  // ---------- 영어 (22차 명령, Deanna 결정 안 A) ----------
+  //   화면에 보이는 글만 영어로. 정답·채점 값은 한국어 그대로다(text·answer·options 는 손대지 않는다).
+  //   p.en = 영어 문제 글 · p.optEn = 보기와 같은 차례의 영어 이름 · p.subEn = 영어 발문(있으면).
+  //   단원·개념 이름은 unit.nameEn · concept.nameEn 으로 따로 둔다(화면이 영어 모드에서 이걸 읽는다).
+  const ITEM_EN = { '별': 'stars', '풍선': 'balloons', '사탕': 'candies', '꽃': 'flowers', '구슬': 'marbles', '블록': 'blocks',
+    '연필': 'pencils', '공': 'balls', '배': 'pears', '사과': 'apples', '귤': 'tangerines', '딸기': 'strawberries',
+    '지우개': 'erasers', '자': 'rulers', '과자': 'cookies', '의자': 'chairs' };
+  const ITEM_EN1 = { '별': 'star', '풍선': 'balloon', '사탕': 'candy', '꽃': 'flower', '구슬': 'marble', '블록': 'block',
+    '연필': 'pencil', '공': 'ball', '배': 'pear', '사과': 'apple', '귤': 'tangerine', '딸기': 'strawberry',
+    '지우개': 'eraser', '자': 'ruler', '과자': 'cookie', '의자': 'chair' };
+  const SOLID_EN = { '상자 모양': 'box shape', '둥근기둥 모양': 'cylinder shape', '공 모양': 'ball shape' };
+  const SHAPE_EN = { '○': 'circle', '△': 'triangle', '□': 'square' };
+  const TENS_EN = { '열': 'ten', '스물': 'twenty', '서른': 'thirty', '마흔': 'forty', '쉰': 'fifty',
+    '예순': 'sixty', '일흔': 'seventy', '여든': 'eighty', '아흔': 'ninety' };
+  const OPT_EN = {
+    '가': 'A', '나': 'B', '짝수': 'even', '홀수': 'odd',
+    '가가 더 넓어요': 'A is wider', '나가 더 넓어요': 'B is wider', '넓이가 같아요': 'They are the same',
+    '가에 더 많이 담겨요': 'A holds more', '나에 더 많이 담겨요': 'B holds more', '똑같이 담겨요': 'They hold the same'
+  };
+  // 보기 한 칸을 영어로 — 물건 이름·모양 이름·'가/나'·수 읽는 말·시각. 숫자와 식은 그대로 둔다.
+  function optEn1(v) {
+    const t = String(v == null ? '' : v);
+    if (OPT_EN[t]) return OPT_EN[t];
+    if (ITEM_EN1[t]) return ITEM_EN1[t];
+    if (SOLID_EN[t]) return SOLID_EN[t];
+    if (SHAPE_EN[t]) return SHAPE_EN[t];
+    if (TENS_EN[t]) return TENS_EN[t];
+    const half = /^(\d+)시 30분$/.exec(t); if (half) return half[1] + ':30';
+    const hour = /^(\d+)시$/.exec(t); if (hour) return hour[1] + " o'clock";
+    return t;                                   // '3 + 4' · '>' · '<' · '=' 처럼 그대로 쓰는 보기
+  }
+  const sayItem = (it) => ITEM_EN[it] || it;
+  const saySolid = (nm) => SOLID_EN[nm] || nm;
+  const sayShape = (sh) => SHAPE_EN[sh] || sh;
+  // 물건 묶음에 맞는 영어 서술(이야기 문제)
+  function verbEn(item, which, n) {
+    const g = groupOf(item);
+    if (g === 'eat') return which === 'take' ? 'You ate ' + n + ' of them.' : 'You ate ' + n + ' more.';
+    if (g === 'fly') return which === 'take' ? n + ' flew away.' : n + ' more flew away.';
+    return which === 'take' ? 'You gave ' + n + ' to your friend.' : 'You gave ' + n + ' more to your friend.';
+  }
+  const SOLID_Q_EN = {
+    rollAll: 'Which shape rolls in every direction?',
+    stackAll: 'Which shape can be stacked no matter how you put it down?',
+    cylBoth: 'Which shape rolls when it lies down and stacks when it stands up?',
+    noRoll: 'Which shape does not roll?',
+    noStack: 'Which shape cannot be stacked?',
+    noFlat: 'Which shape has no flat face?',
+    pointed: 'Which shape has a pointed part?'
+  };
+  // kind → 영어 문제 글. params 로 수·물건을 다시 채운다(무작위 문장 갈래는 한 문장으로 통일).
+  const EN_TEXT = {
+    t_c1_cnt: (q) => 'How many ' + sayItem(q.item) + ' are there?',
+    t_c1_ordinal: (q) => 'Which one is number ' + (q.back ? (q.n - q.idx + 1) : q.idx) + (q.back ? ' from the back?' : ' from the front?'),
+    t_c1_nmore: (q) => 'What number is 1 ' + (q.dir === 'less' ? 'less' : 'more') + ' than ' + q.n + '?',
+    t_c1_zero: (q) => q.op === '+' ? '0 + ' + q.n + ' = ?' : q.n + ' − ' + q.n + ' = ?',
+    t_c1_ncmp: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
+    t_c1_solid3d: (q) => (q.form === 'name' ? 'What shape is this?' : 'Choose the ' + saySolid(q.solid) + '.'),
+    t_c1_solidprop: (q) => SOLID_Q_EN[q.form] || 'Which shape fits?',
+    t_c1_solidCount: (q) => 'How many ' + saySolid(SOLID_NAME[q.which]) + ' did you use to make this?',
+    t_c1_dotOrder: (q) => 'Join the dots in order from 1 to ' + q.n + '.',
+    t_c1_join: (q) => q.a + ' + ' + q.b + ' = ?',
+    t_c1_split: (q) => 'Split ' + q.total + ' into ' + q.a + ' and ?',
+    t_c1_storyAdd: (q) => 'There were ' + q.a + ' ' + sayItem(q.item) + '. You got ' + q.b + ' more. How many are there in all?',
+    t_c1_storySub: (q) => 'There were ' + q.a + ' ' + sayItem(q.item) + '. ' + verbEn(q.item, 'take', q.b) + ' How many are left?',
+    t_c1_storyExpr: (q) => 'There were ' + q.a + ' ' + sayItem(q.item) + '. ' + (q.add ? 'You got ' + q.b + ' more.' : verbEn(q.item, 'take', q.b)) + ' Choose the number sentence.',
+    t_c1_same: (q) => 'Which number sentence has the same answer as ' + q.a + ' ' + q.op + ' ' + q.b + '?',
+    t_c1_expr: (q) => q.full ? 'Write the whole number sentence for the picture.' : (q.op === '+' ? 'Write an addition sentence for the picture.' : 'Write a subtraction sentence for the picture.'),
+    t_c1_connectPair: (q) => 'Match each number sentence to its answer.',
+    t_c1_cmpLength: (q) => 'Choose the ' + (q.longer ? 'longer' : 'shorter') + ' one.',
+    t_c1_cmpWeight: (q) => 'The balance is tipped. Choose the ' + (q.heavy ? 'heavier' : 'lighter') + ' one.',
+    t_c1_cmpArea: (q) => q.side == null ? 'Which is wider, A or B?' : 'Choose the ' + (q.wide ? 'wider' : 'narrower') + ' one.',
+    t_c1_cmpCap: (q) => q.side == null ? 'Which holds more, A or B?' : 'Choose the one that holds ' + (q.more ? 'more' : 'less') + '.',
+    t_c1_make10: (q) => q.form === 'back' ? q.a + ' + ? = 10' : '? + ' + q.a + ' = 10',
+    t_c1_split10: (q) => 'Split 10 into ' + q.a + ' and ?',
+    t_c1_teen: (q) => '10 and ' + q.ones + ' make how many?',
+    t_c1_tens: (q) => q.form === 'word' ? 'How do we read this number?' : (q.read ? q.tens * 10 + ' is how many ten rods?' : 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + '?'),
+    t_c1_tens100: (q) => q.form === 'word' ? 'How do we read this number?' : (q.read ? q.tens * 10 + ' is how many ten rods?' : 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + '?'),
+    t_c1_order50: (q) => 'What number comes right after ' + q.n + '?',
+    t_c1_order99: (q) => 'What number comes right after ' + q.n + '?',
+    t_c1_cmp50: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
+    t_c1_cmp99: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
+    t_c1_coin: (q) => 'These are 10-won coins. How much money is there in all?',
+    t_c1_upto99: (q) => 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + ' and ' + q.ones + ' one' + (q.ones > 1 ? 's' : '') + '?',
+    t_c1_parity: (q) => 'The dots are paired up. Is this number even or odd?',
+    t_c1_add2_1: (q) => q.a + ' + ' + q.b + ' = ?',
+    t_c1_sub2_1: (q) => q.a + ' − ' + q.b + ' = ?',
+    t_c1_add2_2: (q) => q.a + ' + ' + q.b + ' = ?',
+    t_c1_sub2_2: (q) => q.a + ' − ' + q.b + ' = ?',
+    t_c1_blank: (q) => q.blank === 'a' ? '? + ' + q.b + ' = ' + (q.a + q.b) : q.a + ' + ? = ' + (q.a + q.b),
+    t_c1_shpcnt: (q) => 'How many ' + sayShape(q.which) + ' are there?',
+    t_c1_clock: (q) => 'What time does the clock show?',
+    t_c1_three: (q) => q.a + ' + ' + q.b + ' + ' + q.c + ' = ?',
+    t_c1_threeSub: (q) => 'There were ' + q.a + ' ' + sayItem(q.item) + '. ' + verbEn(q.item, 'take', q.b) + ' ' + verbEn(q.item, 'again', q.c) + ' How many are left?',
+    t_c1_make10back: (q) => q.blank === 'b' ? q.a + ' + ? = 10' : '? + ' + q.a + ' = 10',
+    t_c1_from10: (q) => '10 − ' + q.b + ' = ?',
+    t_c1_make10add: (q) => q.a + ' + ' + q.b + ' = ?',
+    t_c1_carryAdd: (q) => q.a + ' + ' + q.b + ' = ?',
+    t_c1_borrowSub: (q) => q.a + ' − ' + q.b + ' = ?',
+    t_c1_multiWay: (q) => q.a + ' + ' + q.b + ' = ?',
+    t_c1_pattern: (q) => 'The pattern goes on. Which shape comes next?',
+    t_c1_numrule: (q) => 'The numbers follow a rule. What goes in the box?',
+    t_c1_numgrid: (q) => 'Which number goes in the box?',
+    t_c1_makeRule: (q) => 'The numbers grow by a rule. What comes next?'
+  };
+  function enFor(kind, params, extra) {
+    if (extra && extra.en) return extra.en;
+    const f = EN_TEXT[kind];
+    if (!f) return null;
+    try { return f(params || {}, extra || {}); } catch (e) { return null; }
+  }
+
   // ---------- 문제 만들기 ----------
   let SEQ = 0;
   function mk(unit, kind, text, answer, input, params, extra) {
-    return {
+    const ex = extra || {};
+    const inp = input || digitsInput(String(answer).length);
+    const q = {
       unit: unit, kind: kind, key: 'c1:' + unit + ':' + kind + ':' + JSON.stringify(params) + ':' + (++SEQ),
-      form: 'h', text: text, answer: answer, input: input || digitsInput(String(answer).length),
-      params: params || {}, variant: (extra && extra.variant) || '', course1: true,
+      form: 'h', text: text, answer: answer, input: inp,
+      params: params || {}, variant: ex.variant || '', course1: true,
       tag: TAGS[kind] || '',
-      pic: (extra && extra.pic) || null
+      pic: ex.pic || null
     };
+    // 영어(안 A): 화면에 보이는 글만. 정답·채점 값은 그대로 둔다.
+    const en = enFor(kind, params || {}, ex);
+    if (en) q.en = en;
+    else if (typeof text === 'string' && text && !/[\uac00-\ud7a3]/.test(text)) q.en = text;   // '7 + 2 = □' 처럼 말이 없는 식
+    if (ex.optEn) q.optEn = ex.optEn.slice();
+    else if (inp && inp.type === 'pick' && Array.isArray(inp.options)) q.optEn = inp.options.map(optEn1);
+    return q;
   }
 
   const GEN = {};
@@ -9956,6 +10082,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { a: a, b: b }, { variant: 'make10', pic: { model: 'tenFrame', start: a, add: b } });
     // 발문은 식과 따로(p.sub) — 본문에 '= □.' 를 섞으면 화면에서 '=' 가 사라진다(13차 결함 3)
     p.sub = a + josa(a, 'eul') + ' 10으로 만들어 더해 보세요.';
+    p.subEn = 'Make 10 with ' + a + ' first, then add.';
     return p;
   };
 
@@ -10044,6 +10171,28 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   const CONCEPTS = [];
   UNITS.forEach((u) => u.concepts.forEach((c) => CONCEPTS.push(c)));
+
+  // ---------- 단원·개념 영어 이름 (22차, 안 A) ----------
+  const EN_U = { 1: 'Numbers to 9', 2: 'Shapes around us', 3: 'Addition and subtraction', 4: 'Comparing',
+    5: 'Numbers to 50', 6: 'Numbers to 100', 7: 'Addition and subtraction 1', 8: 'Shapes and time',
+    9: 'Addition and subtraction 2', 10: 'Finding rules', 11: 'Addition and subtraction 3' };
+  const EN_C = {
+    u1c1: 'Count how many', u1c2: 'Which one is it', u1c3: 'One more, one less', u1c4: 'All about 0', u1c5: 'Which is more',
+    u2c1: 'Box, cylinder, ball', u2c2: 'It rolls, it stacks', u2c3: 'Build with shapes', u2c4: 'Join the dots in order',
+    u3c1: 'Putting together', u3c2: 'Taking apart', u3c3: 'Story addition', u3c4: 'Story subtraction', u3c5: 'Add and subtract 0',
+    u3c6: 'Same answer', u3c7: 'Which number sentence', u3c8: 'Write the sentence', u3c9: 'Match sentence and answer',
+    u4c1: 'Compare lengths', u4c2: 'Compare weights', u4c3: 'Compare areas', u4c4: 'How much it holds',
+    u5c1: 'Make 10', u5c2: 'Split 10', u5c3: 'Teen numbers', u5c4: 'Tens', u5c5: 'Order to 50', u5c6: 'Compare to 50', u5c7: 'Count 10-won coins',
+    u6c1: 'Tens to 90', u6c2: 'Numbers to 99', u6c3: 'Order to 100', u6c4: 'Compare to 100', u6c5: 'Even and odd',
+    u7c1: 'Two-digit plus one', u7c2: 'Two-digit minus one', u7c3: 'Two-digit plus two-digit', u7c4: 'Two-digit minus two-digit', u7c5: 'Find the missing number',
+    u8c1: 'Find circles and squares', u8c2: "What time it is", u8c3: 'Half past the hour',
+    u9c1: 'Add three numbers', u9c2: 'Subtract three numbers', u9c3: 'Ways to make 10', u9c4: 'Subtract from 10', u9c5: 'Make 10, then add',
+    u10c1: 'Shape patterns', u10c2: 'Growing and shrinking', u10c3: 'Number chart', u10c4: 'Make a rule',
+    u11c1: 'Carry over to ten', u11c2: 'Take away and borrow', u11c3: 'Many ways to add'
+  };
+  UNITS.forEach((u) => { u.nameEn = EN_U[u.id] || u.name; });
+  CONCEPTS.forEach((c) => { c.nameEn = EN_C[c.id] || c.name; });
+
   const byId = {}, idxOf = {};
   CONCEPTS.forEach((c, i) => { byId[c.id] = c; idxOf[c.id] = i; });
 
@@ -10180,9 +10329,37 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     'add9', 'sub9', 'make10', 'split10', 'tensCount', 'tensAdd', 'tensSub', 'tensNext', 'tensRead', 'order99',
     'add21', 'sub21', 'add22', 'make10add', 'threeAdd', 'threeSub', 'carry', 'borrow'];
   // 드릴 한 문제: 그림 없이 식만. hintPic 은 오답 해설용.
+  // 연산 드릴 영어판(22차, 안 A) — 이름마다 영어 문제 글을 만든다
+  const DRILL_EN = {
+    seqNext: (q) => 'What number comes right after ' + q.n + '?',
+    seqPrev: (q) => 'What number comes right before ' + q.n + '?',
+    moreOne: (q) => 'What number is 1 more than ' + q.n + '?',
+    lessOne: (q) => 'What number is 1 less than ' + q.n + '?',
+    bigger: (q) => 'Which is bigger: ' + q.a + ' or ' + q.b + '?',
+    smaller: (q) => 'Which is smaller: ' + q.a + ' or ' + q.b + '?',
+    add9: (q) => q.a + ' + ' + q.b + ' = ?',
+    sub9: (q) => q.a + ' − ' + q.b + ' = ?',
+    make10: (q) => q.back ? q.a + ' + ? = 10' : '? + ' + q.a + ' = 10',
+    split10: (q) => 'Split 10 into ' + q.a + ' and ?',
+    tensCount: (q) => 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + '?',
+    tensAdd: (q) => (q.tens * 10) + ' + ' + q.ones + ' = ?',
+    tensSub: (q) => (q.tens * 10 + q.ones) + ' − ' + q.ones + ' = ?',
+    tensNext: (q) => 'What number comes right after ' + q.n + '?',
+    tensRead: (q) => 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + ' and ' + q.ones + ' one' + (q.ones > 1 ? 's' : '') + '?',
+    order99: (q) => 'What number comes right after ' + q.n + '?',
+    add21: (q) => q.a + ' + ' + q.b + ' = ?',
+    sub21: (q) => q.a + ' − ' + q.b + ' = ?',
+    add22: (q) => q.a + ' + ' + q.b + ' = ?',
+    make10add: (q) => q.a + ' + ' + q.b + ' = ?',
+    threeAdd: (q) => q.a + ' + ' + q.b + ' + ' + q.c + ' = ?',
+    threeSub: (q) => q.a + ' − ' + q.b + ' − ' + q.c + ' = ?',
+    carry: (q) => q.a + ' + ' + q.b + ' = ?',
+    borrow: (q) => q.a + ' − ' + q.b + ' = ?'
+  };
   function drillQ(unit, name, text, answer, cells, params, hint) {
-    const p = mk(unit, 't_drill', text, answer, digitsInput(cells), Object.assign({ drill: name }, params || {}),
-      { variant: name, pic: null });
+    const qp = Object.assign({ drill: name }, params || {});
+    const p = mk(unit, 't_drill', text, answer, digitsInput(cells), qp,
+      { variant: name, pic: null, en: DRILL_EN[name] ? DRILL_EN[name](qp) : null });
     p.hintPic = hint || null;
     p.drill = true;
     return p;
@@ -12001,11 +12178,86 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { lines: [], facts: [], hint: hint0 };
   }
 
+
+  // ---------- 영어 (22차, 안 A) — 1학년 코스(course1) 문제의 화면 글 ----------
+  //   한국어 결과는 한 글자도 바뀌지 않는다. 영어 모드(FX.lang === 'en')에서 course1 문제만 영어로 답한다.
+  const enMode = () => !!(root.FX && root.FX.lang === 'en');
+  const C1_HINT_EN = {
+    t_c1_cnt: 'Point at each picture and count one by one.',
+    t_c1_ordinal: 'Count from the front or the back, one at a time.',
+    t_c1_nmore: 'On the number line, one more is to the right.',
+    t_c1_zero: 'Zero means nothing. Adding or taking away nothing changes nothing.',
+    t_c1_ncmp: 'Line up the two numbers and see which side has more.',
+    t_c1_solid3d: 'Look at the flat faces and the round parts.',
+    t_c1_solidprop: 'Think about which parts are flat and which are round.',
+    t_c1_solidCount: 'Count the shapes you need one by one.',
+    t_c1_dotOrder: 'Start at 1 and follow the numbers in order.',
+    t_c1_join: 'Count all of them together.',
+    t_c1_split: 'What goes with the part to make the whole?',
+    t_c1_storyAdd: 'Start with the first number, then add the rest.',
+    t_c1_storySub: 'Start with all of them, then take away.',
+    t_c1_storyExpr: 'Which sign matches what happened in the story?',
+    t_c1_same: 'Work out both answers, then compare.',
+    t_c1_expr: 'Write the numbers and the sign you see in the picture.',
+    t_c1_connectPair: 'Work out each sentence first, then match it.',
+    t_c1_cmpLength: 'Line up the ends and look at the other end.',
+    t_c1_cmpWeight: 'The lower side of the balance is heavier.',
+    t_c1_cmpArea: 'Which one covers more space?',
+    t_c1_cmpCap: 'Which one can hold more?',
+    t_c1_make10: 'How many more do you need to make 10?',
+    t_c1_split10: 'Ten is the part you see and the part you need.',
+    t_c1_teen: 'Ten and some ones make a teen number.',
+    t_c1_tens: 'Each ten rod is 10.',
+    t_c1_tens100: 'Each ten rod is 10.',
+    t_c1_order50: 'The next number is one more.',
+    t_c1_order99: 'The next number is one more.',
+    t_c1_cmp50: 'Compare the tens first.',
+    t_c1_cmp99: 'Compare the tens first, then the ones.',
+    t_c1_coin: 'Count the coins by tens.',
+    t_c1_upto99: 'Count the tens first, then the ones.',
+    t_c1_parity: 'If every dot has a pair, the number is even.',
+    t_c1_add2_1: 'Add the ones first, then the tens.',
+    t_c1_sub2_1: 'Take away the ones first, then the tens.',
+    t_c1_add2_2: 'Add the ones first, then the tens.',
+    t_c1_sub2_2: 'Take away the ones first, then the tens.',
+    t_c1_blank: 'What goes with the part to make the whole?',
+    t_c1_shpcnt: 'Count one shape at a time.',
+    t_c1_clock: 'The short hand shows the hour.',
+    t_c1_three: 'Add the first two, then add the last one.',
+    t_c1_threeSub: 'Take away the first number, then take away the next.',
+    t_c1_make10back: 'How many more do you need to make 10?',
+    t_c1_from10: 'Start at 10 and count back.',
+    t_c1_make10add: 'Make 10 first, then add the rest.',
+    t_c1_carryAdd: 'Make 10 first, then add the rest.',
+    t_c1_borrowSub: 'Break the ten when you need more ones.',
+    t_c1_multiWay: 'Make 10 first, then add the rest.',
+    t_c1_pattern: 'Say the pattern out loud, then see what comes next.',
+    t_c1_numrule: 'See how much the numbers grow or shrink.',
+    t_c1_numgrid: 'In the chart, each row goes up by one.',
+    t_c1_makeRule: 'See how much the numbers grow each time.',
+    t_drill: 'Work it out step by step, then try again.'
+  };
+  const isC1 = (p) => !!(p && (p.course1 === true || /^t_/.test(String(p.kind || ''))));
+  function c1HintEn(p) {
+    const k = String((p && p.kind) || '');
+    return C1_HINT_EN[k] || 'Look at the picture again and go one step at a time.';
+  }
   const api = {
-    of: of,
-    hint: function (p) { const r = of(p); return r.hint || ''; },
+    // 영어 모드 + 1학년 코스 문제일 때만 영어로 답한다(그 밖에는 지금까지와 똑같다)
+    of: function (p) {
+      if (enMode() && isC1(p)) return { lines: [], facts: [], hint: c1HintEn(p) };
+      return of(p);
+    },
+    hint: function (p) {
+      if (enMode() && isC1(p)) return c1HintEn(p);
+      const r = of(p); return r.hint || '';
+    },
     answerText: ansTextOf,
-    say: sayOf,
+    say: function (p) {
+      if (enMode() && p && p.en) return String(p.en);   // 문제 글은 course1 이 영어판(p.en)을 만들어 둔다
+      if (enMode() && isC1(p) && p.subEn) return String(p.subEn);
+      return sayOf(p);
+    },
     kinds: Object.keys(H).concat(Object.keys(TH))
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Explain = api;
@@ -12260,6 +12512,27 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return 0;
   }
 
+  // ---------- 세트 별 (학습 1세트 = 개념 3별 + 연산 2별 = 최대 5별) ----------
+  //   '더 공부하기'로 세트를 이어서 해도 세트마다 5별까지 받는다. 하루 상한(dailyCap)에 막히지 않는다.
+  //   같은 세트(setKey)를 다시 열면 dedupeKey 로 걸러 두 번 주지 않는다.
+  const SET_STARS = { secret: 3, collect: 2, concept: 3, ops: 2 };
+  const SET_STARS_TOTAL = 5;
+  function setStarFor(stage) {
+    if (stage === 'secret' || stage === 'concept') return SET_STARS.secret;   // 개념(별의 비밀 찾기) 3별
+    if (stage === 'collect' || stage === 'ops') return SET_STARS.collect;     // 연산(별빛 모으기) 2별
+    const n = toNum(stage);
+    if (n === 1) return SET_STARS.secret;
+    if (n === 2) return SET_STARS.collect;
+    return 0;
+  }
+  // 세트 별을 준다. setKey 는 '같은 날 · 같은 개념/연산'을 가리키는 열쇠(부르는 쪽이 만든다).
+  function awardSetStars(state, stage, setKey, reason, now) {
+    const amount = setStarFor(stage);
+    if (!(amount > 0)) return { ok: false, error: 'bad-stage', added: 0, stars: state.stars ? state.stars.current : 0, total: state.stars ? state.stars.total : 0 };
+    const dk = setKey == null || setKey === '' ? null : 'set:' + String(setKey);
+    return awardExtraStars(state, amount, reason == null ? ('set_' + stage) : reason, now, dk);
+  }
+
   // ---------- 별 지갑 ----------
   function walletOf(state) {
     ensureTimeline(state);
@@ -12280,12 +12553,17 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   // 계속 더 공부한 만큼 주는 별 — 하루 상한(dailyCap)에 막히지 않는다.
   //   동의지갑(stars.current·stars.total)과 오늘 기록(days[오늘].starsEarned)에 같이 더하고, starLog 에 이유를 남긴다.
-  function awardExtraStars(state, amount, reason, now) {
+  //   dedupeKey: 같은 세트를 다시 열어 또 받는 일을 막는 열쇠. 같은 열쇠가 starLog에 있으면 아무것도 주지 않는다.
+  function awardExtraStars(state, amount, reason, now, dedupeKey) {
     const at = now == null ? Date.now() : now;
     if (!state || typeof state !== 'object') return { ok: false, error: 'no-state', added: 0, stars: 0, total: 0 };
     ensureTimeline(state);
     const add = Math.floor(toNum(amount) || 0);
     if (!(add > 0)) return { ok: false, error: 'bad-amount', added: 0, stars: state.stars.current, total: state.stars.total };
+    const dk = dedupeKey == null || dedupeKey === '' ? null : String(dedupeKey);
+    if (dk && (Array.isArray(state.starLog) ? state.starLog : []).some((e) => e && e.dk === dk)) {
+      return { ok: false, error: 'duplicate', deduped: true, added: 0, stars: state.stars.current, total: state.stars.total, dedupeKey: dk };
+    }
     state.stars.current += add;
     state.stars.total += add;
     const key = dayKey4am(at);
@@ -12293,10 +12571,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (typeof day.starsEarned !== 'number') day.starsEarned = 0;
     day.starsEarned += add;
     const log = Array.isArray(state.starLog) ? state.starLog : (state.starLog = []);
-    log.push({ at: at, day: key, amount: add, reason: reason == null ? null : String(reason) });
+    log.push({ at: at, day: key, amount: add, reason: reason == null ? null : String(reason), dk: dk });
     while (log.length > STAR_LOG_MAX) log.shift();
     return { ok: true, added: add, stars: state.stars.current, total: state.stars.total,
-      day: key, starsEarned: day.starsEarned, reason: reason == null ? null : String(reason) };
+      day: key, starsEarned: day.starsEarned, reason: reason == null ? null : String(reason), dedupeKey: dk };
   }
 
   // ---------- 꾸미기 ----------
@@ -12412,7 +12690,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const counted = sheet.counted === false ? false : sheetsDone(state, key) < state.settings.sheetsPerDay;
     const firstCorrect = prac.filter((i) => i.firstOk).length;
     let stars = 0;
-    if (counted) stars = Math.max(0, Math.min(firstCorrect, dailyCap(state) - day.starsEarned));
+    // noStars: 별을 awardSetStars 가 따로 주는 1학년 세트 — 기록만 남기고 여기서는 별을 세지 않는다(두 번 주지 않게)
+    const noStars = sheet.noStars === true;
+    if (counted && !noStars) stars = Math.max(0, Math.min(firstCorrect, dailyCap(state) - day.starsEarned));
     day.starsEarned += stars;
     let reviewWin = 0;
     day.sheets.push({
@@ -13200,6 +13480,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     profileOf, setProfile, ensureProfile, freshProfile,
     levelOf, course1UnitsDone, TOTAL_UNITS, STORAGE_VERSION, NICK_MAX, PROFILE_KEYS,
     awardExtraStars, DAY_STARS, dayStarFor, SHOP_PRICES, shopPrice,
+    SET_STARS, SET_STARS_TOTAL, setStarFor, awardSetStars,
     migrateV5toV6,
     // 야옹별 여행 B단계(제미니 Hub 가 화면에서 부르는 함수)
     dayKey4am, weekKeyOf, daysBetween, bonusFor, formForStop,
@@ -13224,7 +13505,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const T = {
     ko: {
       appName: '새 별모아', langBtn: 'EN',
-      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 + 풀기', c1Redo: '문제만 풀기 (별 없음)', c1RedoReview: '문제만 풀기', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기 (+1별)', c1ExtraStarMsg: '추가 공부 보너스로 별 {n}개를 받았어요!', nickTitle: '안녕! 너를 뭐라고 불러주면 좋겠어?', nickPh: '별명을 입력해요 (예: 하윤)', nickSave: '이 이름으로 할래요!', nickSkip: '건너뛰기', profileName: '{name} 별냥이', profileDefaultName: '내 별냥이', profTitle: '프로필 관리', profId: '프로필 아이디', profNick: '아이 별명', profCloudSoon: '☁️ 구글·카카오 간편 로그인 백업이 곧 추가될 예정이에요.', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', cbMoodAsk: '즐겁게 공부했나요?', cbMoodThanks: '알려 줘서 고마워요!', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1PickOps: '{n}단원 별빛 모으기(연산 15문제) 검수', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
+      cbTada: '짜잔!', cbPerfect: '완벽해요!', cbGreat: '참 잘했어요!', cbGood: '잘했어요!', cbTried: '끝까지 했어요! 멋져요', cbStars: '모은 별', cbRight: '맞힌 문제', cbProgress: '배운 개념', cbLevelUp: '레벨 업! {n}단원을 마쳤어요', c1DayEnd: '오늘의 별빛 모험 끝!', c1Tomorrow: '내일', c1NextIs: '내일 배울 것: 「{name}」 — 내일 열려요!', c1AgainTomorrow: '내일 같은 개념을 한 번 더 해 봐요', c1Sem1: '1학년 1학기', c1Sem2: '1학년 2학기', c1Lesson: '강의 + 풀기', c1Redo: '문제만 풀기 (별 없음)', c1RedoReview: '문제만 풀기', penSize: '펜 굵기', c1OpsLater: '별의 비밀 찾기를 마치면 열려요', c1OpsTomorrow: '내일부터 열려요', c1Today: '오늘의 별빛 모험', c1Day: '{n}일째', c1Concept: '별의 비밀 찾기', c1Ops: '별빛 모으기', c1OpsSub: '{u} · 15문제', c1AdvStart: '오늘의 별빛 모험', c1AdvContinue: '이어서 별빛 모으기', c1AdvDone: '오늘의 별빛 모험 완료!', c1AdvDoneSub: '별의 비밀 찾기와 별빛 모으기를 다 했어요', c1Step1Tag: '1단계 · 별의 비밀 찾기', c1Step2Tag: '2단계 · 별빛 모으기', c1ToOpsAsk: '별 3개를 받았어요! 이제 별빛 모으러 떠날까요?', c1ToOpsYes: '네, 떠날래요!', c1ToOpsNo: '오늘은 여기까지', c1Review: '주간 복습', c1ReviewSub: '이번 주에 배운 개념 10문제', c1Go: '시작', c1Done: '다 했어요', c1AllDone: '오늘의 별빛 모험 끝! 내일 또 만나요', c1More: '별빛 더 모으기', c1NextTrip: '다음 여행 떠나기', c1NextTripSub: '다음 개념으로 별을 더 모아요 (한 세트 ★5까지)', c1ExtraStarMsg: '추가 공부 보너스로 별 {n}개를 받았어요!', nickTitle: '안녕! 너를 뭐라고 불러주면 좋겠어?', nickPh: '별명을 입력해요 (예: 하윤)', nickSave: '이 이름으로 할래요!', nickSkip: '건너뛰기', profileName: '{name} 별냥이', profileDefaultName: '내 별냥이', profTitle: '프로필 관리', profId: '프로필 아이디', profNick: '아이 별명', profCloudSoon: '☁️ 구글·카카오 간편 로그인 백업이 곧 추가될 예정이에요.', c1Again: '내일 한 번 더 해 봐요', c1Good: '잘했어요! 내일은 다음 개념이에요', c1NoRecReview: '검수 중이라 기록하지 않았어요', c1NoRecPractice: '연습이라 기록하지 않았어요', connPick: '선을 이어 주세요', connUndo: '되돌리기', walletTitle: '별 지갑', walletCount: '{n}개', walletSub: '야옹별 여행에서 꾸미기에 쓸 수 있어요', streakBadge: '연속 {n}일', streakBest: '최고 {n}일', streakRest: '쉬어가기 {n}', streakNext: '연속 {n}일이면 보너스 별 +{b}개!', streakRestChip: '쉬어가기 {n}번 남음', streakNextDays: '{d}일 더 하면 보너스 별 +{b}개예요!', streakHit: '{n}일째 연속!', streakReset: '다시 1일째! 야옹별이 기다렸어요', streakBonus: '보너스 별 +{b}개!', streakUsedRest: '쉬어가기 {n}개로 이어졌어요', streakStat: '연속 출석', journeyEvolve: '야옹별이 {n}단계로 변했어요!', closetTitle: '꾸미기 옷장', shopTab: '상점', closetTab: '내 옷장', closetBtn: '꾸미기', closetAll: '전체', closetHat: '모자', closetFace: '얼굴', closetNeck: '목', closetOutfit: '옷', closetBack: '등', closetBg: '배경', closetWearing: '입는 중', closetOwned: '가지고 있어요', closetStrip: '모두 벗기', closetNeed: '별 {n}개 더 모으면 살 수 있어요', closetBought: '「{name}」 샀어요! 신나요!', closetPutOn: '「{name}」 입혔어요!', closetTakeOff: '「{name}」 벗겼어요', closetEmpty: '이 칸에 가진 아이템이 아직 없어요', closetHint: '아이템을 누르면 먼저 입어 볼 수 있어요!', closetTry: '「{name}」 미리 입어 보는 중이에요', closetBuyBtn: '★ {p}개 구매하기', c1Score: '{n}개 맞혔어요 ({m}문제)', c1ToOps: '네, 떠날래요!', c1Home: '홈으로', c1Finish: '1학년 과정을 다 마쳤어요!', c1Pick: '검수: 개념 고르기', c1PickOps: '{n}단원 별빛 모으기(연산 15문제) 검수', c1Ex: '같이 풀어 봐요', c1Unit: '{n}단원',
       hello: '안녕하세요! 오늘도 별을 모아요', heroMore: '별 {n}개만 더 모으면\n보상을 받을 수 있어요!', heroReady: '별을 다 모았어요!\n보상 받기를 눌러 봐요', todayTitle: '오늘의 연산', sheetN: '{n}장', start: '시작!', continueBtn: '이어서 하기',
       todayDone: '오늘 할 일 끝! 최고예요', practice: '더 연습하기 (별 없음)',
       gaugeTo: '{r}까지', gaugeLine: '별 {cur} / {size} · 다 모으면 {r}', claim: '보상 받기!', claimLocked: '별을 다 모으면 열려요',
@@ -13321,8 +13602,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       setTimeCrit: '시간 기준 쓰기', setTimeCritNote: '소단계를 정해진 시간 안에 풀어야 통과해요'
     },
     en: {
-      appName: 'Star Math', langBtn: '한',
-      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Lesson + Quiz', c1Redo: 'Quiz only (no stars)', c1RedoReview: 'Quiz only', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight (+1 star)', c1ExtraStarMsg: 'You got +{n} bonus star for extra practice!', nickTitle: 'Hi! What should I call you?', nickPh: 'Enter a nickname (e.g. Hayoon)', nickSave: 'Use this name!', nickSkip: 'Skip', profileName: "{name}'s StarCat", profileDefaultName: 'My StarCat', profTitle: 'Profile', profId: 'Profile ID', profNick: 'Nickname', profCloudSoon: '☁️ Google & Kakao cloud backup is coming soon.', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', cbMoodAsk: 'Did you enjoy studying?', cbMoodThanks: 'Thanks for telling me!', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1PickOps: 'Unit {n} Collect Starlight (15 ops) review', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
+      appName: 'Star Math', langBtn: 'KO',
+      cbTada: 'Ta-da!', cbPerfect: 'Perfect!', cbGreat: 'Great job!', cbGood: 'Good job!', cbTried: 'You finished! Awesome', cbStars: 'Stars', cbRight: 'Correct', cbProgress: 'Ideas learned', cbLevelUp: 'Level up! Unit {n} done', c1DayEnd: "Today's adventure is done!", c1Tomorrow: 'Tomorrow', c1NextIs: 'Tomorrow: {name}. It opens tomorrow!', c1AgainTomorrow: "Let's try this idea again tomorrow", c1Sem1: 'Grade 1 · Term 1', c1Sem2: 'Grade 1 · Term 2', c1Lesson: 'Lesson + Quiz', c1Redo: 'Quiz only (no stars)', c1RedoReview: 'Quiz only', penSize: 'Pen size', c1OpsLater: 'Opens after Find Star Secrets', c1OpsTomorrow: 'Opens tomorrow', c1Today: "Today's Starlight Adventure", c1Day: 'Day {n}', c1Concept: 'Find Star Secrets', c1Ops: 'Collect Starlight', c1OpsSub: '{u} · 15 problems', c1AdvStart: "Today's Starlight Adventure", c1AdvContinue: 'Continue: Collect Starlight', c1AdvDone: "Today's adventure complete!", c1AdvDoneSub: 'You finished both steps today!', c1Step1Tag: 'Step 1 · Find Star Secrets', c1Step2Tag: 'Step 2 · Collect Starlight', c1ToOpsAsk: 'You got 3 stars! Ready to collect starlight?', c1ToOpsYes: "Yes, let's go!", c1ToOpsNo: 'Done for today', c1Review: 'Weekly review', c1ReviewSub: '10 problems from this week', c1Go: 'Start', c1Done: 'Done', c1AllDone: "Today's adventure is done! See you tomorrow", c1More: 'Collect more starlight', c1NextTrip: 'Start the next trip', c1NextTripSub: 'More stars with the next idea (up to ★5 a set)', c1ExtraStarMsg: 'You got +{n} bonus star for extra practice!', nickTitle: 'Hi! What should I call you?', nickPh: 'Enter a nickname (e.g. Hayoon)', nickSave: 'Use this name!', nickSkip: 'Skip', profileName: "{name}'s StarCat", profileDefaultName: 'My StarCat', profTitle: 'Profile', profId: 'Profile ID', profNick: 'Nickname', profCloudSoon: '☁️ Google & Kakao cloud backup is coming soon.', c1Again: "Let's try it again tomorrow", c1Good: 'Great! Tomorrow is a new idea', c1NoRecReview: 'Review mode — not recorded', c1NoRecPractice: 'Practice — not recorded', connPick: 'Connect the matching items', connUndo: 'Undo', walletTitle: 'Star wallet', walletCount: '{n}', walletSub: 'Use stars to decorate on your StarCat journey', streakBadge: '{n}-day streak', streakBest: 'Best {n}d', streakRest: 'Rest {n}', streakNext: '+{b} bonus stars at {n} days!', streakRestChip: 'Rest pass {n} left', streakNextDays: '{d} more days for +{b} bonus stars!', streakHit: '{n} days in a row!', streakReset: 'Day 1 again! StarCat waited for you', streakBonus: '+{b} bonus stars!', streakUsedRest: 'Kept going with {n} rest pass', streakStat: 'Streak', journeyEvolve: 'StarCat evolved to form {n}!', closetTitle: 'Dress-up closet', shopTab: 'Shop', closetTab: 'Closet', closetBtn: 'Dress up', closetAll: 'All', closetHat: 'Hat', closetFace: 'Face', closetNeck: 'Neck', closetOutfit: 'Outfit', closetBack: 'Back', closetBg: 'BG', closetWearing: 'Wearing', closetOwned: 'Owned', closetStrip: 'Take off all', closetNeed: 'Collect {n} more stars to buy', closetBought: 'Bought {name}! Yay!', closetPutOn: 'Put on {name}!', closetTakeOff: 'Took off {name}', closetEmpty: 'No items here yet', closetHint: 'Tap an item to try it on first!', closetTry: 'Trying on {name}', closetBuyBtn: 'Buy for ★ {p}', c1Score: '{n} right ({m} problems)', c1ToOps: "Yes, let's go!", c1Home: 'Home', c1Finish: 'You finished grade 1!', c1Pick: 'Review: pick an idea', c1PickOps: 'Unit {n} Collect Starlight (15 ops) review', c1Ex: "Let's solve together", c1Unit: 'Unit {n}',
       hello: "Hi! Let's collect stars", heroMore: '{n} more stars\nand you get a reward!', heroReady: 'You filled it!\nTap Get reward', todayTitle: "Today's math", sheetN: 'Sheet {n}', start: 'Start!', continueBtn: 'Keep going',
       todayDone: 'All done for today! Great job', practice: 'Extra practice (no stars)',
       gaugeTo: 'Goal: {r}', gaugeLine: 'Stars {cur} / {size} · {r} when full', claim: 'Get reward!', claimLocked: 'Fill the stars to unlock',
@@ -16773,7 +17054,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     s.style.width = '100%'; s.style.height = '100%';
     return s;
   }
-  const label = (x, y, t, size, cls) => mk('text', { x: f1(x), y: f1(y), 'text-anchor': 'middle', class: 'c1-lab ' + (cls || ''), 'font-size': size || 18 }, t);
+  // 그림 속 글자도 영어 모드면 영어로(가·나 → A·B, 앞·뒤 → Front·Back)
+  const LBL_EN = { '가': 'A', '나': 'B', '다': 'C', '앞': 'Front', '뒤': 'Back' };
+  const tx = (t) => ((root.FX && root.FX.lang === 'en' && LBL_EN[t]) ? LBL_EN[t] : t);
+  const label = (x, y, t, size, cls) => mk('text', { x: f1(x), y: f1(y), 'text-anchor': 'middle', class: 'c1-lab ' + (cls || ''), 'font-size': size || 18 }, tx(t));
   // 그림 세트(c1art.js)에 있으면 그 그림, 없으면 예전 도형
   const ART = (k) => (root.C1ART && root.C1ART[k]) || null;
   function artImg(src, cx, cy, size) {
@@ -17480,6 +17764,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     s.appendChild(label(176 + 34, 168, '나', 22, 'c1-mark'));
     return s;
   }
+  const TENS_EN = { 10: 'ten', 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety' };
   // 몇십 읽기표 (5단원 10~50 열~쉰 / 6단원 60~90 예순~아흔)
   function tensTable(p) {
     const list = p.group === 6
@@ -17491,6 +17776,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const x = 8 + i * (cw + gap);
       s.appendChild(mk('rect', { x: x, y: 8, width: cw, height: 98, rx: 14, fill: '#fffdf7', stroke: '#e5cf9c', 'stroke-width': 2 }));
       s.appendChild(label(x + cw / 2, 42, String(r[0]), 26, 'c1-mark'));
+      // 영어 모드: 한국어 읽는 말(십·열) 대신 영어 읽기 한 줄
+      if (root.FX && root.FX.lang === 'en') { s.appendChild(label(x + cw / 2, 80, TENS_EN[r[0]] || '', 17, 'c1-tens-kor')); return; }
       s.appendChild(label(x + cw / 2, 69, r[1], 15, 'c1-sub'));
       s.appendChild(label(x + cw / 2, 92, r[2], 18, 'c1-tens-kor'));
     });
@@ -21489,7 +21776,174 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 (function (root) {
   'use strict';
   // 장면 하나: 말 + 그림(c1) + 식(있으면)
-  function sc(say, pic, eq, mascot) {
+  const SAY_EN = {
+    '사과가 몇 개인지 세어 볼까요? 하나씩 짚으면서 세어요.': "Let's count the apples. Point at each one as you count.",
+    '하나, 둘, 셋, 넷, 다섯, 여섯. 마지막에 말한 수가 모두의 개수예요.': "One, two, three, four, five, six. The last number you say tells how many in all.",
+    '5개씩 줄을 맞추어 놓으면 세기 쉬워요. 다섯, 그리고 하나 더 해서 6이에요.': "Put them in rows of five and they are easy to count. Five and one more make six.",
+    '물건들이 줄을 서 있어요. 어느 쪽에서 세는지에 따라 몇째가 달라져요.': "The things stand in a line. Which one is third depends on where you start counting.",
+    '앞에서 셋째는 앞에서부터 하나, 둘, 셋 하고 세어요. 블록이에요.': "Count from the front: one, two, three. The third one is the block.",
+    '뒤에서 둘째는 뒤에서부터 하나, 둘 하고 세어요. 과자예요.': "Count from the back: one, two. The second one is the cookie.",
+    '수직선에서는 오른쪽으로 갈수록 수가 1씩 커져요.': "On a number line, numbers get bigger by one as you go right.",
+    '4보다 1 큰 수는 4 바로 오른쪽에 있어요. 5예요.': "One more than 4 is just to the right of 4. It is 5.",
+    '4보다 1 큰 수는 5예요.': "One more than 4 is 5.",
+    '6보다 1 작은 수는 6 바로 왼쪽에 있어요.': "One less than 6 is just to the left of 6.",
+    '6보다 1 작은 수는 5예요.': "One less than 6 is 5.",
+    '아무것도 없는 것을 0이라고 해요.': "When there is nothing, we say zero.",
+    '사탕 3개에 0개를 더하면 그대로 3개예요.': "Three candies plus zero candies is still three candies.",
+    '사탕 3개를 모두 먹으면 0개가 남아요.': "If you eat all three candies, zero are left.",
+    '0개를 빼면 그대로 3개예요.': "Take away zero and you still have three.",
+    '두 수를 줄 맞추어 놓아 보면 어느 쪽이 더 많은지 보여요.': "Line up two numbers and you can see which one is more.",
+    '7이 4보다 더 커요. 벌린 쪽이 큰 수를 봐요.': "7 is more than 4. The open side of the sign faces the bigger number.",
+    '거꾸로 쓰면 4는 7보다 작아요.': "Write it the other way round: 4 is less than 7.",
+    '우리 주변의 물건은 상자 모양, 둥근기둥 모양, 공 모양으로 나눌 수 있어요.': "Things around us come in box shapes, can shapes, and ball shapes.",
+    '평평한 면과 뾰족한 곳이 있는 모양은 상자 모양이에요.': "Flat faces and pointy corners make a box shape.",
+    '위와 아래가 평평하고 옆이 둥근 모양은 둥근기둥 모양이에요.': "Flat on top and bottom and round on the side: that is a can shape.",
+    '어느 쪽에서 봐도 둥근 모양은 공 모양이에요.': "It looks round from every side: that is a ball shape.",
+    '모양마다 잘 굴러가는지, 잘 쌓이는지가 달라요.': "Some shapes roll well. Some shapes stack well. They are not the same.",
+    '공 모양은 어느 쪽으로 굴려도 잘 굴러가요. 둥근기둥 모양은 눕히면 굴러가요.': "A ball shape rolls whichever way you push it. A can shape rolls when it lies down.",
+    '상자 모양은 어느 쪽으로 놓아도 잘 쌓여요. 둥근기둥 모양은 세우면 쌓을 수 있어요.': "A box shape stacks whichever way you set it down. A can shape stacks when it stands up.",
+    '상자, 둥근기둥, 공 모양으로 탑을 만들었어요. 어떤 모양을 몇 개 썼는지 세어 봐요.': "We built a tower with box, can, and ball shapes. Count how many of each we used.",
+    '상자 모양 2개, 둥근기둥 모양 1개, 공 모양 1개를 썼어요.': "We used two box shapes, one can shape, and one ball shape.",
+    '상자 모양은 맨 아래에 2개 있어요.': "There are two box shapes at the bottom.",
+    '둥근기둥 모양은 가운데에 1개 있어요.': "There is one can shape in the middle.",
+    '공 모양은 맨 위에 1개 있어요.': "There is one ball shape at the top.",
+    '주황 구슬 3개와 파랑 구슬 2개가 있어요.': "There are three orange beads and two blue beads.",
+    '두 가지를 모으면 하나, 둘, 셋, 넷, 다섯. 모두 5개예요.': "Put the two groups together: one, two, three, four, five. That is five in all.",
+    '7개를 두 묶음으로 갈라 볼까요?': "Shall we split the seven into two groups?",
+    '7을 3과 4로 가를 수 있어요. 3과 4를 다시 모으면 7이에요.': "Seven can split into three and four. Put three and four back together and you get seven.",
+    '사과가 3개 있어요.': "There are three apples.",
+    '2개를 더 받았어요. 받은 사과는 옆 묶음에 놓아요.': "You got two more apples. Put the new apples in a group beside the first ones.",
+    '3에 2를 더하면 5. 사과는 모두 5개예요.': "Three plus two is five. There are five apples in all.",
+    '과자가 5개 있어요.': "There are five cookies.",
+    '2개를 먹었어요. 먹은 과자는 흐리게 하고 ✕로 표시해요.': "You ate two. The cookies you ate turn pale and get an X mark.",
+    '5에서 2를 빼면 3. 과자가 3개 남아요.': "Five take away two is three. Three cookies are left.",
+    '어느 쪽이 더 긴지 볼 때는 한쪽 끝을 똑같이 맞춰요.': "To see which one is longer, line up one end of both.",
+    '끝을 맞추었더니 가가 더 많이 나왔어요. 가가 더 길어요.': "With the ends lined up, A sticks out more. A is longer.",
+    '나는 가보다 덜 나왔어요. 나가 더 짧아요.': "B does not reach as far as A. B is shorter.",
+    '저울에 두 물건을 올려 봐요.': "Let's put two things on the balance.",
+    '아래로 내려간 쪽이 더 무거워요. 가가 더 무거워요.': "The side that goes down is heavier. A is heavier.",
+    '위로 올라간 쪽이 더 가벼워요. 나가 더 가벼워요.': "The side that goes up is lighter. B is lighter.",
+    '두 종이를 겹쳐 보면 어느 쪽이 넓은지 알 수 있어요.': "Lay one sheet of paper over the other and you can see which one is bigger.",
+    '겹쳤을 때 남는 쪽이 더 넓어요. 가가 더 넓어요.': "The one that sticks out is bigger. A is bigger.",
+    '가려지는 쪽이 더 좁아요. 나가 더 좁아요.': "The one that gets covered is smaller. B is smaller.",
+    '그릇마다 담을 수 있는 물의 양이 달라요.': "Each bowl can hold a different amount of water.",
+    '그릇이 클수록 물을 더 많이 담을 수 있어요. 가에 더 많이 담아요.': "A bigger bowl holds more water. A holds more.",
+    '작은 그릇은 더 적게 담아요. 나에 더 적게 담아요.': "A small bowl holds less water. B holds less.",
+    '10칸 판에 구슬이 7개 있어요. 빈칸은 몇 개일까요?': "There are seven beads on the ten frame. How many spaces are empty?",
+    '빈칸 3개를 채우면 10이 돼요. 7과 3을 모으면 10이에요.': "Fill the three empty spaces and you have ten. Seven and three make ten.",
+    '7 더하기 몇이 10일까요? 빈칸 3개만큼이에요.': "Seven plus what makes ten? As many as the three empty spaces.",
+    '7 더하기 3은 10이에요.': "Seven plus three is ten.",
+    '몇 더하기 4가 10일까요? 4개를 빼고 남은 자리를 세어요.': "What plus four makes ten? Count the spaces left after four.",
+    '6 더하기 4는 10이에요.': "Six plus four is ten.",
+    '10을 두 수로 갈라 볼까요?': "Shall we split ten into two numbers?",
+    '10은 6과 4로 가를 수 있어요.': "Ten splits into six and four.",
+    '십 막대 1개는 낱개 10개를 이어 붙인 길이예요.': "One ten rod is as long as ten ones joined together.",
+    '10과 낱개 3개를 모으면 13이에요. 십삼, 열셋이라고 읽어요.': "Ten and three ones make thirteen. We say thirteen.",
+    '십 막대를 하나씩 세면 10, 20, 30, 40, 50이 돼요.': "Count the ten rods: ten, twenty, thirty, forty, fifty.",
+    '10은 열, 20은 스물, 30은 서른, 40은 마흔, 50은 쉰이라고 읽어요.': "We read 10 as ten, 20 as twenty, 30 as thirty, 40 as forty, 50 as fifty.",
+    '십 막대 3개는 30이에요. 삼십, 서른이라고 읽어요.': "Three ten rods make thirty. We say thirty.",
+    '십 막대 4개는 40이에요. 사십, 마흔이라고 읽어요.': "Four ten rods make forty. We say forty.",
+    '40은 십 막대가 몇 개일까요? 10, 20, 30, 40 하고 세면 4개예요.': "How many ten rods make forty? Count ten, twenty, thirty, forty, and you get four rods.",
+    '50보다 큰 몇십도 십 막대로 10씩 세어요.': "For tens bigger than fifty, count the ten rods by tens too.",
+    '60은 예순, 70은 일흔, 80은 여든, 90은 아흔이라고 읽어요.': "We read 60 as sixty, 70 as seventy, 80 as eighty, 90 as ninety.",
+    '십 막대 6개는 60이에요. 육십, 예순이라고 읽어요.': "Six ten rods make sixty. We say sixty.",
+    '십 막대 7개는 70이에요. 칠십, 일흔이라고 읽어요.': "Seven ten rods make seventy. We say seventy.",
+    '80은 십 막대가 몇 개일까요? 10씩 8번 세면 8개예요.': "How many ten rods make eighty? Count by tens eight times and you get eight rods.",
+    '십 막대는 십의 자리, 낱개는 일의 자리예요.': "Ten rods go in the tens place. Ones go in the ones place.",
+    '십 막대 5개와 낱개 7개는 57이에요. 오십칠, 쉰일곱이라고 읽어요.': "Five ten rods and seven ones make fifty-seven. We say fifty-seven.",
+    '수는 차례대로 1씩 커져요.': "Numbers go up by one, step by step.",
+    '24 바로 다음 수는 1 큰 수예요.': "The number right after 24 is one more.",
+    '24 바로 다음 수는 25예요.': "The number right after 24 is 25.",
+    '24 바로 앞의 수는 1 작은 수예요.': "The number right before 24 is one less.",
+    '24 바로 앞의 수는 23이에요.': "The number right before 24 is 23.",
+    '23과 25 사이의 수는 24예요.': "The number between 23 and 25 is 24.",
+    '두 자리 수는 십 막대부터 봐요.': "For a two-digit number, look at the ten rods first.",
+    '십 막대가 많은 34가 더 커요.': "34 has more ten rods, so 34 is bigger.",
+    '십 막대가 같으면 낱개를 봐요. 35가 32보다 커요.': "If the ten rods are the same, look at the ones. 35 is bigger than 32.",
+    '둘씩 짝을 지어 봐요.': "Let's make pairs of two.",
+    '남는 것 없이 둘씩 짝이 되면 짝수예요. 6은 짝수예요.': "If nothing is left over when you pair them, the number is even. Six is even.",
+    '하나가 남으면 홀수예요. 7은 홀수예요.': "If one is left over, the number is odd. Seven is odd.",
+    '23은 십 막대 2개와 낱개 3개예요.': "23 is two ten rods and three ones.",
+    '4를 더하면 낱개끼리 모아요. 3과 4를 더하면 7이에요.': "To add four, put the ones together. Three plus four is seven.",
+    '십 막대는 그대로 2개, 낱개는 7개. 23 더하기 4는 27이에요.': "Still two ten rods, and now seven ones. 23 plus 4 is 27.",
+    '38은 십 막대 3개와 낱개 8개예요.': "38 is three ten rods and eight ones.",
+    '5를 빼면 낱개에서 5개를 빼요. 뺀 것은 ✕로 표시해요.': "To take away five, take five from the ones. Mark them with an X.",
+    '십 막대 3개와 낱개 3개가 남아요. 38 빼기 5는 33이에요.': "Three ten rods and three ones are left. 38 minus 5 is 33.",
+    '식이 달라도 답이 똑같을 수 있어요.': "Different number sentences can have the same answer.",
+    '3 더하기 4도 7, 5 더하기 2도 7이에요.': "Three plus four is seven, and five plus two is seven.",
+    '둘 다 답이 7로 똑같아요! 이렇게 답이 같은 식을 찾아봐요.': "Both answers are seven! Look for sentences that have the same answer.",
+    '이야기를 읽고 더할지 뺄지 생각해 봐요.': "Listen to the story and think: do we add or take away?",
+    '사과 3개에 2개를 더 받으면 더하기예요. 3 + 2로 써요.': "Three apples and two more apples means we add. We write 3 + 2.",
+    '과자 5개에서 2개를 먹으면 빼기예요. 5 − 2로 써요.': "Five cookies and you eat two means we take away. We write 5 - 2.",
+    '1부터 차례로 점을 누르면 멋진 모양이 그려져요.': "Press the dots in order from one and a nice shape appears.",
+    '1, 2, 3 순서대로 이으면 세모 모양이 돼요.': "Join one, two, three in order and you get a triangle.",
+    '1부터 4까지 차례로 이으면 네모 모양이 돼요.': "Join one to four in order and you get a square.",
+    '1부터 5까지 순서대로 이어 봐요.': "Join the dots in order from one to five.",
+    '1부터 6까지 빠뜨리지 않고 차례로 눌러요.': "Press one to six in order and do not skip any.",
+    '수를 순서대로 이으면 반짝이는 모양이 돼요.': "Join the numbers in order and you get a sparkly shape.",
+    '그림을 보고 덧셈식이나 뺄셈식으로 써 봐요.': "Look at the picture and write an addition or a subtraction sentence.",
+    '사과 3개와 2개를 모으면 3 + 2 = 5예요.': "Three apples and two apples together make 3 + 2 = 5.",
+    '과자 5개에서 2개를 빼면 5 − 2 = 3이에요.': "Five cookies take away two make 5 - 2 = 3.",
+    '빈칸이 여러 개여도 앞에서부터 하나씩 채우면 쉬워요.': "Even with many blanks, fill them one by one from the front.",
+    '식을 먼저 풀고 같은 답을 찾아 선으로 이어 봐요.': "Solve the sentence first, then draw a line to the same answer.",
+    '사탕 3개와 4개를 더하면 7개예요. 답은 7이에요.': "Three candies plus four candies make seven. The answer is seven.",
+    '과자 6개에서 2개를 먹으면 4개가 남아요. 답은 4예요.': "Six cookies and you eat two leaves four. The answer is four.",
+    '더하기인지 빼기인지 기호를 잘 보고 풀어 봐요.': "Check the sign first: plus or minus. Then solve.",
+    '10원 동전 1개는 10이에요. 10씩 세어 봐요.': "One coin is ten. Let's count by tens.",
+    '10원 동전이 5개면 10, 20, 30, 40, 50. 모두 50이에요.': "Five coins: ten, twenty, thirty, forty, fifty. That is fifty in all.",
+    '□에 들어갈 수는 그림으로 생각하면 쉬워요.': "To find the number in the box, look at the picture.",
+    '5에서 8이 되려면 몇 개가 더 있어야 할까요? 점선 칸 3개예요.': "How many more do you need to go from five to eight? Three dotted spaces.",
+    '5 더하기 3은 8. □는 3이에요.': "Five plus three is eight. The box is three.",
+    '□ 더하기 3이 7이에요. 7개에서 더한 3개를 빼고 남은 것을 세어요.': "Box plus three is seven. Take the three away from seven and count what is left.",
+    '4 더하기 3은 7. □는 4예요.': "Four plus three is seven. The box is four.",
+    '동그라미, 세모, 네모 모양이 섞여 있어요. 모양을 하나씩 찾아 세어 봐요.': "Circles, triangles, and squares are mixed together. Find each shape and count it.",
+    '뾰족한 곳이 없는 둥근 모양은 동그라미예요. 동그라미 모양은 2개 있어요.': "No corners and all round: that is a circle. There are two circles.",
+    '뾰족한 곳이 3개인 모양은 세모예요. 세모 모양은 3개 있어요.': "Three corners: that is a triangle. There are three triangles.",
+    '뾰족한 곳이 4개인 모양은 네모 모양이에요. 네모 모양은 2개 있어요.': "Four corners: that is a square. There are two squares.",
+    '시계에는 짧은바늘과 긴바늘이 있어요. 짧은바늘은 시, 긴바늘은 분을 알려 줘요.': "A clock has a short hand and a long hand. The short hand shows the hour and the long hand shows the minutes.",
+    '긴바늘이 12를, 짧은바늘이 3을 가리키면 3시예요.': "When the long hand points to twelve and the short hand to three, it is three o'clock.",
+    '긴바늘이 6을 가리키면 30분이에요.': "When the long hand points to six, it is thirty minutes.",
+    '짧은바늘은 3과 4 사이에 있어요. 3시 30분이에요.': "The short hand is between three and four. It is three thirty.",
+    '세 수를 더할 때는 앞부터 차례로 더해요!': "When you add three numbers, add from the front, one step at a time!",
+    '2 더하기 3은 5, 5 더하기 4는 9예요.': "Two plus three is five, and five plus four is nine.",
+    '9개에서 3개를 먹고, 또 2개를 먹었어요.': "You eat three from nine, and then you eat two more.",
+    '9 빼기 3은 6, 6 빼기 2는 4예요.': "Nine minus three is six, and six minus two is four.",
+    '8 더하기 5. 10칸 판에 8개가 있고 5개를 더 놓아요.': "Eight plus five. Put eight on the ten frame, then add five more.",
+    '5개 중 2개로 빈칸을 채워 10을 만들어요. 남은 것은 3개예요.': "Use two of the five to fill the empty spaces and make ten. Three are left.",
+    '10과 3을 모으면 13. 8 더하기 5는 13이에요.': "Ten and three make thirteen. Eight plus five is thirteen.",
+    '10칸 판이 꽉 찼어요. 10개예요.': "The ten frame is full. That is ten.",
+    '4개를 빼면 뺀 것을 ✕로 표시해요. 6개가 남아요.': "To take away four, mark them with an X. Six are left.",
+    '13 빼기 8. 13은 10과 3이에요.': "Thirteen minus eight. Thirteen is ten and three.",
+    '13에서 8을 바로 빼기 어려우니, 앞의 10개에서 먼저 8개를 빼면 2가 남아요.': "Taking eight from thirteen is hard, so take eight from the ten first. Two are left.",
+    '남은 2와 옆의 3을 더하면 5! 그래서 13 − 8 = 5예요.': "The two left and the three beside it make five! So 13 - 8 = 5.",
+    '9 더하기 4는 여러 방법으로 셈할 수 있어요.': "You can work out nine plus four in more than one way.",
+    '9에 1을 더해 10을 만들고, 남은 3을 더하면 13이에요.': "Add one to nine to make ten, then add the other three to get thirteen.",
+    '4에서 1을 떼어 9를 10으로 만들었어요. 9 더하기 4는 13이에요.': "Move one from four to make nine into ten. Nine plus four is thirteen.",
+    '무늬가 어떻게 되풀이되는지 찾아봐요.': "Let's find how the pattern repeats.",
+    '○, △가 되풀이돼요. ○ 다음에는 △가 와요.': "Circle, triangle, circle, triangle. After a circle comes a triangle.",
+    '수가 몇씩 커지는지, 작아지는지 찾아봐요.': "Find how much the numbers grow or shrink at each step.",
+    '11, 13, 15로 2씩 커져요. 다음 수는 17이에요.': "Eleven, thirteen, fifteen go up by two each time. The next number is seventeen.",
+    '15 다음은 17이에요.': "After fifteen comes seventeen.",
+    '40, 38, 36. 2씩 작아져요.': "Forty, thirty-eight, thirty-six. They go down by two each time.",
+    '36 다음은 34예요.': "After thirty-six comes thirty-four.",
+    '수 배열표에서 오른쪽으로 가면 1씩, 아래로 가면 10씩 커져요.': "On a number grid, one step right is one more and one step down is ten more.",
+    '24 바로 아래 칸은 10 큰 수, 34예요.': "The square right below 24 is ten more: 34.",
+    '나만의 규칙을 만들 수 있어요. 3부터 2씩 커지게 해 봐요.': "You can make your own rule. Start at three and go up by two.",
+    '3, 5, 7 다음은 9예요.': "Three, five, seven, and the next one is nine.",
+    '2씩 커지는 규칙이에요.': "The rule is: go up by two.",
+    '10, 8, 6 다음은 4예요. 2씩 작아지는 규칙이에요.': "Ten, eight, six, and the next one is four. The rule is: go down by two.",
+    '세 수를 뺄 때도 앞부터 차례로 빼요!': "When you subtract three numbers, subtract from the front, one step at a time!"
+  };
+  const EQ_EN = {
+    '40 = 십 막대 4개': '40 = 4 ten rods',
+    '80 = 십 막대 8개': '80 = 8 ten rods',
+    '○ 2개': '○ 2',
+    '△ 3개': '△ 3',
+    '□ 2개': '□ 2',
+    '3시': "3 o'clock",
+    '3시 30분': '3:30'
+  };
+  function sc(say, pic, eq, mascot, sayEn) {
     const show = [];
     if (pic) show.push({ type: 'c1', id: 'p', c1: Object.assign({ anim: true }, pic) });
     if (eq) show.push({ type: 'equation', id: 'eq', text: eq });
@@ -21497,7 +21951,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (pic && pic.blink) act.push({ type: 'blink', target: 'p' });
     if (eq) act.push({ type: 'fill', target: 'eq' });
     act.push({ type: 'wait', ms: pic ? 2600 : 900 });   // 그림 움직임이 끝날 때까지
-    return { say: say, sayEn: say, show: show, act: act, mascot: mascot || 'happy' };
+    const scene = { say: say, sayEn: sayEn || SAY_EN[say] || say, show: show, act: act, mascot: mascot || 'happy' };
+    if (eq && EQ_EN[eq]) scene.eqEn = EQ_EN[eq];   // 식 글 영어판(한글 들어간 식만)
+    return scene;
   }
   const I = (item, n, extra) => Object.assign({ model: 'items', item: item, n: n }, extra || {});
   const TF = (o) => Object.assign({ model: 'tenFrame' }, o);
@@ -21697,12 +22153,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     ] }
   };
   K.t_c1_add2_2 = {
-    intro: [{ say: '세로셈은 일의 자리끼리, 십의 자리끼리 줄을 맞추어 써요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+', placeColor: true }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
-    v: { vertical: [{ say: '일의 자리부터 더해요. 3 더하기 4는 7, 2 더하기 1은 3이라서 37이에요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+', placeColor: true }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
+    intro: [{ say: '세로셈은 일의 자리끼리, 십의 자리끼리 줄을 맞추어 써요.', sayEn: 'In a vertical sum, write the ones under the ones and the tens under the tens.', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+', placeColor: true }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
+    v: { vertical: [{ say: '일의 자리부터 더해요. 3 더하기 4는 7, 2 더하기 1은 3이라서 37이에요.', sayEn: 'Add the ones first. Three plus four is seven, two plus one is three, so the answer is 37.', show: [{ type: 'vertical', id: 'v', a: 23, b: 14, op: '+', placeColor: true }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
   };
   K.t_c1_sub2_2 = {
-    intro: [{ say: '두 자리 뺄셈도 일의 자리끼리, 십의 자리끼리 줄을 맞춰 써요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-', placeColor: true }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
-    v: { vertical: [{ say: '일의 자리부터 빼요. 7 빼기 3은 4, 4 빼기 1은 3이라서 34예요.', sayEn: '', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-', placeColor: true }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
+    intro: [{ say: '두 자리 뺄셈도 일의 자리끼리, 십의 자리끼리 줄을 맞춰 써요.', sayEn: 'For two-digit subtraction, line up the ones and the tens the same way.', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-', placeColor: true }], act: [{ type: 'enter' }, { type: 'wait', ms: 900 }], mascot: 'think' }],
+    v: { vertical: [{ say: '일의 자리부터 빼요. 7 빼기 3은 4, 4 빼기 1은 3이라서 34예요.', sayEn: 'Subtract the ones first. Seven minus three is four, four minus one is three, so the answer is 34.', show: [{ type: 'vertical', id: 'v', a: 47, b: 13, op: '-', placeColor: true }], act: [{ type: 'enter' }, { type: 'answer' }, { type: 'wait', ms: 900 }], mascot: 'clap' }] }
   };
   K.t_c1_same = {
     intro: [sc('식이 달라도 답이 똑같을 수 있어요.', { model: 'items', item: '사과', sets: [3, 4] }, '3 + 4 = 7')],
@@ -21846,7 +22302,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (vs.some((v) => !(k.v && k.v[v]))) return null;   // 가르칠 갈래 장면이 하나라도 없으면 강의를 내지 않는다(검사로 잡음)
     let scenes = (k.intro || []).slice();
     vs.forEach((v) => { scenes = scenes.concat(k.v[v]); });
-    return { title: c.name, scenes: scenes };
+    // 영어 모드: 식 글은 eqEn(한글이 든 식만 따로 있음), 자막은 플레이어가 sayEn 을 고른다
+    const en = !!(root.FX && root.FX.lang === 'en');
+    if (en) scenes = scenes.map((sc0) => (sc0.eqEn ? Object.assign({}, sc0, { show: (sc0.show || []).map((sp) => (sp.type === 'equation' ? Object.assign({}, sp, { text: sc0.eqEn }) : sp)) }) : sc0));
+    return { title: en && c.nameEn ? c.nameEn : c.name, scenes: scenes };
   }
   function hasConcept(cid) { return !!build(cid); }
   function playConcept(cid, opts) {
@@ -22003,7 +22462,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function stepLabel(u) {
     const si = stepInfo(u);
     if (!si.n) return '';
-    return t('stepProgress', { n: si.i + 1, m: si.n, name: S.settings.lang === 'en' ? (si.s.ko ? si.s.ko : '') : si.s.ko });
+    return t('stepProgress', { n: si.i + 1, m: si.n, name: S.settings.lang === 'en' ? (si.s.en || '') : si.s.ko });
   }
   function stageStrip(u, now) {
     const nums = flagNums(u);
@@ -22172,7 +22631,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const c1List = hasC1 ? (Course1.CONCEPTS || []) : [];
     const c1Idx = c1St ? Math.min(c1List.length, c1St.ci | 0) : 0;
     const c1Cur = c1List[Math.min(c1Idx, Math.max(0, c1List.length - 1))];
-    const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(c1Cur.name)} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
+    const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(NM(c1Cur))} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
     const gTabs = `<div class="grade-tabs" role="group" aria-label="${t('setLevel')}">${rows.map((r) =>
       `<button type="button" class="grade-tab${r.g === curGrade ? ' on' : ''}" data-grade="${r.g}" aria-pressed="${r.g === curGrade ? 'true' : 'false'}">${t('gradeN', { n: r.g })}</button>`
     ).join('')}</div>`;
@@ -22465,6 +22924,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return unitGrade(S.settings.level) === 1;
   }
   function c1Unit(id) { return (Course1.UNITS || []).find((x) => x.id === id) || null; }
+  // (2026-12-10 영어 모드) 단원·개념 이름: 영어면 nameEn(course1.js 22차)
+  function NM(o) { return o ? ((S.settings.lang === 'en' && o.nameEn) ? o.nameEn : (o.name || '')) : ''; }
   function c1Concept(id) { return (Course1.CONCEPTS || []).find((x) => x.id === id) || null; }
   // 그날 할 일은 그날 처음 열 때 정하고, 하루 안에서는 바꾸지 않는다(개념을 끝내도 다음 개념은 내일)
   function c1Plan() {
@@ -22479,6 +22940,21 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return c.plan;
   }
   const c1PlanDone = (pl) => !!(pl.done || (pl.review ? pl.reviewDone : (pl.conceptDone && pl.opsDone)));
+  // 세트 이름표: 같은 날 같은 개념(연산) 세트에 별을 두 번 주지 않으려고 부르는 이름
+  const c1SetKey = (opt) => {
+    const o = opt || {};
+    if (o.extraKey) return o.extraKey;
+    const who = o.c1 === 'concept' ? (o.cid || '') : (o.c1unit == null ? '' : o.c1unit);
+    return 'day:' + today() + ':' + who + ':' + (o.c1 || '');
+  };
+  // 오늘치를 마친 뒤 '다음 여행': 다음 개념부터 다시 개념(3별)+연산(2별) 세트를 연다
+  function c1NextTrip() {
+    const c = Logic.courseState(S);
+    const list = Course1.CONCEPTS || [];
+    if (!list.length) { toast(t('c1OpsLater')); return; }
+    const idx = Math.max(0, Math.min(list.length - 1, c.ci | 0));
+    c1StartConcept(list[idx].id, { extra: true });
+  }
   // 개념: (강의) → 같이 풀기 예제 2개 → 문제 5개
   function c1BackToMap(focusCid) {
     home();
@@ -22487,8 +22963,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function c1StartConcept(cid, copt) {
     const fromMap = !!(copt && copt.fromMap);
     const practice = !!(copt && copt.practice);
+    const extraKey = (copt && copt.extra) ? ('x:' + today() + ':' + cid) : undefined;   // 더 공부하기 세트 이름표
     const ex = Course1.makeConcept(cid, Math.random, 2);
-    const go = () => sheet({ mode: 'example', c1: 'ex', cid: cid, fromMap: fromMap, practice: practice, items: ex });
+    const go = () => sheet({ mode: 'example', c1: 'ex', cid: cid, fromMap: fromMap, practice: practice, extraKey: extraKey, items: ex });
     if (window.Lessons && Lessons.hasConcept && Lessons.hasConcept(cid)) {
       Lessons.playConcept(cid, { lang: S.settings.lang, onDone: (ev) => { if (ev === 'quit') { if (fromMap || S.settings.reviewMode) c1BackToMap(cid); else home(); } else go(); } });
       return;
@@ -22506,12 +22983,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // today: 오늘 개념 id — 오늘의 연산은 오늘 개념과 같은 문제를 내지 않는다(course1.js 가 뺀다)
     return Course1.makeOps(unit, Math.random, 10, opt) || [];
   }
-  function c1StartOps(unit, practice, any) {
+  function c1StartOps(unit, practice, any, extraKey) {
     const items = any
       ? (Course1.makeOpsDrill ? Course1.makeOpsDrill(unit, Math.random, 15) : Course1.makeOps(unit, Math.random, 10))
       : c1OpsList(unit);
     if (!items || !items.length) { toast(t('c1OpsLater')); home(); return; }
-    sheet({ mode: 'flow', c1: 'ops', c1unit: unit, practice: !!practice, items: items });
+    sheet({ mode: 'flow', c1: 'ops', c1unit: unit, practice: !!practice, extraKey: extraKey, items: items });
   }
   function c1StartReview() { sheet({ mode: 'flow', c1: 'review', items: Course1.makeReview(S, Math.random, 10) }); }
   // locked: 아직 열 수 없는 카드는 단추를 그리지 않는다(누를 수 있어 보이는데 반응 없는 칸을 두지 않음)
@@ -22520,8 +22997,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       ${done ? `<div class="c1-ok">✓ ${t('c1Done')}</div>` : locked ? '' : `<button class="btn big yellow" data-act="${act}">${btnLabel || t('c1Go')}</button>`}</div>`;
   }
   function c1PickerHtml() {
-    return `<div class="card c1-pick"><h3>${t('c1Pick')}</h3>${(Course1.UNITS || []).map((un) => `<div class="c1-pu"><div class="c1-pun">${t('c1Unit', { n: un.id })} ${esc(un.name)}</div>
-      <div class="c1-pcs">${un.concepts.map((c) => `<button class="c1-pc" data-cid="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    return `<div class="card c1-pick"><h3>${t('c1Pick')}</h3>${(Course1.UNITS || []).map((un) => `<div class="c1-pu"><div class="c1-pun">${t('c1Unit', { n: un.id })} ${esc(NM(un))}</div>
+      <div class="c1-pcs">${un.concepts.map((c) => `<button class="c1-pc" data-cid="${c.id}">${esc(NM(c))}</button>`).join('')}</div>
       <div class="c1-ops-row"><button class="c1-pc ops" data-opsunit="${un.id}">${t('c1PickOps', { n: un.id })}</button></div></div>`).join('')}</div>`;
   }
   // ---------- 1학년 지도(2026-12-05, Deanna '지도 어디감'): 교과서 11단원 · 개념 47개를 굽이치는 길로 ----------
@@ -22556,7 +23033,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       let y = 14, k = 0; const pts = []; let html = '', nowIdx = -1;
       rows.forEach((r) => {
         if (r.sem) { html += `<div class="pm-band band1" style="top:${y}px">${r.sem === '1-1' ? t('c1Sem1') : t('c1Sem2')}</div>`; y += HEAD; return; }
-        if (r.unit) { html += `<div class="pm-unit" style="top:${y}px">${t('c1Unit', { n: r.unit.id })} ${esc(r.unit.name)}</div>`; y += UH; return; }
+        if (r.unit) { html += `<div class="pm-unit" style="top:${y}px">${t('c1Unit', { n: r.unit.id })} ${esc(NM(r.unit))}</div>`; y += UH; return; }
         const st = c1NodeState(r.i), now = st === 'now', size = now ? NB : NS;
         const x = W / 2 + SW[k % SW.length] * amp; k++;
         const cy = y + NB / 2;
@@ -22564,7 +23041,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const tap = open || st !== 'todo';
         const tag = tap ? 'button' : 'div';
         html += `<${tag} class="pm-node ${st}" ${tap ? `data-cnode="${r.c.id}"` : 'aria-hidden="true"'} style="left:${(x - size / 2).toFixed(1)}px;top:${(cy - size / 2).toFixed(1)}px;width:${size}px;height:${size}px">${st === 'done' ? FX.star() : `<b>${r.i + 1}</b>`}</${tag}>`
-          + (() => { const right = x <= W / 2 + 1, room = right ? W - (x + size / 2 + 10) - 4 : x - size / 2 - 10 - 4, nw = Math.max(90, Math.min(200, room)); return `<span class="pm-name ${st}" style="top:${(cy - 20).toFixed(1)}px;${right ? `left:${(x + size / 2 + 10).toFixed(1)}px` : `left:${(x - size / 2 - 10 - nw).toFixed(1)}px;text-align:right`};width:${nw.toFixed(0)}px">${esc(r.c.name)}</span>`; })()
+          + (() => { const right = x <= W / 2 + 1, room = right ? W - (x + size / 2 + 10) - 4 : x - size / 2 - 10 - 4, nw = Math.max(90, Math.min(200, room)); return `<span class="pm-name ${st}" style="top:${(cy - 20).toFixed(1)}px;${right ? `left:${(x + size / 2 + 10).toFixed(1)}px` : `left:${(x - size / 2 - 10 - nw).toFixed(1)}px;text-align:right`};width:${nw.toFixed(0)}px">${esc(NM(r.c))}</span>`; })()
           + (now ? `<div class="pm-hero" style="left:${(x <= W / 2 + 1 ? Math.max(2, x - size / 2 - (phone ? 54 : 66)) : Math.min(W - (phone ? 54 : 66), x + size / 2 + 2)).toFixed(1)}px;top:${(cy - (phone ? 52 : 64)).toFixed(1)}px">${FX.mascot('happy')}</div>` : '');
         y += GAP;
       });
@@ -22588,7 +23065,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const hasL = window.Lessons && Lessons.hasConcept && Lessons.hasConcept(cid);
     const toMap = !!(fromMap || S.settings.reviewMode);
     const redoLabel = S.settings.reviewMode ? t('c1RedoReview') : t('c1Redo');
-    const ov = modal(`<div class="ut-head">${un ? t('c1Unit', { n: un.id }) + ' ' + esc(un.name) : ''}</div><h2>${esc(c.name)}</h2>
+    const ov = modal(`<div class="ut-head">${un ? t('c1Unit', { n: un.id }) + ' ' + esc(NM(un)) : ''}</div><h2>${esc(NM(c))}</h2>
       <div class="row c1-np">${today ? `<button class="btn yellow big" data-go>${t('c1Go')}</button>` : `${hasL ? `<button class="btn yellow" data-lesson>${t('c1Lesson')}</button>` : ''}<button class="btn mint" data-again>${redoLabel}</button>`}<button class="btn ghost" data-x>${t('close')}</button></div>`);
     $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); if (fromMap) c1Map(cid); };
     const g = $('[data-go]', ov); if (g) g.onclick = () => { FX.sound('tap'); ov.remove(); c1StartConcept(cid, { fromMap: toMap }); };
@@ -22604,10 +23081,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (!un) return '';
     const nodes = un.concepts.map((cc) => {
       const i = list.findIndex((x) => x.id === cc.id), st = c1NodeState(i), tap = st !== 'todo' || S.settings.reviewMode;
-      return `<${tap ? 'button' : 'div'} class="c1m-node ${st}" ${tap ? `data-cnode="${cc.id}"` : ''} title="${esc(cc.name)}">${st === 'done' ? FX.star() : i + 1}</${tap ? 'button' : 'div'}>`;
+      return `<${tap ? 'button' : 'div'} class="c1m-node ${st}" ${tap ? `data-cnode="${cc.id}"` : ''} title="${esc(NM(cc))}">${st === 'done' ? FX.star() : i + 1}</${tap ? 'button' : 'div'}>`;
     }).join('<i class="c1m-road"></i>');
     return `<div class="card c1-map"><h3><span>${t('mapTitle')}</span><button class="btn ghost map-all" data-act="c1map">${t('mapAll')}</button></h3>
-      <div class="c1m-unit">${t('c1Unit', { n: un.id })} ${esc(un.name)}</div><div class="c1m-row">${nodes}</div></div>`;
+      <div class="c1m-unit">${t('c1Unit', { n: un.id })} ${esc(NM(un))}</div><div class="c1m-row">${nodes}</div></div>`;
   }
 
   // 하루 끝 장면(Deanna 2026-12-05): 지도 길에서 캐릭터가 오늘 칸에서 내일 칸으로 걸어간다. 내일 칸은 내일 열린다.
@@ -22617,7 +23094,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const i = Math.max(0, list.findIndex((x) => x.id === cid));
     const td = Logic.courseToday(S) || {};
     const nextI = again ? i : Math.min(list.length - 1, i + 1);
-    const nextName = again ? (list[i] || {}).name : (!S.settings.reviewMode && td.review) ? t('c1Review') : (list[nextI] || {}).name || '';
+    const nextName = again ? NM(list[i]) : (!S.settings.reviewMode && td.review) ? t('c1Review') : NM(list[nextI]);
     const idxs = [i - 1, i, i + 1, i + 2].filter((k) => k >= 0 && k < list.length);
     const pos = (k) => idxs.indexOf(k);
     const nodes = idxs.map((k) => `<div class="c1dd-node ${k < i || (k === i && !again) ? 'done' : k === nextI ? 'next' : 'todo'}">${k < i || (k === i && !again) ? FX.star() : k + 1}${k === nextI ? `<span class="c1dd-tag">${t('c1Tomorrow')}</span>` : ''}</div>`).join('<i class="c1dd-road"></i>');
@@ -22630,19 +23107,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   // ---------- D단계: 흰 고양이 꾸미기 상점·옷장 (512x512 cat_default.svg 레이어 샌드위치 + 아이들/기쁨 애니메이션) ----------
   const CLOSET_ITEMS = [
-    { id: 'ribbon', slot: 'hat', name: '귀 리본', nameEn: 'Ear ribbon', price: 15,
+    { id: 'ribbon', slot: 'hat', name: '귀 리본', nameEn: 'Ear ribbon', price: 15, vb: '114 68 89 89',
       svg: '<g transform="translate(154,104) rotate(-26)"><ellipse cx="2" cy="14" rx="34" ry="11" fill="rgba(107,52,32,.14)"/><path d="M-10,0 C-36,-22 -46,16 -14,12 L0,4 Z" fill="#FF7B89" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M10,0 C36,-22 46,16 14,12 L0,4 Z" fill="#FF7B89" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><circle cx="0" cy="4" r="11" fill="#FFA5AE" stroke="#6B3420" stroke-width="10"/></g>' },
-    { id: 'glasses', slot: 'face', name: '동그란 안경', nameEn: 'Round glasses', price: 25,
+    { id: 'glasses', slot: 'face', name: '동그란 안경', nameEn: 'Round glasses', price: 25, vb: '81 61 354 354',
       svg: '<g><ellipse cx="186" cy="242" rx="36" ry="32" fill="rgba(107,52,32,.07)"/><ellipse cx="330" cy="242" rx="36" ry="32" fill="rgba(107,52,32,.07)"/><path d="M104 226 L150 232 M366 232 L412 226" stroke="#6B3420" stroke-width="8" stroke-linecap="round"/><circle cx="186" cy="236" r="34" fill="rgba(198,232,255,.32)" stroke="#6B3420" stroke-width="9"/><circle cx="330" cy="236" r="34" fill="rgba(198,232,255,.32)" stroke="#6B3420" stroke-width="9"/><path d="M220 234 Q258 222 296 234" fill="none" stroke="#6B3420" stroke-width="9" stroke-linecap="round"/><path d="M168 222 Q174 214 184 216" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M312 222 Q318 214 328 216" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>' },
-    { id: 'scarf', slot: 'neck', name: '노란 목도리', nameEn: 'Yellow scarf', price: 40,
+    { id: 'scarf', slot: 'neck', name: '노란 목도리', nameEn: 'Yellow scarf', price: 40, vb: '149 241 214 214',
       svg: '<g><path d="M168 312 Q256 346 344 312 L348 338 Q256 370 164 338 Z" fill="rgba(107,52,32,.14)"/><path d="M276 322 L302 390 Q282 398 264 390 L254 328 Z" fill="#FFCA3A" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M168 302 Q256 336 344 302 C352 318 350 330 342 336 Q256 368 170 336 C162 330 160 318 168 302 Z" fill="#FFE15A" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/></g>' },
-    { id: 'overall', slot: 'outfit', name: '하늘 멜빵옷', nameEn: 'Sky overalls', price: 50,
+    { id: 'overall', slot: 'outfit', name: '하늘 멜빵옷', nameEn: 'Sky overalls', price: 50, vb: '134 252 244 244',
       svg: '<g><rect x="150" y="346" width="212" height="106" fill="#7CC4FF"/><path d="M150 346 L362 346" stroke="#6B3420" stroke-width="10"/><path d="M206 296 L206 352 M306 296 L306 352" stroke="#6B3420" stroke-width="26" stroke-linecap="round"/><path d="M206 296 L206 352 M306 296 L306 352" stroke="#7CC4FF" stroke-width="10" stroke-linecap="round"/><circle cx="206" cy="364" r="7" fill="#FFE15A" stroke="#6B3420" stroke-width="5"/><circle cx="306" cy="364" r="7" fill="#FFE15A" stroke="#6B3420" stroke-width="5"/></g>' },
-    { id: 'crown', slot: 'hat', name: '별 왕관', nameEn: 'Star crown', price: 60,
+    { id: 'crown', slot: 'hat', name: '별 왕관', nameEn: 'Star crown', price: 60, vb: '199 44 115 115',
       svg: '<g transform="translate(256,112)"><ellipse cx="0" cy="14" rx="46" ry="8" fill="rgba(107,52,32,.15)"/><path d="M-44,10 L-50,-32 L-18,-8 L0,-44 L18,-8 L50,-32 L44,10 Q0,18 -44,10 Z" fill="#FFE15A" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><circle cx="0" cy="-6" r="8" fill="#FF7B89" stroke="#6B3420" stroke-width="6"/></g>' },
-    { id: 'wings', slot: 'back', name: '천사 날개', nameEn: 'Angel wings', price: 100,
+    { id: 'wings', slot: 'back', name: '천사 날개', nameEn: 'Angel wings', price: 100, vb: '73 168 366 366',
       svg: '<g><path d="M180 318 C118 286 78 326 106 368 C94 386 122 406 154 390 C168 382 178 364 182 350 Z" fill="#FFFDF9" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M116 352 Q140 348 162 354" fill="none" stroke="#E8DFD8" stroke-width="7" stroke-linecap="round"/><path d="M332 318 C394 286 434 326 406 368 C418 386 390 406 358 390 C344 382 334 364 330 350 Z" fill="#FFFDF9" stroke="#6B3420" stroke-width="10" stroke-linejoin="round"/><path d="M396 352 Q372 348 350 354" fill="none" stroke="#E8DFD8" stroke-width="7" stroke-linecap="round"/></g>' },
-    { id: 'starbg', slot: 'bg', name: '밤하늘 배경', nameEn: 'Starry night', price: 120,
+    { id: 'starbg', slot: 'bg', name: '밤하늘 배경', nameEn: 'Starry night', price: 120, vb: '0 0 512 512',
       svg: '<g><rect width="512" height="512" fill="#23325C"/><circle cx="82" cy="78" r="6" fill="#FFE15A"/><circle cx="426" cy="108" r="7" fill="#FFE15A"/><circle cx="434" cy="402" r="5" fill="#A8D1FF"/><circle cx="72" cy="396" r="6" fill="#A8D1FF"/><path d="M402 52 A32 32 0 1 1 372 88 A24 24 0 1 0 402 52 Z" fill="#FFE15A"/></g>' }
   ];
   function shopPriceOf(it) {
@@ -22709,7 +23186,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       ['neck', 'closetNeck'], ['outfit', 'closetOutfit'], ['back', 'closetBack'], ['bg', 'closetBg']
     ];
     const itemName = (it) => (S.settings.lang === 'en' ? it.nameEn : it.name);
-    const ov = modal(`<div class="cl-head"><h2>${t('closetTitle')}</h2><div class="cl-head-r"><span class="cl-bal">${FX.star()}<b data-cbal>0</b></span><button class="btn ghost" data-x>${t('close')}</button></div></div>
+    const ov = modal(`<div class="cl-head"><h2>${t('closetTitle')}</h2><div class="cl-head-r"><span class="cl-bal">${FX.star()}<b data-cbal>0</b></span><button class="btn ghost cl-close" data-x>${t('close')}</button></div></div>
       <div class="cl-body">
         <div class="cl-left">
           <div class="cl-stage" data-cstage></div>
@@ -22741,7 +23218,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const trying = !!(preview && preview.id === it.id);
         const price = shopPriceOf(it);
         const badge = on ? `<span class="cl-b on">${t('closetWearing')}</span>` : has ? `<span class="cl-b">${t('closetOwned')}</span>` : `<span class="cl-b price">★ ${price}</span>`;
-        return `<button class="cl-item${on ? ' on' : ''}${trying ? ' try' : ''}" data-citem="${it.id}"><svg class="cl-ico" viewBox="0 0 512 512">${it.svg}</svg><span class="cl-meta"><b>${esc(itemName(it))}</b>${badge}</span></button>`;
+        return `<button class="cl-item${on ? ' on' : ''}${trying ? ' try' : ''}" data-citem="${it.id}"><svg class="cl-ico" viewBox="${it.vb || '0 0 512 512'}">${it.svg}</svg><span class="cl-meta"><b>${esc(itemName(it))}</b>${badge}</span></button>`;
       }).join('') : `<div class="cl-empty">${t('closetEmpty')}</div>`;
       stage.innerHTML = closetCatSvg(shownWorn, false);
       if (preview) {
@@ -22815,7 +23292,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       ? `<div class="hero-star-row"><span class="hero-stars"><span class="gico-sm" aria-hidden="true">${FX.star()}</span><span class="hero-stars-lbl">${t('cbStars')}</span><span class="hero-stars-val"><strong data-cur>${opt.initDisp != null ? opt.initDisp : (S.stars.current | 0)}</strong>${st.lang === 'en' ? '' : '개'}</span></span><button type="button" class="hero-closet-btn" data-act="c1closet">${t('closetBtn')}</button></div>`
       : '';
     const streakLine = (sr && sr.now > 0)
-      ? `<div class="hero-streak">✨ ${t('streakBadge', { n: sr.now })}${sr.rest > 0 ? ` · ${t('streakRest', { n: sr.rest })}` : ''}${sr.nextAt && sr.nextBonus ? ` · ${t('streakNext', { n: sr.nextAt, b: sr.nextBonus })}` : ''}</div>`
+      ? (() => {
+        const left = Math.max(0, (sr.nextAt || 0) - (sr.now || 0));            // 다음 보너스까지 남은 날
+        const chip = `<span class="hs-chip">✨ ${t('streakBadge', { n: sr.now })}</span>`;
+        const rest = sr.rest > 0 ? `<span class="hs-chip hs-rest">${t('streakRestChip', { n: sr.rest })}</span>` : '';
+        const next = (sr.nextBonus && left > 0) ? `<div class="hs-next">${t('streakNextDays', { d: left, b: sr.nextBonus })}</div>` : '';
+        return `<div class="hero-streak">${chip}${rest}${next}</div>`;
+      })()
       : '';
     return `<div class="card hero profile-hero">
       <button type="button" class="hero-cat" data-act="c1closet" aria-label="${t('closetBtn')}">${closetCatSvg(worn, false)}</button>
@@ -22872,21 +23355,21 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     else if (!pl.conceptDone) {
       const cc = c1Concept(pl.cid) || { name: '', unit: 0 };
       const cu = c1Unit(cc.unit);
-      cards = c1Card('c1-adv c1-adv-step1 c1-concept', t('c1Step1Tag'), cc.name, cu ? t('c1Unit', { n: cu.id }) + ' ' + cu.name : '', 'c1concept', false, false, t('c1AdvStart'));
+      cards = c1Card('c1-adv c1-adv-step1 c1-concept', t('c1Step1Tag'), NM(cc), cu ? t('c1Unit', { n: cu.id }) + ' ' + NM(cu) : '', 'c1concept', false, false, t('c1AdvStart'));
     } else if (!pl.opsDone) {
       const ou = c1Unit(pl.opsUnit);
-      cards = c1Card('c1-adv c1-adv-step2 c1-ops', t('c1Step2Tag'), ou ? ou.name : t('c1Ops'), t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }), 'c1ops', false, false, t('c1AdvContinue'));
+      cards = c1Card('c1-adv c1-adv-step2 c1-ops', t('c1Step2Tag'), ou ? NM(ou) : t('c1Ops'), t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }), 'c1ops', false, false, t('c1AdvContinue'));
     } else {
       cards = c1Card('c1-adv c1-adv-done', t('c1Today'), t('c1AdvDone'), t('c1AdvDoneSub'), '', true, false);
     }
     const el = mount(h(`<div class="screen home c1-home">
-      <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}">${FX.mascot(allDone ? 'wink' : 'default')}<span>${t('appName')}</span></div>
+      <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}"><span class="brand-wordmark">${t('appName')}</span></div>
         <div class="top-actions"><button class="icon-btn" data-act="full" aria-label="${t('fullscreen')}">${FX.icons.full}</button><button class="icon-btn" data-act="c1map" aria-label="${t('mapAll')}">${FX.icons.map}</button><button class="icon-btn" data-act="parent" aria-label="${t('parentBtn')}">${FX.icons.lock}</button></div></header>
       <div class="home-body">
         ${profileHeroHtml(bubble, { showWallet: true, initDisp: initDisp, sr: sr })}
         <div class="card today-card c1-today"><h3><span>${t('c1Today')}</span><span class="today-meta"><span class="today-lv">${t('c1Day', { n: Math.max(1, c.day | 0) })}</span></span></h3>
           <div class="c1-cards">${cards}</div>
-          ${allDone && !pl.done && !st.reviewMode ? `<button class="btn mint c1-more-btn" data-act="c1more">${t('c1More')}</button>` : ''}</div>
+          ${allDone && !pl.done && !st.reviewMode ? `<button class="btn mint c1-more-btn" data-act="c1next"><b>${t('c1NextTrip')}</b><small>${t('c1NextTripSub')}</small></button>` : ''}</div>
         ${c1MapCard()}
         ${st.reviewMode ? c1PickerHtml() : ''}
       </div></div>`));
@@ -22909,7 +23392,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       else if (a === 'c1review') c1StartReview();
       else if (a === 'c1map') c1Map();
       else if (a === 'c1closet') c1Closet();
-      else if (a === 'c1more') c1StartOps(pl.opsUnit || 1, true);
+      else if (a === 'c1next') c1NextTrip();
       else if (a === 'parent') openParent();
       else if (a === 'full') toggleFull();
       else if (a === 'brandhome') { document.querySelectorAll('.overlay').forEach((o) => o.remove()); window.scrollTo(0, 0); home(); }
@@ -22927,7 +23410,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const semPending = Logic.semesterDiagPending(S);
     const stepLine = (!ust.done && ust.stage === 4 && Logic.stepsOf(st.level).length) ? `<div class="today-step">${stepLabel(st.level)}</div>` : '';
     const el = mount(h(`<div class="screen home">
-      <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}">${FX.mascot(dayDone ? 'happy' : '')}<span>${t('appName')}</span></div>
+      <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}"><span class="brand-wordmark">${t('appName')}</span></div>
         <div class="top-actions"><button class="icon-btn" data-act="full" aria-label="${t('fullscreen')}">${FX.icons.full}</button><button class="icon-btn" data-act="fullmap" aria-label="${t('mapAll')}">${FX.icons.map}</button><button class="icon-btn" data-act="parent" aria-label="${t('parentBtn')}">${FX.icons.lock}</button></div></header>
       <div class="home-body">
         ${semPending ? `<div class="card sem-card"><div class="sem-txt"><b>${t('semCardTitle')}</b></div>
@@ -23258,6 +23741,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   function cellsOf(slot) { let s = ''; for (let k = 0; k < slot.cells; k++) s += cellHtml(slot.id, k); return s; }
   // 고르기 단추 — 보기가 도형·무늬면 단추 안에 도형을 그린다(가·나·다 글자는 감춘다, 값은 그대로) 4c-4
+  // 보기 단추 글자: 영어면 p.optEn(보기와 같은 차례, course1.js 22차). 채점 값(data-pick)은 한국어 그대로
+  function optLabel(p, o) {
+    if (S.settings.lang !== 'en' || !p || !Array.isArray(p.optEn) || !p.input || !Array.isArray(p.input.options)) return o;
+    const k = p.input.options.map(String).indexOf(String(o));
+    return k >= 0 && p.optEn[k] != null ? p.optEn[k] : o;
+  }
   function pickButtonsHtml(L, p) {
     const opts = L.options || [];
     let marks = null;
@@ -23272,7 +23761,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const shape = !!(marks && marks.length === opts.length && marks.every((m) => !!m));
     const body = opts.map((o, i) => (shape
       ? `<button class="pickbtn pr-shape" data-pick="${esc(o)}" aria-label="${esc(o)}">${marks[i]}</button>`
-      : `<button class="pickbtn" data-pick="${esc(o)}">${esc(o)}</button>`)).join('');
+      : `<button class="pickbtn" data-pick="${esc(o)}">${esc(optLabel(p, o))}</button>`)).join('');
     return `<div class="ipick${shape ? ' ipick-shape' : ''}" data-slot="pick">${body}</div>`;
   }
 
@@ -23601,7 +24090,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const ownPic = !!(p.pic && (p.pic.model === 'numGrid' || p.pic.model === 'blocks') && p.kind !== 'word' && !p.course1);   // 1학년 코스 그림은 c1pic 이 그림 칸에 그린다
     // 그림은 글·□ 뒤(아래)에 둔다 — 자리가 모자라면 그림부터 빠진다(명세 B6)
     const pic = (showPic && p.pic && !ownPic) ? `<div class="pic-slot" data-pic="${i}"></div>` : '';
-    const sub = p.sub ? `<div class="prob-sub">${esc(p.sub)}</div>` : '';
+    const subTx = (S.settings.lang === 'en' && p.subEn) ? p.subEn : p.sub;
+    const sub = subTx ? `<div class="prob-sub">${esc(subTx)}</div>` : '';
     let body;
     if (L.kind === 'vertical') body = vCardHtml(p, i, L);
     else if (L.kind === 'vmul' || L.kind === 'longdiv' || L.kind === 'vdec') body = cardHtml(L, i);
@@ -23758,7 +24248,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const sheetCtx = (() => {
       if (opt.c1 === 'concept' || opt.c1 === 'ex') {
         const cc = c1Concept(opt.cid);
-        return cc ? `${t('c1Unit', { n: cc.unit })} · ${cc.name}` : '';
+        return cc ? `${t('c1Unit', { n: cc.unit })} · ${NM(cc)}` : '';
       }
       if (opt.c1 === 'ops' && opt.c1unit) return `${t('c1Unit', { n: opt.c1unit })} · ${t('c1Ops')}`;
       if (opt.c1 === 'review') return t('c1Review');
@@ -25546,48 +26036,22 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       if (opt.c1 === 'ex') {
         const ov = modal(`${FX.mascot('reading')}<h2>${t(res.every((r) => r.ok) ? 'exampleDone' : 'exampleDoneSome')}</h2><p>${t('exampleDoneSub')}</p><div class="row"><button class="btn yellow big" data-go>${t('exampleNext')}</button></div>`);
         if (res.every((r) => r.ok)) { FX.confetti(110); FX.sound('fanfare'); }
-        $('[data-go]', ov).onclick = () => { FX.sound('tap'); ov.remove(); sheet({ mode: 'flow', c1: 'concept', cid: opt.cid, fromMap: !!opt.fromMap, practice: !!opt.practice, items: Course1.makeConcept(opt.cid, Math.random, 5) }); };
+        $('[data-go]', ov).onclick = () => { FX.sound('tap'); ov.remove(); sheet({ mode: 'flow', c1: 'concept', cid: opt.cid, fromMap: !!opt.fromMap, practice: !!opt.practice, extraKey: opt.extraKey, items: Course1.makeConcept(opt.cid, Math.random, 5) }); };
         return;
       }
       const noRec = !!S.settings.reviewMode || !!opt.practice;
-      const isExtraOps = opt.c1 === 'ops' && !!opt.practice && !S.settings.reviewMode;
+      const isExtraOps = (opt.c1 === 'ops' && !!opt.practice && !S.settings.reviewMode) || (!!opt.extraKey && opt.c1 === 'ops');
       let stars = 0, streakRes = null, journeyRes = null;
       const pl = c1Plan();
       if (!noRec) {
         const payload = items.map((it, i) => ({ key: it.p.key, answer: it.p.answer, first: snap[i].first, firstOk: snap[i].firstOk, review: false }));
-        const fs = Logic.recordFirstSubmit(S, key, { level: 'c1', stage: null, kind: 'c1' + opt.c1, noadvance: true, secs: secs, items: payload });
-        stars = fs.stars || 0;
-        // 1단계(별의 비밀 찾기): 완료 시 고정 3별(dayStarFor('secret'))
-        if (opt.c1 === 'concept') {
-          const target = (Logic.dayStarFor && Logic.dayStarFor('secret')) || 3;
-          if (stars !== target) {
-            const diff = target - stars;
-            stars = target;
-            S.stars.current = Math.max(0, (S.stars.current || 0) + diff);
-            S.stars.total = Math.max(0, (S.stars.total || 0) + diff);
-            const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
-            if (dRec) {
-              dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) + diff);
-              const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
-              if (lastSheet && lastSheet.kind === 'c1concept') lastSheet.stars = target;
-            }
-          }
-        }
-        // 2단계(별빛 모으기): 완료 시 고정 2별(dayStarFor('collect')) -> 하루치 총 5별
-        if (opt.c1 === 'ops') {
-          const target = (Logic.dayStarFor && Logic.dayStarFor('collect')) || 2;
-          if (stars !== target) {
-            const diff = target - stars;
-            stars = target;
-            S.stars.current = Math.max(0, (S.stars.current || 0) + diff);
-            S.stars.total = Math.max(0, (S.stars.total || 0) + diff);
-            const dRec = Logic.getDay ? Logic.getDay(S, key) : (S.days && S.days[key]);
-            if (dRec) {
-              dRec.starsEarned = Math.max(0, (dRec.starsEarned || 0) + diff);
-              const lastSheet = Array.isArray(dRec.sheets) && dRec.sheets.length ? dRec.sheets[dRec.sheets.length - 1] : null;
-              if (lastSheet && lastSheet.kind === 'c1ops') lastSheet.stars = target;
-            }
-          }
+        // 별은 recordFirstSubmit 이 세지 않는다(noStars). 세트 별(개념 3별 + 연산 2별 = 5별)은 awardSetStars 가
+        //   같은 세트에 한 번만 준다 — '더 공부하기'로 세트를 이어도 세트마다 5별까지.
+        Logic.recordFirstSubmit(S, key, { level: 'c1', stage: null, kind: 'c1' + opt.c1, noadvance: true, secs: secs, items: payload, noStars: true });
+        const setStage = opt.c1 === 'concept' ? 'secret' : opt.c1 === 'ops' ? 'collect' : null;
+        if (setStage && Logic.awardSetStars) {
+          const setRes = Logic.awardSetStars(S, setStage, c1SetKey(opt), 'set_' + opt.c1);
+          stars = setRes && setRes.ok ? setRes.added : 0;
         }
         if (opt.c1 === 'concept') { Logic.recordConcept(S, opt.cid, res); if (pl.cid === opt.cid) pl.conceptDone = true; }
         else if (opt.c1 === 'ops') { Logic.recordOps(S, opt.c1unit, res); pl.opsDone = true; }
@@ -25599,8 +26063,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         }
         save();
         flyStars((opt.c1 === 'concept' || opt.c1 === 'ops') ? Array.from({ length: stars }) : items.filter((it, i) => snap[i].firstOk).slice(0, stars), stars, items, snap);
-      } else if (isExtraOps && Logic.awardExtraStars) {
-        const exRes = Logic.awardExtraStars(S, 1, 'extra_ops');
+      } else if (opt.extraKey && Logic.awardSetStars) {
+        // 더 공부하기(연습): 연산 세트도 2별 — 같은 세트(extraKey)에 한 번만
+        const exRes = Logic.awardSetStars(S, opt.c1 === 'ops' ? 'collect' : 'secret', opt.extraKey, 'extra_' + opt.c1);
         if (exRes && exRes.ok) {
           stars = exRes.added;
           save();
@@ -25610,8 +26075,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const n = res.filter((r) => r.ok).length, m = res.length;
       const again = !noRec && opt.c1 === 'concept' && m - n >= 3;
       const toMap = !!(opt.fromMap || S.settings.reviewMode);
-      const toOps = opt.c1 === 'concept' && !noRec && !pl.opsDone && !pl.review && !toMap;
-      const line = (isExtraOps && stars > 0) ? t('c1ExtraStarMsg', { n: stars }) : noRec ? t(S.settings.reviewMode ? 'c1NoRecReview' : 'c1NoRecPractice') : toOps ? t('c1ToOpsAsk') : opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
+      const toOps = opt.c1 === 'concept' && !noRec && (opt.extraKey ? !toMap : (!pl.opsDone && !pl.review && !toMap));
+      const line = (opt.extraKey && opt.c1 === 'concept') ? (stars > 0 ? t('c1ExtraStarMsg', { n: stars }) : t('c1Again')) : (isExtraOps && stars > 0) ? t('c1ExtraStarMsg', { n: stars }) : noRec ? t(S.settings.reviewMode ? 'c1NoRecReview' : 'c1NoRecPractice') : toOps ? t('c1ToOpsAsk') : opt.c1 === 'concept' ? (again ? t('c1Again') : t('c1Good')) : (n === m ? t('perfect') : t('keepGoing'));
       // 축하 화면(Deanna 2026-12-05 '짜잔~ 참 잘했어요', 듀오링고처럼): 캐릭터가 튀어나오고, 소리·진동, 별·정답·진도 카드가 차례로 차오르고, 단원을 마치면 레벨 업
       const praise = n === m ? t('cbPerfect') : n >= m * 0.8 ? t('cbGreat') : n >= m * 0.6 ? t('cbGood') : t('cbTried');
       const list = Course1.CONCEPTS || [], cNow = Logic.courseState(S);
@@ -25628,23 +26093,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       // 검수 모드: 지도 들르지 않고 다음 개념(또는 다음 단원 연산)으로 곧바로 이어서 검수
       const nextConcept = (S.settings.reviewMode && opt.c1 === 'concept' && cIdx >= 0 && list[cIdx + 1]) ? list[cIdx + 1] : null;
       const nextOpsUnit = (S.settings.reviewMode && opt.c1 === 'ops' && opt.c1unit) ? c1Unit((opt.c1unit | 0) + 1) : null;
-      const lineShow = nextConcept ? `${line} · ${t('rvNextIs', { name: nextConcept.name })}`
-        : nextOpsUnit ? `${line} · ${t('rvNextIs', { name: t('c1Unit', { n: nextOpsUnit.id }) + ' ' + nextOpsUnit.name })}` : line;
+      const lineShow = nextConcept ? `${line} · ${t('rvNextIs', { name: NM(nextConcept) })}`
+        : nextOpsUnit ? `${line} · ${t('rvNextIs', { name: t('c1Unit', { n: nextOpsUnit.id }) + ' ' + NM(nextOpsUnit) })}` : line;
       const actBtns = nextConcept
         ? `<button class="btn yellow big" data-rvnext>${t('rvNextConcept')}</button><button class="btn ghost" data-home>${backLabel}</button>`
         : nextOpsUnit
           ? `<button class="btn yellow big" data-rvnext>${t('rvNextOps')}</button><button class="btn ghost" data-home>${backLabel}</button>`
           : toOps ? `<button class="btn yellow big" data-ops>${t('c1ToOpsYes')}</button><button class="btn ghost" data-home>${t('c1ToOpsNo')}</button>`
           : `<button class="btn mint big" data-home>${backLabel}</button>`;
-      // H-3: 개념·연산 마칠 때 자기평가 표정 3개(점수 무관, 아이 기분 기록)
-      const moodSvg = (k) => {
-        const bg = k === 'good' ? '#FFE47A' : k === 'ok' ? '#DCEEFF' : '#FFDCD0';
-        const st2 = k === 'good' ? '#D69A00' : k === 'ok' ? '#5890C8' : '#C96F56';
-        const mouth = k === 'good' ? '<path d="M16 29c2.5 5 13.5 5 16 0" fill="none" stroke="#4a3820" stroke-width="2.8" stroke-linecap="round"/>'
-          : k === 'ok' ? '<line x1="17" y1="31" x2="31" y2="31" stroke="#354a60" stroke-width="2.8" stroke-linecap="round"/>'
-          : '<path d="M17 34c3-4 11-4 14 0" fill="none" stroke="#5a362c" stroke-width="2.8" stroke-linecap="round"/>';
-        return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${bg}" stroke="${st2}" stroke-width="2.5"/><circle cx="17" cy="20" r="2.6" fill="#3a3228"/><circle cx="31" cy="20" r="2.6" fill="#3a3228"/>${mouth}</svg>`;
-      };
       const heroMood = (streakRes && !streakRes.already && streakRes.bonus > 0) ? 'wink' : (n >= m * 0.6 ? 'correct' : 'wink');
       const ov = modal(`<div class="cb-hero"><div class="cb-bubble">${t('cbTada')}</div>${FX.mascot(heroMood)}</div>
         <h2 class="cb-title">${praise}</h2>
@@ -25656,26 +26112,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         ${streakBanner}
         ${unitDone ? `<div class="cb-level">${journeyRes && journeyRes.evolved ? t('journeyEvolve', { n: journeyRes.form }) : t('cbLevelUp', { n: un ? un.id : '' })}</div>` : ''}
         <p class="cb-line${toOps ? ' cb-ask' : ''}">${lineShow}</p>
-        <div class="cb-mood"><div class="cb-mood-q" data-mood-q>${t('cbMoodAsk')}</div><div class="cb-mood-row" role="radiogroup" aria-label="${t('cbMoodAsk')}">${['good', 'ok', 'hard'].map((mk2) => `<button type="button" class="cb-mood-btn" data-mood="${mk2}" aria-label="${mk2}">${moodSvg(mk2)}</button>`).join('')}</div></div>
         <div class="row">${actBtns}</div>`, { modalCls: 'cb-modal', cls: 'cb-ov' });
-      $$('[data-mood]', ov).forEach((mb) => {
-        mb.onclick = () => {
-          FX.sound('tap');
-          $$('[data-mood]', ov).forEach((x) => x.classList.toggle('on', x === mb));
-          const mq = $('[data-mood-q]', ov); if (mq) mq.textContent = t('cbMoodThanks');
-          if (!noRec) {
-            S.moods = Array.isArray(S.moods) ? S.moods : [];
-            S.moods.push({ day: key, cid: opt.cid || opt.c1, mood: mb.dataset.mood, at: Date.now() });
-            if (S.moods.length > 60) S.moods = S.moods.slice(-60);
-            save();
-          }
-        };
-      });
       FX.sound('tada'); FX.buzz();
       if (n >= m * 0.6) setTimeout(() => FX.confetti(n === m ? 160 : 90), 450);
       { const cn = $('[data-cnt]', ov); if (cn && stars) setTimeout(() => FX.countUp(cn, 0, stars, 700), 900); else if (cn) cn.textContent = '0'; }
       if (unitDone || (streakRes && !streakRes.already && streakRes.bonus > 0)) setTimeout(() => { FX.sound('levelup'); FX.buzz([60, 40, 60, 40, 200]); FX.fireworks && FX.fireworks(3); }, 1500);
-      const ob = $('[data-ops]', ov); if (ob) ob.onclick = () => { FX.sound('tap'); ov.remove(); c1StartOps(pl.opsUnit, false); };
+      const ob = $('[data-ops]', ov); if (ob) ob.onclick = () => { FX.sound('tap'); ov.remove(); if (opt.extraKey) c1StartOps(opt.extraOpsUnit || pl.opsUnit, true, false, opt.extraKey + ':ops'); else c1StartOps(pl.opsUnit, false); };
       const rvn = $('[data-rvnext]', ov);
       if (rvn) rvn.onclick = () => {
         FX.sound('tap'); ov.remove();
@@ -26157,7 +26599,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let dirty = {};
     // (4c-9 3) '전체화면' 토글도 [저장]으로 확정되는 항목이다
     const SAVED_KEYS = ['reviewMode', 'calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
-    const el = mount(h(`<div class="screen parent"><header class="topbar"><div class="brand"><button class="icon-btn" data-act="home">${FX.icons.back}</button><span>${t('parentTitle')}</span></div><div class="top-actions"><button class="icon-btn lang" data-act="lang" aria-label="${t('langBtn')}">${t('langBtn')}</button></div></header>
+    const el = mount(h(`<div class="screen parent"><header class="topbar"><div class="brand"><button class="icon-btn" data-act="home">${FX.icons.back}</button><span>${t('parentTitle')}</span></div><div class="top-actions"></div></header>
       <div class="tabs">${['records', 'settings'].map((k) => `<button class="tab ${k === tab ? 'on' : ''}" data-tab="${k}">${t('tab' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
       <div class="panel"></div></div>`));
     const panel = $('.panel', el);
@@ -26244,7 +26686,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const c1List = hasC1 ? (Course1.CONCEPTS || []) : [];
       const c1Idx = c1St ? Math.min(c1List.length, c1St.ci | 0) : 0;
       const c1Cur = c1List[Math.min(c1Idx, Math.max(0, c1List.length - 1))];
-      const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(c1Cur.name)} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
+      const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(NM(c1Cur))} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
       const pct = c1List.length ? Math.round((c1Idx / c1List.length) * 100) : 0;
       const switchBtn = (!c1On() && hasC1) ? `<button type="button" class="pbtn" data-lv="1" style="margin-top:8px">${t('c1CourseName')}</button>` : '';
       return `<div class="c1-prog-card">
@@ -26265,6 +26707,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         </div>
         <div class="set-row" style="display:block"><div class="set-sec-title">${t('setProgress')}</div>${c1ProgressBox()}</div>
         <div class="set-row${dirty.sound ? ' chgd' : ''}"><span>${t('setSound')}${changedTag('sound')}</span>${tog('sound')}</div>
+        <div class="set-row"><span>${t('setLang')}</span><button class="pbtn" data-act="lang">${S.settings.lang === 'ko' ? 'English' : 'Korean'}</button></div>
         <div class="set-row"><span>${t('setCalm')}<br><small class="note">${t('setCalmNote')}</small></span>${tog('calmMotion')}</div>
         <div class="set-row"><span>${t('setReview')}<br><small class="note">${t('setReviewNote')}</small></span>${tog('reviewMode')}</div>
         <div class="set-row"><span>${t('setFull')}<br><small class="note">${t('setFullNote')}</small></span><span style="display:flex;gap:8px;align-items:center">${tog('fullscreen')}<button class="pbtn" data-do="full">${t('fullNow')}</button></span></div>
@@ -26468,7 +26911,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   // ---------- 시작 ----------
   window.__SM = {
-    get S() { return S; }, R, home, sheet, calib, parent, save, Logic, c1StartConcept, c1StartOps, c1StartReview, c1Plan,
+    get S() { return S; }, R, home, sheet, c1NextTrip, calib, parent, save, Logic, c1StartConcept, c1StartOps, c1StartReview, c1Plan,
     lessonScene: (u, i) => (window.Lessons ? window.Lessons.debugScene(u, i) : false),
     exampleDemo: (u, how) => demoExample(u, how),
     demoSheet: (opt) => demoSheet(opt)
@@ -26486,6 +26929,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }, 1600);
   }
   document.addEventListener('fullscreenchange', () => { const b = document.querySelector('[data-act="full"]'); if (b) b.style.display = inFull() ? 'none' : ''; });
+  // 1학년 콘텐츠 영문화 전까지 영어 모드를 막는다(안 B): 화면에 한글과 영어가 섞이지 않게 한국어로 고정
   if (!S.settings.setupDone) setup(); else home();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
