@@ -9481,6 +9481,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_carryAdd: '받아올림 덧셈', t_c1_borrowSub: '받아내림 뺄셈', t_c1_multiWay: '여러 방법으로 셈하기',
     t_c1_dotOrder: '점을 이어 도형 만들기', t_c1_expr: '그림을 보고 식 쓰기',
     t_c1_connectPair: '식과 답 잇기', t_c1_coin: '십 원 동전 세기',
+    t_c2_hundred: '100 알기', t_c2_hundreds: '몇백 알기', t_c2_num3: '세 자리 수 읽고 쓰기',
+    t_c2_place: '자릿값', t_c2_skip: '뛰어 세기', t_c2_cmp3: '세 자리 수 비교',
     t_drill: '연산 연습'
   };
 
@@ -9588,7 +9590,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_pattern: (q) => 'The pattern goes on. Which shape comes next?',
     t_c1_numrule: (q) => 'The numbers follow a rule. What goes in the box?',
     t_c1_numgrid: (q) => 'Which number goes in the box?',
-    t_c1_makeRule: (q) => 'The numbers grow by a rule. What comes next?'
+    t_c1_makeRule: (q) => 'The numbers grow by a rule. What comes next?',
+    t_c2_hundred: (q) => q.form === 'next' ? 'What number is ' + q.d + ' more than ' + q.a + '?' : 'What do you add to ' + q.a + ' to make 100?',
+    t_c2_hundreds: (q) => q.form === 'count' ? 'How much do the hundred blocks show?' : q.n + ' hundreds make how much?',
+    t_c2_num3: (q) => q.form === 'pic' ? 'Write the number the blocks show.' : 'Write as a number: ' + ((q.n / 100) | 0) + ' hundreds, ' + (((q.n % 100) / 10) | 0) + ' tens, ' + (q.n % 10) + ' ones.',
+    t_c2_place: (q) => q.form === 'value' ? 'In ' + q.n + ', what is the value of the digit ' + q.d + '?' : 'In ' + q.n + ', which digit is in the ' + ['hundreds', 'tens', 'ones'][q.k] + ' place?',
+    t_c2_skip: (q) => 'Count by ' + q.step + 's: ' + [0, 1, 2].map((i) => q.start + q.step * i).join(', ') + ', □',
+    t_c2_cmp3: (q) => q.form === 'big' ? 'Write the biggest number: ' + q.set.join(', ') : 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.'
   };
   function enFor(kind, params, extra) {
     if (extra && extra.en) return extra.en;
@@ -10185,6 +10193,62 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return p;
   };
 
+  // ---------- 2-1 1단원 '세 자리 수' (2026-12-11 견본) ----------
+  const D_KO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  const read3 = (n) => {
+    const h = (n / 100) | 0, t = ((n % 100) / 10) | 0, o = n % 10;
+    const part = (d, unit) => (d ? (d === 1 && unit ? '' : D_KO[d]) + unit : '');
+    return part(h, '백') + part(t, '십') + part(o, '');
+  };
+  const num3 = (r) => ri(r, 1, 9) * 100 + ri(r, 0, 9) * 10 + ri(r, 0, 9);
+  GEN.hundred = (rnd, v) => {
+    if (v === 'next') {
+      const d = pickOne(rnd, [1, 2, 10, 20, 30]), a = 100 - d;
+      return mk(12, 't_c2_hundred', a + '보다 ' + d + ' 큰 수는 얼마일까요?', 100, digitsInput(3), { a: a, d: d, form: v }, { variant: v });
+    }
+    const a = pickOne(rnd, [50, 60, 70, 80, 90, 95, 97, 99]);
+    return mk(12, 't_c2_hundred', '100이 되려면 ' + a + '에 얼마를 더해야 할까요?', 100 - a, digitsInput(3), { a: a, form: v }, { variant: v });
+  };
+  GEN.hundreds = (rnd, v) => {
+    const n = ri(rnd, 2, 9);
+    if (v === 'count') return mk(12, 't_c2_hundreds', '백 판이 나타내는 수는 얼마일까요?', n * 100, digitsInput(3), { n: n, form: v },
+      { variant: v, pic: { model: 'blocks', hundreds: n, tens: 0, ones: 0 } });
+    return mk(12, 't_c2_hundreds', '100이 ' + n + '개이면 얼마일까요?', n * 100, digitsInput(3), { n: n, form: v },
+      { variant: v, pic: { model: 'blocks', hundreds: n, tens: 0, ones: 0 } });
+  };
+  GEN.num3 = (rnd, v) => {
+    const n = num3(rnd);
+    if (v === 'pic') return mk(12, 't_c2_num3', '수 모형이 나타내는 수를 써 보세요.', n, digitsInput(3), { n: n, form: v },
+      { variant: v, pic: { model: 'blocks', hundreds: (n / 100) | 0, tens: ((n % 100) / 10) | 0, ones: n % 10 } });
+    return mk(12, 't_c2_num3', '‘' + read3(n) + '’' + josa(n, 'eul') + ' 수로 써 보세요.', n, digitsInput(3), { n: n, form: v }, { variant: v });
+  };
+  GEN.place = (rnd, v) => {
+    const h = ri(rnd, 1, 9);
+    let t = ri(rnd, 1, 9); while (t === h) t = ri(rnd, 1, 9);
+    let o = ri(rnd, 1, 9); while (o === h || o === t) o = ri(rnd, 1, 9);
+    const n = h * 100 + t * 10 + o, k = ri(rnd, 0, 2), d = [h, t, o][k];
+    if (v === 'value') return mk(12, 't_c2_place', n + '에서 숫자 ' + d + josa(d, 'eun') + ' 얼마를 뜻할까요?', d * [100, 10, 1][k], digitsInput(3), { n: n, d: d, form: v }, { variant: v });
+    return mk(12, 't_c2_place', n + '에서 ' + ['백', '십', '일'][k] + '의 자리 숫자는 무엇일까요?', d, digitsInput(1), { n: n, k: k, form: v }, { variant: v });
+  };
+  GEN.skip = (rnd, v) => {
+    const step = v === 'h' ? 100 : v === 't' ? 10 : 1;
+    const start = v === 'h' ? ri(rnd, 1, 5) * 100 + ri(rnd, 0, 99) : v === 't' ? ri(rnd, 1, 8) * 100 + ri(rnd, 0, 6) * 10 + ri(rnd, 0, 9) : ri(rnd, 1, 8) * 100 + ri(rnd, 0, 9) * 10 + ri(rnd, 0, 9);
+    const seq = [0, 1, 2].map((i) => start + step * i);
+    return mk(12, 't_c2_skip', seq.join(', ') + ', □ 처럼 ' + step + '씩 뛰어 세요. □는 얼마일까요?', start + step * 3, digitsInput(3), { start: start, step: step, form: v }, { variant: v });
+  };
+  GEN.cmp3 = (rnd, v) => {
+    const a = num3(rnd);
+    if (v === 'big') {
+      const set = [a];
+      while (set.length < 3) { const x = num3(rnd); if (set.indexOf(x) < 0) set.push(x); }
+      return mk(12, 't_c2_cmp3', set.join(', ') + ' 중에서 가장 큰 수는 얼마일까요?', Math.max.apply(null, set), digitsInput(3), { set: set, form: v }, { variant: v });
+    }
+    // 반은 백의 자리가 같은 짝(십·일의 자리까지 봐야 하게)
+    let b = ri(rnd, 0, 1) ? ((a / 100) | 0) * 100 + ri(rnd, 0, 99) : num3(rnd);
+    while (b === a) b = num3(rnd);
+    return mk(12, 't_c2_cmp3', a + ' □ ' + b + '에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd), { a: a, b: b, form: v }, { variant: v });
+  };
+
   // ---------- 교과서 11단원 · 54개념 ----------
   const U = (id, grade, name, concepts, ops) => ({ id: id, grade: grade, name: name, concepts: concepts, ops: ops });
   const C = (id, unit, name, kind, variants, gen) => ({ id: id, unit: unit, name: name, kind: kind, variants: variants, tag: TAGS[kind] || '', make: gen });
@@ -10265,7 +10329,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       C('u11c1', 11, '(몇)+(몇)=십몇', 't_c1_carryAdd', ['carry'], (r, v) => GEN.carryAdd(r, v)),
       C('u11c2', 11, '(십몇)−(몇)', 't_c1_borrowSub', ['borrow'], (r, v) => GEN.borrowSub(r, v)),
       C('u11c3', 11, '여러 방법으로 셈해요', 't_c1_multiWay', ['make10'], (r, v) => GEN.multiWay(r, v))
-    ], 11)
+    ], 11),
+    U(12, '2-1', '세 자리 수', [
+      C('u12c1', 12, '백을 알아요', 't_c2_hundred', ['next', 'make'], (r, v) => GEN.hundred(r, v)),
+      C('u12c2', 12, '몇백을 알아요', 't_c2_hundreds', ['count', 'name'], (r, v) => GEN.hundreds(r, v)),
+      C('u12c3', 12, '세 자리 수 읽고 쓰기', 't_c2_num3', ['pic', 'words'], (r, v) => GEN.num3(r, v)),
+      C('u12c4', 12, '자릿값을 알아요', 't_c2_place', ['value', 'digit'], (r, v) => GEN.place(r, v)),
+      C('u12c5', 12, '뛰어서 세어요', 't_c2_skip', ['h', 't', 'o'], (r, v) => GEN.skip(r, v)),
+      C('u12c6', 12, '세 자리 수 크기 비교', 't_c2_cmp3', ['cmp', 'big'], (r, v) => GEN.cmp3(r, v))
+    ], 12)
   ];
 
   const CONCEPTS = [];
@@ -10274,7 +10346,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 단원·개념 영어 이름 (22차, 안 A) ----------
   const EN_U = { 1: 'Numbers to 9', 2: 'Shapes around us', 3: 'Addition and subtraction', 4: 'Comparing',
     5: 'Numbers to 50', 6: 'Numbers to 100', 7: 'Addition and subtraction 1', 8: 'Shapes and time',
-    9: 'Addition and subtraction 2', 10: 'Finding rules', 11: 'Addition and subtraction 3' };
+    9: 'Addition and subtraction 2', 10: 'Finding rules', 11: 'Addition and subtraction 3', 12: 'Three-digit numbers' };
   const EN_C = {
     u1c1: 'Count how many', u1c2: 'Which one is it', u1c3: 'One more, one less', u1c4: 'All about 0', u1c5: 'Which is more',
     u2c1: 'Box, cylinder, ball', u2c2: 'It rolls, it stacks', u2c3: 'Build with shapes', u2c4: 'Join the dots in order',
@@ -10287,7 +10359,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     u8c1: 'Find circles and squares', u8c2: "What time it is", u8c3: 'Half past the hour',
     u9c1: 'Add three numbers', u9c2: 'Subtract three numbers', u9c3: 'Ways to make 10', u9c4: 'Subtract from 10', u9c5: 'Make 10, then add',
     u10c1: 'Shape patterns', u10c2: 'Growing and shrinking', u10c3: 'Number chart', u10c4: 'Make a rule',
-    u11c1: 'Carry over to ten', u11c2: 'Take away and borrow', u11c3: 'Many ways to add'
+    u11c1: 'Carry over to ten', u11c2: 'Take away and borrow', u11c3: 'Many ways to add',
+    u12c1: 'All about 100', u12c2: 'Hundreds', u12c3: 'Read and write three digits', u12c4: 'Place value', u12c5: 'Skip counting', u12c6: 'Compare three digits'
   };
   UNITS.forEach((u) => { u.nameEn = EN_U[u.id] || u.name; });
   CONCEPTS.forEach((c) => { c.nameEn = EN_C[c.id] || c.name; });
@@ -10317,7 +10390,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { g: 'make10back', v: 'back', taught: 'u9c3' }, { g: 'from10', v: 'from10', taught: 'u9c4' },
       { g: 'make10add', v: 'carry', taught: 'u9c5' }],
     11: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' },
-      { g: 'blankSolve', v: 'middle', taught: 'u7c5', after: true, args: [2] }]
+      { g: 'blankSolve', v: 'middle', taught: 'u7c5', after: true, args: [2] }],
+    // 2-1 1단원의 연산: 1학년 받아올림·받아내림 복습(2단원 덧셈·뺄셈 준비)
+    12: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' }]
   };
   // 1·2단원은 셈이 없는 단원 — 오늘의 연산은 '앞에서 배운 수 개념'을 섞어 익히는 자리다
   const POOL = [
@@ -10422,7 +10497,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     8: ['add21', 'sub21', 'add22'],
     9: ['make10add', 'threeAdd', 'threeSub'],
     10: ['threeAdd', 'threeSub', 'add21'],
-    11: ['carry', 'borrow', 'threeAdd']
+    11: ['carry', 'borrow', 'threeAdd'],
+    12: ['carry', 'borrow', 'threeAdd']
   };
   const DRILL_NAMES = ['seqNext', 'seqPrev', 'moreOne', 'lessOne', 'bigger', 'smaller',
     'add9', 'sub9', 'make10', 'split10', 'tensCount', 'tensAdd', 'tensSub', 'tensNext', 'tensRead', 'order99',
@@ -12369,7 +12445,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   'use strict';
 
   const STORAGE_VERSION = 6;             // 저장 형식 판(옛 기록은 migrate 가 위로 올린다)
-  const TOTAL_UNITS = 11;                // 1학년 코스 단원 수(정거장 수와 같다)
+  const TOTAL_UNITS = 12;                // 코스 단원 수(1학년 11 + 2-1 1단원, 정거장 수와 같다)
 
   // 계정 준비(Phase 1): 화면·클라우드 연결 전에 기록에 담아 두는 칸
   //   pinHash 는 PIN 숫자가 아니라 해시만 담는다(원래 숫자는 저장하지 않는다)
@@ -12469,7 +12545,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     { unit: 10, name: '규칙 찾기', tech: '규칙 찾기', deco: '줄무늬 털', form: 3,
       say: '규칙을 찾아 다음 것을 맞혔어요. 야옹별 몸에 줄무늬가 생겼어요.' },
     { unit: 11, name: '덧셈과 뺄셈(3)', tech: '받아올림과 받아내림', deco: '가장 아름다운 빛', form: 4,
-      say: '받아올림까지 해냈어요! 야옹별이 가장 아름다운 모습이 되었어요.' }
+      say: '받아올림까지 해냈어요! 야옹별이 가장 아름다운 모습이 되었어요.' },
+    { unit: 12, name: '세 자리 수', tech: '100 단위로 세기', deco: '기차 배지', form: 4,
+      say: '세 자리 수까지 알게 되었어요. 야옹별이 2학년 첫 별나라를 지났어요!' }
   ];
   function stopOf(unit) {
     const u = toNum(unit);
@@ -17325,6 +17403,22 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     s.appendChild(mk('rect', { x: x, y: y, width: U, height: U * 10, rx: 2, class: 'c1-rod ' + (cls || '') }));
     for (let k = 1; k < 10; k++) s.appendChild(mk('line', { x1: x, y1: y + k * U, x2: x + U, y2: y + k * U, class: 'c1-rodline' }));
   }
+  // 백 판: 십 막대 10개를 붙인 크기(5개씩 두 줄)
+  function hundredsDraw(h, tens, ones) {
+    const P = U * 10, rows = h > 5 ? 2 : 1, cols = Math.min(5, h);
+    const oc = Math.ceil(ones / 5), restW = tens * (U + 8) + (ones ? oc * (U + 6) + 12 : 0);
+    const W = 10 + cols * (P + 10) + (restW ? restW + 14 : 0), H = rows * (P + 10) + 10;
+    const s = svg(W, H);
+    for (let i = 0; i < h; i++) {
+      const x = 10 + (i % 5) * (P + 10), y = 10 + ((i / 5) | 0) * (P + 10);
+      for (let k = 0; k < 10; k++) rod(s, x + k * U, y, '');
+    }
+    let x = 10 + cols * (P + 10) + 10;
+    for (let t = 0; t < tens; t++) { rod(s, x, 10, ''); x += U + 8; }
+    if (ones) x += 12;
+    for (let i = 0; i < ones; i++) s.appendChild(mk('rect', { x: x + ((i / 5) | 0) * (U + 6), y: 10 + P - U - (i % 5) * (U + 4), width: U, height: U, rx: 2, class: 'c1-one' }));
+    return s;
+  }
   function blocksDraw(tens, ones, addN, goneN) {
     const onesAll = ones + addN;
     const oc = Math.max(1, Math.ceil(onesAll / 5));
@@ -17346,6 +17440,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const a = p.a | 0;
       return blocksDraw(Math.floor(a / 10), a % 10, Math.max(0, p.add | 0), Math.max(0, p.gone | 0));
     }
+    if (p.hundreds) return hundredsDraw(p.hundreds | 0, Math.max(0, p.tens | 0), Math.max(0, p.ones | 0));
     return blocksDraw(Math.max(0, p.tens | 0), Math.max(0, p.ones | 0), 0, 0);
   }
 
@@ -22527,6 +22622,72 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   K.t_c1_threeSub = { intro: [sc('세 수를 뺄 때도 앞부터 차례로 빼요!', I('과자', 9))], v: { sub: K.t_c1_three.v.sub } };
   K.t_c1_make10back = { intro: K.t_c1_make10.intro, v: { back: K.t_c1_make10.v.back, front: K.t_c1_make10.v.front } };
 
+  // ---------- 2-1 1단원 '세 자리 수' ----------
+  [['십 막대 10개를 붙이면 백 판 하나가 돼요. 이것이 100, 백이에요.', 'Ten ten-rods make one hundred block. This is 100.'],
+    ['90보다 10 큰 수는 100이에요.', '10 more than 90 is 100.'],
+    ['80에서 100이 되려면 십 막대 2개, 20이 더 있어야 해요.', 'From 80 you need 2 more ten-rods, 20, to make 100.'],
+    ['백 판이 2개면 200, 이백이에요.', 'Two hundred blocks make 200.'],
+    ['백 판이 4개 있어요. 백, 이백, 삼백, 사백, 모두 400이에요.', 'Four hundred blocks: 100, 200, 300, 400.'],
+    ['100이 7개이면 700, 칠백이라고 읽어요.', 'Seven hundreds make 700.'],
+    ['백 판 3개, 십 막대 4개, 낱개 5개가 있어요.', 'There are 3 hundreds, 4 tens and 5 ones.'],
+    ['300과 40과 5를 모으면 345, 삼백사십오예요.', '300, 40 and 5 make 345.'],
+    ['삼백오는 십이 하나도 없어요. 십의 자리에 0을 써서 305예요.', 'There are no tens, so we write 0 in the tens place: 305.'],
+    ['352에서 3은 백의 자리, 5는 십의 자리, 2는 일의 자리예요.', 'In 352, 3 is hundreds, 5 is tens and 2 is ones.'],
+    ['352의 5는 십 막대 5개니까 50이에요.', 'The 5 in 352 is five tens, so it is 50.'],
+    ['백 판이 3개니까 백의 자리 숫자는 3이에요.', 'There are 3 hundred blocks, so the hundreds digit is 3.'],
+    ['뛰어 세면 한 자리 숫자만 차례로 커져요.', 'When we skip count, one place grows step by step.'],
+    ['100씩 뛰어 세면 백의 자리가 1씩 커져요.', 'Counting by 100s, the hundreds digit grows by 1.'],
+    ['10씩 뛰어 세면 십의 자리가 1씩 커져요.', 'Counting by 10s, the tens digit grows by 1.'],
+    ['1씩 뛰어 세면 일의 자리가 1씩 커져요.', 'Counting by 1s, the ones digit grows by 1.'],
+    ['세 자리 수는 백의 자리부터 비교해요.', 'Compare three-digit numbers from the hundreds place.'],
+    ['백의 자리가 같으면 십의 자리, 그것도 같으면 일의 자리를 봐요.', 'If the hundreds match, look at the tens, then the ones.'],
+    ['여러 수도 같아요. 백의 자리가 가장 큰 423이 가장 커요.', 'With more numbers too: 423 has the biggest hundreds, so it is the biggest.']
+  ].forEach((p) => { SAY_EN[p[0]] = p[1]; });
+
+  const H3 = (h, t, o) => BK({ hundreds: h, tens: t, ones: o });
+  K.t_c2_hundred = {
+    intro: [sc('십 막대 10개를 붙이면 백 판 하나가 돼요. 이것이 100, 백이에요.', H3(1, 0, 0), '십 막대 10개 = 100', 'wow')],
+    v: {
+      next: [sc('90보다 10 큰 수는 100이에요.', BK({ tens: 9, ones: 0 }), '90 보다 10 큰 수 = 100', 'think')],
+      make: [sc('80에서 100이 되려면 십 막대 2개, 20이 더 있어야 해요.', BK({ tens: 8, ones: 0 }), '80 + 20 = 100', 'clap')]
+    }
+  };
+  K.t_c2_hundreds = {
+    intro: [sc('백 판이 2개면 200, 이백이에요.', H3(2, 0, 0), '200', 'think')],
+    v: {
+      count: [sc('백 판이 4개 있어요. 백, 이백, 삼백, 사백, 모두 400이에요.', H3(4, 0, 0), '400', 'clap')],
+      name: [sc('100이 7개이면 700, 칠백이라고 읽어요.', H3(7, 0, 0), '700', 'clap')]
+    }
+  };
+  K.t_c2_num3 = {
+    intro: [sc('백 판 3개, 십 막대 4개, 낱개 5개가 있어요.', H3(3, 4, 5), null, 'think')],
+    v: {
+      pic: [sc('300과 40과 5를 모으면 345, 삼백사십오예요.', H3(3, 4, 5), '345', 'clap')],
+      words: [sc('삼백오는 십이 하나도 없어요. 십의 자리에 0을 써서 305예요.', H3(3, 0, 5), '305', 'wow')]
+    }
+  };
+  K.t_c2_place = {
+    intro: [sc('352에서 3은 백의 자리, 5는 십의 자리, 2는 일의 자리예요.', H3(3, 5, 2), '352 = 300 + 50 + 2', 'think')],
+    v: {
+      value: [sc('352의 5는 십 막대 5개니까 50이에요.', H3(3, 5, 2), '5 → 50', 'clap')],
+      digit: [sc('백 판이 3개니까 백의 자리 숫자는 3이에요.', H3(3, 5, 2), '백의 자리 → 3', 'clap')]
+    }
+  };
+  K.t_c2_skip = {
+    intro: [sc('뛰어 세면 한 자리 숫자만 차례로 커져요.', H3(2, 3, 0), '230', 'think')],
+    v: {
+      h: [sc('100씩 뛰어 세면 백의 자리가 1씩 커져요.', H3(4, 3, 0), '230, 330, 430', 'clap')],
+      t: [sc('10씩 뛰어 세면 십의 자리가 1씩 커져요.', H3(2, 5, 0), '230, 240, 250', 'clap')],
+      o: [sc('1씩 뛰어 세면 일의 자리가 1씩 커져요.', H3(2, 3, 2), '230, 231, 232', 'clap')]
+    }
+  };
+  K.t_c2_cmp3 = {
+    intro: [sc('세 자리 수는 백의 자리부터 비교해요.', H3(4, 1, 0), '410 > 390', 'think')],
+    v: {
+      cmp: [sc('백의 자리가 같으면 십의 자리, 그것도 같으면 일의 자리를 봐요.', H3(3, 4, 2), '342 > 324', 'clap')],
+      big: [sc('여러 수도 같아요. 백의 자리가 가장 큰 423이 가장 커요.', H3(4, 2, 3), '423 > 342 > 324', 'clap')]
+    }
+  };
   // 개념 → 그날 강의 장면
   function build(cid) {
     const C1 = root.Course1;
@@ -22589,7 +22750,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     8: { ko: '시계탑 마을', en: 'Clock Tower Town', c: '#BC8A22', d: '#80590A', l: '#FFF4D6', sky: ['#FFE8B0', '#FFF6E0'], land: '#D8E3A6', edge: '#9DAF62', patch: '#CBD990', road: '#E2C28A' },
     9: { ko: '눈꽃 나라', en: 'Snowflake Land', c: '#5A83DB', d: '#34559F', l: '#E8EFFF', sky: ['#9DB9F0', '#DCE8FF'], land: '#F5F9FF', edge: '#B4C8EC', patch: '#E3ECFB', road: '#B9D4F5' },
     10: { ko: '무늬 정원', en: 'Pattern Garden', c: '#21A07F', d: '#0F6B53', l: '#E0F6EE', sky: ['#D5F6E9', '#FFF9DC'], land: '#B7EBC6', edge: '#6CBB87', patch: '#A3E2B5', road: '#F6E0B0' },
-    11: { ko: '별빛 궁전', en: 'Starlight Palace', c: '#6A63D6', d: '#3F39A0', l: '#ECEBFF', sky: ['#1F2260', '#5A55B8'], land: '#8D87DB', edge: '#4E48A8', patch: '#7F79D0', road: '#FFE38A' }
+    11: { ko: '별빛 궁전', en: 'Starlight Palace', c: '#6A63D6', d: '#3F39A0', l: '#ECEBFF', sky: ['#1F2260', '#5A55B8'], land: '#8D87DB', edge: '#4E48A8', patch: '#7F79D0', road: '#FFE38A' },
+    12: { ko: '백 판 기차역', en: 'Hundred Station', c: '#D9654F', d: '#9B3B29', l: '#FFEDE8', sky: ['#BDEBF2', '#FFF3DE'], land: '#CDEAB0', edge: '#8DBE6A', patch: '#BBE09A', road: '#E9C894' }
   };
 
   const get = (id) => LIST[id] || LIST[1];
@@ -22676,6 +22838,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     10: (i) => S('M0 22V6', '#3F9A4E', 3) + [0, 1, 2, 3, 4].map((k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return C(f(Math.cos(a) * 9), f(Math.sin(a) * 9 - 4), 7.5, i % 2 ? '#FFC83D' : '#FF7BA3'); }).join('') + C(0, -4, 5.5, '#fff'),
     11: (i) => i % 3 === 0 ? star(0, 0, 13, '#FFE38A') : i % 3 === 1 ? P('M6-15a16 16 0 1 0 0 30a12 12 0 1 1 0-30z', '#FFF3B8') : star(-6, 4, 7, '#fff') + star(10, -9, 5, '#FFE38A')
   };
+  // 12: 2학년 첫 별나라 — 기차역
+  LANDMARK[12] = () => shadow(64) + R(-52, -46, 104, 48, '#FFE9C4', 6) + P('M-62-44L0-82L62-44z', '#D9654F') + C(0, -56, 9, '#fff', ' stroke="#9B3B29" stroke-width="3"')
+    + R(-12, -28, 24, 30, '#9B3B29', 8) + R(-42, -32, 18, 18, '#8FD3FF', 3) + R(24, -32, 18, 18, '#8FD3FF', 3) + flag(0, -80, 22, '#FFD24A');
+  DECO[12] = (i) => i % 2 ? R(-12, -12, 24, 24, '#F7B955', 3) + S('M-4-12v24M4-12v24M-12-4h24M-12 4h24', '#B9822A', 1.5) : R(-3, -4, 6, 22, '#8A5A34') + C(0, -10, 13, '#6FBF73');
 
   // 땅 모양: 도착지 아래부터 화면 아래까지 가장자리가 구불구불한 섬
   function island(W, H, top) {
@@ -23271,6 +23437,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 1학년 코스(2026-12-04, 기획안2_1학년): 하루 = 오늘의 개념 + 오늘의 연산, 개념 6개마다 복습 날 ----------
   //   새 별모아는 1학년 전용이다. 예전에 2~6학년을 골라 저장된 기록(course 'old')도 1학년 코스로 연다.
   function c1On() { return !!(window.Course1 && Logic.courseToday); }
+  // 화면에 보일 단원 번호: 1학년은 그대로, 12번부터는 '2학년 1'처럼
+  const unitN = (id) => (id === 12 ? (S.settings.lang === 'en' ? '1 (Grade 2)' : '2학년 1') : id);
   function c1Unit(id) { return (Course1.UNITS || []).find((x) => x.id === id) || null; }
   // (2026-12-10 영어 모드) 단원·개념 이름: 영어면 nameEn(course1.js 22차)
   function brandLogo() { return `<span class="brand-logo">${S.settings.lang === 'en' ? 'STARMOA MATH' : '별모아 수학'}</span>`; }
@@ -23353,9 +23521,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       ${done ? `<div class="c1-ok">✓ ${t('c1Done')}</div>` : locked ? '' : `<button class="btn big yellow" data-act="${act}">${btnLabel || t('c1Go')}</button>`}</div>`;
   }
   function c1PickerHtml() {
-    return `<div class="card c1-pick"><h3>${t('c1Pick')}</h3>${(Course1.UNITS || []).map((un) => `<div class="c1-pu"><div class="c1-pun">${t('c1Unit', { n: un.id })} ${esc(NM(un))}</div>
+    return `<div class="card c1-pick"><h3>${t('c1Pick')}</h3>${(Course1.UNITS || []).map((un) => `<div class="c1-pu"><div class="c1-pun">${t('c1Unit', { n: unitN(un.id) })} ${esc(NM(un))}</div>
       <div class="c1-pcs">${un.concepts.map((c) => `<button class="c1-pc" data-cid="${c.id}">${esc(NM(c))}</button>`).join('')}</div>
-      <div class="c1-ops-row"><button class="c1-pc ops" data-opsunit="${un.id}">${t('c1PickOps', { n: un.id })}</button></div></div>`).join('')}</div>`;
+      <div class="c1-ops-row"><button class="c1-pc ops" data-opsunit="${un.id}">${t('c1PickOps', { n: unitN(un.id) })}</button></div></div>`).join('')}</div>`;
   }
   // ---------- 1학년 지도(2026-12-05, Deanna '지도 어디감'): 교과서 11단원 · 개념 47개를 굽이치는 길로 ----------
   //   지난 개념(별)과 오늘 개념은 눌러서 강의·다시 풀기, 앞으로 할 개념은 단추가 아닌 자리 표시(누를 수 있어 보이는데 반응 없는 칸을 두지 않음).
@@ -23399,7 +23567,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const hasNow = idxs.some((i) => stateOf(i) === 'now');
       const doneN = idxs.filter((i) => stateOf(i) === 'done').length;
       title.style.setProperty('--wd', w.d); title.style.setProperty('--wl', w.l);
-      title.innerHTML = `<span><small>${t('worldNth', { n: un.id })} · ${t('c1Unit', { n: un.id })} ${esc(NM(un))}</small><b>${esc(worldName(un.id))}</b></span><span class="wm-prog">★ ${doneN} / ${n}</span>`
+      title.innerHTML = `<span><small>${t('worldNth', { n: un.id })} · ${t('c1Unit', { n: unitN(un.id) })} ${esc(NM(un))}</small><b>${esc(worldName(un.id))}</b></span><span class="wm-prog">★ ${doneN} / ${n}</span>`
         + (open ? `<button class="btn ghost wm-peek" data-peek="${un.id}">${t('worldPeek')}</button>` : '');
       stage.style.setProperty('--wc', w.c); stage.style.setProperty('--wd', w.d);
       stage.style.minHeight = (n * 46 + 190) + 'px';
@@ -23458,7 +23626,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 검수 모드에서는 모두 찍어서 보여 준다(지도가 모두 열리는 것과 같게)
     return (Course1.UNITS || []).filter((u) => S.settings.reviewMode || list.findIndex((x) => x.id === u.concepts[u.concepts.length - 1].id) < ci);
   }
-  function c1Seal(uid, size) { return `<i class="stp">${Worlds.stamp(uid, size, esc(worldName(uid)), esc(t('c1Unit', { n: uid })))}</i>`; }
+  function c1Seal(uid, size) { return `<i class="stp">${Worlds.stamp(uid, size, esc(worldName(uid)), esc(t('c1Unit', { n: unitN(uid) })))}</i>`; }
   function c1Press(slot, uid, delay) {
     const calm = S.settings.calmMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     clearTimeout(slot._press); slot.classList.remove('hit');
@@ -23501,7 +23669,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const hasL = window.Lessons && Lessons.hasConcept && Lessons.hasConcept(cid);
     const toMap = !!(fromMap || S.settings.reviewMode);
     const redoLabel = S.settings.reviewMode ? t('c1RedoReview') : t('c1Redo');
-    const ov = modal(`<div class="ut-head">${un ? t('c1Unit', { n: un.id }) + ' ' + esc(NM(un)) : ''}</div><h2>${esc(NM(c))}</h2>
+    const ov = modal(`<div class="ut-head">${un ? t('c1Unit', { n: unitN(un.id) }) + ' ' + esc(NM(un)) : ''}</div><h2>${esc(NM(c))}</h2>
       <div class="row c1-np">${today ? `<button class="btn yellow big" data-go>${t('c1Go')}</button>` : `${hasL ? `<button class="btn yellow" data-lesson>${t('c1Lesson')}</button>` : ''}<button class="btn mint" data-again>${redoLabel}</button>`}<button class="btn ghost" data-x>${t('close')}</button></div>`);
     $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); if (fromMap) c1Map(cid); };
     const g = $('[data-go]', ov); if (g) g.onclick = () => { FX.sound('tap'); ov.remove(); c1StartConcept(cid, { fromMap: toMap }); };
@@ -23521,7 +23689,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }).join('<i class="c1m-road"></i>');
     const w = Worlds.get(un.id);
     return `<div class="card c1-map" style="--wc:${w.c};--wd:${w.d};--wl:${w.l}"><h3><span>${t('mapTitle')}</span><button class="btn ghost map-all sb-open" data-act="c1stamps">${t('stampBtn', { n: c1StampList().length })}</button><button class="btn ghost map-all" data-act="c1map">${t('mapAll')}</button></h3>
-      <div class="c1m-world">${Worlds.landmark(un.id, 64)}<div><b>${esc(worldName(un.id))}</b><small>${t('c1Unit', { n: un.id })} ${esc(NM(un))}</small></div></div><div class="c1m-row">${nodes}</div></div>`;
+      <div class="c1m-world">${Worlds.landmark(un.id, 64)}<div><b>${esc(worldName(un.id))}</b><small>${t('c1Unit', { n: unitN(un.id) })} ${esc(NM(un))}</small></div></div><div class="c1m-row">${nodes}</div></div>`;
   }
 
   // 하루 끝 장면(Deanna 2026-12-05): 지도 길에서 캐릭터가 오늘 칸에서 내일 칸으로 걸어간다. 내일 칸은 내일 열린다.
@@ -23748,10 +23916,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     else if (!pl.conceptDone) {
       const cc = c1Concept(pl.cid) || { name: '', unit: 0 };
       const cu = c1Unit(cc.unit);
-      cards = c1Card('c1-adv c1-adv-step1 c1-concept', t('c1Step1Tag'), NM(cc), cu ? t('c1Unit', { n: cu.id }) + ' ' + NM(cu) : '', 'c1concept', false, false, t('c1AdvStart'));
+      cards = c1Card('c1-adv c1-adv-step1 c1-concept', t('c1Step1Tag'), NM(cc), cu ? t('c1Unit', { n: unitN(cu.id) }) + ' ' + NM(cu) : '', 'c1concept', false, false, t('c1AdvStart'));
     } else if (!pl.opsDone) {
       const ou = c1Unit(pl.opsUnit);
-      cards = c1Card('c1-adv c1-adv-step2 c1-ops', t('c1Step2Tag'), ou ? NM(ou) : t('c1Ops'), t('c1OpsSub', { u: ou ? t('c1Unit', { n: ou.id }) : '' }), 'c1ops', false, false, t('c1AdvContinue'));
+      cards = c1Card('c1-adv c1-adv-step2 c1-ops', t('c1Step2Tag'), ou ? NM(ou) : t('c1Ops'), t('c1OpsSub', { u: ou ? t('c1Unit', { n: unitN(ou.id) }) : '' }), 'c1ops', false, false, t('c1AdvContinue'));
     } else {
       cards = c1Card('c1-adv c1-adv-done', t('c1Today'), t('c1AdvDone'), t('c1AdvDoneSub'), '', true, false);
     }
@@ -24642,9 +24810,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const sheetCtx = (() => {
       if (opt.c1 === 'concept' || opt.c1 === 'ex') {
         const cc = c1Concept(opt.cid);
-        return cc ? `${t('c1Unit', { n: cc.unit })} · ${NM(cc)}` : '';
+        return cc ? `${t('c1Unit', { n: unitN(cc.unit) })} · ${NM(cc)}` : '';
       }
-      if (opt.c1 === 'ops' && opt.c1unit) return `${t('c1Unit', { n: opt.c1unit })} · ${t('c1Ops')}`;
+      if (opt.c1 === 'ops' && opt.c1unit) return `${t('c1Unit', { n: unitN(opt.c1unit) })} · ${t('c1Ops')}`;
       if (opt.c1 === 'review') return t('c1Review');
       return '';
     })();
@@ -26493,7 +26661,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const nextOpsUnit = (S.settings.reviewMode && opt.c1 === 'ops' && !opt.rvAfter && opt.c1unit) ? c1Unit((opt.c1unit | 0) + 1) : null;
       const lineShow = rvOps.length ? `${line} · ${t('rvNextIs', { name: t('c1Ops') })}`
         : nextConcept ? `${line} · ${t('rvNextIs', { name: NM(nextConcept) })}`
-        : nextOpsUnit ? `${line} · ${t('rvNextIs', { name: t('c1Unit', { n: nextOpsUnit.id }) + ' ' + NM(nextOpsUnit) })}` : line;
+        : nextOpsUnit ? `${line} · ${t('rvNextIs', { name: t('c1Unit', { n: unitN(nextOpsUnit.id) }) + ' ' + NM(nextOpsUnit) })}` : line;
       const actBtns = rvOps.length
         ? `<button class="btn yellow big" data-rvops>${t('rvToOps')}</button>${nextConcept ? `<button class="btn ghost" data-rvnext>${t('rvNextConcept')}</button>` : ''}<button class="btn ghost" data-home>${backLabel}</button>`
         : nextConcept
@@ -26511,7 +26679,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           <div class="cb-card cb-prog${noRec ? ' is-dim' : ''}"><b>${t('cbProgress')}</b><span class="cb-num">${ci}/${list.length}</span><i class="cb-bar"><i style="--w:${Math.round((ci / Math.max(1, list.length)) * 100)}%"></i></i></div>
         </div>
         ${streakBanner}
-        ${unitDone ? `<div class="cb-level">${journeyRes && journeyRes.evolved ? t('journeyEvolve', { n: journeyRes.form }) : t('cbLevelUp', { n: un ? un.id : '' })}</div>` : ''}
+        ${unitDone ? `<div class="cb-level">${journeyRes && journeyRes.evolved ? t('journeyEvolve', { n: journeyRes.form }) : t('cbLevelUp', { n: un ? unitN(un.id) : '' })}</div>` : ''}
         <p class="cb-line${toOps ? ' cb-ask' : ''}">${lineShow}</p>
         <div class="row">${actBtns}</div>`, { modalCls: 'cb-modal', cls: 'cb-ov' });
       FX.sound('tada'); FX.buzz();
@@ -27063,7 +27231,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const c1List = hasC1 ? (Course1.CONCEPTS || []) : [];
       const c1Idx = c1St ? Math.min(c1List.length, c1St.ci | 0) : 0;
       const c1Cur = c1List[Math.min(c1Idx, Math.max(0, c1List.length - 1))];
-      const c1Sub = c1Cur ? `${t('c1Unit', { n: c1Cur.unit })} · ${esc(NM(c1Cur))} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
+      const c1Sub = c1Cur ? `${t('c1Unit', { n: unitN(c1Cur.unit) })} · ${esc(NM(c1Cur))} (${c1Idx}/${c1List.length})` : `${c1Idx}/${c1List.length}`;
       const pct = c1List.length ? Math.round((c1Idx / c1List.length) * 100) : 0;
       return `<div class="c1-prog-card">
         <div class="c1-prog-top"><b>${t('c1CourseName')}</b><span class="c1-prog-pct">${pct}%</span></div>
