@@ -2322,6 +2322,54 @@ div.sb-slot { color: var(--sub); }
 .wm-node.done .paw { filter: drop-shadow(0 0 7px #FFF27A) drop-shadow(0 0 14px rgba(255, 232, 90, .9)); transform: scale(1.18); }
 .wm-name span { border: 1.5px solid #784020; background: #FFFDF6; }
 
+/* 홈 개편(2026-12-11): 흰 카드·넉넉한 여백·큰 단추 하나 */
+.home.c1-home { background: #FBF8F1; }
+.c1-home .topbar { background: transparent; box-shadow: none; padding: 0 16px; }
+.hm-stars { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 19px; font-weight: 900; box-shadow: 0 2px 10px rgba(80, 60, 20, .08); }
+.hm-stars svg { width: 20px; height: 20px; }
+.home.c1-home .home-body { gap: 12px; padding: 6px 16px 20px; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
+.c1-home .home-body > .card { border-radius: 22px; box-shadow: 0 6px 22px rgba(80, 60, 20, .08); }
+.home .today-card.hm-hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 6px 8px; padding: 12px 14px 14px; flex: none; background: linear-gradient(160deg, #FFF3D2, #FFFFFF 72%); }
+.hm-hero .hero-cat { width: 100%; height: auto; aspect-ratio: 1 / 1; max-height: 190px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.hm-side { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.hm-ring { width: 84px; height: 84px; }
+.hm-ring circle { fill: none; stroke-width: 9; }
+.hm-ring .bg { stroke: #F1E9D8; }
+.hm-ring .fg { stroke: #F2A900; stroke-linecap: round; }
+.hm-ring text { font-size: 20px; font-weight: 900; fill: var(--ink); text-anchor: middle; }
+.hm-name { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 18px; }
+.hm-hero .today-meta .today-lv { font-size: 14px; color: var(--sub); white-space: normal; }
+.hm-go { grid-column: 1 / -1; border: 0; border-radius: 18px; padding: 13px 12px; font-family: inherit; color: #4a2d00; background: linear-gradient(90deg, #FFD54A, #FFB43D); box-shadow: 0 5px 0 #E09A12; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 4px; }
+.hm-go b { font-size: 22px; font-weight: 900; }
+.hm-go small { font-size: 14px; font-weight: 800; opacity: .85; }
+.hm-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #E09A12; }
+.hm-go.next { background: linear-gradient(90deg, #7FE3C0, #3FCB98); box-shadow: 0 5px 0 #2AA479; }
+.hm-go.off { background: #F4F1E8; box-shadow: none; color: #8a8fa8; cursor: default; }
+.hm-week { padding: 11px 12px; }
+.hm-days { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.hm-day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #9a9fb5; }
+.hm-day i { width: 34px; height: 34px; border-radius: 50%; background: #F4F1E8; display: grid; place-items: center; box-sizing: border-box; }
+.hm-day i img, .hm-day i svg { width: 32px; height: 32px; }
+.hm-day.today i { border: 2.5px dashed #F2A900; }
+.hm-day.today.on i { border: 0; }
+.hm-day.today span { color: #C27C00; }
+.hm-streak { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 8px; }
+.hm-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card.hm-tile { border: 0; border-radius: 22px; padding: 12px 4px; font-family: inherit; font-size: 15px; font-weight: 900; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 6px 22px rgba(80, 60, 20, .08); }
+.hm-tile i { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; }
+.hm-tile i img { width: 38px; height: auto; }
+.hm-tile i svg { width: 34px; height: 34px; }
+.hm-tile.pink i { background: #FFE9F1; }
+.hm-tile.blue i { background: #E3F2FF; color: #2F8FDB; }
+.hm-tile.gold i { background: #FFF4D6; }
+.card.hm-world { border: 0; font-family: inherit; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.hm-world-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hm-world-t b { font-size: 17px; }
+.hm-world-t small { font-size: 13px; color: var(--sub); font-weight: 700; }
+.hm-bar { display: block; height: 8px; border-radius: 9px; background: #EFEBDD; overflow: hidden; }
+.hm-bar i { display: block; height: 100%; border-radius: 9px; background: var(--wc); }
+@media (max-height: 700px) { .hm-hero .hero-cat { max-height: 150px; } .hm-ring { width: 68px; height: 68px; } }
+
 </style>
 <style data-from="css/manip.css">
 /* 시각 교구·오답 시각 해설 (Claude 담당). 글자 크기는 칸 크기(cqw/cqh)를 따라 커지고, 하한만 정한다 */
@@ -13762,7 +13810,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       recoHint: '읽은 숫자', recoFix: '눌러서 고치기',
       fixTitle: '별이가 잘못 읽었어요', fixAsk: '내가 쓴 숫자를 눌러 주세요', rewrite: '다시 쓰기',
       askTitle: '별이가 헷갈려 해요', askSub: '내가 쓴 숫자는 어느 쪽이에요?', askBtn: '{d}?',
-      mapTitle: '별 여행', mapNow: '여기 있어요', levelShort: '{n}단원', sheetsShort: '{a}/{b}장',
+      hmWeek: '월,화,수,목,금,토,일', hmOne: '한 번만 더 하면 오늘 끝!', hmTwo: '두 번 하면 오늘 끝!', hmDone: '오늘 몫을 다 했어요!', mapTitle: '별 여행', mapNow: '여기 있어요', levelShort: '{n}단원', sheetsShort: '{a}/{b}장',
 
       // 단원 안 5단계 (단계 B)
       stage1: '강의', stage2: '예제', stage3: '세로셈', stage4: '연습', stage5: '섞기',
@@ -13858,7 +13906,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       recoHint: 'I read', recoFix: 'Tap to fix',
       fixTitle: 'I read it wrong', fixAsk: 'Tap the number you wrote', rewrite: 'Write again',
       askTitle: 'Starry is not sure', askSub: 'Which number did you write?', askBtn: '{d}?',
-      mapTitle: 'Star journey', mapNow: 'You are here', levelShort: 'Level {n}', sheetsShort: '{a}/{b} sheets',
+      hmWeek: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', hmOne: 'One more and you are done!', hmTwo: 'Two to go today!', hmDone: 'All done for today!', mapTitle: 'Star journey', mapNow: 'You are here', levelShort: 'Level {n}', sheetsShort: '{a}/{b} sheets',
 
       // unit steps (stage B)
       stage1: 'Lesson', stage2: 'Example', stage3: 'Vertical', stage4: 'Practice', stage5: 'Mixed',
@@ -24162,6 +24210,29 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     setTimeout(() => inp && inp.focus(), 60);
   }
 
+  // 홈(2026-12-11 Deanna '조금 더 세련되게', 말해보카 참고): 큰 별냥이 + 오늘 목표 링 + 큰 단추 하나 + 요일 발바닥 + 바로가기 셋
+  function c1WeekHtml(sr) {
+    const done = new Set(((Logic.courseState(S).history) || []).map((x) => new Date(x.at).toDateString()));
+    const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const names = t('hmWeek').split(',');
+    const days = names.map((n, i) => {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const on = done.has(d.toDateString()), isToday = d.toDateString() === now.toDateString();
+      return `<div class="hm-day${on ? ' on' : ''}${isToday ? ' today' : ''}"><i>${on ? FX.paw() : ''}</i><span>${n}</span></div>`;
+    }).join('');
+    const left = sr ? Math.max(0, (sr.nextAt || 0) - (sr.now || 0)) : 0;
+    const streak = (sr && sr.now > 0) ? `<div class="hm-streak"><span class="hs-chip">✨ ${t('streakBadge', { n: sr.now })}</span>${sr.nextBonus && left > 0 ? `<span class="hs-next">${t('streakNextDays', { d: left, b: sr.nextBonus })}</span>` : ''}</div>` : '';
+    return `<div class="card hm-week"><div class="hm-days">${days}</div>${streak}</div>`;
+  }
+  function c1WorldCard() {
+    const pl = c1Plan(), list = Course1.CONCEPTS || [], c = Logic.courseState(S);
+    const at = list.findIndex((x) => x.id === pl.cid), cur = Math.max(0, at >= 0 ? at : Math.min(list.length - 1, c.ci | 0));
+    const un = c1Unit((list[cur] || {}).unit) || (Course1.UNITS || [])[0];
+    if (!un) return '';
+    const n = un.concepts.length, k = un.concepts.filter((cc) => c1NodeState(list.findIndex((x) => x.id === cc.id)) === 'done').length;
+    const w = Worlds.get(un.id);
+    return `<button type="button" class="card hm-world" data-act="c1map" style="--wc:${w.c}">${Worlds.landmark(un.id, 76)}<span class="hm-world-t"><b>${esc(worldName(un.id))}</b><small>${t('c1Unit', { n: unitN(un.id) })} ${esc(NM(un))} · ${k}/${n}</small><span class="hm-bar"><i style="width:${Math.round(k / n * 100)}%"></i></span></span></button>`;
+  }
   function c1Home() {
     const st = S.settings;
     const pl = c1Plan();
@@ -24172,29 +24243,41 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const wal = Logic.walletOf ? Logic.walletOf(S) : { stars: S.stars.current };
     const sr = Logic.streakInfo ? Logic.streakInfo(S) : null;
     const initDisp = shownStars;
-    const bubble = allDone ? t('c1AllDone') : t('hello');
-    let cards = '';
-    if (pl.done) cards = `<div class="today-done">${t('c1Finish')}</div>`;
-    else if (pl.review) cards = c1Card('c1-review', t('c1Review'), t('c1Review'), t('c1ReviewSub'), 'c1review', pl.reviewDone);
+    const total = (pl.done || pl.review) ? 1 : 2;
+    const got = allDone ? total : (!pl.review && pl.conceptDone ? 1 : 0);
+    const say = allDone ? t('hmDone') : total - got === 1 ? t('hmOne') : t('hmTwo');
+    const goBtn = (act, title, sub, cls) => `<button class="hm-go ${cls || ''}" data-act="${act}"${act ? '' : ' disabled'}><b>${title}</b><small>${sub}</small></button>`;
+    let go;
+    if (pl.done) go = goBtn('', t('c1Finish'), '', 'off');
+    else if (pl.review) go = pl.reviewDone ? goBtn('', t('c1AdvDone'), t('c1AdvDoneSub'), 'off') : goBtn('c1review', t('c1Today'), t('c1Review') + ' · ' + t('c1ReviewSub'), 'c1-review');
     else if (!pl.conceptDone) {
-      const cc = c1Concept(pl.cid) || { name: '', unit: 0 };
-      const cu = c1Unit(cc.unit);
-      cards = c1Card('c1-adv c1-adv-step1 c1-concept', t('c1Step1Tag'), NM(cc), cu ? t('c1Unit', { n: unitN(cu.id) }) + ' ' + NM(cu) : '', 'c1concept', false, false, t('c1AdvStart'));
+      const cc = c1Concept(pl.cid) || { name: '', unit: 0 }, cu = c1Unit(cc.unit);
+      go = goBtn('c1concept', t('c1Today'), (cu ? t('c1Unit', { n: unitN(cu.id) }) + ' · ' : '') + esc(NM(cc)), 'c1-concept');
     } else if (!pl.opsDone) {
       const ou = c1Unit(pl.opsUnit);
-      cards = c1Card('c1-adv c1-adv-step2 c1-ops', t('c1Step2Tag'), ou ? NM(ou) : t('c1Ops'), t('c1OpsSub', { u: ou ? t('c1Unit', { n: unitN(ou.id) }) : '' }), 'c1ops', false, false, t('c1AdvContinue'));
-    } else {
-      cards = c1Card('c1-adv c1-adv-done', t('c1Today'), t('c1AdvDone'), t('c1AdvDoneSub'), '', true, false);
-    }
+      go = goBtn('c1ops', t('c1AdvContinue'), t('c1Step2Tag') + (ou ? ' · ' + esc(NM(ou)) : ''), 'c1-ops');
+    } else go = (!pl.done && !st.reviewMode) ? goBtn('c1next', t('c1NextTrip'), t('c1NextTripSub'), 'next c1-more-btn') : goBtn('', t('c1AdvDone'), t('c1AdvDoneSub'), 'off');
+    const worn = Logic.closetInfo ? Logic.closetInfo(S).worn : {};
+    const lv = Logic.levelOf ? Logic.levelOf(S).level : 1;
+    const tile = (act, cls, icon, label) => `<button type="button" class="card hm-tile ${cls}" data-act="${act}"><i>${icon}</i><span>${label}</span></button>`;
+    const ribbon = FX.ART.items.ribbon;
+    const stamps = c1StampList();
     const el = mount(h(`<div class="screen home c1-home">
       <header class="topbar"><div class="brand" data-act="brandhome" role="button" aria-label="${t('appName')}">${brandLogo()}</div>
-        <div class="top-actions"><button class="icon-btn" data-act="full" aria-label="${t('fullscreen')}">${FX.icons.full}</button><button class="icon-btn" data-act="c1map" aria-label="${t('mapAll')}">${FX.icons.map}</button><button class="icon-btn" data-act="parent" aria-label="${t('parentBtn')}">${FX.icons.lock}</button></div></header>
+        <div class="top-actions"><span class="hero-stars hm-stars" aria-label="${t('cbStars')}">${FX.star()}<strong data-cur>${initDisp != null ? initDisp : wal.stars}</strong></span><button class="icon-btn" data-act="parent" aria-label="${t('parentBtn')}">${FX.icons.lock}</button></div></header>
       <div class="home-body">
-        ${profileHeroHtml(bubble, { showWallet: true, initDisp: initDisp, sr: sr })}
-        <div class="card today-card c1-today"><h3><span>${t('c1Today')}</span><span class="today-meta"><span class="today-lv">${t('c1Day', { n: Math.max(1, c.day | 0) })}</span></span></h3>
-          <div class="c1-cards">${cards}</div>
-          ${allDone && !pl.done && !st.reviewMode ? `<button class="btn mint c1-more-btn" data-act="c1next"><b>${t('c1NextTrip')}</b><small>${t('c1NextTripSub')}</small></button>` : ''}</div>
-        ${c1MapCard()}
+        <div class="card today-card hm-hero">
+          <button type="button" class="hero-cat" data-act="c1closet" aria-label="${t('closetBtn')}">${closetCatSvg(worn, false)}</button>
+          <div class="hm-side">
+            <svg class="hm-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" class="bg"/>${got ? `<circle cx="40" cy="40" r="33" class="fg" stroke-dasharray="${(207.3 * got / total).toFixed(1)} 207.3" transform="rotate(-90 40 40)"/>` : ''}<text x="40" y="47">${got}/${total}</text></svg>
+            <div class="hm-name"><strong class="hero-name" data-prof-name>${esc(profileDisplayName())}</strong><span class="lv-badge" data-prof-lv>Lv.${lv}</span></div>
+            <div class="today-meta"><span class="today-lv">${say}</span></div>
+          </div>
+          ${go}
+        </div>
+        ${c1WeekHtml(sr)}
+        <div class="hm-tiles">${tile('c1closet', 'pink', `<img src="${ribbon.src}" alt="">`, t('closetBtn'))}${tile('c1map', 'blue', FX.icons.map, t('mapTitle'))}${tile('c1stamps', 'gold', Worlds.stamp(stamps.length ? stamps[stamps.length - 1].id : 1, 40, '', ''), t('stampBtn', { n: stamps.length }))}</div>
+        ${c1WorldCard()}
         ${st.reviewMode ? c1PickerHtml() : ''}
       </div></div>`));
     if (shownStars !== wal.stars) {
@@ -27707,7 +27790,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     demoSheet: (opt) => demoSheet(opt)
   };
   armAutoFull();
-  if (!inFull() && !localStorage.getItem('sm.fullHint')) {
+  if (!c1On() && !inFull() && !localStorage.getItem('sm.fullHint')) {
     setTimeout(() => {
       // 홈 화면에서만, 상단 바 아래에 보여 준다(문제 화면 필기 영역을 가리지 않게)
       const homeNow = document.querySelector('.screen.home');
