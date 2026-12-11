@@ -9483,6 +9483,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_connectPair: '식과 답 잇기', t_c1_coin: '십 원 동전 세기',
     t_c2_hundred: '100 알기', t_c2_hundreds: '몇백 알기', t_c2_num3: '세 자리 수 읽고 쓰기',
     t_c2_place: '자릿값', t_c2_skip: '뛰어 세기', t_c2_cmp3: '세 자리 수 비교',
+    t_c2_circle: '원 알기', t_c2_tri: '삼각형 알기', t_c2_quad: '사각형 알기', t_c2_corners: '변과 꼭짓점', t_c2_cubes: '쌓기나무 세기', t_c2_floor: '층별 쌓기나무',
     t_drill: '연산 연습'
   };
 
@@ -9591,6 +9592,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_numrule: (q) => 'The numbers follow a rule. What goes in the box?',
     t_c1_numgrid: (q) => 'Which number goes in the box?',
     t_c1_makeRule: (q) => 'The numbers grow by a rule. What comes next?',
+    t_c2_circle: (q) => 'How many circles are there?',
+    t_c2_tri: (q) => q.form === 'count' ? 'How many triangles are there?' : 'How many ' + (q.part === '변' ? 'sides' : 'corners') + ' do ' + q.n + ' triangle(s) have in all?',
+    t_c2_quad: (q) => q.form === 'count' ? 'How many quadrilaterals are there?' : 'How many ' + (q.part === '변' ? 'sides' : 'corners') + ' do ' + q.n + ' quadrilateral(s) have in all?',
+    t_c2_corners: (q) => 'How many ' + (q.form === 'side' ? 'sides' : 'corners') + ' do the triangles and quadrilaterals have in all?',
+    t_c2_cubes: (q) => 'How many cubes are there in all?',
+    t_c2_floor: (q) => 'How many cubes are on floor ' + q.floor + '?',
     t_c2_hundred: (q) => q.form === 'next' ? 'What number is ' + q.d + ' more than ' + q.a + '?' : 'What do you add to ' + q.a + ' to make 100?',
     t_c2_hundreds: (q) => q.form === 'count' ? 'How much do the hundred blocks show?' : q.n + ' hundreds make how much?',
     t_c2_num3: (q) => q.form === 'pic' ? 'Write the number the blocks show.' : 'Write as a number: ' + ((q.n / 100) | 0) + ' hundreds, ' + (((q.n % 100) / 10) | 0) + ' tens, ' + (q.n % 10) + ' ones.',
@@ -10211,7 +10218,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   GEN.hundreds = (rnd, v) => {
     const n = ri(rnd, 2, 9);
-    if (v === 'count') return mk(12, 't_c2_hundreds', '백 판이 나타내는 수는 얼마일까요?', n * 100, digitsInput(3), { n: n, form: v },
+    if (v === 'count') return mk(12, 't_c2_hundreds', '백 모형이 나타내는 수는 얼마일까요?', n * 100, digitsInput(3), { n: n, form: v },
       { variant: v, pic: { model: 'blocks', hundreds: n, tens: 0, ones: 0 } });
     return mk(12, 't_c2_hundreds', '100이 ' + n + '개이면 얼마일까요?', n * 100, digitsInput(3), { n: n, form: v },
       { variant: v, pic: { model: 'blocks', hundreds: n, tens: 0, ones: 0 } });
@@ -10247,6 +10254,33 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let b = ri(rnd, 0, 1) ? ((a / 100) | 0) * 100 + ri(rnd, 0, 99) : num3(rnd);
     while (b === a) b = num3(rnd);
     return mk(12, 't_c2_cmp3', a + ' □ ' + b + '에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd), { a: a, b: b, form: v }, { variant: v });
+  };
+
+  // ---------- 2-1 2단원 '여러 가지 도형' ----------
+  const SIDES = { t: 3, q: 4 };
+  const SHAPE_KO = { o: '원', t: '삼각형', q: '사각형' };
+  const shapes = (r, want) => { const c = { o: ri(r, 1, 3), t: ri(r, 1, 3), q: ri(r, 1, 3) }; c[want] = ri(r, 2, 5); return c; };
+  GEN.shape2 = (rnd, v, k) => {
+    if (v === 'count') {
+      const c = shapes(rnd, k);
+      return mk(13, k === 'o' ? 't_c2_circle' : k === 't' ? 't_c2_tri' : 't_c2_quad', SHAPE_KO[k] + '은 모두 몇 개일까요?', c[k], digitsInput(1), { o: c.o, t: c.t, q: c.q, k: k, form: v },
+        { variant: v, pic: { model: 'shapeCount', o: c.o, t: c.t, q: c.q } });
+    }
+    const part = pickOne(rnd, ['변', '꼭짓점']), n = ri(rnd, 1, 2);
+    return mk(13, k === 't' ? 't_c2_tri' : 't_c2_quad', SHAPE_KO[k] + ' ' + n + '개의 ' + part + '은 모두 몇 개일까요?', SIDES[k] * n, digitsInput(1), { k: k, n: n, part: part, form: v },
+      { variant: v, pic: { model: 'shapeCount', o: 0, t: k === 't' ? n : 0, q: k === 'q' ? n : 0 } });
+  };
+  GEN.corners = (rnd, v) => {
+    const t = ri(rnd, 1, 2), q = ri(rnd, 1, 2), part = v === 'side' ? '변' : '꼭짓점';
+    return mk(13, 't_c2_corners', '삼각형과 사각형의 ' + part + '은 모두 몇 개일까요?', 3 * t + 4 * q, digitsInput(2), { t: t, q: q, form: v },
+      { variant: v, pic: { model: 'shapeCount', o: 0, t: t, q: q } });
+  };
+  const heights = (r) => { const n = ri(r, 3, 4), a = []; for (let i = 0; i < n; i++) a.push(ri(r, 1, 3)); if (Math.max.apply(null, a) < 2) a[ri(r, 0, n - 1)] = 2; return a; };
+  GEN.cubes = (rnd, v) => {
+    const a = heights(rnd), h = a.join('');
+    if (v === 'count') return mk(13, 't_c2_cubes', '쌓기나무는 모두 몇 개일까요?', a.reduce((x, y) => x + y, 0), digitsInput(2), { h: h, form: v }, { variant: v, pic: { model: 'cubes', h: h } });
+    const floor = v === 'f1' ? 1 : 2, ans = a.filter((x) => x >= floor).length;
+    return mk(13, 't_c2_floor', floor + '층에 있는 쌓기나무는 몇 개일까요?', ans, digitsInput(1), { h: h, floor: floor, form: v }, { variant: v, pic: { model: 'cubes', h: h } });
   };
 
   // ---------- 교과서 11단원 · 54개념 ----------
@@ -10337,7 +10371,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       C('u12c4', 12, '자릿값을 알아요', 't_c2_place', ['value', 'digit'], (r, v) => GEN.place(r, v)),
       C('u12c5', 12, '뛰어서 세어요', 't_c2_skip', ['h', 't', 'o'], (r, v) => GEN.skip(r, v)),
       C('u12c6', 12, '세 자리 수 크기 비교', 't_c2_cmp3', ['cmp', 'big'], (r, v) => GEN.cmp3(r, v))
-    ], 12)
+    ], 12),
+    U(13, '2-1', '여러 가지 도형', [
+      C('u13c1', 13, '원을 알아요', 't_c2_circle', ['count'], (r, v) => GEN.shape2(r, v, 'o')),
+      C('u13c2', 13, '삼각형을 알아요', 't_c2_tri', ['count', 'parts'], (r, v) => GEN.shape2(r, v, 't')),
+      C('u13c3', 13, '사각형을 알아요', 't_c2_quad', ['count', 'parts'], (r, v) => GEN.shape2(r, v, 'q')),
+      C('u13c4', 13, '변과 꼭짓점 세기', 't_c2_corners', ['side', 'vertex'], (r, v) => GEN.corners(r, v)),
+      C('u13c5', 13, '쌓기나무 세기', 't_c2_cubes', ['count'], (r, v) => GEN.cubes(r, v)),
+      C('u13c6', 13, '층별로 살펴봐요', 't_c2_floor', ['f1', 'f2'], (r, v) => GEN.cubes(r, v))
+    ], 13)
   ];
 
   const CONCEPTS = [];
@@ -10346,7 +10388,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 단원·개념 영어 이름 (22차, 안 A) ----------
   const EN_U = { 1: 'Numbers to 9', 2: 'Shapes around us', 3: 'Addition and subtraction', 4: 'Comparing',
     5: 'Numbers to 50', 6: 'Numbers to 100', 7: 'Addition and subtraction 1', 8: 'Shapes and time',
-    9: 'Addition and subtraction 2', 10: 'Finding rules', 11: 'Addition and subtraction 3', 12: 'Three-digit numbers' };
+    9: 'Addition and subtraction 2', 10: 'Finding rules', 11: 'Addition and subtraction 3', 12: 'Three-digit numbers', 13: 'Shapes' };
   const EN_C = {
     u1c1: 'Count how many', u1c2: 'Which one is it', u1c3: 'One more, one less', u1c4: 'All about 0', u1c5: 'Which is more',
     u2c1: 'Box, cylinder, ball', u2c2: 'It rolls, it stacks', u2c3: 'Build with shapes', u2c4: 'Join the dots in order',
@@ -10360,7 +10402,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     u9c1: 'Add three numbers', u9c2: 'Subtract three numbers', u9c3: 'Ways to make 10', u9c4: 'Subtract from 10', u9c5: 'Make 10, then add',
     u10c1: 'Shape patterns', u10c2: 'Growing and shrinking', u10c3: 'Number chart', u10c4: 'Make a rule',
     u11c1: 'Carry over to ten', u11c2: 'Take away and borrow', u11c3: 'Many ways to add',
-    u12c1: 'All about 100', u12c2: 'Hundreds', u12c3: 'Read and write three digits', u12c4: 'Place value', u12c5: 'Skip counting', u12c6: 'Compare three digits'
+    u12c1: 'All about 100', u12c2: 'Hundreds', u12c3: 'Read and write three digits', u12c4: 'Place value', u12c5: 'Skip counting', u12c6: 'Compare three digits',
+    u13c1: 'Circles', u13c2: 'Triangles', u13c3: 'Quadrilaterals', u13c4: 'Sides and corners', u13c5: 'Count the cubes', u13c6: 'Floor by floor'
   };
   UNITS.forEach((u) => { u.nameEn = EN_U[u.id] || u.name; });
   CONCEPTS.forEach((c) => { c.nameEn = EN_C[c.id] || c.name; });
@@ -10392,7 +10435,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     11: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' },
       { g: 'blankSolve', v: 'middle', taught: 'u7c5', after: true, args: [2] }],
     // 2-1 1단원의 연산: 1학년 받아올림·받아내림 복습(2단원 덧셈·뺄셈 준비)
-    12: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' }]
+    12: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' }],
+    13: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' }]
   };
   // 1·2단원은 셈이 없는 단원 — 오늘의 연산은 '앞에서 배운 수 개념'을 섞어 익히는 자리다
   const POOL = [
@@ -10498,7 +10542,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     9: ['make10add', 'threeAdd', 'threeSub'],
     10: ['threeAdd', 'threeSub', 'add21'],
     11: ['carry', 'borrow', 'threeAdd'],
-    12: ['carry', 'borrow', 'threeAdd']
+    12: ['carry', 'borrow', 'threeAdd'],
+    13: ['carry', 'borrow', 'threeAdd']
   };
   const DRILL_NAMES = ['seqNext', 'seqPrev', 'moreOne', 'lessOne', 'bigger', 'smaller',
     'add9', 'sub9', 'make10', 'split10', 'tensCount', 'tensAdd', 'tensSub', 'tensNext', 'tensRead', 'order99',
@@ -12445,7 +12490,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   'use strict';
 
   const STORAGE_VERSION = 6;             // 저장 형식 판(옛 기록은 migrate 가 위로 올린다)
-  const TOTAL_UNITS = 12;                // 코스 단원 수(1학년 11 + 2-1 1단원, 정거장 수와 같다)
+  const TOTAL_UNITS = 13;                // 코스 단원 수(1학년 11 + 2-1 2단원까지, 정거장 수와 같다)
 
   // 계정 준비(Phase 1): 화면·클라우드 연결 전에 기록에 담아 두는 칸
   //   pinHash 는 PIN 숫자가 아니라 해시만 담는다(원래 숫자는 저장하지 않는다)
@@ -12547,7 +12592,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     { unit: 11, name: '덧셈과 뺄셈(3)', tech: '받아올림과 받아내림', deco: '가장 아름다운 빛', form: 4,
       say: '받아올림까지 해냈어요! 야옹별이 가장 아름다운 모습이 되었어요.' },
     { unit: 12, name: '세 자리 수', tech: '100 단위로 세기', deco: '기차 배지', form: 4,
-      say: '세 자리 수까지 알게 되었어요. 야옹별이 2학년 첫 별나라를 지났어요!' }
+      say: '세 자리 수까지 알게 되었어요. 야옹별이 2학년 첫 별나라를 지났어요!' },
+    { unit: 13, name: '여러 가지 도형', tech: '도형 알아보기', deco: '블록 모자', form: 4,
+      say: '도형 이름을 척척 알게 되었어요. 야옹별이 블록 성에 올랐어요!' }
   ];
   function stopOf(unit) {
     const u = toNum(unit);
@@ -17435,13 +17482,130 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     return s;
   }
+  function capped(p, node) {
+    if (!p.cap) return node;
+    const vb = node.getAttribute('viewBox').split(' ').map(Number), W = Math.max(vb[2], 120), H = vb[3];
+    const tens = p.a != null ? Math.floor((p.a | 0) / 10) : p.tens | 0, ones = p.a != null ? (p.a | 0) % 10 : p.ones | 0;
+    const add = p.add | 0, gone2 = p.gone | 0, tw = tens * (U + 8);
+    node.setAttribute('viewBox', '0 0 ' + f1(W) + ' ' + f1(H + 40));
+    if (tens) num(node, 10 + tw / 2 - 4, H + 28, String(tens * 10), 28, BLUE_L);
+    if (ones || add || gone2) {
+      const x = 10 + tw + (tens ? 18 : 0) + (Math.max(1, Math.ceil((ones + add) / 5)) * (U + 6)) / 2;
+      num(node, x, H + 28, String(ones) + (add ? ' + ' + add : '') + (gone2 ? ' − ' + gone2 : ''), 24, ORG_L);
+    }
+    return node;
+  }
   function blocks(p) {
+    if (p.a != null && p.cap) return capped(p, blocksDraw(Math.floor((p.a | 0) / 10), (p.a | 0) % 10, Math.max(0, p.add | 0), Math.max(0, p.gone | 0)));
+    if (p.cap && !p.hundreds) return capped(p, blocksDraw(Math.max(0, p.tens | 0), Math.max(0, p.ones | 0), 0, 0));
     if (p.a != null) {
       const a = p.a | 0;
       return blocksDraw(Math.floor(a / 10), a % 10, Math.max(0, p.add | 0), Math.max(0, p.gone | 0));
     }
     if (p.hundreds) return hundredsDraw(p.hundreds | 0, Math.max(0, p.tens | 0), Math.max(0, p.ones | 0));
     return blocksDraw(Math.max(0, p.tens | 0), Math.max(0, p.ones | 0), 0, 0);
+  }
+
+  // ---------- 강의 전용 '한눈에 보이는' 그림: 말에 나온 수가 그림에도 글자로 붙는다 ----------
+  const box = (x, y, w, h, fill, stroke, extra) => mk('rect', Object.assign({ x: f1(x), y: f1(y), width: f1(w), height: f1(h), rx: 3, style: 'fill:' + fill + ';stroke:' + stroke + ';stroke-width:2' }, extra || {}));
+  const num = (s, x, y, t, size, color) => { const n = label(x, y, t, size); n.style.fill = color || '#2b3050'; n.style.fontWeight = '900'; s.appendChild(n); };
+  const BLUE = '#8cc4ff', BLUE_L = '#2f74c0', ORG = '#ffb366', ORG_L = '#d97400';
+  // 십 모형 열 칸 틀: 있는 것(파랑) + 더하는 것(주황) + 빈 칸(점선). 열 칸이 차면 100
+  function tenRods(p) {
+    const have = p.have | 0, add = p.add | 0, W = 360, H = 232, sw = 30, g = 4, x0 = (W - (10 * sw + 9 * g)) / 2;
+    const s = svg(W, H);
+    num(s, W / 2, 24, '열 칸이 모두 차면 100', 19, '#6b7090');
+    for (let i = 0; i < 10; i++) {
+      const x = x0 + i * (sw + g), on = i < have, more = !on && i < have + add;
+      s.appendChild(box(x, 38, sw, 140, on ? BLUE : more ? ORG : '#fff', on ? BLUE_L : more ? ORG_L : '#c4c8da', on || more ? {} : { 'stroke-dasharray': '5 4' }));
+      if (on || more) for (let k = 1; k < 10; k++) s.appendChild(mk('line', { x1: f1(x), x2: f1(x + sw), y1: 38 + k * 14, y2: 38 + k * 14, style: 'stroke:' + (on ? BLUE_L : ORG_L) + ';stroke-width:1;opacity:.55' }));
+    }
+    const span = (from, n, text, color) => {
+      if (!n) return;
+      const a = x0 + from * (sw + g), b = a + n * sw + (n - 1) * g;
+      s.appendChild(mk('path', { d: 'M' + f1(a) + ' 184v8H' + f1(b) + 'v-8', style: 'fill:none;stroke:' + color + ';stroke-width:3' }));
+      num(s, (a + b) / 2, 222, text, 30, color);
+    };
+    span(0, have, String(have * 10), BLUE_L);
+    span(have, add, '+' + add * 10, ORG_L);
+    return s;
+  }
+  // 자리표: 줄마다 수 하나, 백·십·일 칸에 모형과 값. hi = 지금 보는 자리(0 백, 1 십, 2 일)
+  function place(p) {
+    const rows = String(p.rows).split(','), hi = p.hi == null ? -1 : p.hi | 0;
+    const tight = rows.length > 2, CW = tight ? 96 : 118, left = p.step ? 84 : (tight ? 76 : 66), W = left + CW * 3 + 4, RH = tight ? 62 : 140, H = 30 + RH * rows.length + 4;
+    const s = svg(W, H);
+    ['백', '십', '일'].forEach((t, c) => {
+      if (c === hi) s.appendChild(box(left + c * CW + 3, 2, CW - 6, H - 6, '#fff2b8', '#f0b400'));
+      num(s, left + c * CW + CW / 2, 22, t + '의 자리', 17, '#6b7090');
+    });
+    rows.forEach((r, ri) => {
+      const n = +r, d = [(n / 100) | 0, ((n % 100) / 10) | 0, n % 10], y = 30 + ri * RH;
+      num(s, (left - 4) / 2, y + (tight ? 38 : 64), r, tight ? 30 : 26);
+      if (p.step && ri) num(s, (left - 4) / 2, y + 8, '+' + p.step, tight ? 20 : 22, ORG_L);
+      if (tight) {   // 세 줄 이상은 모형을 빼고 자리 값만 크게
+        d.forEach((v, c) => num(s, left + c * CW + CW / 2, y + 40, String(v * [100, 10, 1][c]), 36, c === hi ? '#b06a00' : '#8a8fa8'));
+        return;
+      }
+      d.forEach((v, c) => {
+        const cx = left + c * CW + CW / 2, g = mk('g', hi >= 0 && c !== hi ? { opacity: '.45' } : {});
+        for (let i = 0; i < v; i++) {
+          const col = i % 3, line = (i / 3) | 0;
+          if (c === 0) {
+            const x = cx - 49 + col * 33, yy = y + 4 + line * 33;
+            g.appendChild(box(x, yy, 30, 30, BLUE, BLUE_L));
+            for (let k = 1; k < 5; k++) { g.appendChild(mk('line', { x1: x + k * 6, x2: x + k * 6, y1: yy, y2: yy + 30, style: 'stroke:' + BLUE_L + ';stroke-width:.7' })); g.appendChild(mk('line', { x1: x, x2: x + 30, y1: yy + k * 6, y2: yy + k * 6, style: 'stroke:' + BLUE_L + ';stroke-width:.7' })); }
+          } else if (c === 1) g.appendChild(box(cx - 52 + i * 12 + (i >= 5 ? 6 : 0) - 3 * (v <= 5 ? -1 : 0), y + 8, 8, 88, BLUE, BLUE_L));
+          else g.appendChild(box(cx - 28 + col * 20, y + 20 + line * 20, 16, 16, ORG, ORG_L));
+        }
+        if (!v) g.appendChild(box(cx - 30, y + 30, 60, 44, '#fff', '#c4c8da', { 'stroke-dasharray': '5 4' }));
+        s.appendChild(g);
+        num(s, cx, y + 128, String(v * [100, 10, 1][c]), 28, c === hi ? '#b06a00' : '#2b3050');
+      });
+    });
+    return s;
+  }
+  // 백 모형 세기: 판마다 100, 아래에 100·200·300 …
+  function hundredsCount(p) {
+    const n = p.n | 0, P = 84, cols = Math.min(5, n), rows = Math.ceil(n / 5);
+    const W = 12 + cols * (P + 12), H = rows * (P + 40) + 8;
+    const s = svg(W, H);
+    for (let i = 0; i < n; i++) {
+      const x = 12 + (i % 5) * (P + 12), y = 6 + ((i / 5) | 0) * (P + 40);
+      s.appendChild(box(x, y, P, P, BLUE, BLUE_L));
+      for (let k = 1; k < 10; k++) { s.appendChild(mk('line', { x1: x + k * 8.4, x2: x + k * 8.4, y1: y, y2: y + P, style: 'stroke:' + BLUE_L + ';stroke-width:.6;opacity:.5' })); s.appendChild(mk('line', { x1: x, x2: x + P, y1: y + k * 8.4, y2: y + k * 8.4, style: 'stroke:' + BLUE_L + ';stroke-width:.6;opacity:.5' })); }
+      num(s, x + P / 2, y + P + 28, String((i + 1) * 100), i === n - 1 ? 30 : 22, i === n - 1 ? ORG_L : '#2b3050');
+    }
+    return s;
+  }
+  // 도형의 변·꼭짓점: 번호를 붙여 보여 준다
+  function polyParts(p) {
+    const pts = p.k === 'q' ? [[70, 40], [250, 40], [275, 190], [45, 190]] : [[160, 30], [265, 195], [55, 195]];
+    const s = svg(320, 230);
+    s.appendChild(mk('path', { d: 'M' + pts.map((q) => q.join(' ')).join('L') + 'Z', style: 'fill:#fff2c9;stroke:#3a3a4a;stroke-width:4;stroke-linejoin:round' }));
+    const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cy = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+    pts.forEach((q, i) => {
+      const r = pts[(i + 1) % pts.length];
+      if (p.mode !== 'corner') { const mx = (q[0] + r[0]) / 2, my = (q[1] + r[1]) / 2, k = 26 / Math.hypot(mx - cx, my - cy); s.appendChild(mk('line', { x1: q[0], y1: q[1], x2: r[0], y2: r[1], style: 'stroke:' + BLUE_L + ';stroke-width:7;stroke-linecap:round' })); num(s, mx + (mx - cx) * k, my + (my - cy) * k + 8, '변' + (i + 1), 22, BLUE_L); }
+      if (p.mode !== 'side') { const k = 22 / Math.hypot(q[0] - cx, q[1] - cy); s.appendChild(mk('circle', { cx: q[0], cy: q[1], r: 11, style: 'fill:' + ORG + ';stroke:' + ORG_L + ';stroke-width:3' })); num(s, q[0] + (q[0] - cx) * k, q[1] + (q[1] - cy) * k + 8, String(i + 1), 24, ORG_L); }
+    });
+    return s;
+  }
+  // 섞인 도형에서 한 가지만 번호를 붙여 센다
+  function shapeMark(p) {
+    const list = [];
+    ['t', 'o', 'q'].forEach((k) => { for (let i = 0; i < (p[k] | 0); i++) list.push(k); });
+    list.sort((a, b) => (a === p.mark ? -1 : b === p.mark ? 1 : 0));
+    const cols = Math.min(3, list.length), W = 316, off = (3 - cols) * 50, H = Math.ceil(list.length / 3) * 108 + 8;
+    const s = svg(W, H);
+    let n = 0;
+    list.forEach((k, i) => {
+      const x = 58 + off + (i % 3) * 100, y = 46 + ((i / 3) | 0) * 108, g = mk('g', k === p.mark ? {} : { opacity: '.22' });
+      shp(g, k, x, y, 34, k === p.mark ? 'c1-c' + ({ o: 0, t: 1, q: 2 }[k]) : 'c1-c3');
+      s.appendChild(g);
+      if (k === p.mark) num(s, x, y + 60, String(++n), 24, ORG_L);
+    });
+    return s;
   }
 
   // ---------- 수직선(문제 범위만) ----------
@@ -17483,6 +17647,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         class: 'c1-arrow' + (isDown ? ' is-down' : ' is-up'),
         'data-dir': isDown ? 'down' : 'up'
       }));
+      if (p.cap) { const n = label(mx, Math.max(14, cy + hh * .5), (isDown ? '−' : '+') + Math.abs(seq[i] - seq[i - 1]), 17); n.style.fill = ORG_L; n.style.fontWeight = '900'; hop.appendChild(n); }
       s.appendChild(hop);
     }
     marks.forEach((v) => s.appendChild(mk('circle', { cx: X(v), cy: Y, r: 6, class: 'c1-pt' })));
@@ -17793,6 +17958,24 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
 
+  // 쌓기나무: 앞에서 본 기둥(h = '213' → 왼쪽부터 2·1·3층). 모든 나무가 보인다
+  function cubes(p) {
+    const a = String(p.h || '1').split('').map(Number), U2 = 40, D = 14;
+    const rows = Math.max.apply(null, a), W = a.length * U2 + D + 20, H = rows * U2 + D + 20 + (p.cap ? 34 : 0), base = H - (p.cap ? 34 : 0);
+    const s = svg(W, H);
+    const face = (pts, fill) => s.appendChild(mk('path', { d: 'M' + pts + 'Z', style: 'fill:' + fill + ';stroke:#8a5a1e;stroke-width:2;stroke-linejoin:round' }));
+    a.forEach((n, i) => {
+      for (let k = 0; k < n; k++) {
+        const x = 10 + i * U2, y = base - 10 - (k + 1) * U2;
+        face(x + ' ' + y + 'h' + U2 + 'v' + U2 + 'h' + (-U2), p.floor && p.floor !== k + 1 ? '#eee7da' : p.floor ? '#ff9d3b' : '#ffc766');
+        if (k === n - 1) face(x + ' ' + y + 'l' + D + ' ' + (-D) + 'h' + U2 + 'l' + (-D) + ' ' + D, '#ffe0a3');
+        if (i === a.length - 1 || a[i + 1] <= k) face((x + U2) + ' ' + y + 'l' + D + ' ' + (-D) + 'v' + U2 + 'l' + (-D) + ' ' + D, '#e8a640');
+      }
+      if (p.cap) num(s, 10 + i * U2 + U2 / 2, H - 8, String(n), 24, ORG_L);
+    });
+    return s;
+  }
+
   // ---------- 비교하기 ----------
   function barCompare(p) {
     const a = Math.max(1, +p.a || 1), b = Math.max(1, +p.b || 1), mx = Math.max(a, b);
@@ -18022,7 +18205,29 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
 
-  const DRAW = { items: items, row: row, tenFrame: tenFrame, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeSeq: shapeSeq, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
+  const DRAW = { items: items, row: row, tenFrame: tenFrame, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeSeq: shapeSeq, tenRods: tenRods, place: place, hundredsCount: hundredsCount, polyParts: polyParts, shapeMark: shapeMark, cubes: cubes, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
+  // 강의 그림 아래에 '지금 무엇이 몇 개인지'를 글자로 붙인다(문제 화면에는 안 붙는다 — 답이 보이면 안 되므로)
+  function capText(p) {
+    if (p.model === 'items') {
+      if (p.sets) return p.sets.join('  +  ');
+      if (p.gone != null) return [p.n].concat(p.gone).join('  −  ');
+      return p.n + '개';
+    }
+    if (p.model === 'tenFrame') {
+      if (p.add) return '10칸 · ' + p.start + '  +  ' + p.add;
+      if (p.target != null) return p.start + '  +  ?  =  ' + p.target;
+      if (p.gone != null) return [p.start].concat(p.gone).join('  −  ');
+      return '10칸 중 ' + p.start;
+    }
+    if (p.model === 'coins') { const a = []; for (let i = 1; i <= (p.tens | 0); i++) a.push(i * 10); return a.join(' · '); }
+    return '';
+  }
+  function addCap(sv, text) {
+    const vb = sv.getAttribute('viewBox').split(' ').map(Number);
+    const W = Math.max(vb[2], text.length * 15 + 20), H = vb[3], fs = Math.max(20, W / 13);
+    sv.setAttribute('viewBox', f1(-(W - vb[2]) / 2) + ' 0 ' + f1(W) + ' ' + f1(H + fs + 16));
+    num(sv, vb[2] / 2, H + fs + 4, text, f1(Math.min(fs, 30)), '#2f74c0');
+  }
   function render(pic) {
     if (!pic || !pic.model) return null;
     if (pic.model === 'clock' && root.Scene) {
@@ -18034,6 +18239,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const box = document.createElement('div');
     box.className = 'pt pt-thinkpic pt-c1 c1-' + pic.model;
     const sv = fn(pic);
+    if (pic.cap) { const t = capText(pic); if (t) addCap(sv, t); }
     box.appendChild(sv);
     if (pic.anim) animate(sv);
     return box;
@@ -22274,9 +22480,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     '3시': "3 o'clock",
     '3시 30분': '3:30'
   };
+  Object.assign(EQ_EN, { '변 3개': '3 sides', '변 4개': '4 sides', '꼭짓점 3개': '3 corners', '꼭짓점 4개': '4 corners' });
   function sc(say, pic, eq, mascot, sayEn) {
     const show = [];
-    if (pic) show.push({ type: 'c1', id: 'p', c1: Object.assign({ anim: true }, pic) });
+    if (pic) show.push({ type: 'c1', id: 'p', c1: Object.assign({ anim: true, cap: true }, pic) });
     if (eq) show.push({ type: 'equation', id: 'eq', text: eq });
     const act = [{ type: 'appear' }];
     if (pic && pic.blink) act.push({ type: 'blink', target: 'p' });
@@ -22289,7 +22496,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const I = (item, n, extra) => Object.assign({ model: 'items', item: item, n: n }, extra || {});
   const TF = (o) => Object.assign({ model: 'tenFrame' }, o);
   const NL = (from, to, marks, blank, dir) => Object.assign({ model: 'numberLine', from: from, to: to, marks: marks, blank: blank }, dir ? { dir: dir } : {});
-  const BK = (o) => Object.assign({ model: 'blocks' }, o);
+  const BK = (o) => Object.assign({ model: 'blocks', cap: true }, o);   // cap: 모형 아래에 값
 
   // kind → { intro:[장면], v:{ 갈래: [장면] }, end:[장면] }
   const K = {};
@@ -22622,72 +22829,99 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   K.t_c1_threeSub = { intro: [sc('세 수를 뺄 때도 앞부터 차례로 빼요!', I('과자', 9))], v: { sub: K.t_c1_three.v.sub } };
   K.t_c1_make10back = { intro: K.t_c1_make10.intro, v: { back: K.t_c1_make10.v.back, front: K.t_c1_make10.v.front } };
 
-  // ---------- 2-1 1단원 '세 자리 수' ----------
-  [['십 막대 10개를 붙이면 백 판 하나가 돼요. 이것이 100, 백이에요.', 'Ten ten-rods make one hundred block. This is 100.'],
-    ['90보다 10 큰 수는 100이에요.', '10 more than 90 is 100.'],
-    ['80에서 100이 되려면 십 막대 2개, 20이 더 있어야 해요.', 'From 80 you need 2 more ten-rods, 20, to make 100.'],
-    ['백 판이 2개면 200, 이백이에요.', 'Two hundred blocks make 200.'],
-    ['백 판이 4개 있어요. 백, 이백, 삼백, 사백, 모두 400이에요.', 'Four hundred blocks: 100, 200, 300, 400.'],
-    ['100이 7개이면 700, 칠백이라고 읽어요.', 'Seven hundreds make 700.'],
-    ['백 판 3개, 십 막대 4개, 낱개 5개가 있어요.', 'There are 3 hundreds, 4 tens and 5 ones.'],
-    ['300과 40과 5를 모으면 345, 삼백사십오예요.', '300, 40 and 5 make 345.'],
-    ['삼백오는 십이 하나도 없어요. 십의 자리에 0을 써서 305예요.', 'There are no tens, so we write 0 in the tens place: 305.'],
-    ['352에서 3은 백의 자리, 5는 십의 자리, 2는 일의 자리예요.', 'In 352, 3 is hundreds, 5 is tens and 2 is ones.'],
-    ['352의 5는 십 막대 5개니까 50이에요.', 'The 5 in 352 is five tens, so it is 50.'],
-    ['백 판이 3개니까 백의 자리 숫자는 3이에요.', 'There are 3 hundred blocks, so the hundreds digit is 3.'],
-    ['뛰어 세면 한 자리 숫자만 차례로 커져요.', 'When we skip count, one place grows step by step.'],
-    ['100씩 뛰어 세면 백의 자리가 1씩 커져요.', 'Counting by 100s, the hundreds digit grows by 1.'],
-    ['10씩 뛰어 세면 십의 자리가 1씩 커져요.', 'Counting by 10s, the tens digit grows by 1.'],
-    ['1씩 뛰어 세면 일의 자리가 1씩 커져요.', 'Counting by 1s, the ones digit grows by 1.'],
-    ['세 자리 수는 백의 자리부터 비교해요.', 'Compare three-digit numbers from the hundreds place.'],
-    ['백의 자리가 같으면 십의 자리, 그것도 같으면 일의 자리를 봐요.', 'If the hundreds match, look at the tens, then the ones.'],
-    ['여러 수도 같아요. 백의 자리가 가장 큰 423이 가장 커요.', 'With more numbers too: 423 has the biggest hundreds, so it is the biggest.']
-  ].forEach((p) => { SAY_EN[p[0]] = p[1]; });
-
-  const H3 = (h, t, o) => BK({ hundreds: h, tens: t, ones: o });
+  // ---------- 2학년 1학기 1·2단원 ----------
+  //   원칙(2026-12-11 Deanna '뭐가 80인지 100인지 한눈에 안 보임'): ① 말에 나온 수는 그림에도 글자로 붙인다
+  //   ② 기준(100 틀·백십일 자리표)을 늘 같은 자리에 둔다 ③ 더하는 것·보는 자리만 색으로 짚는다 ④ 비교는 둘 다 보여 준다
+  //   용어는 교과서 말(백 모형·십 모형·일 모형)
+  const TR = (have, add) => ({ model: 'tenRods', have: have, add: add || 0 });
+  const PL = (rows, hi) => Object.assign({ model: 'place', rows: rows }, hi == null ? {} : { hi: hi });
+  const HC = (n) => ({ model: 'hundredsCount', n: n });
+  const SHP = (o, t, q, mark) => ({ model: 'shapeMark', o: o, t: t, q: q, mark: mark });
+  const PP = (k, mode) => ({ model: 'polyParts', k: k, mode: mode });
+  const CB = (h, extra) => Object.assign({ model: 'cubes', h: h }, extra || {});
+  const G2 = (ko, en, pic, eq, mascot) => sc(ko, pic, eq, mascot || 'think', en);
   K.t_c2_hundred = {
-    intro: [sc('십 막대 10개를 붙이면 백 판 하나가 돼요. 이것이 100, 백이에요.', H3(1, 0, 0), '십 막대 10개 = 100', 'wow')],
+    intro: [G2('십 모형 10개를 모으면 100이에요. 100은 백이라고 읽어요.', 'Ten ten-blocks make 100.', TR(10), null, 'wow')],
     v: {
-      next: [sc('90보다 10 큰 수는 100이에요.', BK({ tens: 9, ones: 0 }), '90 보다 10 큰 수 = 100', 'think')],
-      make: [sc('80에서 100이 되려면 십 막대 2개, 20이 더 있어야 해요.', BK({ tens: 8, ones: 0 }), '80 + 20 = 100', 'clap')]
+      next: [G2('십 모형 9개는 90이에요. 여기에 10을 더 채우면 100이에요.', 'Nine ten-blocks are 90. Add 10 more to make 100.', TR(9, 1), '90 + 10 = 100', 'clap')],
+      make: [G2('80은 두 칸이 비었어요. 20을 더 채우면 100이에요.', '80 leaves two empty slots. Add 20 to make 100.', TR(8, 2), '80 + 20 = 100', 'clap')]
     }
   };
   K.t_c2_hundreds = {
-    intro: [sc('백 판이 2개면 200, 이백이에요.', H3(2, 0, 0), '200', 'think')],
+    intro: [G2('100짜리 모형을 백 모형이라고 해요. 2개면 200이에요.', 'This is a hundred block. Two of them make 200.', HC(2), '200', 'wow')],
     v: {
-      count: [sc('백 판이 4개 있어요. 백, 이백, 삼백, 사백, 모두 400이에요.', H3(4, 0, 0), '400', 'clap')],
-      name: [sc('100이 7개이면 700, 칠백이라고 읽어요.', H3(7, 0, 0), '700', 'clap')]
+      count: [G2('백 모형을 하나씩 세요. 100, 200, 300, 400이에요.', 'Count the hundred blocks: 100, 200, 300, 400.', HC(4), '400', 'clap')],
+      name: [G2('100이 7개이면 700이에요. 칠백이라고 읽어요.', 'Seven hundreds make 700.', HC(7), '700', 'clap')]
     }
   };
   K.t_c2_num3 = {
-    intro: [sc('백 판 3개, 십 막대 4개, 낱개 5개가 있어요.', H3(3, 4, 5), null, 'think')],
+    intro: [G2('백 모형 3개, 십 모형 4개, 일 모형 5개예요.', '3 hundreds, 4 tens and 5 ones.', PL('345'), null)],
     v: {
-      pic: [sc('300과 40과 5를 모으면 345, 삼백사십오예요.', H3(3, 4, 5), '345', 'clap')],
-      words: [sc('삼백오는 십이 하나도 없어요. 십의 자리에 0을 써서 305예요.', H3(3, 0, 5), '305', 'wow')]
+      pic: [G2('300과 40과 5를 모으면 345예요. 삼백사십오라고 읽어요.', '300, 40 and 5 make 345.', PL('345'), '300 + 40 + 5 = 345', 'clap')],
+      words: [G2('삼백오는 십 모형이 없어요. 십의 자리에 0을 써서 305예요.', 'There are no tens, so we write 0: 305.', PL('305', 1), '305', 'wow')]
     }
   };
   K.t_c2_place = {
-    intro: [sc('352에서 3은 백의 자리, 5는 십의 자리, 2는 일의 자리예요.', H3(3, 5, 2), '352 = 300 + 50 + 2', 'think')],
+    intro: [G2('352는 300과 50과 2로 나눌 수 있어요.', '352 is 300, 50 and 2.', PL('352'), '352 = 300 + 50 + 2')],
     v: {
-      value: [sc('352의 5는 십 막대 5개니까 50이에요.', H3(3, 5, 2), '5 → 50', 'clap')],
-      digit: [sc('백 판이 3개니까 백의 자리 숫자는 3이에요.', H3(3, 5, 2), '백의 자리 → 3', 'clap')]
+      value: [G2('352에서 5는 십의 자리에 있어서 50이에요.', 'In 352 the 5 is in the tens place, so it is 50.', PL('352', 1), '5 → 50', 'clap')],
+      digit: [G2('352에서 백의 자리 숫자는 3이에요.', 'In 352 the hundreds digit is 3.', PL('352', 0), '3', 'clap')]
     }
   };
   K.t_c2_skip = {
-    intro: [sc('뛰어 세면 한 자리 숫자만 차례로 커져요.', H3(2, 3, 0), '230', 'think')],
+    intro: [G2('뛰어 세면 한 자리만 차례로 커져요. 노란 칸을 봐요.', 'Skip counting grows one place. Watch the yellow column.', PL('230,330', 0), null)],
     v: {
-      h: [sc('100씩 뛰어 세면 백의 자리가 1씩 커져요.', H3(4, 3, 0), '230, 330, 430', 'clap')],
-      t: [sc('10씩 뛰어 세면 십의 자리가 1씩 커져요.', H3(2, 5, 0), '230, 240, 250', 'clap')],
-      o: [sc('1씩 뛰어 세면 일의 자리가 1씩 커져요.', H3(2, 3, 2), '230, 231, 232', 'clap')]
+      h: [G2('100씩 뛰어 세면 백의 자리가 1씩 커져요.', 'By 100s, the hundreds digit grows by 1.', Object.assign(PL('230,330,430', 0), { step: 100 }), '230, 330, 430', 'clap')],
+      t: [G2('10씩 뛰어 세면 십의 자리가 1씩 커져요.', 'By 10s, the tens digit grows by 1.', Object.assign(PL('230,240,250', 1), { step: 10 }), '230, 240, 250', 'clap')],
+      o: [G2('1씩 뛰어 세면 일의 자리가 1씩 커져요.', 'By 1s, the ones digit grows by 1.', Object.assign(PL('230,231,232', 2), { step: 1 }), '230, 231, 232', 'clap')]
     }
   };
   K.t_c2_cmp3 = {
-    intro: [sc('세 자리 수는 백의 자리부터 비교해요.', H3(4, 1, 0), '410 > 390', 'think')],
+    intro: [G2('410과 390은 백의 자리부터 비교해요. 4가 3보다 커요.', 'Compare 410 and 390 from the hundreds. 4 is more than 3.', PL('410,390', 0), '410 > 390')],
     v: {
-      cmp: [sc('백의 자리가 같으면 십의 자리, 그것도 같으면 일의 자리를 봐요.', H3(3, 4, 2), '342 > 324', 'clap')],
-      big: [sc('여러 수도 같아요. 백의 자리가 가장 큰 423이 가장 커요.', H3(4, 2, 3), '423 > 342 > 324', 'clap')]
+      cmp: [G2('342와 324는 백의 자리가 같아요. 십의 자리 4가 2보다 커요.', '342 and 324 share the hundreds. In tens, 4 is more than 2.', PL('342,324', 1), '342 > 324', 'clap')],
+      big: [G2('세 수도 같아요. 백의 자리가 가장 큰 423이 가장 커요.', 'With three numbers, 423 has the biggest hundreds.', PL('342,324,423', 0), '423 > 342 > 324', 'clap')]
     }
   };
+  K.t_c2_circle = {
+    intro: [G2('동전처럼 둥근 모양을 원이라고 해요.', 'A round shape like a coin is a circle.', SHP(1, 0, 0, 'o'), null, 'wow')],
+    v: { count: [G2('원만 골라서 하나씩 세어요. 모두 3개예요.', 'Pick only the circles and count: 3.', SHP(3, 1, 1, 'o'), '3')] }
+  };
+  K.t_c2_tri = {
+    intro: [G2('곧은 선 3개로 둘러싸인 모양을 삼각형이라고 해요.', 'A shape closed by 3 straight lines is a triangle.', PP('t', 'side'), null, 'wow')],
+    v: {
+      count: [G2('삼각형만 골라서 세어요. 모두 3개예요.', 'Count only the triangles: 3.', SHP(1, 3, 1, 't'), '3')],
+      parts: [G2('곧은 선은 변이에요. 삼각형은 변이 3개예요.', 'The straight lines are sides. A triangle has 3.', PP('t', 'side'), '변 3개', 'clap'),
+        G2('뾰족한 곳은 꼭짓점이에요. 삼각형은 꼭짓점이 3개예요.', 'The points are corners. A triangle has 3.', PP('t', 'corner'), '꼭짓점 3개', 'clap')]
+    }
+  };
+  K.t_c2_quad = {
+    intro: [G2('곧은 선 4개로 둘러싸인 모양을 사각형이라고 해요.', 'A shape closed by 4 straight lines is a quadrilateral.', PP('q', 'side'), null, 'wow')],
+    v: {
+      count: [G2('사각형만 골라서 세어요. 모두 3개예요.', 'Count only the quadrilaterals: 3.', SHP(1, 1, 3, 'q'), '3')],
+      parts: [G2('사각형은 변이 4개예요.', 'A quadrilateral has 4 sides.', PP('q', 'side'), '변 4개', 'clap'),
+        G2('꼭짓점도 4개예요.', 'It has 4 corners too.', PP('q', 'corner'), '꼭짓점 4개', 'clap')]
+    }
+  };
+  K.t_c2_corners = {
+    intro: [G2('두 모양의 변과 꼭짓점은 따로 센 다음 더해요.', 'Count each shape, then add.', PP('t', 'side'), null)],
+    v: {
+      side: [G2('삼각형의 변 3개에 사각형의 변 4개를 더하면 7개예요.', '3 sides and 4 sides make 7.', PP('q', 'side'), '3 + 4 = 7', 'clap')],
+      vertex: [G2('삼각형의 꼭짓점 3개에 사각형의 꼭짓점 4개를 더하면 7개예요.', '3 corners and 4 corners make 7.', PP('q', 'corner'), '3 + 4 = 7', 'clap')]
+    }
+  };
+  K.t_c2_cubes = {
+    intro: [G2('똑같은 상자 모양을 쌓은 것이 쌓기나무예요.', 'These stacked boxes are building cubes.', CB('213'), null, 'wow')],
+    v: { count: [G2('줄마다 세면 2개, 1개, 3개라서 모두 6개예요.', 'By column: 2, 1 and 3 make 6.', CB('213', { cap: true }), '2 + 1 + 3 = 6', 'clap')] }
+  };
+  K.t_c2_floor = {
+    intro: [G2('맨 아래가 1층, 그 위가 2층이에요.', 'The bottom is floor 1, above it floor 2.', CB('212', { cap: true }), null)],
+    v: {
+      f1: [G2('색칠한 1층에는 쌓기나무가 3개예요.', 'The coloured floor 1 has 3 cubes.', CB('212', { floor: 1 }), '3', 'clap')],
+      f2: [G2('색칠한 2층에는 쌓기나무가 2개예요.', 'The coloured floor 2 has 2 cubes.', CB('212', { floor: 2 }), '2', 'clap')]
+    }
+  };
+
   // 개념 → 그날 강의 장면
   function build(cid) {
     const C1 = root.Course1;
@@ -22751,7 +22985,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     9: { ko: '눈꽃 나라', en: 'Snowflake Land', c: '#5A83DB', d: '#34559F', l: '#E8EFFF', sky: ['#9DB9F0', '#DCE8FF'], land: '#F5F9FF', edge: '#B4C8EC', patch: '#E3ECFB', road: '#B9D4F5' },
     10: { ko: '무늬 정원', en: 'Pattern Garden', c: '#21A07F', d: '#0F6B53', l: '#E0F6EE', sky: ['#D5F6E9', '#FFF9DC'], land: '#B7EBC6', edge: '#6CBB87', patch: '#A3E2B5', road: '#F6E0B0' },
     11: { ko: '별빛 궁전', en: 'Starlight Palace', c: '#6A63D6', d: '#3F39A0', l: '#ECEBFF', sky: ['#1F2260', '#5A55B8'], land: '#8D87DB', edge: '#4E48A8', patch: '#7F79D0', road: '#FFE38A' },
-    12: { ko: '백 판 기차역', en: 'Hundred Station', c: '#D9654F', d: '#9B3B29', l: '#FFEDE8', sky: ['#BDEBF2', '#FFF3DE'], land: '#CDEAB0', edge: '#8DBE6A', patch: '#BBE09A', road: '#E9C894' }
+    12: { ko: '백 모형 기차역', en: 'Hundred Station', c: '#D9654F', d: '#9B3B29', l: '#FFEDE8', sky: ['#BDEBF2', '#FFF3DE'], land: '#CDEAB0', edge: '#8DBE6A', patch: '#BBE09A', road: '#E9C894' },
+    13: { ko: '쌓기나무 성', en: 'Block Fort', c: '#8A74C9', d: '#5B4597', l: '#F0ECFB', sky: ['#FFE9D6', '#E7F3FF'], land: '#D9CFF2', edge: '#9C8AD0', patch: '#CBBEEB', road: '#FFE3A3' }
   };
 
   const get = (id) => LIST[id] || LIST[1];
@@ -22842,6 +23077,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   LANDMARK[12] = () => shadow(64) + R(-52, -46, 104, 48, '#FFE9C4', 6) + P('M-62-44L0-82L62-44z', '#D9654F') + C(0, -56, 9, '#fff', ' stroke="#9B3B29" stroke-width="3"')
     + R(-12, -28, 24, 30, '#9B3B29', 8) + R(-42, -32, 18, 18, '#8FD3FF', 3) + R(24, -32, 18, 18, '#8FD3FF', 3) + flag(0, -80, 22, '#FFD24A');
   DECO[12] = (i) => i % 2 ? R(-12, -12, 24, 24, '#F7B955', 3) + S('M-4-12v24M4-12v24M-12-4h24M-12 4h24', '#B9822A', 1.5) : R(-3, -4, 6, 22, '#8A5A34') + C(0, -10, 13, '#6FBF73');
+
+  LANDMARK[13] = () => shadow(66) + R(-54, -30, 36, 32, '#FFC766', 3) + R(-18, -30, 36, 32, '#FFD98F', 3) + R(18, -30, 36, 32, '#FFC766', 3) + R(-36, -62, 36, 32, '#FFD98F', 3) + R(0, -62, 36, 32, '#FFC766', 3)
+    + P('M-26-62L0-94l26 32z', '#8A74C9') + C(36, -76, 12, '#FF8FA3') + flag(0, -92, 18, '#FFD24A');
+  DECO[13] = (i) => i % 3 === 0 ? R(-10, -6, 20, 20, '#FFC766', 3) : i % 3 === 1 ? C(0, 0, 11, '#FF8FA3') : P('M0-14L14 10h-28z', '#6FBF73');
 
   // 땅 모양: 도착지 아래부터 화면 아래까지 가장자리가 구불구불한 섬
   function island(W, H, top) {
@@ -23438,7 +23677,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   //   새 별모아는 1학년 전용이다. 예전에 2~6학년을 골라 저장된 기록(course 'old')도 1학년 코스로 연다.
   function c1On() { return !!(window.Course1 && Logic.courseToday); }
   // 화면에 보일 단원 번호: 1학년은 그대로, 12번부터는 '2학년 1'처럼
-  const unitN = (id) => (id === 12 ? (S.settings.lang === 'en' ? '1 (Grade 2)' : '2학년 1') : id);
+  const unitN = (id) => (id > 11 ? (S.settings.lang === 'en' ? (id - 11) + ' (Grade 2)' : '2학년 ' + (id - 11)) : id);
   function c1Unit(id) { return (Course1.UNITS || []).find((x) => x.id === id) || null; }
   // (2026-12-10 영어 모드) 단원·개념 이름: 영어면 nameEn(course1.js 22차)
   function brandLogo() { return `<span class="brand-logo">${S.settings.lang === 'en' ? 'STARMOA MATH' : '별모아 수학'}</span>`; }
