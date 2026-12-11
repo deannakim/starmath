@@ -2382,6 +2382,131 @@ div.sb-slot { color: var(--sub); }
 .hm-streak b { color: #B06A00; font-weight: 900; }
 @media (max-height: 700px) { .home .hm-hero .hero-cat { height: 148px; } }
 
+/* 부모 진도 바꾸기(2026-12-11) */
+.c1-prog-btn { margin-top: 10px; width: 100%; min-height: 44px; }
+.modal.pg-modal { width: min(560px, 94vw); max-height: 88vh; overflow-y: auto; text-align: left; }
+.pg-unit { border-top: 1px solid #EEE8D8; }
+.pg-unit summary { padding: 13px 4px; cursor: pointer; font-weight: 800; }
+.pg-list { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+.pg-item { min-height: 44px; border: 1.5px solid #E7E2D2; border-radius: 12px; background: #fff; font: inherit; font-weight: 700; color: var(--ink); text-align: left; padding: 8px 14px; cursor: pointer; }
+.pg-item.done { color: #8a8fa8; }
+.pg-item.cur { border-color: #F2A900; background: #FFF6D9; }
+
+/* 태블릿 홈(2026-12-11 Deanna '폰 ui 가 탭에도 적용되면 여백이 너무 많잖아'): 휴대폰 배치와 따로 */
+.hm-path { display: none; }
+@media (min-width: 700px) and (min-height: 600px) {
+  .home.c1-home { min-height: 100vh; min-height: 100dvh; }
+  .c1-home .topbar { padding: 0 28px; }
+  .home.c1-home .home-body { max-width: 1240px; padding: 10px 28px 28px; gap: 18px; flex: 1; display: grid; align-content: stretch; align-items: stretch; }
+  .c1-home .home-body > .card { margin: 0; }
+  .c1-home .home-body > .c1-pick { grid-column: 1 / -1; }
+  .home .today-card.hm-hero { padding: 24px; gap: 12px 18px; align-content: center; }
+  .home .hm-hero .hero-cat { height: min(34vh, 380px); }
+  .hm-ring { width: 130px; height: 130px; }
+  .hm-name { font-size: 26px; }
+  .hm-hero .today-meta .today-lv { font-size: 19px; }
+  .hm-go { padding: 22px 16px; border-radius: 24px; }
+  .hm-go b { font-size: 32px; }
+  .hm-go small { font-size: 19px; }
+  .hm-week { padding: 18px 16px; }
+  .hm-day { font-size: 15px; gap: 6px; }
+  .hm-day i { width: 48px; height: 48px; }
+  .hm-day i img, .hm-day i svg { width: 46px; height: 46px; }
+  .hm-streak { font-size: 16px; }
+  .hm-tiles { gap: 16px; }
+  .card.hm-tile { font-size: 19px; padding: 18px 6px; justify-content: center; }
+  .hm-tile i { width: 66px; height: 66px; border-radius: 22px; }
+  .hm-tile i img { width: 52px; }
+  .hm-tile i svg { width: 46px; height: 46px; }
+  .card.hm-world { padding: 16px 20px; }
+  .hm-world-t b { font-size: 22px; }
+  .hm-world-t small { font-size: 16px; }
+  .card.hm-path { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
+  .hm-path h3 { margin: 0 0 4px; font-size: 20px; color: var(--wd); }
+  .hm-step { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-height: 48px; border: 0; border-radius: 16px; background: #F7F4EB; font: inherit; font-size: 18px; font-weight: 800; color: #9a9fb5; text-align: left; padding: 6px 14px; }
+  button.hm-step { cursor: pointer; color: var(--ink); }
+  .hm-step i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #fff; font-style: normal; }
+  .hm-step i svg, .hm-step i img { width: 30px; height: 30px; }
+  .hm-step.done i { background: var(--wc); }
+  .hm-step.now { background: var(--wl); box-shadow: inset 0 0 0 3px var(--wc); }
+  .hm-step.now i { background: var(--wc); color: #fff; }
+}
+/* 가로 태블릿: 왼쪽은 오늘의 모험, 오른쪽은 한 주·바로가기·이번 별나라 */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .home.c1-home .home-body { grid-template-columns: 1fr 1.1fr; grid-template-rows: auto auto auto 1fr; }
+  .home .today-card.hm-hero { grid-column: 1; grid-row: 1 / span 4; }
+  .home .hm-hero .hero-cat { height: min(42vh, 420px); }
+  .c1-home .home-body > .hm-week { grid-column: 2; grid-row: 1; }
+  .c1-home .home-body > .hm-tiles { grid-column: 2; grid-row: 2; }
+  .c1-home .home-body > .hm-world { grid-column: 2; grid-row: 3; }
+  .c1-home .home-body > .hm-path { grid-column: 2; grid-row: 4; display: grid; grid-template-columns: 1fr 1fr; align-content: stretch; }
+  .hm-path h3 { grid-column: 1 / -1; }
+}
+/* 세로 태블릿: 위에서 아래로 화면을 다 쓴다 */
+@media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+  .home.c1-home .home-body { max-width: 900px; grid-template-columns: 1fr; grid-template-rows: auto auto auto auto 1fr; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .home.c1-home .home-body { overflow-y: auto; grid-auto-rows: min-content; }
+  .c1-home .home-body > * { max-width: none; width: 100%; margin: 0; min-height: min-content; }
+  .home.c1-home .today-card.hm-hero { min-height: max-content; }
+  /* 엄마 아빠 화면: 넓은 화면에서는 두 칸 */
+  .screen.parent .panel { width: 100%; max-width: 1100px; margin: 0 auto; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 14px; align-content: start; overflow-y: auto; }
+  .screen.parent .panel > * { margin: 0; min-width: 0; }
+  .screen.parent .panel > .prof-set, .screen.parent .panel > .stats, .screen.parent .panel > h4, .screen.parent .panel > .rec, .screen.parent .panel > .weak, .screen.parent .panel > .note { grid-column: 1 / -1; }
+  .screen.parent .tabs { width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto; }
+}
+.modal.pg-modal p.note { font-size: 15px; margin: 4px 0 10px; }
+.modal.pg-modal .pm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.modal.pg-modal h2 { font-size: 24px; margin: 0; }
+
+/* 태블릿 홈·설정·창(2026-12-11): 빈자리 없이 크게 */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .home .today-card.hm-hero { grid-template-columns: 1fr; align-content: space-evenly; justify-items: stretch; }
+  .home .hm-hero .hero-cat { height: min(44vh, 440px); }
+  .hm-ring { width: 104px; height: 104px; }
+  .c1-home .home-body > .hm-path { grid-template-rows: auto; grid-auto-rows: 1fr; }
+}
+@media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+  .home .today-card.hm-hero { padding: 18px 22px; }
+  .home .hm-hero .hero-cat { height: min(24vh, 300px); }
+  .card.hm-tile { flex-direction: row; justify-content: center; gap: 12px; padding: 14px 8px; }
+  .hm-tile i { width: 54px; height: 54px; }
+  .c1-home .home-body > .hm-path { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-auto-rows: 1fr; }
+  .hm-path h3 { grid-column: 1 / -1; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .screen.parent .panel > .set-row { flex-wrap: nowrap; }
+  .screen.parent .panel > .set-row[style] { grid-column: 1 / -1; }
+  .modal.closet-modal { width: min(94vw, 980px); padding: 30px 34px; }
+  .closet-modal .cl-head h2 { font-size: 32px; }
+  .closet-modal .cl-body { grid-template-columns: 340px minmax(0, 1fr); gap: 26px; }
+  .closet-modal .cl-stage { width: 340px; height: 340px; }
+  .closet-modal .cl-msg { font-size: 17px; }
+  .closet-modal .cl-tab { font-size: 18px; padding: 10px 20px; }
+  .closet-modal .cl-slot { font-size: 16px; padding: 8px 15px; }
+  .closet-modal .cl-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .closet-modal .cl-item { padding: 14px; }
+  .closet-modal .cl-ico { width: 58px; height: 58px; }
+  .closet-modal .cl-meta b { font-size: 17px; }
+  .closet-modal .cl-b { font-size: 15px; }
+  .mapmodal .sb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px 14px; width: 100%; max-width: 1040px; margin: 0 auto; }
+  .mapmodal .sb-slot { font-size: 17px; }
+  .mapmodal .sb-slot .stp .wm-seal, .mapmodal .sb-empty { width: 132px; height: 132px; }
+  .wm-modal .wm-stage { max-width: 760px; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (max-width: 899px) {
+  .mapmodal .sb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .closet-modal .cl-body { grid-template-columns: 280px minmax(0, 1fr); }
+  .closet-modal .cl-stage { width: 280px; height: 280px; }
+}
+/* 세로 태블릿 설정: 한 칸씩(좁은 두 칸은 단추 글이 꺾인다) */
+@media (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
+  .screen.parent .panel { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; }
+  .screen.parent .panel > * { min-height: max-content; }
+  .screen.parent .panel > .set-row { min-height: 72px; }
+}
+
 </style>
 <style data-from="css/manip.css">
 /* 시각 교구·오답 시각 해설 (Claude 담당). 글자 크기는 칸 크기(cqw/cqh)를 따라 커지고, 하한만 정한다 */
@@ -13862,7 +13987,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       noRecords: '아직 기록이 없어요', weakTitle: '자주 틀리는 문제', weakCount: '{s}번 중 {w}번 틀림', weakOther: '문제', avgSec: '한 문제 평균 {n}초', rewardsTitle: '보상 기록',
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
-      setProgress: '학습 진도', setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
+      setProgress: '학습 진도', progChange: '진도 바꾸기', progNow: '지금', progNote: '고른 개념부터 오늘의 별빛 모험이 이어져요. 별과 기록은 그대로예요.', progAsk: '「{name}」부터 할까요?', setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
       setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', rvHome: '검수 모드: 위 단계 이름을 누르면 그 단계가 바로 열려요', rvNextConcept: '다음 개념 ▶', rvNextOps: '다음 단원 연산 ▶', rvNextIs: '다음: 「{name}」', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
@@ -13956,7 +14081,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       noRecords: 'No records yet', weakTitle: 'Often missed', weakCount: 'missed {w} of {s}', weakOther: 'problem', avgSec: 'average {n}s per problem', rewardsTitle: 'Rewards given',
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
-      setProgress: 'Learning progress', setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
+      setProgress: 'Learning progress', progChange: 'Change progress', progNow: 'now', progNote: 'The daily adventure continues from the concept you pick. Stars and records are kept.', progAsk: 'Start from "{name}"?', setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
       setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', rvHome: 'Review mode: tap a stage name above to open it', rvNextConcept: 'Next idea ▶', rvNextOps: 'Next unit ▶', rvNextIs: 'Next: {name}', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
@@ -24246,6 +24371,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const w = Worlds.get(un.id);
     return `<button type="button" class="card hm-world" data-act="c1map" style="--wc:${w.c}">${Worlds.landmark(un.id, 76)}<span class="hm-world-t"><b>${esc(worldName(un.id))}</b><small>${t('c1Unit', { n: unitN(un.id) })} ${esc(NM(un))} · ${k}/${n}</small><span class="hm-bar"><i style="width:${Math.round(k / n * 100)}%"></i></span></span></button>`;
   }
+  // 태블릿 홈의 '이번 별나라' 목록: 지난 개념·오늘 개념은 눌러서 다시, 앞으로 할 것은 자리 표시
+  function c1PathCard() {
+    const list = Course1.CONCEPTS || [];
+    const un = c1Unit(c1UnitAt(c1CurIdx())) || (Course1.UNITS || [])[0];
+    if (!un) return '';
+    const rows = un.concepts.map((cc) => {
+      const i = list.findIndex((x) => x.id === cc.id), st = c1NodeState(i), tap = st !== 'todo' || S.settings.reviewMode, tag = tap ? 'button' : 'div';
+      return `<${tag} class="hm-step ${st}" ${tap ? `data-cnode="${cc.id}"` : ''}><i>${st === 'done' ? FX.paw() : i + 1}</i><span>${esc(NM(cc))}</span></${tag}>`;
+    }).join('');
+    const w = Worlds.get(un.id);
+    return `<div class="card hm-path" style="--wc:${w.c};--wd:${w.d};--wl:${w.l}"><h3>${esc(worldName(un.id))}</h3>${rows}</div>`;
+  }
   function c1Home() {
     const st = S.settings;
     const pl = c1Plan();
@@ -24291,6 +24428,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         ${c1WeekHtml(sr)}
         <div class="hm-tiles">${tile('c1closet', 'pink', `<img src="${ribbon.src}" alt="">`, t('closetBtn'))}${tile('c1map', 'blue', FX.icons.map, t('mapTitle'))}${tile('c1stamps', 'gold', Worlds.stamp(stamps.length ? stamps[stamps.length - 1].id : 1, 40, '', ''), t('stampBtn', { n: stamps.length }))}</div>
         ${c1WorldCard()}
+        ${c1PathCard()}
         ${st.reviewMode ? c1PickerHtml() : ''}
       </div></div>`));
     if (shownStars !== wal.stars) {
@@ -27519,6 +27657,33 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const x = $('[data-x]', intro); if (x) x.onclick = () => { intro.remove(); home(); };
   }
 
+  // (2026-12-11 Deanna) 부모가 진도 바꾸기: 고른 개념이 다음 '오늘의 별빛 모험'이 된다. 별·기록·도장은 지우지 않는다.
+  function setProgress(idx) {
+    const c = Logic.courseState(S), list = Course1.CONCEPTS || [];
+    const to = list[idx]; if (!to) return false;
+    c.ci = idx; c.reviewDue = false; delete c.plan; delete c.streak[to.id];
+    S.settings.level = to.unit; S.settings.course = 'c1';
+    save();
+    return true;
+  }
+  function pickProgress(done) {
+    const list = Course1.CONCEPTS || [], ci = Logic.courseState(S).ci | 0;
+    const curUnit = (list[Math.min(list.length - 1, ci)] || {}).unit;
+    const body = (Course1.UNITS || []).map((un) => `<details class="pg-unit"${un.id === curUnit ? ' open' : ''}><summary><b>${t('c1Unit', { n: unitN(un.id) })}</b> ${esc(NM(un))}</summary><div class="pg-list">${un.concepts.map((c) => {
+      const i = list.findIndex((x) => x.id === c.id);
+      return `<button class="pg-item${i === ci ? ' cur' : i < ci ? ' done' : ''}" data-pg="${i}">${i < ci ? '✓ ' : ''}${esc(NM(c))}${i === ci ? ` <small>${t('progNow')}</small>` : ''}</button>`;
+    }).join('')}</div></details>`).join('');
+    const ov = modal(`<div class="pm-head"><h2>${t('progChange')}</h2><button class="btn ghost" data-x>${t('close')}</button></div><p class="note">${t('progNote')}</p>${body}`, { modalCls: 'pg-modal' });
+    $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); };
+    ov.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pg]'); if (!b) return;
+      FX.sound('tap');
+      const idx = +b.dataset.pg;
+      confirmBox(t('progAsk', { name: esc(NM(list[idx])) }), () => { if (!setProgress(idx)) return; ov.remove(); toast(t('saved')); done(); });
+    });
+    const cur = $('.pg-item.cur', ov); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+
   // ---------- 엄마 아빠 화면 ----------
   function parent(tab) {
     tab = tab || 'records';
@@ -27596,6 +27761,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         <div class="c1-prog-top"><b>${t('c1CourseName')}</b><span class="c1-prog-pct">${pct}%</span></div>
         <div class="c1-prog-sub">${c1Sub}</div>
         <div class="c1-prog-bar"><i style="width:${pct}%"></i></div>
+        <button class="pbtn c1-prog-btn" data-do="progress">${t('progChange')}</button>
       </div>`;
     }
     function settings() {
@@ -27720,6 +27886,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }
       const d = b.dataset.do;
       if (d === 'saveSet') { commitDraft(); return; }
+      if (d === 'progress') return leaveGuard(() => pickProgress(() => parent(tab)));
       if (d === 'saveProfileNick') {
         const inp = $('[data-prof-nick]', panel);
         const val = inp ? String(inp.value || '').trim().slice(0, Logic.NICK_MAX || 12) : '';
