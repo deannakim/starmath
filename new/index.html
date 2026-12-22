@@ -3976,8 +3976,8 @@ body.u15-gnav-on.u15-parent-base #app { padding-bottom: var(--u15-navh); }
 .sg-r em u { text-decoration: none; color: #E58E00; font-weight: 800; }
 .sg-chev { display: inline-flex; width: 18px; height: 18px; color: #C9BFAE; }
 .sg-chev svg, .sg-chev img { width: 100%; height: 100%; }
-button.sg-row { cursor: pointer; }
-button.sg-row:active, summary.sg-row:active { background: #FFF8E8; }
+button.sg-row, .sg-tog-row { cursor: pointer; }
+button.sg-row:active, summary.sg-row:active, .sg-tog-row:active { background: #FFF8E8; }
 .sg-danger .sg-l b { color: #D9534F; }
 .sg-me { gap: 14px; padding: 14px 16px; }
 .sg-ava { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #FFF3D6; overflow: hidden; display: grid; place-items: center; }
@@ -5328,15 +5328,37 @@ button.sg-row:active, summary.sg-row:active { background: #FFF8E8; }
 .pg-ans.is-filled { background: #EEF6FF; border-color: #60A5FA; color: #1D4ED8; }
 .pg-ans.shake { animation: pinShake .36s ease; }
 
-/* ===== 검수 모드 문제 이동 바 ===== */
-.u-top .rvnav { display: inline-flex; align-items: center; gap: 5px; flex: none; }
-.u-top .rvnav .rvb { height: 40px; min-width: 40px; padding: 0 11px; border-radius: 999px; background: #EEF4FF; border: 1.5px solid #C9DAF8; color: #1F4FA0; font-size: 15px; font-weight: 800; cursor: pointer; }
-.u-top .rvnav .rvb:disabled { opacity: .36; cursor: default; }
-.u-top .rvnav .rv-cnt { font-size: 13px; font-weight: 800; color: #4A5A88; padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* ===== 검수 모드 홈 배너 & 문제 이동 바 ===== */
+.home.c1-home.ui14 .home-body > .rv-banner { order: 0; flex: 0 0 100%; }
+.rv-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 10px 14px; border-radius: 18px;
+  background: #EEF4FF; border: 1.5px solid #C9DAF8; color: #1F4FA0;
+  box-sizing: border-box;
+}
+.rv-b-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rv-b-txt b { font-size: 14.5px; font-weight: 900; line-height: 1.2; }
+.rv-b-txt small { font-size: 12px; font-weight: 700; color: #4A5A88; line-height: 1.3; }
+.rv-b-acts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none; }
+.rv-b-btn {
+  height: 36px; padding: 0 12px; border-radius: 999px;
+  background: #fff; border: 1.5px solid #C9DAF8; color: #1F4FA0;
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.rv-b-btn:active { background: #DCE8FF; }
+.rv-b-btn.is-off { background: #FFF1F1; border-color: #F5C2C2; color: #B42318; }
+.sheet.one-screen > .u-progrow.has-rv { display: flex; align-items: center; gap: 10px; }
+.sheet.one-screen > .u-progrow.has-rv .progwrap { flex: 1 1 auto; min-width: 60px; }
+.u-top .rvnav, .u-progrow .rvnav { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.u-top .rvnav .rvb, .u-progrow .rvnav .rvb { height: 40px; min-width: 40px; padding: 0 11px; border-radius: 999px; background: #EEF4FF; border: 1.5px solid #C9DAF8; color: #1F4FA0; font-size: 15px; font-weight: 800; cursor: pointer; }
+.u-top .rvnav .rvb:disabled, .u-progrow .rvnav .rvb:disabled { opacity: .36; cursor: default; }
+.u-top .rvnav .rv-cnt, .u-progrow .rvnav .rv-cnt { font-size: 13px; font-weight: 800; color: #4A5A88; padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
-  .u-top .rvnav { gap: 3px; }
-  .u-top .rvnav .rvb { height: 34px; min-width: 32px; padding: 0 8px; font-size: 13px; }
+  .sheet.one-screen > .u-progrow.has-rv { gap: 8px; padding: 0 12px 8px; }
+  .u-top .rvnav, .u-progrow .rvnav { gap: 4px; }
+  .u-top .rvnav .rvb, .u-progrow .rvnav .rvb { height: 36px; min-width: 36px; padding: 0 10px; font-size: 13px; }
   .u-top .rvnav .rv-cnt { display: none; }
+  .u-progrow .rvnav .rv-cnt { display: inline; font-size: 12px; padding: 0 2px; }
 }
 
 /* ===== 강의 오답 vs 정답 비교 배지 (× 곱셈 기호와 혼동 방지) ===== */
@@ -46063,29 +46085,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
   const h = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
   const app = document.getElementById('app');
 
-  // ---------- 공개 배포본 보안: 검수 모드(reviewMode)는 로컬 개발 환경 또는 ?devreview=1 진입 시에만 노출 ----------
-  const DEV_REVIEW_KEY = 'sm2.devReview';
-  function isDevReviewAllowed() {
-    try {
-      const host = String(location.hostname || '').toLowerCase();
-      if (host === 'localhost' || host === '127.0.0.1' || host === '' || location.protocol === 'file:') return true;
-      const sp = new URLSearchParams(location.search || '');
-      if (sp.get('devreview') === '1') {
-        sessionStorage.setItem(DEV_REVIEW_KEY, '1');
-        sp.delete('devreview');
-        const q = sp.toString();
-        history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + (location.hash || ''));
-        return true;
-      }
-      if (sp.get('devreview') === '0') {
-        sessionStorage.removeItem(DEV_REVIEW_KEY);
-        return false;
-      }
-      return sessionStorage.getItem(DEV_REVIEW_KEY) === '1';
-    } catch (e) { return false; }
-  }
-  const DEV_REVIEW_ALLOWED = isDevReviewAllowed();
-
+  // ---------- 검수 모드: 보호자 설정(PIN 통과 후)에서 공개 주소·로컬 구분 없이 ON/OFF 가능 ----------
   // ---------- 상태 ----------
   // 옛 기록(version 1)은 처음 열 때 자동으로 백업하고 새 형식(version 2)으로 옮긴다.
   // 백업조차 실패하면(용량 부족) 옮긴 기록을 메모리에서만 쓰고 저장은 막는다(saveBlocked).
@@ -46098,8 +46098,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     const j = r && r.state ? r.state : d;
     if (!j || typeof j !== 'object') return d;
     const out = Object.assign(d, j, { settings: Object.assign(d.settings, j.settings), stars: Object.assign(d.stars, j.stars) });
-    // 공개 배포본에서는 검수 모드를 강제로 꺼 일반 사용자에게 노출되지 않게 한다
-    if (!DEV_REVIEW_ALLOWED) out.settings.reviewMode = false;
+    out.settings.reviewMode = !!out.settings.reviewMode;
     // (2026-12-02 Deanna) 지금 기기 목소리는 듣기 어색해 읽어 주기를 기본으로 끈다 — 고품질 음성이 들어오면 다시 켠다
     if (out.settings.voiceV !== 2) { out.settings.voice = false; out.settings.voiceV = 2; }
     // (2026-12-02 Deanna) 보상은 부모가 정한다. 이미 쓰던 기록(설정을 마친 아이)은 로벅스 그대로, 새로 시작하면 '선물'
@@ -46160,6 +46159,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
   }
   function applyCloudState(nextState, updatedAt) {
     if (!nextState || typeof nextState !== 'object') return false;
+    const prevReview = !!(S && S.settings && S.settings.reviewMode);
     const maxVer = Logic.STORAGE_VERSION || 6;
     const migrated = nextState.version === maxVer ? nextState : (Logic.migrate ? Logic.migrate(nextState) : nextState);
     syncApplying = true;
@@ -46168,6 +46168,11 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       setLocalUpdatedAt(updatedAt || new Date().toISOString());
       saveBlocked = false; saveWarned = false;
       S = load();
+      // 검수 모드는 기기 로컬 상태이므로 클라우드 자동 동기화가 현재 켜둔 검수 모드를 덮어쓰지 않는다
+      if (prevReview && !S.settings.reviewMode) {
+        S.settings.reviewMode = true;
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* */ }
+      }
       if (R && R.setSamples) R.setSamples(S.samples || []);
       syncFx();
     } finally {
@@ -47409,7 +47414,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     const toMap = !!(fromMap || S.settings.reviewMode);
     const redoLabel = S.settings.reviewMode ? t('c1RedoReview') : t('c1Redo');
     const ov = modal(`<div class="ut-head">${un ? t('c1Unit', { n: unitN(un.id) }) + ' ' + esc(NM(un)) : ''}</div><h2>${esc(NM(c))}</h2>
-      <div class="row c1-np">${today ? `<button class="btn yellow big" data-go>${t('c1Go')}</button>` : `${hasL ? `<button class="btn yellow" data-lesson>${t('c1Lesson')}</button>` : ''}<button class="btn mint" data-again>${redoLabel}</button>`}<button class="btn ghost" data-x>${t('close')}</button></div>`);
+      <div class="row c1-np">${today && !S.settings.reviewMode ? `<button class="btn yellow big" data-go>${t('c1Go')}</button>` : `${hasL ? `<button class="btn yellow" data-lesson>${t('c1Lesson')}</button>` : ''}<button class="btn mint" data-again>${redoLabel}</button>`}<button class="btn ghost" data-x>${t('close')}</button></div>`);
     $('[data-x]', ov).onclick = () => { FX.sound('tap'); ov.remove(); if (fromMap) c1Map(cid); };
     const g = $('[data-go]', ov); if (g) g.onclick = () => { FX.sound('tap'); ov.remove(); c1StartConcept(cid, { fromMap: toMap }); };
     const l = $('[data-lesson]', ov); if (l) l.onclick = () => { FX.sound('tap'); ov.remove(); c1StartConcept(cid, { fromMap: toMap, practice: !S.settings.reviewMode }); };
@@ -47848,6 +47853,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       <nav class="hm-nav" aria-label="${t('navHome')}"><div class="hm-nav-brand brand" data-act="brandhome">${brandLogo()}</div>
         ${nav('brandhome', HM_SVG.home, t('navHome'), true)}${nav('c1map', HM_SVG.map, t('navJourney'))}${nav('c1stamps', HM_SVG.medal, t('stampNav'))}${nav('parent', HM_SVG.gear, t('navSet'))}${U15H.navScene()}</nav>
       <div class="home-body">
+        ${st.reviewMode ? `<div class="rv-banner" role="status"><span class="rv-b-txt"><b>${esc(gt('rvBannerTitle'))}</b><small>${esc(gt('rvBannerSub'))}</small></span><span class="rv-b-acts"><button type="button" class="rv-b-btn" data-act="c1map">${esc(gt('rvGoMap'))}</button><button type="button" class="rv-b-btn" data-act="rvpick">${esc(gt('rvJumpPick'))}</button><button type="button" class="rv-b-btn is-off" data-act="rvoff">${esc(gt('rvTurnOff'))}</button></span></div>` : ''}
         <section class="u-hero u16-hero">
           <h2 class="u-hello u16-sr">${esc(gt('hmHello'))}</h2>
           <div class="u16-stage" aria-hidden="false">
@@ -47895,6 +47901,8 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       else if (a === 'c1ops') c1StartOps(pl.opsUnit, false);
       else if (a === 'c1review') c1StartReview();
       else if (a === 'c1map') c1Map();
+      else if (a === 'rvpick') { const pk = $('.c1-pick', el); if (pk) pk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (a === 'rvoff') { S.settings.reviewMode = false; save(); toast(t('savedOk')); home(); }
       else if (a === 'c1closet') c1Closet();
       else if (a === 'c1house') petHouse();
       else if (a === 'c1next') c1NextTrip();
@@ -48850,8 +48858,8 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     })();
     const allowCallTeacher = mode !== 'unitTest' && mode !== 'diag' && mode !== 'semDiag';
     const el = mount(h(`<div class="screen sheet one-screen${mode === 'example' ? ' ex-mode' : ''}">
-      ${uTop({ title: esc(sheetCtx || t('c1Today')), back: 'data-act="back"', cls: 'u-sheet', extra: `<button type="button" class="hint-btn ct-btn${allowCallTeacher ? '' : ' hidden'}" data-act="hint"><span class="ct-bell" aria-hidden="true">🔔</span><span>${t('callTeacher')}</span></button>${S.settings.reviewMode ? `<span class="rvnav"><button type="button" class="rvb" data-act="rvprev" aria-label="${t('rvPrev')}">◀</button><span class="rv-cnt" data-rvcnt>1 / ${items.length}</span><button type="button" class="rvb" data-act="rvshow">${t('rvShow')}</button><button type="button" class="rvb" data-act="rvnext" aria-label="${t('rvNext')}">▶</button></span>` : ''}` })}
-      <div class="sheet-bar u-progrow"><div class="progwrap" data-role="progress"><span class="prog"><i></i></span></div></div>
+      ${uTop({ title: esc(sheetCtx || t('c1Today')), back: 'data-act="back"', cls: 'u-sheet', extra: `<button type="button" class="hint-btn ct-btn${allowCallTeacher ? '' : ' hidden'}" data-act="hint"><span class="ct-bell" aria-hidden="true">🔔</span><span>${t('callTeacher')}</span></button>` })}
+      <div class="sheet-bar u-progrow${S.settings.reviewMode ? ' has-rv' : ''}"><div class="progwrap" data-role="progress"><span class="prog"><i></i></span></div>${S.settings.reviewMode ? `<span class="rvnav" role="group" aria-label="${esc(t('setReview'))}"><button type="button" class="rvb" data-act="rvprev" aria-label="${t('rvPrev')}">◀</button><span class="rv-cnt" data-rvcnt>1 / ${items.length}</span><button type="button" class="rvb" data-act="rvshow">${t('rvShow')}</button><button type="button" class="rvb" data-act="rvnext" aria-label="${t('rvNext')}">▶</button></span>` : ''}</div>
       <div class="one-main">
         <div class="one-body"><div class="one-card" data-role="problem"></div></div>
         <section class="keys" data-role="keys">
@@ -51327,9 +51335,10 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
   // ---------- 엄마 아빠 화면 ----------
   function parent(tab) {
     tab = tab || 'records';
-    const st = S.settings;
+    // applyCloudState()로 S 객체가 교체돼도 항상 최신 S.settings를 참조한다
+    const getSt = () => S.settings;
     // 4d: 저장 버튼으로 확정하는 설정은 초안(draft)에만 담는다. 즉시 적용 항목은 지금처럼 바로 저장.
-    const draft = Object.assign({}, st);
+    const draft = Object.assign({}, getSt());
     let dirty = {};
     // (4c-9 3) '전체화면' 토글도 [저장]으로 확정되는 항목이다
     const SAVED_KEYS = ['reviewMode', 'calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
@@ -51387,7 +51396,10 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
         ${weak.length ? `<h4>${t('weakTitle')}</h4><div class="weak">${weak.map((w) => `<span>${weakLabel(w)}</span>`).join('')}</div>` : ''}`;
     }
     function stepper(k, val, step, min, max) { return `<div class="stepper"><button data-step="${k}" data-d="${-step}" data-min="${min}" data-max="${max}">−</button><b>${val}</b><button data-step="${k}" data-d="${step}" data-min="${min}" data-max="${max}">+</button></div>`; }
-    function tog(k) { return `<button class="toggle ${(draft[k] != null ? draft[k] : st[k]) ? 'on' : ''}" data-tog="${k}"></button>`; }
+    function tog(k, label) {
+      const on = !!(draft[k] != null ? draft[k] : getSt()[k]);
+      return `<button type="button" class="toggle ${on ? 'on' : ''}" data-tog="${k}" role="switch" aria-checked="${on ? 'true' : 'false'}"${label ? ` aria-label="${esc(label)}"` : ''}></button>`;
+    }
     const isDirty = () => Object.keys(dirty).length > 0;
     function changedTag(k) { return dirty[k] ? `<b class="chg">${t('changed')}</b>` : ''; }
     function c1ProgressBox() {
@@ -51447,20 +51459,20 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
         </div></section>
         <section class="sg-group"><h3>${gt('sgStudy')}</h3><div class="sg-list">
           ${link(t('setProgress'), `<u>${gt('sgChange')}</u>`, 'data-do="progress"', { cls: 'sg-prog', note: esc(c1ProgLine()) })}
-          ${row(t('setSound'), tog('sound'))}
+          ${row(t('setSound'), tog('sound', t('setSound')), { cls: 'sg-tog-row', attr: 'data-tog-row="sound"' })}
           ${link(t('setLang'), S.settings.lang === 'ko' ? '한국어' : 'English', 'data-act="lang"')}
-          ${row(t('setCalm'), tog('calmMotion'), { note: t('setCalmNote') })}
-          ${row(t('setFull'), `${tog('fullscreen')}`, { note: t('setFullNote') })}
+          ${row(t('setCalm'), tog('calmMotion', t('setCalm')), { note: t('setCalmNote'), cls: 'sg-tog-row', attr: 'data-tog-row="calmMotion"' })}
+          ${row(t('setFull'), `${tog('fullscreen', t('setFull'))}`, { note: t('setFullNote'), cls: 'sg-tog-row', attr: 'data-tog-row="fullscreen"' })}
         </div></section>
         <section class="sg-group"><h3>${gt('sgParent')}</h3><div class="sg-list">
-          ${DEV_REVIEW_ALLOWED ? row(t('setReview'), tog('reviewMode'), { note: t('setReviewNote') }) : ''}
+          ${row(t('setReview'), tog('reviewMode', t('setReview')), { note: t('setReviewNote'), cls: 'sg-tog-row', attr: 'data-tog-row="reviewMode"' })}
           ${link(gt('sgPrivacy'), '', 'data-do="privacy"')}
           ${link(gt('sgTerms'), '', 'data-do="terms"')}
           ${link(gt('sgErrLog'), '', 'data-do="copyErrLog"')}
           ${link(gt('sgReset'), '', 'data-do="reset"', { cls: 'sg-danger' })}
           ${link(gt('sgDelAcct'), '', 'data-do="deleteAccount"', { cls: 'sg-danger' })}
         </div></section>
-        <p class="sg-foot">${st.lang === 'en' ? 'Records are saved inside this tablet’s browser. Save a backup now and then.' : '기록은 이 기기의 브라우저 안에 저장돼요. 가끔 백업 파일을 저장해 두세요.'}</p>
+        <p class="sg-foot">${getSt().lang === 'en' ? 'Records are saved inside this tablet’s browser. Save a backup now and then.' : '기록은 이 기기의 브라우저 안에 저장돼요. 가끔 백업 파일을 저장해 두세요.'}</p>
         <p class="sg-biz">${esc(gt('sgBiz'))}</p>
       </div>`;
     }
@@ -51520,7 +51532,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
           <p class="note">${t('wrConfNote')}</p>` : `<p class="note">${t('wrConfNone')}</p>`}
         <h4>${t('wrSamplesLbl')}</h4>
         <div class="samples">${byD.map((list, d) => `<div class="sgroup"><b>${d}</b> <span class="note">${list.length}</span><div>${list.slice(-8).map((s) => svgSample(s.strokes)).join('')}</div></div>`).join('')}</div>
-        <p class="note">${st.lang === 'en' ? 'Accuracy = each sample is read using all the other samples. Aim for 95%+. If a digit is often misread, do another 3-minute practice.' : '인식률은 저장된 글씨 하나하나를 나머지 글씨로 읽어 본 결과예요. 95% 이상이면 충분해요. 특정 숫자가 자주 틀리면 3분 연습을 한 번 더 해 주세요.'}</p>`;
+        <p class="note">${getSt().lang === 'en' ? 'Accuracy = each sample is read using all the other samples. Aim for 95%+. If a digit is often misread, do another 3-minute practice.' : '인식률은 저장된 글씨 하나하나를 나머지 글씨로 읽어 본 결과예요. 95% 이상이면 충분해요. 특정 숫자가 자주 틀리면 3분 연습을 한 번 더 해 주세요.'}</p>`;
     }
 
     // 아이 글씨 기록 내보내기: 배운 글씨·고친 글씨·묻기에서 고른 답을 모두 획 데이터와 함께 저장
@@ -51528,7 +51540,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       const clean = (s) => (s || []).map((st) => (st || []).map((p) => ({ x: Math.round(p.x * 10000) / 10000, y: Math.round(p.y * 10000) / 10000 })));
       const data = {
         app: 'starmath', kind: 'writing-export', version: 1, day: today(), exportedAt: new Date().toISOString(),
-        settings: { lang: st.lang, inkDelay: Logic.inkDelay(S) },
+        settings: { lang: getSt().lang, inkDelay: Logic.inkDelay(S) },
         recognition: { model: R.kind, traj: R.traj ? R.traj.w : 0 },
         samples: (S.samples || []).map((s) => ({ label: s.label, auto: !!s.auto, at: s.at || null, strokes: clean(s.strokes) })),
         misreads: (S.misreads || []).map((m) => ({ read: m.read, fixed: m.fixed, via: m.via, at: m.at || null, strokes: clean(m.strokes) })),
@@ -51541,30 +51553,37 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     }
     const tabs = { records, settings, writing, grow: () => growTab(panel) }; (tabs[tab] || records)();   // [성장 연결] grow
     el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-act],[data-tab],[data-step],[data-tog],[data-do],[data-lv],[data-grade],[data-sug],[data-rv],[data-rk]'); if (!b) return;
+      const b = e.target.closest('[data-act],[data-tab],[data-step],[data-tog],[data-tog-row],[data-do],[data-lv],[data-grade],[data-sug],[data-rv],[data-rk]'); if (!b) return;
       if (b.dataset.act === 'home' || b.dataset.act === 'brandhome') return leaveGuard(() => home());
       if (b.dataset.act === 'notice') { FX.sound('tap'); hmNoticeOpen(hmNotices(c1Plan(), Logic.streakInfo ? Logic.streakInfo(S) : null)); return; }
       if (b.dataset.act === 'parent') { if (tab !== 'settings') return leaveGuard(() => parent('settings')); return; }
-      if (b.dataset.act === 'lang') return leaveGuard(() => { st.lang = st.lang === 'ko' ? 'en' : 'ko'; save(); syncFx(); parent(tab); });
+      if (b.dataset.act === 'lang') return leaveGuard(() => { const curSt = getSt(); curSt.lang = curSt.lang === 'ko' ? 'en' : 'ko'; save(); syncFx(); parent(tab); });
       if (b.dataset.tab) return leaveGuard(() => parent(b.dataset.tab));
       if (b.dataset.step) {
         const k = b.dataset.step;
-        const cur = draft[k] != null ? draft[k] : st[k];
+        const curSt = getSt();
+        const cur = draft[k] != null ? draft[k] : curSt[k];
         draft[k] = Math.max(+b.dataset.min, Math.min(+b.dataset.max, cur + +b.dataset.d));
-        if (draft[k] === st[k]) delete dirty[k]; else dirty[k] = 1;
-        commitDraft(); return settings();   // 고르면 바로 저장(저장 단추 없음)
+        if (draft[k] === curSt[k]) delete dirty[k]; else dirty[k] = 1;
+        if (commitDraft() !== 'ok') settings();
+        return;   // 고르면 바로 저장(저장 단추 없음)
       }
       if (b.dataset.rk) {
+        const curSt = getSt();
         FX.sound('tap'); draft.rewardKind = b.dataset.rk;
-        if (draft.rewardKind === st.rewardKind) delete dirty.rewardKind; else dirty.rewardKind = 1;
-        commitDraft(); return settings();
+        if (draft.rewardKind === curSt.rewardKind) delete dirty.rewardKind; else dirty.rewardKind = 1;
+        if (commitDraft() !== 'ok') settings();
+        return;
       }
-      if (b.dataset.tog) {
-        const k = b.dataset.tog;
-        const cur = draft[k] != null ? draft[k] : st[k];
-        draft[k] = !cur;
-        if (draft[k] === st[k]) delete dirty[k]; else dirty[k] = 1;
-        commitDraft(); return settings();
+      const togKey = b.dataset.tog || b.dataset.togRow;
+      if (togKey) {
+        FX.sound('tap');
+        const curSt = getSt();
+        const cur = draft[togKey] != null ? !!draft[togKey] : !!curSt[togKey];
+        draft[togKey] = !cur;
+        if (draft[togKey] === !!curSt[togKey]) delete dirty[togKey]; else dirty[togKey] = 1;
+        if (commitDraft() !== 'ok') settings();
+        return;
       }
       const d = b.dataset.do;
       if (d === 'saveSet') { commitDraft(); return; }
@@ -51582,7 +51601,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       else if (d === 'copyErrLog') copyErrLogAction();
       else if (d === 'deleteAccount') openDeleteAccountModal();
       else if (d === 'backup') { const blob = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `starmath2-backup-${today()}.json`; a.click(); }
-      else if (d === 'reset') confirmBox(t('resetAsk'), () => { const keep = Object.assign({}, st); S = Logic.defaultState(); S.settings.pin = keep.pin; REWARD_KEYS.forEach((k) => { S.settings[k] = keep[k]; }); S.settings.setupDone = true; save(); R.setSamples([]); shownStars = 0; sessionStorage.setItem('sm2.shown', 0); parent('records'); });
+      else if (d === 'reset') confirmBox(t('resetAsk'), () => { const keep = Object.assign({}, getSt()); S = Logic.defaultState(); S.settings.pin = keep.pin; REWARD_KEYS.forEach((k) => { S.settings[k] = keep[k]; }); S.settings.setupDone = true; save(); R.setSamples([]); shownStars = 0; sessionStorage.setItem('sm2.shown', 0); parent('records'); });
       else if (d === 'calib') calib({ first: false });
       else if (d === 'calibShort') calib({ first: false, digits: [1, 3, 4, 5, 7, 9] });   // 4d: 짧은 연습
       else if (d === 'export') exportWriting();
@@ -51592,8 +51611,9 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     el.addEventListener('change', (e) => {
       if (e.target.matches && e.target.matches('[data-rtext]')) {
         draft.rewardText = String(e.target.value || '').trim().slice(0, 20);
-        if (draft.rewardText === st.rewardText) delete dirty.rewardText; else dirty.rewardText = 1;
-        commitDraft(); return settings();
+        if (draft.rewardText === getSt().rewardText) delete dirty.rewardText; else dirty.rewardText = 1;
+        if (commitDraft() !== 'ok') settings();
+        return;
       }
       if (e.target.dataset.do !== 'restore') return; const f = e.target.files[0]; if (!f) return;
       // 백업 파일은 옛 형식(version 1)과 새 형식(version 2) 둘 다 받는다
@@ -51680,6 +51700,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       aiChips: ['「{unit}」 다시 알려 줘요', '쉬운 예를 보여 줘요', '자주 하는 실수를 알려 줘요'],
       aiTrial: '무료 체험 · 이번 달 {n}번 물어볼 수 있어', aiPrep: '별냥이 선생님이 수업 준비 중이야. 조금 뒤에 다시 물어봐 줘!',
       sgProfile: '아이 프로필', sgStudy: '학습 설정', sgPet: '별냥이 관리', sgParent: '보호자 관리', sgAcct: '계정 연결 및 백업', sgAcctNote: '부모님 이메일 로그인으로 다른 기기에서도 기록을 이어갈 수 있어요.', sgChange: '변경', sgGrowRec: '성장 기록', sgPin: '비밀번호 바꾸기', sgReset: '기록 모두 지우기',
+      rvBannerTitle: '검수 모드 켜짐', rvBannerSub: '모든 단원 열림 · 별과 진도는 기록되지 않아요', rvGoMap: '별 여행', rvJumpPick: '단원 선택', rvTurnOff: '끄기',
       gGrowSec: '별냥이 성장', gXp: '경험치 {a} / {b}', gHouseGo: '별냥이의 집 가기', gAiSec: 'AI 학습 도우미', gAiDesc: '모르는 문제를 물어보면 별냥이 선생님이 단계별로 차근차근 설명해요.', gAiUsage: '이번 달 사용량', gAiToday: '이번 달 {n}번 물어봤어요 · {m}번 남았어요', gAiPrepNow: '별냥이 선생님이 수업 준비 중이에요. 준비되면 바로 쓸 수 있어요.', gAdmin: '연결 설정 (운영자용)', gPlanSec: '이용 플랜', gPlanAi: 'AI 설명 월 {n}번', gPlanAiNone: 'AI 설명은 들어 있지 않아요', gPlanCmp: '플랜 비교하기',
       hungerHi: '배불러요', hungerMid: '조금 출출해요', hungerLo: '배고파요', cleanHi: '깨끗해요', cleanMid: '조금 꼬질해요', cleanLo: '씻고 싶어요', joyHi: '신나요', joyMid: '심심해요', joyLo: '놀고 싶어요',
       recDaily: '날짜별 공부', recEmpty: '아직 공부 기록이 없어요. 첫 공부를 마치면 날짜별로 여기에 쌓여요.',
@@ -51748,6 +51769,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       aiChips: ['Explain “{unit}” again', 'Show me an easy example', 'What mistakes do kids often make?'],
       aiTrial: 'Free trial · {n} questions this month', aiPrep: 'StarCat Teacher is getting ready. Ask again in a little while!',
       sgProfile: 'Child profile', sgStudy: 'Learning', sgPet: 'StarCat', sgParent: 'Parent controls', sgAcct: 'Account and backup', sgAcctNote: 'Sign in with a parent email to sync progress across devices.', sgChange: 'Change', sgGrowRec: 'Growth record', sgPin: 'Change PIN', sgReset: 'Erase all records',
+      rvBannerTitle: 'Review mode ON', rvBannerSub: 'All units unlocked · No stars or progress saved', rvGoMap: 'Star Journey', rvJumpPick: 'Pick unit', rvTurnOff: 'Turn off',
       gGrowSec: 'StarCat growth', gXp: 'XP {a} / {b}', gHouseGo: 'Go to StarCat’s house', gAiSec: 'AI study helper', gAiDesc: 'Ask about a problem and StarCat Teacher explains it step by step.', gAiUsage: 'Used this month', gAiToday: 'Asked {n} times this month · {m} left', gAiPrepNow: 'StarCat Teacher is getting ready. It works as soon as it is set up.', gAdmin: 'Connection settings (operator)', gPlanSec: 'Plan', gPlanAi: 'AI help {n} times / month', gPlanAiNone: 'No AI help in this plan', gPlanCmp: 'Compare plans',
       hungerHi: 'Full', hungerMid: 'A bit hungry', hungerLo: 'Hungry', cleanHi: 'Clean', cleanMid: 'A bit messy', cleanLo: 'Wants a bath', joyHi: 'Happy', joyMid: 'Bored', joyLo: 'Wants to play',
       recDaily: 'Daily study', recEmpty: 'No study records yet. They appear here by date after the first lesson.',
