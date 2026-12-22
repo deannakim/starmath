@@ -3003,6 +3003,7 @@ div.sb-slot { color: var(--sub); }
 .lp-mark { transform-box: fill-box; transform-origin: center; }
 .lp-spin .lp-mark { animation: lpRoll .55s linear infinite; }
 @keyframes lpRoll { to { transform: rotate(360deg); } }
+.lp-gone { opacity: .45; }
 .lp-next > .lp-stop { stroke: #FF7FA6; stroke-width: 7; }
 
 /* 아이 차례인 장면: '다음' 단추는 눌러도 되지만 눈에 덜 띄게 */
@@ -13003,7 +13004,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_ordinal: (q) => 'Which one is number ' + (q.back ? (q.n - q.idx + 1) : q.idx) + (q.back ? ' from the back?' : ' from the front?'),
     t_c1_nmore: (q) => 'What number is 1 ' + (q.dir === 'less' ? 'less' : 'more') + ' than ' + q.n + '?',
     t_c1_zero: (q) => q.see ? (q.eaten ? 'There were ' + q.n + ' ' + sayItem(q.item) + '. You ate them all. How many are left?' : 'How many ' + sayItem(q.item) + ' are there?') : q.op === '+' ? '0 + ' + q.n + ' = ?' : q.n + ' − ' + q.n + ' = ?',
-    t_c1_ncmp: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
+    t_c1_ncmp: (q) => 'Which number is ' + (q.small ? 'smaller' : 'greater') + ', ' + q.a + ' or ' + q.b + '?',
     t_c1_solid3d: (q) => (q.form === 'name' ? 'What shape is this?' : 'Choose the ' + saySolid(SOLID_NAME[q.solid]) + '.'),
     t_c1_solidprop: (q) => SOLID_Q_EN[q.form] || 'Which shape fits?',
     t_c1_solidCount: (q) => 'How many ' + ({ box: 'boxes', cyl: 'cylinders', ball: 'balls' })[q.which] + ' did you use to make this?',
@@ -13027,7 +13028,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_tens100: (q) => q.form === 'word' ? 'How do we read this number?' : (q.read ? q.tens * 10 + ' is how many ten rods?' : 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + '?'),
     t_c1_order50: (q) => 'What number comes right after ' + q.n + '?',
     t_c1_order99: (q) => 'What number comes right after ' + q.n + '?',
-    t_c1_cmp50: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
+    t_c1_cmp50: (q) => 'Which number is ' + (q.small ? 'smaller' : 'greater') + ', ' + q.a + ' or ' + q.b + '?',
     t_c1_cmp99: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
     t_c1_coin: (q) => 'These are 10-won coins. How much money is there in all?',
     t_c1_upto99: (q) => 'How many is ' + q.tens + ' ten rod' + (q.tens > 1 ? 's' : '') + ' and ' + q.ones + ' one' + (q.ones > 1 ? 's' : '') + '?',
@@ -13129,15 +13130,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { n: n, see: true, eaten: eaten, item: item },
       { variant: eaten ? 'sub' : 'add', pic: eaten ? { model: 'items', item: item, n: n, gone: n } : { model: 'items', item: item, sets: [n] } });
   };
+  // 두 수 고르기 — 기호 >, < 는 6단원에서 처음 배우므로 1·5단원에서는 수를 고른다
+  function pickBigger(unit, kind, a, b, small) {
+    return mk(unit, kind, a + josa(a, 'wa') + ' ' + b + ' 중에서 더 ' + (small ? '작은' : '큰') + ' 수를 고르세요.', String(small ? Math.min(a, b) : Math.max(a, b)),
+      fixedPickInput([String(a), String(b)]), { a: a, b: b, small: small }, { variant: 'cmp', pic: { model: 'numPair', a: a, b: b } });
+  }
   GEN.ncmp = (rnd, v) => {
     const a = ri(rnd, 0, 9);
     let b = ri(rnd, 0, 9);
-    if (v === 'same') b = a;
-    else if (v === 'left' || a === b) b = a === 9 ? a - 1 : a + 1;
-    const ans = a > b ? '>' : a < b ? '<' : '=';
-    // 식 '3 □ 0' 은 앱의 비교 식 칸(cmprow)이 그리고, 글에는 묻는 말만 남긴다
-    return mk(1, 't_c1_ncmp', a + ' □ ' + b + '에 알맞은 것을 고르세요.', ans, pickInput(['>', '<', '='], rnd),
-      { a: a, b: b }, { variant: 'cmp', pic: { model: 'numPair', a: a, b: b } });
+    if (a === b) b = a === 9 ? a - 1 : a + 1;
+    return pickBigger(1, 't_c1_ncmp', a, b, rnd() < 0.4);
   };
 
   // 2. 여러 가지 모양 — 1-1 은 입체(상자·둥근기둥·공)
@@ -13483,12 +13485,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const a = ri(rnd, 10, 50);
     let b = ri(rnd, 10, 50);
     if (a === b) b = a === 50 ? 49 : a + 1;
-    return mk(5, 't_c1_cmp50', a + ' □ ' + b + '에 알맞은 것을 고르세요.', a > b ? '>' : '<', pickInput(['>', '<', '='], rnd),
-      { a: a, b: b }, { variant: 'cmp', pic: { model: 'numPair', a: a, b: b } });
+    return pickBigger(5, 't_c1_cmp50', a, b, rnd() < 0.4);
   };
   // 십 원 동전 세기 (25차) — 그림에는 동전만 둔다. 모두 얼마인지는 아이가 세어 쓴다.
   GEN.coin = (rnd, v) => {
-    const tens = ri(rnd, 1, 9);
+    const tens = ri(rnd, 1, 5);                                      // 50까지의 수 단원
     const ask = pickOne(rnd, ['10원짜리 동전이 모두 얼마일까요?', '동전을 세어 모두 얼마인지 써 보세요.', '10원이 몇 개인지 세고 모두 얼마인지 써 보세요.']);
     return mk(5, 't_c1_coin', ask, tens * 10, digitsInput(2),
       { tens: tens }, { variant: 'count', pic: { model: 'coins', tens: tens } });
@@ -38558,7 +38559,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
 
   Object.assign(LP.PASSIVE, { 'ride:story': 1, 'ride:eq': 1, 'twins:': 1, 'queue:story': 1, 'queue:rule': 1, 'walk:rule': 1, 'match:rule': 1, 'gather:rule': 1, 'link:rule': 1 });
-  LP.HEAD = HEAD; LP.ira = ira; LP.ga = ga; LP.riders = riders;
+  LP.HEAD = HEAD; LP.ira = ira; LP.ga = ga; LP.riders = riders; LP.alien = alien;
   if (typeof module !== 'undefined' && module.exports) module.exports = LP;
 })(typeof self !== 'undefined' ? self : this);
 </script>
@@ -38980,6 +38981,374 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   Object.assign(LP.PASSIVE, { 'peek:story': 1, 'faces:rule': 1, 'props:': 1, 'build:rule': 1, 'dots:rule': 1, 'ropes:story': 1, 'ropes:rule': 1, 'scale:rule': 1, 'paper:rule': 1, 'pour:rule': 1 });
   LP.tally = tally; LP.DOTS = DOTS;
+  if (typeof module !== 'undefined' && module.exports) module.exports = LP;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_ten.js">
+/* 손으로 하는 강의 도구 4 (2026-12-23) — 5단원 50까지의 수(별사탕 공장), 6단원 100까지의 수(별나라 극장)
+   tenbox(10칸 상자) · pack(10개를 봉지로) · tens(몇십 세고 읽기) · make(봉지와 낱개로 수 만들기) · belt(빠진 번호)
+   chart(좌석표) · versus(두 수 견주기, > <) · pair(둘씩 앉기) · coins(십 원 동전)
+   규칙은 lesson_play.js 와 같다. */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, toned = k.toned, press = k.press, button = k.button, drag = k.drag, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK;
+  const TENS = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], ONES = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'], SINO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], HEAD = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  const EN10 = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const sino = (n) => (n >= 100 ? '백' : (Math.floor(n / 10) > 1 ? SINO[Math.floor(n / 10)] : '') + (n >= 10 ? '십' : '') + SINO[n % 10]), native = (n) => TENS[Math.floor(n / 10)] + ONES[n % 10];
+  const jj = (n, a, b) => n + (k.jong(n) ? a : b), yeyo = (n) => jj(n, '이에요', '예요'), iga = (n) => jj(n, '이', '가'), eul = (n) => jj(n, '을', '를');
+  const shake = (g) => { g.classList.remove('lp-jolt'); void g.getBoundingClientRect(); g.classList.add('lp-jolt'); };
+
+  // 답 단추 한 줄. ok 이면 모두 잠그고 yes, 아니면 흐리게 하고 no
+  function choices(s, y, list, good, yes, no, parent, w0) {
+    const w = w0 || Math.min(130, (s.W - 20) / list.length - 14), size = Math.min(38, w / Math.max(2, String(list[0]).length) * 1.1);
+    const bs = list.map((v, i) => { const b = button(s, s.W / 2 + (i - (list.length - 1) / 2) * (w + 14), y, w, 76, String(v), () => {
+      if (v !== good) { dim(b); s.sound('tap'); no(v); return; }
+      bs.forEach((x) => { x._off = true; }); b.classList.add('lp-yes'); s.sound('ok'); yes(v);
+    }, '', size); if (parent) parent.appendChild(b); return b; });
+    return bs;
+  }
+  // 별사탕 10개 든 봉지. 가운데가 (0,0), 너비 w
+  function bag(w) {
+    const g = mk('g', { class: 'lp-it' }), q = w / 100, a = (t, o) => g.appendChild(mk(t, o));
+    a('path', { d: 'M' + -18 * q + ' ' + -30 * q + 'l' + -12 * q + ' ' + -20 * q + 'q' + 15 * q + ' ' + 6 * q + ' ' + 30 * q + ' 0q' + 15 * q + ' ' + 6 * q + ' ' + 30 * q + ' 0l' + -12 * q + ' ' + 20 * q + 'z', fill: '#FFC2D4', stroke: '#CF5C8A', 'stroke-width': 3.5 * q, 'stroke-linejoin': 'round' });
+    a('path', { d: 'M' + -18 * q + ' ' + -30 * q + 'h' + 36 * q + 'q' + 30 * q + ' ' + 20 * q + ' ' + 26 * q + ' ' + 56 * q + 'q' + -2 * q + ' ' + 20 * q + ' ' + -20 * q + ' ' + 20 * q + 'h' + -48 * q + 'q' + -18 * q + ' 0 ' + -20 * q + ' ' + -20 * q + 'q' + -4 * q + ' ' + -36 * q + ' ' + 26 * q + ' ' + -56 * q + 'z', fill: '#FFDCE7', stroke: '#CF5C8A', 'stroke-width': 3.5 * q, 'stroke-linejoin': 'round' });
+    a('path', { d: 'M' + -20 * q + ' ' + -30 * q + 'h' + 40 * q, stroke: '#F2AD17', 'stroke-width': 8 * q, 'stroke-linecap': 'round' });
+    g.appendChild(text(0, 12 * q, 10, 40 * q, '#A83A68')); return g;
+  }
+  // 얼굴만 작게: 한 줄에 열 명이 앉는다
+  function face(w, i) {
+    const g = mk('g', { class: 'lp-it' }), c = i % 2 ? ['#93C6F7', '#2F78C4'] : ['#FF9DA6', '#D6525F'], r = w * 0.42;
+    g.appendChild(mk('circle', { r: r, fill: c[0], stroke: c[1], 'stroke-width': Math.max(2, w * 0.06) }));
+    [-1, 1].forEach((d) => g.appendChild(mk('circle', { cx: d * r * 0.38, cy: -r * 0.08, r: r * 0.15, fill: INK })));
+    g.appendChild(mk('path', { d: 'M' + -r * 0.25 + ' ' + r * 0.28 + 'q' + r * 0.25 + ' ' + r * 0.28 + ' ' + r * 0.5 + ' 0', fill: 'none', stroke: INK, 'stroke-width': r * 0.12, 'stroke-linecap': 'round' }));
+    return g;
+  }
+  function row(w) {   // 열 명이 앉은 줄
+    const g = mk('g', { class: 'lp-it' }), c = w / 10.4;
+    g.appendChild(mk('rect', { x: -w / 2, y: -c * 0.56, width: w, height: c * 1.12, rx: c * 0.4, fill: '#FFE9A6', stroke: '#E0A93A', 'stroke-width': 3 }));
+    for (let i = 0; i < 10; i++) g.appendChild(at(face(c, i), (i - 4.5) * c, 0)); return g;
+  }
+  // 봉지(또는 열 명 줄)와 낱개를 상자 안에 가지런히. 자리와 크기만 알려 준다 — max 는 나중에 늘어날 것까지 잡은 수
+  //   per: 봉지를 한 줄에 몇 개씩, cols: 크기를 맞출 칸 수(두 그림을 견줄 때 같은 값을 준다)
+  function layout(kind, cx, cy, w, h, tens, ones, per, cols, tall) {
+    per = per || 5; if (kind !== 'row') cols = cols || Math.max(2.4, Math.min(per, tens), Math.min(5, ones) * 0.72);
+    if (kind === 'row') {
+      const rows = tens + (ones ? 1 : 0), c = Math.min(w / 10.4, h / Math.max(1, cols || rows) / 1.2), y = (i) => cy + (i - (rows - 1) / 2) * c * 1.2;
+      return { t: (i) => [cx, y(i)], o: (i) => [cx + (i - 4.5) * c, y(tens)], tw: c * 10.4, ow: c };
+    }
+    const tr = Math.ceil(tens / per), or = Math.ceil(ones / 5), c = Math.min(w / cols, h / Math.max(1, tall || 0, tr * 1.08 + or * 0.62)), H = c * (tr * 1.08 + or * 0.62), y0 = cy - H / 2;
+    return { t: (i) => { const r = Math.floor(i / per), n = Math.min(per, tens - r * per); return [cx + (i % per - (n - 1) / 2) * c, y0 + (r + 0.54) * c * 1.08]; }, o: (i) => [cx + (i % 5 - (Math.min(5, ones) - 1) / 2) * c * 0.72, y0 + tr * c * 1.08 + (Math.floor(i / 5) + 0.5) * c * 0.62], tw: c * 0.96, ow: c * 0.6 };
+  }
+  const tenOf = (kind, w) => (kind === 'row' ? row(w) : bag(w)), oneOf = (kind, w, i) => (kind === 'row' ? face(w, i) : pic('candy', w));
+  const tallOf = (l) => Math.max(...l.map((n) => Math.ceil(Math.floor(n / 10) / 3) * 1.08 + Math.ceil(n % 10 / 5) * 0.62));   // 견주는 두 수의 봉지 크기를 같게
+  function pile(s, parent, kind, cx, cy, w, h, n, per, cols, tall) {
+    const t = Math.floor(n / 10), o = n % 10, L = layout(kind, cx, cy, w, h, t, o, per, cols, tall), g = s.add(mk('g'), parent); g._t = []; g._o = [];
+    for (let i = 0; i < t; i++) { const q = L.t(i); g._t.push(s.add(at(tenOf(kind, L.tw), q[0], q[1]), g)); }
+    for (let i = 0; i < o; i++) { const q = L.o(i); g._o.push(s.add(at(oneOf(kind, L.ow, i), q[0], q[1]), g)); }
+    return g;
+  }
+  const readOut = (n) => sino(n) + ', ' + native(n);
+
+  // ===== 10칸 상자 =====
+  function box10(s, parent, cx, cy, c) {
+    s.add(mk('rect', { x: cx - c * 2.5 - 10, y: cy - c - 10, width: c * 5 + 20, height: c * 2 + 20, rx: 22, fill: '#FFE9A6', stroke: '#E0A93A', 'stroke-width': 4 }), parent);
+    const P = Array.from({ length: 10 }, (_, i) => [cx + (i % 5 - 2) * c, cy + (Math.floor(i / 5) - 0.5) * c]);
+    P.forEach((q) => s.add(mk('rect', { x: q[0] - c / 2 + 3, y: q[1] - c / 2 + 3, width: c - 6, height: c - 6, rx: 14, fill: '#FFFDF8' }), parent)); return P;
+  }
+  const dotOf = (c, col) => mk('circle', { r: c * 0.33, fill: col === 1 ? '#FFB067' : '#7DB6F2', stroke: col === 1 ? '#D9741A' : '#2F78C4', 'stroke-width': 3, class: 'lp-it' });
+  TOOLS.tenbox = (s, p) => {
+    const m = p.mode, c = Math.min((s.W - 50) / 5, s.H * (s.wide ? 0.29 : 0.2), 128);
+    if (m === 'rule') {
+      const n = p.list.length, h = s.H / n, c1 = Math.min(s.wide ? 74 : 84, (h - 90) / 2);
+      p.list.forEach((a, i) => { const g = s.add(mk('g', { class: 'lp-in' })), y = h * (i + 0.5); g.style.setProperty('--d', (i * 0.7) + 's');
+        const bx = s.wide ? s.W * 0.3 : s.W / 2, by = s.wide ? y : y - 34; box10(s, g, bx, by, c1).forEach((q, j) => g.appendChild(at(dotOf(c1, j < a ? 0 : 1), q[0], q[1])));
+        s.add(toned(s.wide ? s.W * 0.73 : s.W / 2, s.wide ? y : by + c1 + 52, [[String(a), BLUE], [' + '], [String(10 - a), ORANGE], [' = '], ['10', GREEN]], s.wide ? 58 : 54), g); });
+      return;
+    }
+    if (m === 'splits') {
+      const L = [1, 2, 3, 4, 5], h = (s.H - 10) / 5;
+      L.forEach((a, i) => { const g = s.add(mk('g', { class: 'lp-in' })), y = 5 + h * (i + 0.5), d = Math.min((s.W - 190) / 10, h * 0.8, 52), x0 = s.W / 2 - d * 5; g.style.setProperty('--d', (i * 0.45) + 's');
+        s.add(mk('rect', { x: x0 - 84, y: y - h / 2 + 5, width: d * 10 + 168, height: h - 10, rx: 22, class: 'lp-card' }), g);
+        for (let j = 0; j < 10; j++) g.appendChild(at(dotOf(d * 1.2, j < a ? 0 : 1), x0 + (j + 0.5) * d, y));
+        s.add(text(x0 - 44, y, a, 48, BLUE), g); s.add(text(x0 + d * 10 + 44, y, 10 - a, 48, ORANGE), g); });
+      return;
+    }
+    if (m === 'pairs') {   // 모아서 10이 되는 두 카드
+      const V = p.cards, cols = 3, rows = Math.ceil(V.length / cols), cw = Math.min((s.W - 20) / cols - 12, 230), ch = Math.min((s.H - 10) / rows - 12, 230), d = Math.min(cw / 6, ch / 5); let sel = -1, left = V.length;
+      const nodes = V.map((v, i) => {
+        const g = s.add(at(mk('g', { class: 'lp-row' }), s.W / 2 + (i % cols - 1) * (cw + 12), s.H / 2 + (Math.floor(i / cols) - (rows - 1) / 2) * (ch + 12)));
+        g.appendChild(mk('rect', { x: -cw / 2, y: -ch / 2, width: cw, height: ch, rx: 24, class: 'lp-row-f' })); g.appendChild(text(0, -ch * 0.2, v, ch * 0.36, INK));
+        for (let j = 0; j < 10; j++) g.appendChild(mk('circle', { cx: (j % 5 - 2) * d, cy: ch * 0.18 + Math.floor(j / 5) * d, r: d * 0.4, class: j < v ? 'lp-dot' : 'lp-dot0', style: j < v ? 'fill:#7DB6F2' : null }));
+        return press(g, String(v), () => {
+          if (sel < 0) { sel = i; g.classList.add('lp-pick'); s.sound('tap'); s.say(eul(v) + ' 골랐어요. 10이 되려면 빈칸이 몇 개 필요할까요?', 'You picked ' + v + '. How many more to make 10?'); return; }
+          if (sel === i) { sel = -1; g.classList.remove('lp-pick'); return; }
+          const o = V[sel]; nodes[sel].classList.remove('lp-pick');
+          if (o + v !== 10) { sel = -1; s.sound('tap'); shake(g); s.say(LP.wa(o) + ' ' + eul(v) + ' 모으면 ' + yeyo(o + v) + '. 10이 되는 짝을 찾아 보세요.', o + ' and ' + v + ' make ' + (o + v) + '. Look for a pair that makes 10.'); return; }
+          [nodes[sel], g].forEach((x) => { x._off = true; x.classList.add('lp-pick', 'lp-gone'); }); sel = -1; left -= 2; s.sound('star', V.length - left);
+          s.say(LP.wa(o) + ' ' + eul(v) + ' 모으면 10이에요!', o + ' and ' + v + ' make 10!'); if (!left) { s.sound('ok'); s.done(); }
+        });
+      });
+      s.hintFn = () => { const i = sel >= 0 ? sel : nodes.findIndex((g) => !g._off), j = V.findIndex((v, x) => x !== i && !nodes[x]._off && v + V[i] === 10); return [[nodes[i]._x, nodes[i]._y], [nodes[j]._x, nodes[j]._y]]; };
+      return;
+    }
+    if (m === 'split') {
+      const BY = s.H * (s.wide ? 0.56 : 0.54), bw = s.W * 0.44, bh = s.H * (s.wide ? 0.46 : 0.42), X = [s.W * 0.25, s.W * 0.75], loc = Array(10).fill(-1), z = Math.min((s.W - 20) / 10.5, 62), inz = Math.min(bw / 4.3, (bh - 64) / 3.1);
+      const num = [0, 1].map((i) => { s.add(mk('rect', { x: X[i] - bw / 2, y: BY - bh / 2, width: bw, height: bh, rx: 26, fill: i ? '#FFF0DF' : '#E3F2FD', stroke: i ? '#D9741A' : '#3E7FB8', 'stroke-width': 4 })); return s.add(text(X[i], BY + bh / 2 - 34, 0, 46, i ? ORANGE : BLUE)); });
+      const lay = () => { const c2 = [0, 0]; let h = 0; it.forEach((g, i) => { const b = loc[i]; if (b < 0) { at(g, s.W / 2 + (i - 4.5) * z * 1.02, 44, 1); h++; } else { const j = c2[b]++; at(g, X[b] + (j % 4 - 1.5) * inz, BY - bh / 2 + inz * (0.6 + Math.floor(j / 4) * 0.98), inz * 0.92 / z); } }); num[0].textContent = c2[0]; num[1].textContent = c2[1]; go.style.opacity = !h && c2[0] && c2[1] ? 1 : 0.4; return [h, c2]; };
+      const it = loc.map((_, i) => s.add(at(pic('candy', z), 0, 0)));
+      const go = button(s, s.W / 2, s.H - 44, 250, 72, s.T('다 나눴어요', 'All done'), () => {
+        const r = lay(), a = r[1][0], b = r[1][1];
+        if (r[0]) { s.sound('tap'); s.say('아직 남은 별사탕이 있어요. 모두 담아 주세요.', 'Some candies are left. Put them all in.'); return; }
+        if (!a || !b) { s.sound('tap'); s.say('빈 상자가 있어요. 두 상자에 나눠 담아 볼까요?', 'One box is empty. Share them between both boxes.'); return; }
+        go._off = true; it.forEach((g) => { g._off = true; }); s.sound('ok'); s.say('10을 ' + LP.wa(a) + ' ' + b + ([3, 6].indexOf(b) >= 0 ? '으로' : '로') + ' 갈랐어요!', 'You split 10 into ' + a + ' and ' + b + '!'); s.done();
+      }, 'lp-go');
+      it.forEach((g, i) => drag(s, g, s.T('별사탕', 'candy') + ' ' + (i + 1), { start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y, 1), drop: (x, y) => { loc[i] = y > BY - bh / 2 - 20 ? (x < s.W / 2 ? 0 : 1) : -1; s.sound('tap'); lay(); }, tap: () => { loc[i] = loc[i] === 0 ? 1 : 0; s.sound('tap'); lay(); } }));
+      lay(); s.hintFn = () => { const i = loc.indexOf(-1); if (i < 0) return loc.indexOf(1) < 0 ? [[it[0]._x, it[0]._y], [X[1], BY]] : [[s.W / 2, s.H - 44]]; return [[it[i]._x, it[i]._y], [X[i < 6 ? 0 : 1], BY]]; };
+      return;
+    }
+    const CY = m === 'fill' ? s.H * (s.wide ? 0.34 : 0.32) : s.H * (s.wide ? 0.38 : 0.36);
+    if (m === 'story' || m === 'fill') {
+      const n0 = p.n, P = box10(s, null, s.W / 2, CY, c); for (let i = 0; i < n0; i++) s.add(at(pic('candy', c * 0.8), P[i][0], P[i][1]));
+      if (m === 'story') { s.add(text(s.W / 2, CY + c + 70, s.T(n0 + '개', n0), 54, BLUE)); return; }
+      let n = n0; const extra = 10 - n0 + 2, z = Math.min(c * 0.8, (s.W - 20) / extra), HY = s.H * (s.wide ? 0.86 : 0.8), H = (i) => [s.W / 2 + (i - (extra - 1) / 2) * z * 1.05, HY], cnt = s.add(text(s.W / 2, CY + c + 50, s.T(n + '개', n), 46, BLUE));
+      const put = (g) => { g._off = true; const q = P[n]; at(g, q[0], q[1], c * 0.8 / z); n++; cnt.textContent = s.T(n + '개', n); s.sound('star', n - n0); if (n < 10) return; it.forEach((x) => { x._off = true; }); s.sound('ok'); s.say('꽉 찼어요! ' + n0 + '개에 ' + (10 - n0) + '개를 더해서 10개예요.', 'Full! ' + n0 + ' and ' + (10 - n0) + ' more make 10.'); s.done(); };
+      const it = Array.from({ length: extra }, (_, i) => { const h = H(i), g = s.add(at(pic('candy', z), h[0], h[1])); drag(s, g, s.T('별사탕', 'candy') + ' ' + (i + 1), { start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y), drop: (x, y) => { if (y < CY + c + 40) put(g); else at(g, h[0], h[1]); }, tap: () => put(g) }); return g; });
+      s.hintFn = () => { const g = it.find((x) => !x._off); return g && [[g._x, g._y], P[n]]; }; return;
+    }
+    // ask: 빈칸 수 맞히기 · hide: 뚜껑에 가려진 수 맞히기
+    let r = 0, layer = null;
+    const round = () => {
+      if (layer) layer.remove(); layer = s.add(mk('g')); const a = p.rounds[r], b = 10 - a, P = box10(s, layer, s.W / 2, CY, c), hide = m === 'hide', hid = [];
+      P.forEach((q, i) => { if (i < a) s.add(at(pic('candy', c * 0.8), q[0], q[1]), layer); else if (hide) hid.push(s.add(at(pic('candy', c * 0.8), q[0], q[1]), layer)); });
+      const lids = hide ? P.slice(a).map((q) => s.add(mk('rect', { x: q[0] - c / 2 + 1, y: q[1] - c / 2 + 1, width: c - 2, height: c - 2, rx: 14, fill: '#8C97D6', stroke: '#5C6BA8', 'stroke-width': 3, class: 'lp-fade' }), layer)) : [];
+      const o = [b, a === b ? b - 1 : a, b + 1 === a ? b + 2 : b + 1].filter((v, i, l) => v > 0 && v < 10 && l.indexOf(v) === i); [1, 9, 3].forEach((v) => { if (o.length < 3 && o.indexOf(v) < 0) o.push(v); }); o.sort((x, y) => x - y);
+      choices(s, s.H - 60, o, b, () => {
+        lids.forEach((l) => l.setAttribute('opacity', 0)); if (!hide) P.slice(a).forEach((q, i) => s.later(i * 90, () => s.add(at(pic('candy', c * 0.8), q[0], q[1]), layer)));
+        s.add(toned(s.W / 2, CY + c + 60, [[String(a), BLUE], [' + '], [String(b), ORANGE], [' = '], ['10', GREEN]], 54), layer); s.say('맞아요! ' + LP.wa(a) + ' ' + eul(b) + ' 모으면 10이에요.', 'Yes! ' + a + ' and ' + b + ' make 10.');
+        s.later(2300, () => { r++; if (r < p.rounds.length) { s.say(hide ? '하나 더! 이번에는 몇 개가 숨었을까요?' : '이번에는 몇 개를 더 넣으면 10일까요?', hide ? 'One more! How many are hiding now?' : 'How many more to make 10 this time?'); round(); } else s.done(); });
+      }, () => { P.slice(a).forEach((q, i) => { const t = s.add(text(q[0], q[1], i + 1, c * 0.42, hide ? '#fff' : ORANGE), layer); t.classList.add('lp-in'); t.style.setProperty('--d', (i * 0.2) + 's'); }); s.say(hide ? '가려진 칸을 하나씩 세어 볼까요?' : '빈칸을 하나씩 세어 볼까요?', 'Count the ' + (hide ? 'covered' : 'empty') + ' spaces one by one.'); }, layer);
+      s.hintFn = () => [P[a], P[9]];
+    };
+    round();
+  };
+
+  // ===== 10개를 한 봉지로 =====
+  TOOLS.pack = (s, p) => {
+    const n = p.n, m = p.mode, rnd = (i, q) => ((Math.sin(i * 12.9 + q) * 43758.5) % 1 + 1) % 1;
+    if (m === 'rule') {
+      pile(s, null, 'bag', s.W * (s.wide ? 0.27 : 0.5), s.H * (s.wide ? 0.5 : 0.28), s.W * (s.wide ? 0.42 : 0.7), s.H * (s.wide ? 0.62 : 0.4), n);
+      const x = s.W * (s.wide ? 0.72 : 0.5), y = s.H * (s.wide ? 0.4 : 0.64); s.add(text(x, y, n, 130, GREEN)); s.add(text(x, y + 104, s.T(readOut(n), 'thirteen'), 46)); return;
+    }
+    if (m === 'ask') {
+      const g = pile(s, null, 'bag', s.W / 2, s.H * 0.4, s.W * 0.7, s.H * 0.56, n), t = Math.floor(n / 10), o = n % 10;
+      choices(s, s.H - 60, [t + o, n, o * 10 + t], n, () => { s.say('맞아요! 봉지에 10개, 낱개가 ' + o + '개라서 ' + yeyo(n) + '.', 'Yes! 10 in the bag and ' + o + ' more make ' + n + '.'); s.done(); },
+        (v) => { shake(g._t[0]); s.say(v < 10 ? '봉지 안에는 별사탕이 10개 들어 있어요. 10부터 이어 세어 볼까요?' : '봉지는 하나예요. 10부터 이어 세어 볼까요?', v < 10 ? 'There are 10 candies in the bag. Count on from 10.' : 'There is only one bag. Count on from 10.'); });
+      s.hintFn = () => [[g._t[0]._x, g._t[0]._y], [g._o[o - 1]._x, g._o[o - 1]._y]]; return;
+    }
+    // story · do: 흩어진 별사탕을 상자에 담으면 봉지가 된다
+    const doing = m === 'do', c = Math.min((s.W - 60) / 5, s.H * 0.17, 96), CY = s.H - c - 26, top = doing ? CY - c - 40 : s.H, cols = s.wide ? 7 : 5, rows = Math.ceil(n / cols), gx = (s.W - 40) / cols, gy = (top - 16) / rows, z = Math.min(gx, gy, 104) * 0.74;
+    const H = Array.from({ length: n }, (_, i) => [20 + gx * (i % cols + 0.5) + (rnd(i, 1) - 0.5) * (gx - z) * 0.8, 10 + gy * (Math.floor(i / cols) + 0.5) + (rnd(i, 4) - 0.5) * (gy - z) * 0.8]);
+    const layer = doing ? s.add(mk('g')) : null, P = doing ? box10(s, layer, s.W / 2, CY, c) : null; let got = 0;
+    const it = H.map((h) => s.add(at(pic('candy', z), h[0], h[1]))); if (!doing) return;
+    const put = (g) => {
+      g._off = true; const q = P[got]; at(g, q[0], q[1], c * 0.8 / z); got++; g._in = true; s.sound('star', got); if (got < 10) return;
+      it.forEach((x) => { x._off = true; }); s.say('10개가 모였어요!', 'That makes 10!');
+      s.later(800, () => { it.forEach((x) => { if (x._in) { at(x, s.W / 2, CY, 0.2); x.style.opacity = 0; } }); layer.style.opacity = 0; });
+      s.later(1150, () => { const b = s.add(at(bag(Math.min(190, c * 2.1)), s.W / 2, CY)); b.classList.add('lp-in'); s.sound('ok'); s.say('10개를 한 봉지로 묶었어요. 낱개는 ' + (n - 10) + '개 남았어요.', 'We tied 10 into one bag. ' + (n - 10) + ' are left over.'); s.done(); });
+    };
+    it.forEach((g, i) => drag(s, g, s.T('별사탕', 'candy') + ' ' + (i + 1), { start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y), drop: (x, y) => { if (y > CY - c - 30) put(g); else at(g, H[i][0], H[i][1]); }, tap: () => put(g) }));
+    s.hintFn = () => { const g = it.find((x) => !x._off); return g && [[g._x, g._y], P[got]]; };
+  };
+
+  // ===== 몇십: 열, 스물, 서른 =====
+  TOOLS.tens = (s, p) => {
+    const kind = p.kind || 'bag', from = p.from || 1, to = p.to, m = p.mode;
+    if (m === 'rule') {
+      const n = to - from + 1, h = (s.H - 8) / n;
+      for (let i = 0; i < n; i++) { const t = from + i, g = s.add(mk('g', { class: 'lp-in' })), y = 4 + h * (i + 0.5); g.style.setProperty('--d', (i * 0.45) + 's');
+        s.add(mk('rect', { x: 8, y: y - h / 2 + 5, width: s.W - 16, height: h - 10, rx: 22, class: 'lp-card' }), g);
+        if (kind === 'bag') { const z = Math.min(h * 0.74, s.W * 0.42 / 5); for (let j = 0; j < t; j++) g.appendChild(at(bag(z), (s.wide ? 60 : 26) + z * (j + 0.5), y)); } else { const rh = Math.min((h - 24) / t, 14); for (let j = 0; j < t; j++) g.appendChild(mk('rect', { x: s.wide ? 64 : 34, y: y - rh * t / 2 + j * rh + 1, width: s.W * 0.36, height: rh - 2.5, rx: 4, fill: j % 2 ? '#93C6F7' : '#FF9DA6' })); }
+        s.add(text(s.W * 0.57, y, t * 10, Math.min(58, h * 0.6), BLUE), g); s.add(text(s.W * 0.81, y, s.T(sino(t * 10) + ', ' + TENS[t], EN10[t]), Math.min(s.wide ? 40 : 32, h * 0.44)), g); }
+      return;
+    }
+    if (m === 'word') {
+      let r = 0, layer = null;
+      const round = () => {
+        if (layer) layer.remove(); layer = s.add(mk('g')); const t = p.rounds[r], g = pile(s, layer, kind, s.W / 2, (s.H - 130) / 2, s.W * (s.wide ? 0.6 : 0.94), s.H - 180, t * 10), W = s.en ? EN10 : TENS;
+        const o = [t, t - 1 < from ? t + 2 : t - 1, t + 1 > to ? t - 2 : t + 1].sort((a, b) => a - b).map((v) => W[v]);
+        choices(s, s.H - 58, o, W[t], () => { s.say('맞아요! ' + t * 10 + '은 ' + TENS[t] + '이라고 읽어요.', 'Yes! ' + t * 10 + ' is ' + EN10[t] + '.'); s.later(2000, () => { r++; if (r < p.rounds.length) { s.say('이번에는 몇일까요?', 'How many this time?'); round(); } else s.done(); }); },
+          () => { g._t.forEach((x, i) => s.later(i * 260, () => shake(x))); s.say('열, 스물, 서른, 하고 열씩 세어 볼까요?', 'Count by tens: ten, twenty, thirty.'); }, layer, Math.min(180, (s.W - 60) / 3));
+        s.hintFn = () => [[g._t[0]._x, g._t[0]._y], [g._t[t - 1]._x, g._t[t - 1]._y]];
+      };
+      round(); return;
+    }
+    const n = to, L = layout(kind, s.W / 2, (s.H - 110) / 2, s.W * (s.wide ? 0.62 : 0.94), s.H - 130, n, 0), big = s.add(text(s.W / 2, s.H - 50, '', 64, GREEN)); let c = from - 1;
+    const show = () => { big.textContent = c ? c * 10 + ' ' + (s.en ? EN10[c] : TENS[c]) : ''; };
+    const it = Array.from({ length: n }, (_, i) => { const q = L.t(i), g = s.add(at(tenOf(kind, L.tw), q[0], q[1])); g.style.opacity = i < c ? 1 : 0.38; if (i < c) return g; press(g, (i + 1) + s.T('번째 묶음', 'th ten'), () => { if (i < c) return; const h = it[c]; h.style.opacity = 1; h._off = true; shake(h); c++; s.sound('star', c - from + 1); show(); if (c === n) { s.sound('ok'); s.say(HEAD[n] + ' 묶음은 ' + n * 10 + '이에요. ' + TENS[n] + '!', n + ' tens make ' + n * 10 + ', ' + EN10[n] + '!'); s.done(); } }); return g; });
+    show(); s.hintFn = () => (c < n ? [[it[c]._x, it[c]._y]] : null);
+  };
+
+  // ===== 묶음과 낱개로 수 만들기 =====
+  TOOLS.make = (s, p) => {
+    const kind = p.kind || 'bag', bh = 84, area = s.wide ? [s.W * 0.38, 78 + (s.H - 88) / 2, s.W * 0.58, s.H - 88] : [s.W / 2, 78 + (s.H - 78 - bh * 2 - 34) / 2, s.W * (s.wide ? 0.6 : 0.92), s.H - 78 - bh * 2 - 44]; let r = 0, layer = null;
+    if (p.mode === 'rule') {
+      const n = p.n; pile(s, null, kind, s.W * (s.wide ? 0.32 : 0.5), s.H * (s.wide ? 0.5 : 0.34), s.W * (s.wide ? 0.56 : 0.92), s.H * (s.wide ? 0.9 : 0.62), n);
+      const x = s.W * (s.wide ? 0.81 : 0.5), y = s.H * (s.wide ? 0.42 : 0.78); s.add(toned(x, y, [[String(Math.floor(n / 10)), BLUE], [String(n % 10), ORANGE]], 116)); s.add(text(x, y + (s.wide ? 96 : 90), s.T(readOut(n), EN10[Math.floor(n / 10)] + '-' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n % 10]), s.wide ? 34 : 44)); return;
+    }
+    const round = () => {
+      if (layer) layer.remove(); layer = s.add(mk('g')); const goal = p.rounds[r], T = Math.floor(goal / 10), O = goal % 10; let t = 0, o = 0, inner = null;
+      s.add(mk('rect', { x: area[0] - 110, y: 4, width: 220, height: 66, rx: 20, class: 'lp-ticket' }), layer); s.add(text(area[0], 38, goal, 48), layer);
+      const draw = () => { if (inner) inner.remove(); inner = s.add(mk('g'), layer); const L = layout(kind, area[0], area[1], area[2], area[3], Math.max(T, t), Math.max(O, o));
+        for (let i = 0; i < t; i++) { const q = L.t(i), g = s.add(at(tenOf(kind, L.tw), q[0], q[1]), inner); press(g, s.T('10 빼기', 'remove 10'), () => { t--; s.sound('tap'); draw(); }); }
+        for (let i = 0; i < o; i++) { const q = L.o(i), g = s.add(at(oneOf(kind, L.ow, i), q[0], q[1]), inner); press(g, s.T('1 빼기', 'remove 1'), () => { o--; s.sound('tap'); draw(); }); } };
+      const bw = Math.min(250, s.W / 2 - 20), y1 = s.H - bh * 1.5 - 14, SX = s.W * 0.81;
+      const add = [[10, kind === 'bag' ? s.T('봉지', 'bag') : s.T('10명 줄', 'row of 10')], [1, kind === 'bag' ? s.T('낱개', 'single') : s.T('1명', 'one')]].map((q, i) => { const b = button(s, s.wide ? SX : s.W / 2 + (i ? 1 : -1) * (bw / 2 + 8), s.wide ? s.H * (i ? 0.44 : 0.25) : y1, bw, bh - 8, '+ ' + q[1], () => { if (i ? o >= 9 : t >= 9) return; if (i) o++; else t++; s.sound('star', i ? o : t); draw(); }, '', 32); layer.appendChild(b); return b; });
+      const go = button(s, s.wide ? SX : s.W / 2, s.wide ? s.H * 0.72 : s.H - bh / 2 - 4, 250, bh - 12, s.T('다 됐어요', 'Done'), () => {
+        const n = t * 10 + o;
+        if (n !== goal) { s.sound('tap'); s.say(t === O && o === T && T !== O ? '앞 숫자는 10개씩 묶음, 뒤 숫자는 낱개예요. 서로 바뀌었어요.' : t !== T ? '앞 숫자 ' + iga(T) + ' 10개씩 묶음의 수예요. 지금은 묶음이 ' + t + '개예요.' : '뒤 숫자 ' + iga(O) + ' 낱개의 수예요. 지금은 ' + o + '개예요.', t === O && o === T && T !== O ? 'The first digit is tens and the second is ones. They are swapped.' : t !== T ? 'The first digit, ' + T + ', tells the tens. You have ' + t + '.' : 'The second digit, ' + O + ', tells the ones. You have ' + o + '.'); return; }
+        go._off = true; add.forEach((b) => { b._off = true; }); inner.querySelectorAll('.lp-tap').forEach((x) => { x._off = true; }); s.sound('ok'); s.say('딱 맞아요! 10개씩 ' + T + '묶음과 낱개 ' + O + '개는 ' + yeyo(goal) + '.', 'Just right! ' + T + (T === 1 ? ' ten' : ' tens') + ' and ' + O + ' ones make ' + goal + '.');
+        s.later(2200, () => { r++; if (r < p.rounds.length) { s.say('하나 더! 이번에는 ' + eul(p.rounds[r]) + ' 만들어 보세요.', 'One more! Now make ' + p.rounds[r] + '.'); round(); } else s.done(); });
+      }, 'lp-go'); layer.appendChild(go); draw();
+      s.hintFn = () => { const b = t < T ? add[0] : o < O ? add[1] : go; return [[b._x, b._y]]; };
+    };
+    round();
+  };
+
+  // ===== 컨베이어: 빠진 번호 =====
+  TOOLS.belt = (s, p) => {
+    const Y = s.H * (s.wide ? 0.34 : 0.32), TY = s.H * (s.wide ? 0.82 : 0.76);
+    const crate = (x, y, w, str, cls) => { const g = at(mk('g', { class: 'lp-it' }), x, y); g.appendChild(mk('rect', { x: -w / 2, y: -w / 2, width: w, height: w, rx: 18, class: cls || 'lp-ticket' })); if (str != null) g.appendChild(text(0, 1, str, w * 0.46)); return g; };
+    if (p.mode === 'rule') {
+      const n = p.n, X = [s.W * 0.27, s.W * 0.73], w = s.W * 0.4; [n, n + 1].forEach((v, i) => { const g = s.add(mk('g', { class: 'lp-in' })); g.style.setProperty('--d', (i * 0.9) + 's'); pile(s, g, 'bag', X[i], s.H * 0.38, w, s.H * 0.56, v, 3, 3.6, tallOf([n, n + 1])); s.add(text(X[i], s.H * 0.8, v, 96, i ? GREEN : INK), g); });
+      s.add(mk('path', { d: 'M' + (s.W / 2 - 24) + ' ' + s.H * 0.8 + 'h44m-16 -14l16 14l-16 14', class: 'lp-arrow' })); return;
+    }
+    let r = 0, layer = null;
+    const round = () => {
+      if (layer) layer.remove(); layer = s.add(mk('g')); const R = p.rounds[r], n = R.length, w = Math.min((s.W - 20) / n - 8, 140), val = (i) => { const j = R.findIndex((v) => v != null); return R[j] + i - j; }, blanks = R.map((v, i) => (v == null ? i : -1)).filter((i) => i >= 0), X = (i) => s.W / 2 + (i - (n - 1) / 2) * (w + 8); let left = blanks.length;
+      s.add(mk('rect', { x: 4, y: Y + w / 2 + 6, width: s.W - 8, height: 34, rx: 17, fill: '#C9D1E6', stroke: '#7D88AB', 'stroke-width': 4 }), layer); for (let i = 0; i < 9; i++) s.add(mk('circle', { cx: 28 + i * (s.W - 56) / 8, cy: Y + w / 2 + 23, r: 9, class: 'lp-wheel' }), layer);
+      const slot = R.map((v, i) => s.add(v == null ? crate(X(i), Y, w, null, 'lp-ghost') : crate(X(i), Y, w, v), layer)), open = blanks.slice();
+      const V = p.tiles[r], tw = Math.min((s.W - 20) / V.length - 14, 130), H = (i) => s.W / 2 + (i - (V.length - 1) / 2) * (tw + 14);
+      const nodes = V.map((v, i) => { const g = s.add(crate(H(i), TY, tw, v, 'lp-row-f'), layer);
+        const put = (j) => {
+          if (v !== val(j)) { at(g, H(i), TY); s.sound('tap'); shake(g); const a = val(j) - 1; s.say(j > 0 ? iga(a) + ' 지나면 어떤 수가 올까요? 낱개가 하나 늘어요.' : yeyo(val(1)) + '. 바로 앞의 수는 무엇일까요?', j > 0 ? 'What comes right after ' + a + '?' : 'What comes just before ' + val(1) + '?'); return; }
+          g._off = true; open.splice(open.indexOf(j), 1); at(g, X(j), Y, w / tw); slot[j].style.opacity = 0; left--; s.sound('star', blanks.length - left); if (left) return;
+          nodes.forEach((x) => { x._off = true; }); s.sound('ok'); s.say('번호가 모두 이어졌어요!', 'All the numbers are in order!'); s.later(1700, () => { r++; if (r < p.rounds.length) { s.say('다음 줄이에요. 빠진 번호를 넣어 주세요.', 'Next line! Put in the missing numbers.'); round(); } else s.done(); });
+        };
+        drag(s, g, String(v), { start: () => layer.appendChild(g), move: (x, y) => at(g, x, y), drop: (x, y) => { let b = -1, d0 = w; open.forEach((j) => { const d = Math.hypot(x - X(j), y - Y); if (d < d0) { d0 = d; b = j; } }); if (b < 0) at(g, H(i), TY); else put(b); }, tap: () => { const j = open.find((q) => val(q) === v); put(j == null ? open[0] : j); } });
+        return g; });
+      s.hintFn = () => { if (!left) return null; const j = open[0], i = V.indexOf(val(j)); return [[nodes[i]._x, nodes[i]._y], [X(j), Y]]; };
+    };
+    round();
+  };
+
+  // ===== 좌석표 51~100 =====
+  TOOLS.chart = (s, p) => {
+    const m = p.mode, bot = m === 'last' ? 116 : 0, c = Math.min((s.W - 8) / 10, 96), h = Math.min((s.H - bot - 86) / 5, 92), x0 = s.W / 2 - c * 5, y0 = 78;
+    s.add(mk('path', { d: 'M' + (s.W / 2 - 170) + ' 12h340l-26 38h-288z', fill: '#C8B6F2', stroke: '#8D73CC', 'stroke-width': 4, 'stroke-linejoin': 'round' })); s.add(text(s.W / 2, 32, s.T('무대', 'stage'), 26));
+    const cells = Array.from({ length: 50 }, (_, i) => { const v = 51 + i, g = s.add(at(mk('g', { class: 'lp-row' }), x0 + (i % 10 + 0.5) * c, y0 + (Math.floor(i / 10) + 0.5) * h)); g.appendChild(mk('rect', { x: -c / 2 + 2, y: -h / 2 + 3, width: c - 4, height: h - 6, rx: 12, class: 'lp-row-f' })); g._t = g.appendChild(text(0, 1, v === 100 && m !== 'rule' ? '?' : v, v === 100 ? c * 0.42 : c * 0.48, v === 100 ? GREEN : INK)); return g; });
+    if (m === 'story') return;
+    if (m === 'rule') { cells[48].classList.add('lp-pick'); cells[49].classList.add('lp-pick'); return; }
+    if (m === 'last') {
+      cells[48].classList.add('lp-pick');
+      choices(s, s.H - 52, [90, 100, 910], 100, () => { cells[49]._t.textContent = '100'; cells[49].classList.add('lp-pick'); s.say('맞아요! 99 다음은 100이에요. 백이라고 읽어요.', 'Yes! After 99 comes 100, one hundred.'); s.done(); }, (v) => s.say(v === 90 ? '90은 99보다 앞에 있어요. 좌석표에서 찾아 볼까요?' : '99에서 하나만 더 커져요. 십 묶음이 모두 열 개가 돼요.', v === 90 ? '90 comes before 99. Can you find it on the chart?' : 'It is just one more than 99. That makes ten tens.'));
+      s.hintFn = () => [[cells[48]._x, cells[48]._y], [cells[49]._x, cells[49]._y]]; return;
+    }
+    let r = 0;
+    cells.forEach((g, i) => press(g, String(51 + i), () => {
+      const n = p.rounds[r], v = 51 + i, t = Math.floor(n / 10); if (r >= p.rounds.length || s._hold) return;
+      if (v !== n) { s.sound('tap'); shake(g); for (let j = 0; j < 9; j++) { const q = cells[t * 10 + 1 + j - 51]; q.classList.add('lp-lift'); s.later(1500, () => q.classList.remove('lp-lift')); } s.say('여기는 ' + yeyo(v) + '. ' + t * 10 + '부터 이어지는 줄에서 찾아 볼까요?', 'This is ' + v + '. Look along the row after ' + t * 10 + '.'); return; }
+      s._hold = true; g.classList.add('lp-pick'); s.sound('ok'); s.say('찾았어요! ' + n + '번 자리예요.', 'You found it! Seat ' + n + '.');
+      s.later(1700, () => { r++; s._hold = false; if (r < p.rounds.length) s.say('이번에는 ' + p.rounds[r] + '번 자리를 찾아 보세요.', 'Now find seat ' + p.rounds[r] + '.'); else s.done(); });
+    }));
+    s.hintFn = () => { const g = cells[p.rounds[r] - 51]; return g && !s._hold ? [[g._x, g._y]] : null; };
+  };
+
+  // ===== 두 수 견주기 =====
+  TOOLS.versus = (s, p) => {
+    const kind = p.kind || 'bag', m = p.mode, X = [s.W * 0.25, s.W * 0.75], edge = s.wide ? 48 : 6, pw = s.W * (m === 'sign' || p.sign ? 0.41 : 0.47) - edge + 6;
+    const panel = (parent, i, both, cy, h) => { const v = both[i], fit = kind === 'row' ? Math.max(...both.map((n) => Math.ceil(n / 10))) : 3.6, x = i ? s.W - pw / 2 - edge : pw / 2 + edge, g = s.add(at(mk('g', { class: 'lp-row lp-choice' }), x, cy), parent); g.appendChild(mk('rect', { x: -pw / 2, y: -h / 2, width: pw, height: h, rx: 24, class: 'lp-row-f' })); const nh = Math.min(92, h * 0.3); g._p = pile(s, g, kind, 0, -nh / 2, pw - 26, h - nh - 22, v, 3, fit, tallOf(both)); const t = toned(0, h / 2 - nh * 0.56, [[String(Math.floor(v / 10)), BLUE], [String(v % 10), ORANGE]], nh * 0.86); g.appendChild(t); return g; };
+    const why = (a, b) => (Math.floor(a / 10) !== Math.floor(b / 10));
+    if (m === 'rule') {
+      const n = p.rounds.length, h = s.H / n; p.rounds.forEach((v, r) => { const g = s.add(mk('g', { class: 'lp-in' })); g.style.setProperty('--d', (r * 0.9) + 's'); [0, 1].forEach((i) => { const q = panel(g, i, v, h * (r + 0.5), h - 14); if (!p.sign && v[i] > v[1 - i]) q.classList.add('lp-pick'); }); if (p.sign) s.add(text(s.W / 2, h * (r + 0.5), v[0] > v[1] ? '>' : '<', 84, GREEN), g); }); return;
+    }
+    let r = 0, layer = null;
+    const round = () => {
+      if (layer) layer.remove(); layer = s.add(mk('g')); const v = p.rounds[r], hi = v[0] > v[1] ? 0 : 1, a = v[hi], b = v[1 - hi], sign = m === 'sign', h = s.H - (sign ? 120 : 14), pan = [0, 1].map((i) => panel(layer, i, v, (sign ? h / 2 : s.H / 2), Math.min(h, s.wide ? 520 : 560)));
+      const tip = () => { const d = why(a, b); pan.forEach((q) => (d ? q._p._t : q._p._o).forEach(shake)); s.say(d ? '10개씩 묶음의 수를 먼저 비교해 보세요.' : '10개씩 묶음의 수가 같아요. 낱개를 비교해 보세요.', d ? 'Compare the tens first.' : 'The tens are the same. Compare the ones.'); };
+      const win = () => { pan[hi].classList.add('lp-pick'); s.sound('ok'); s.say('맞아요! ' + iga(a) + ' ' + b + '보다 커요.', 'Yes! ' + a + ' is greater than ' + b + '.'); s.later(2100, () => { r++; if (r < p.rounds.length) { s.say(sign ? '이번에는 어떤 기호가 맞을까요?' : '이번에는 어느 쪽이 더 클까요?', sign ? 'Which sign fits this time?' : 'Which is greater this time?'); round(); } else s.done(); }); };
+      if (sign) {
+        const q = s.add(at(mk('g'), s.W / 2, h / 2), layer); q.appendChild(mk('circle', { r: Math.min(46, s.W * 0.075), class: 'lp-ghost' }));
+        choices(s, s.H - 52, ['>', '<'], hi ? '<' : '>', (x) => { q.appendChild(text(0, 0, x, 70, GREEN)); win(); }, () => { s.say('기호는 더 큰 수 쪽으로 벌어져요. 어느 수가 더 클까요?', 'The sign opens toward the greater number. Which one is greater?'); }, layer, 120);
+      } else pan.forEach((q, i) => press(q, String(v[i]), () => { if (i !== hi) { s.sound('tap'); tip(); return; } pan.forEach((x) => { x._off = true; }); win(); }));
+      s.hintFn = () => [[pan[0]._x, pan[0]._y - 40], [pan[1]._x, pan[1]._y - 40]];
+    };
+    round();
+  };
+
+  // ===== 둘씩 앉기: 짝수와 홀수 =====
+  TOOLS.pair = (s, p) => {
+    const m = p.mode, who = (w, i) => LP.alien(i % 2 ? 'blue' : 'red', w);
+    if (m === 'rule') {
+      const row1 = (y, list, name, col, d0) => list.forEach((n, i) => { const w = (s.W - 16) / list.length, x = 8 + w * (i + 0.5), g = s.add(mk('g', { class: 'lp-in' })), d = Math.min(w / 3.2, s.H * 0.36 / 5); g.style.setProperty('--d', (d0 + i * 0.25) + 's'); if (!i) s.add(text(s.W / 2, y, name, 40, col), g); s.add(text(x, y + 56, n, 46, col), g); for (let j = 0; j < n; j++) g.appendChild(mk('circle', { cx: x + (n % 2 && j === n - 1 ? 0 : (j % 2 ? 0.55 : -0.55) * d), cy: y + 104 + Math.floor(j / 2) * d * 1.1, r: d * 0.45, fill: n % 2 && j === n - 1 ? '#FFB067' : '#7DB6F2' })); });
+      row1(28, [2, 4, 6, 8], s.T('짝수: 모두 짝이 있어요', 'Even: everyone has a partner'), BLUE, 0); row1(s.H / 2 + 22, [1, 3, 5, 7], s.T('홀수: 하나가 남아요', 'Odd: one is left over'), ORANGE, 1.2); return;
+    }
+    if (m === 'sort') {
+      let r = 0, layer = null;
+      const round = () => {
+        if (layer) layer.remove(); layer = s.add(mk('g')); const n = p.rounds[r], even = n % 2 === 0, d = Math.min(46, (s.W - 60) / 14), y = s.H * 0.26, D = [];
+        s.add(mk('rect', { x: s.W / 2 - 100, y: y - 62, width: 200, height: 124, rx: 26, class: 'lp-ticket' }), layer); s.add(text(s.W / 2, y + 2, n, 88), layer);
+        const show = () => { if (D.length) return; for (let i = 0; i < n; i++) { const col = Math.floor(i / 2), cols = Math.ceil(n / 2), last = n % 2 && i === n - 1, g = s.add(at(mk('g', { class: 'lp-in' }), s.W / 2 + (col - (cols - 1) / 2) * d * 1.3, y + 110 + (i % 2) * d), layer); g.appendChild(mk('circle', { r: d * 0.42, fill: last ? '#FFB067' : '#7DB6F2' })); D.push(g); } };
+        const L = [s.T('짝수', 'even'), s.T('홀수', 'odd')];
+        choices(s, s.H - 70, L, L[even ? 0 : 1], () => { show(); s.say(even ? yeyo(n) + '. 둘씩 모두 짝이 있어서 짝수예요!' : yeyo(n) + '. 하나가 남아서 홀수예요!', even ? n + ' is even. Everyone has a partner!' : n + ' is odd. One is left over!'); s.later(2300, () => { r++; if (r < p.rounds.length) { s.say('다음 입장권이에요. 짝수일까요, 홀수일까요?', 'Next ticket! Even or odd?'); round(); } else s.done(); }); }, () => { show(); s.say('둘씩 짝을 지어 봤어요. 남는 것이 있나요?', 'Here they are in pairs. Is one left over?'); }, layer, 190);
+        s.hintFn = () => [[s.W / 2 - 100, s.H - 70], [s.W / 2 + 100, s.H - 70]];
+      };
+      round(); return;
+    }
+    const n = p.n, B = Math.ceil(n / 2), cols = s.wide ? B : 2, rows = Math.ceil(B / cols), ask = m === 'ask', topH = m === 'story' ? 0 : s.H * (s.wide ? 0.4 : 0.3), bw = Math.min((s.W - 20) / cols - 14, 230), sw = Math.min(bw / 2.2, ((s.H - topH - (ask ? 90 : 0)) / rows) * 0.7), rowH = (s.H - topH - (ask ? 96 : 10)) / rows;
+    const seat = (i) => { const b = Math.floor(i / 2), c = b % cols, rr = Math.floor(b / cols), inRow = Math.min(cols, B - rr * cols), x = s.W / 2 + (c - (inRow - 1) / 2) * (bw + 14); return [x + (i % 2 ? 1 : -1) * sw * 0.52, topH + rowH * (rr + 0.45)]; };
+    const hw = m === 'story' ? Math.min((s.W - 20) / (s.wide ? n : 4), 130) : Math.min((s.W - 16) / (s.wide ? n : 5), topH / (s.wide ? 1.2 : 2.3), 104), per = m === 'story' ? (s.wide ? n : 4) : (s.wide ? n : 5);
+    const home = (i) => { const rr = Math.floor(i / per), c = Math.min(per, n - rr * per), nr = Math.ceil(n / per); return [s.W / 2 + (i % per - (c - 1) / 2) * hw, m === 'story' ? s.H / 2 + (rr - (nr - 1) / 2) * hw * 1.2 : topH / 2 + (rr - (nr - 1) / 2) * hw * 1.05]; };
+    if (m !== 'story') for (let b = 0; b < B; b++) { const a = seat(b * 2), z = seat(b * 2 + 1), cx = (a[0] + z[0]) / 2; s.add(mk('rect', { x: cx - bw / 2, y: a[1] - sw * 0.1, width: bw, height: sw * 0.78, rx: 18, fill: '#C8B6F2', stroke: '#8D73CC', 'stroke-width': 4 })); s.add(mk('path', { d: 'M' + cx + ' ' + (a[1] - sw * 0.06) + 'v' + sw * 0.7, stroke: '#8D73CC', 'stroke-width': 3 })); }
+    const it = Array.from({ length: n }, (_, i) => { const h = home(i); return s.add(at(who(hw * 0.86, i), h[0], h[1])); }); if (m === 'story') return;
+    const k0 = sw * 0.92 / (hw * 0.86), sit = (g, j) => { const q = seat(j); at(g, q[0], q[1], k0); };
+    if (ask) {
+      const L = [s.T('네', 'Yes'), s.T('아니요', 'No')], good = L[n % 2 ? 1 : 0], all = () => it.forEach((g, i) => s.later(i * 120, () => sit(g, i)));
+      choices(s, s.H - 46, L, good, () => { all(); s.say(n % 2 ? '맞아요! 한 명이 혼자 앉아요.' : '맞아요! 이제 모두 짝이 있어요.', n % 2 ? 'Yes! One sits alone.' : 'Yes! Now everyone has a partner.'); s.later(1600, () => s.done()); }, () => { all(); s.say('둘씩 앉혀 봤어요. 혼자 앉은 친구가 있나요?', 'We seated them in twos. Is anyone alone?'); }, null, 170);
+      s.hintFn = () => [[it[0]._x, it[0]._y], [it[n - 1]._x, it[n - 1]._y]]; return;
+    }
+    let c = 0;
+    const put = (g) => { g._off = true; sit(g, c); c++; s.sound('star', c); if (c === n) { s.sound('ok'); s.say(n % 2 ? '어? 한 명이 혼자 앉았어요!' : '모두 짝이 있어요!', n % 2 ? 'Oh! One friend sits alone!' : 'Everyone has a partner!'); s.done(); } };
+    it.forEach((g, i) => { const h = home(i); drag(s, g, s.T('친구', 'friend') + ' ' + (i + 1), { start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y), drop: (x, y) => { if (y > topH - 10) put(g); else at(g, h[0], h[1]); }, tap: () => put(g) }); });
+    s.hintFn = () => { const g = it.find((x) => !x._off); return g && [[g._x, g._y], seat(c)]; };
+  };
+
+  // ===== 십 원 동전 =====
+  function coin(w) { const g = mk('g', { class: 'lp-it' }), r = w / 2; g.appendChild(mk('circle', { r: r - 2, fill: '#E9A765', stroke: '#9A5A1E', 'stroke-width': 4 })); g.appendChild(mk('circle', { r: r * 0.78, fill: 'none', stroke: '#FCE0B8', 'stroke-width': 3 })); g.appendChild(text(0, 1, 10, w * 0.4, '#7A430F')); return g; }
+  TOOLS.coins = (s, p) => {
+    if (p.mode === 'rule') {
+      const n = p.n, w = Math.min(130, (s.W - 20) / n - 14); for (let i = 0; i < n; i++) { const x = s.W / 2 + (i - (n - 1) / 2) * (w + 14), g = s.add(mk('g', { class: 'lp-in' })); g.style.setProperty('--d', (i * 0.7) + 's'); g.appendChild(at(coin(w), x, s.H * 0.32)); s.add(text(x, s.H * 0.32 + w * 0.5 + 44, (i + 1) * 10, 44, BLUE), g); }
+      s.add(text(s.W / 2, s.H * 0.78, s.T(n * 10 + '원', n * 10 + ' won'), 84, GREEN)); return;
+    }
+    let r = 0, layer = null;
+    const round = () => {
+      if (layer) layer.remove(); layer = s.add(mk('g')); const cost = p.rounds[r], N = 7, w = Math.min((s.W - 20) / N - 6, 92), TY = s.H * (s.wide ? 0.5 : 0.5), HY = s.H - (s.wide ? 66 : 150), on = Array(N).fill(false);
+      s.add(at(pic('candy', s.H * 0.2), s.W / 2 - 90, s.H * 0.14), layer); s.add(mk('rect', { x: s.W / 2 - 10, y: s.H * 0.14 - 36, width: 190, height: 72, rx: 18, class: 'lp-ticket' }), layer); s.add(text(s.W / 2 + 85, s.H * 0.14 + 1, s.T(cost + '원', cost + ' won'), 42), layer);
+      s.add(mk('rect', { x: 10, y: TY - w * 0.72, width: s.W - 20, height: w * 1.44, rx: 30, fill: '#E3F2FD', stroke: '#3E7FB8', 'stroke-width': 4 }), layer);
+      const sum = s.add(text(s.W / 2, TY + w * 0.72 + 34, '', 42, BLUE), layer), H = (i) => (s.wide ? s.W * 0.36 : s.W / 2) + (i - 3) * (w + 6) * (s.wide ? 0.95 : 1);
+      const lay = () => { let c = 0; it.forEach((g, i) => { if (on[i]) { at(g, (s.wide ? 66 : 26) + w * 0.5 + c * (w + 4), TY); c++; } else at(g, H(i), HY); }); sum.textContent = s.T(c * 10 + '원', c * 10 + ' won'); return c * 10; };
+      const it = on.map((_, i) => { const g = s.add(at(coin(w), H(i), HY), layer); drag(s, g, s.T('10원', '10 won') + ' ' + (i + 1), { start: () => layer.appendChild(g), move: (x, y) => at(g, x, y), drop: (x, y) => { on[i] = Math.abs(y - TY) < w; s.sound('tap'); lay(); }, tap: () => { on[i] = !on[i]; s.sound(on[i] ? 'star' : 'tap', on.filter(Boolean).length); lay(); } }); return g; });
+      const go = button(s, s.wide ? s.W - 130 : s.W / 2, s.wide ? HY : s.H - 46, 210, 74, s.T('살래요', 'Buy'), () => {
+        const v = lay(); if (v !== cost) { s.sound('tap'); s.say('지금은 ' + v + '원이에요. ' + (v < cost ? '동전을 더 놓아 주세요.' : '너무 많아요. 동전을 눌러 빼 주세요.'), 'That is ' + v + ' won. ' + (v < cost ? 'Add more coins.' : 'Too much. Tap a coin to take it back.')); return; }
+        go._off = true; it.forEach((g) => { g._off = true; }); s.sound('ok'); s.say('딱 맞게 냈어요! 10원이 ' + cost / 10 + '개면 ' + cost + '원이에요.', 'Exactly right! ' + cost / 10 + ' coins make ' + cost + ' won.'); s.later(2100, () => { r++; if (r < p.rounds.length) { s.say('하나 더 사요. 이번에는 ' + p.rounds[r] + '원이에요.', 'Buy one more. This one costs ' + p.rounds[r] + ' won.'); round(); } else s.done(); });
+      }, 'lp-go'); layer.appendChild(go); lay();
+      s.hintFn = () => { const c = on.filter(Boolean).length; if (c === cost / 10) return [[go._x, go._y]]; const i = on.indexOf(c > cost / 10); return c > cost / 10 ? [[it[i]._x, it[i]._y]] : [[it[i]._x, it[i]._y], [s.W / 2, TY]]; };
+    };
+    round();
+  };
+
+  Object.assign(LP.PASSIVE, { 'tenbox:story': 1, 'tenbox:rule': 1, 'tenbox:splits': 1, 'pack:story': 1, 'pack:rule': 1, 'tens:rule': 1, 'make:rule': 1, 'belt:rule': 1, 'chart:story': 1, 'chart:rule': 1, 'versus:rule': 1, 'pair:story': 1, 'pair:rule': 1, 'coins:rule': 1 });
   if (typeof module !== 'undefined' && module.exports) module.exports = LP;
 })(typeof self !== 'undefined' ? self : this);
 </script>
@@ -40286,6 +40655,75 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       H('do', '파란 컵에 물이 가득해요. 노란 컵에 부으면 어떻게 될까요? 컵을 끌어 부어 보세요.', 'The blue cup is full of water. What happens if you pour it into the yellow cup? Drag it over and pour.', { tool: 'pour', mode: 'do' }, 'think'),
       H('rule', '노란 컵은 넘치고 파란 컵에는 물이 남았어요. 파란 컵에 더 많이 담을 수 있어요.', 'The yellow cup overflowed and water is left in the blue cup. The blue cup holds more.', { tool: 'pour', mode: 'rule' }, 'clap'),
       H('play', '세 컵을 비교해요. 가장 많이 담을 수 있는 컵부터 차례로 눌러 주세요!', 'Compare three cups. Tap them in order, starting with the one that holds the most!', { tool: 'rank', kind: 'cup', sizes: [0.55, 1, 0.78] })
+    ],
+    // ---------- 5단원 50까지의 수: 별사탕 공장 ----------
+    u5c1: [
+      H('story', '별사탕 상자에는 10개가 들어가요. 지금 7개가 있어요. 몇 개가 더 필요할까요?', 'A candy box holds 10. There are 7 in it now. How many more do we need?', { tool: 'tenbox', mode: 'story', n: 7 }, 'think'),
+      H('do', '별사탕을 끌어 빈칸을 채워 보세요.', 'Drag candies into the empty spaces.', { tool: 'tenbox', mode: 'fill', n: 7 }),
+      H('huh', '어? 이번에는 4개뿐이에요. 몇 개를 더 넣으면 10일까요?', 'Huh? There are only 4 this time. How many more make 10?', { tool: 'tenbox', mode: 'ask', rounds: [4] }, 'think'),
+      H('rule', '7과 3을 모으면 10이에요. 4와 6을 모아도 10이에요.', '7 and 3 make 10. 4 and 6 make 10 too.', { tool: 'tenbox', mode: 'rule', list: [7, 4] }, 'clap'),
+      H('play', '모으면 10이 되는 카드 두 장을 찾아 보세요!', 'Find two cards that make 10 together!', { tool: 'tenbox', mode: 'pairs', cards: [8, 3, 1, 9, 2, 7] }, 'wow')
+    ],
+    u5c2: [
+      H('do', '별사탕 10개를 두 상자에 마음대로 나눠 담아 보세요.', 'Share 10 candies between the two boxes any way you like.', { tool: 'tenbox', mode: 'split' }),
+      H('rule', '10은 여러 가지로 가를 수 있어요. 1과 9, 2와 8, 3과 7, 4와 6, 5와 5예요.', 'You can split 10 in many ways: 1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5.', { tool: 'tenbox', mode: 'splits' }, 'clap'),
+      H('play', '별사탕은 모두 10개예요. 뚜껑 밑에는 몇 개가 숨었을까요?', 'There are 10 candies in all. How many are hiding under the lids?', { tool: 'tenbox', mode: 'hide', rounds: [6, 8] }, 'wow')
+    ],
+    u5c3: [
+      H('story', '별사탕이 쏟아졌어요! 모두 몇 개일까요?', 'The candies spilled! How many are there?', { tool: 'pack', mode: 'story', n: 13 }, 'wow'),
+      H('do', '상자에 10개를 담아 보세요. 꽉 차면 한 봉지가 돼요.', 'Put 10 in the box. When it is full, it becomes one bag.', { tool: 'pack', mode: 'do', n: 13 }),
+      H('huh', '어? 한 봉지와 낱개 3개가 됐어요. 모두 몇 개일까요?', 'Huh? Now there is one bag and 3 more. How many in all?', { tool: 'pack', mode: 'ask', n: 13 }, 'think'),
+      H('rule', '10개 한 묶음과 낱개 3개는 13이에요. 십삼 또는 열셋이라고 읽어요.', 'One ten and 3 ones make 13. We say thirteen.', { tool: 'pack', mode: 'rule', n: 13 }, 'clap'),
+      H('play', '주문이 들어왔어요. 봉지와 낱개로 16개를 담아 주세요!', 'An order came in. Use a bag and single candies to make 16!', { tool: 'make', mode: 'play', rounds: [16, 12] })
+    ],
+    u5c4: [
+      H('do', '한 봉지에 10개씩 들어 있어요. 봉지를 하나씩 누르며 세어 보세요.', 'Each bag has 10 candies. Tap the bags one by one and count.', { tool: 'tens', mode: 'do', to: 5 }),
+      H('rule', '10은 열, 20은 스물, 30은 서른, 40은 마흔, 50은 쉰이라고도 읽어요.', '10, 20, 30, 40, 50: ten, twenty, thirty, forty, fifty.', { tool: 'tens', mode: 'rule', to: 5 }, 'clap'),
+      H('play', '봉지를 보고 알맞은 말을 골라 주세요!', 'Look at the bags and pick the right word!', { tool: 'tens', mode: 'word', to: 5, rounds: [3, 5, 2] }, 'wow')
+    ],
+    u5c5: [
+      H('do', '상자 번호 하나가 빠졌어요. 알맞은 번호를 끌어 넣어 보세요.', 'One box number is missing. Drag in the right one.', { tool: 'belt', mode: 'do', rounds: [[23, 24, null, 26, 27]], tiles: [[52, 25, 35]] }),
+      H('rule', '29에 낱개 하나를 더 놓으면 30이에요. 29 바로 다음 수는 30이에요.', 'Add one more to 29 and you get 30. The number right after 29 is 30.', { tool: 'belt', mode: 'rule', n: 29 }, 'clap'),
+      H('play', '빠진 번호를 모두 넣어 주세요!', 'Put in all the missing numbers!', { tool: 'belt', mode: 'play', rounds: [[38, null, 40, 41, null], [null, 47, 48, null, 50]], tiles: [[42, 39, 31], [49, 46, 40]] })
+    ],
+    u5c6: [
+      H('do', '별사탕이 어느 쪽에 더 많을까요? 더 많은 쪽을 눌러 보세요.', 'Which side has more candies? Tap it.', { tool: 'versus', mode: 'do', rounds: [[27, 32]] }, 'think'),
+      H('rule', '10개씩 묶음이 더 많은 수가 더 커요. 묶음의 수가 같으면 낱개를 비교해요.', 'The number with more tens is greater. If the tens are the same, compare the ones.', { tool: 'versus', mode: 'rule', rounds: [[27, 32], [24, 21]] }, 'clap'),
+      H('play', '더 큰 수를 눌러 주세요!', 'Tap the greater number!', { tool: 'versus', mode: 'play', rounds: [[35, 38], [41, 29], [19, 50]] }, 'wow')
+    ],
+    u5c7: [
+      H('rule', '10원짜리 동전은 10, 20, 30처럼 10씩 뛰어 세어요. 동전 3개는 30원이에요.', 'Count 10-won coins by tens: 10, 20, 30. Three coins make 30 won.', { tool: 'coins', mode: 'rule', n: 3 }, 'clap'),
+      H('play', '별사탕을 사요! 값에 맞게 동전을 놓아 주세요.', 'Let us buy candy! Put down the right number of coins.', { tool: 'coins', mode: 'pay', rounds: [40, 20] }, 'wow')
+    ],
+    // ---------- 6단원 100까지의 수: 별나라 극장 ----------
+    u6c1: [
+      H('do', '한 줄에 10명씩 앉아요. 벌써 50명이 앉았어요. 흐린 줄을 눌러 이어 세어 보세요.', 'Each row seats 10. 50 are seated already. Tap the faint rows and keep counting.', { tool: 'tens', mode: 'do', kind: 'row', from: 6, to: 9 }),
+      H('rule', '60은 예순, 70은 일흔, 80은 여든, 90은 아흔이라고도 읽어요.', '60, 70, 80, 90: sixty, seventy, eighty, ninety.', { tool: 'tens', mode: 'rule', kind: 'row', from: 6, to: 9 }, 'clap'),
+      H('play', '10명씩 앉은 줄을 보고 알맞은 말을 골라 주세요!', 'Look at the rows of 10 and pick the right word!', { tool: 'tens', mode: 'word', kind: 'row', from: 6, to: 9, rounds: [7, 6, 8] }, 'wow')
+    ],
+    u6c2: [
+      H('do', '입장권에 63이라고 적혀 있어요. 10명 줄과 한 명씩으로 63명을 앉혀 보세요.', 'The ticket says 63. Use rows of 10 and single friends to seat 63.', { tool: 'make', mode: 'do', kind: 'row', rounds: [63] }),
+      H('rule', '10개씩 6묶음과 낱개 3개는 63이에요. 육십삼 또는 예순셋이라고 읽어요.', '6 tens and 3 ones make 63. We say sixty-three.', { tool: 'make', mode: 'rule', kind: 'row', n: 63 }, 'clap'),
+      H('play', '다음 입장권이에요. 58명을 앉혀 주세요!', 'Here is the next ticket. Seat 58 friends!', { tool: 'make', mode: 'play', kind: 'row', rounds: [58, 85] }, 'wow')
+    ],
+    u6c3: [
+      H('story', '극장 좌석표예요. 51번부터 차례대로 있어요. 마지막 자리는 몇 번일까요?', 'This is the seating chart. It starts at 51. What is the number of the last seat?', { tool: 'chart', mode: 'story' }, 'think'),
+      H('do', '입장권 번호는 67이에요. 67번 자리를 찾아 눌러 보세요.', 'The ticket number is 67. Find seat 67 and tap it.', { tool: 'chart', mode: 'find', rounds: [67, 84] }),
+      H('huh', '어? 99 다음 자리에 번호가 없어요. 몇 번일까요?', 'Huh? The seat after 99 has no number. What should it be?', { tool: 'chart', mode: 'last' }, 'think'),
+      H('rule', '99보다 1만큼 더 큰 수는 100이에요. 백이라고 읽어요.', '1 more than 99 is 100. We say one hundred.', { tool: 'chart', mode: 'rule' }, 'clap'),
+      H('play', '의자 번호표가 떨어졌어요. 빠진 번호를 넣어 주세요!', 'Some seat numbers fell off. Put the missing numbers back!', { tool: 'belt', mode: 'play', rounds: [[78, null, 80, 81, null], [96, null, 98, 99, null]], tiles: [[82, 79, 71], [100, 97, 90]] })
+    ],
+    u6c4: [
+      H('do', '두 극장에 온 친구들이에요. 더 많이 온 쪽을 눌러 보세요.', 'Friends came to two theaters. Tap the side with more.', { tool: 'versus', mode: 'do', kind: 'row', rounds: [[58, 64]] }, 'think'),
+      H('rule', '기호는 더 큰 수 쪽으로 벌어져요. 64는 58보다 커요. 72는 75보다 작아요.', 'The sign opens toward the greater number. 64 is greater than 58. 72 is less than 75.', { tool: 'versus', mode: 'rule', kind: 'row', sign: true, rounds: [[64, 58], [72, 75]] }, 'clap'),
+      H('play', '가운데에 알맞은 기호를 넣어 주세요!', 'Put the right sign in the middle!', { tool: 'versus', mode: 'sign', kind: 'row', rounds: [[73, 81], [66, 62], [90, 89]] }, 'wow')
+    ],
+    u6c5: [
+      H('story', '친구 7명이 왔어요. 둘씩 앉는 의자에 앉으면 모두 짝이 있을까요?', '7 friends are here. If they sit in twos, will everyone have a partner?', { tool: 'pair', mode: 'story', n: 7 }, 'think'),
+      H('do', '친구들을 둘씩 앉혀 보세요.', 'Seat the friends in twos.', { tool: 'pair', mode: 'do', n: 7 }),
+      H('huh', '어? 한 명이 더 와서 8명이에요. 이번에는 모두 짝이 있을까요?', 'Huh? One more came, so there are 8. Will everyone have a partner now?', { tool: 'pair', mode: 'ask', n: 8 }, 'think'),
+      H('rule', '둘씩 짝을 지을 수 있는 수는 짝수예요. 하나가 남는 수는 홀수예요.', 'Numbers that pair up in twos are even. Numbers with one left over are odd.', { tool: 'pair', mode: 'rule' }, 'clap'),
+      H('play', '입장권 번호가 짝수일까요, 홀수일까요?', 'Is the ticket number even or odd?', { tool: 'pair', mode: 'sort', rounds: [6, 9, 12, 15] }, 'wow')
     ]
   };
   const api = { H: H, HANDS: HANDS };
