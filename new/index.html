@@ -5678,8 +5678,35 @@ input, textarea, .legal-body, .ai-log {
 input, textarea {
   scroll-margin-bottom: 120px;
 }
+.ai-msg-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+.ai-src-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.ai-src-badge.local {
+  background: #FFF6DC;
+  border: 1px solid #F0D284;
+  color: #7A5400;
+}
+.ai-src-badge.remote {
+  background: #E9F7F1;
+  border: 1px solid #BCE5D4;
+  color: #1B6E54;
+}
 .ai-retry-row {
-  margin-top: 8px;
+  margin-top: 2px;
 }
 .ai-retry-btn, .lb-retry-btn {
   display: inline-flex;
@@ -20477,7 +20504,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   GEN.g2skip100 = (r, u) => {
     const step = r() < 0.5 ? 100 : 10;
     const a = step === 100 ? ri(r, 1, 8) * 100 + ri(r, 0, 9) * 10 : ri(r, 1, 9) * 100 + ri(r, 0, 8) * 10;
-    return D(u, 'g2skip100', a + '보다 ' + step + ' 큰 수는?', a + step, { a: a, step: step }, 'What number is ' + step + ' more than ' + a + '?');
+    return D(u, 'g2skip100', a + '보다 ' + step + ' 큰 수는 얼마일까요?', a + step, { a: a, step: step }, 'What number is ' + step + ' more than ' + a + '?');
   };
   GEN.g2hundredsAdd = (r, u) => {
     const b = ri(r, 1, 8) * 100, a = ri(r, 101, 999 - b);
@@ -29025,7 +29052,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           const T = A[1] + B[1];
           fit(tensOnes(s, L, 40, A[0] + B[0], T, A[2] + B[2], 'b', { hiRods: Math.min(10, T), onesCol: [BLUE, BLUE_L] }));
           num(s, 34, 96, KE('십 ', 'T ') + T, 22, '#2563EB');
-          if (T >= 10) exArrow(L + Math.min(10, T) * 8 + 16, 36, Math.max(L + 12, L - 4), 36, '#2563EB', KE('10십→1백', '10T→1H'));
+          if (T >= 10) exArrow(L + Math.min(10, T) * 8 + 16, 36, Math.max(L + 12, L - 4), 36, '#2563EB', KE('10십→1백', '10 T→1 H'));
         } else {
           const O = A[2] + B[2];
           fit(tensOnes(s, L, 40, A[0] + B[0], A[1] + B[1], O, 'b', { ring: O >= 10 ? 10 : 0, onesCol: [ORG, ORG_L] }));
@@ -29033,7 +29060,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           if (O >= 10) {
             const onesStart = L + (A[0] + B[0]) * 108 + (A[1] + B[1]) * 16 + 18;
             const tensTarget = Math.max(L + 14, L + (A[0] + B[0]) * 108 + Math.max(0, A[1] + B[1] - 1) * 16 + 12);
-            exArrow(Math.max(onesStart, tensTarget + 44), 36, tensTarget, 36, ORG_L, KE('10일→1십', '10O→1T'));
+            exArrow(Math.max(onesStart, tensTarget + 44), 36, tensTarget, 36, ORG_L, KE('10일→1십', '10 O→1 T'));
           }
         }
         return done();
@@ -29049,7 +29076,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (st === 1) {
       const fromX = L + Math.max(0, t - 1) * 16 + 10;
       const toX = L + t * 16 + 28;
-      exArrow(fromX, 36, Math.max(fromX + 42, toX), 36, RED_L, KE('1십→10일', '1T→10O'));
+      exArrow(fromX, 36, Math.max(fromX + 42, toX), 36, RED_L, KE('1십→10일', '1 T→10 O'));
     }
     num(s, 34, 96, st === 2 ? String(a - b) : KE('일 ', 'O ') + o, st === 2 ? 30 : 22, st === 2 ? '#b06a00' : RED_L);
     return done();
@@ -31473,49 +31500,69 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return s;
     }
 
-    // a와 b 둘 다 있고 op === '÷' 이면 소수 나눗셈 세로셈 (b ) a, 소수점 수직 올림선)
+    // a와 b 둘 다 있고 op === '÷' 이면 소수 나눗셈 세로셈 (b ) a, 소수점 수직 올림선 · 소수점 이동 호 · 원 소수점 내림)
     const sb = String(p.b);
     if (p.op === '÷') {
       const splitD0 = (str) => { const [i, f] = str.split('.'); return [i || '0', f || '']; };
       const [ia0, fa0] = splitD0(sa);
       const [, fb0] = splitD0(sb);
-      const qStr = p.ans != null ? String(p.ans) : (Number(sb) ? Number((Number(sa) / Number(sb)).toFixed(4)).toString() : '');
-      const [iq0, fq0] = splitD0(qStr);
-      const iCols0 = Math.max(ia0.length, iq0.length, 1);
-      const fCols0 = Math.max(fa0.length, fq0.length, p.fillZero ? fa0.length + 1 : 0, 1);
-      const cw0 = 32, dotW0 = 14, divW = Math.max(46, sb.length * 20 + 24);
-      const gridW0 = divW + iCols0 * cw0 + dotW0 + fCols0 * cw0 + 14;
-      const W0 = Math.max(270, gridW0 + 36);
-      const showAns0 = !!p.cap;
-      // 중간 뺄셈 단계 계산(정수 스케일)
       const shiftDec = fb0.length;
       const divScale = Math.pow(10, shiftDec);
       const bInt = Math.round(Number(sb) * divScale);
+      const wholeRem = !!p.wholeRem;
+      const qStr = wholeRem
+        ? (bInt > 0 ? String(Math.floor((Number(sa) * divScale + 1e-9) / bInt)) : '')
+        : (p.ans != null ? String(p.ans) : (Number(sb) ? Number((Number(sa) / Number(sb)).toFixed(3)).toString() : ''));
+      const [iq0, fq0] = splitD0(qStr);
+      const iCols0 = Math.max(ia0.length, shiftDec === 0 ? iq0.length : 1, 1);
+      const effIntCols = iCols0 + shiftDec;
+      const fCols0 = Math.max(fa0.length, shiftDec + fq0.length, p.fillZero ? fa0.length + 1 : 0, 1);
+      const totCols0 = iCols0 + fCols0;
+      const cw0 = 32, dotW0 = 14, divW = Math.max(46, sb.length * 19 + 24);
+      const gridW0 = divW + iCols0 * cw0 + dotW0 + fCols0 * cw0 + 18;
+      const capStr0 = typeof p.cap === 'string' ? tx(p.cap) : '';
+      const W0 = Math.max(270, gridW0 + 36, capStr0 ? Math.ceil(capStr0.length * 9.5 + 36) : 0);
+      const showAns0 = !!p.cap;
+
+      // 중간 뺄셈 단계 계산(정수 스케일, 나누어떨어질 때까지 또는 wholeRem 시 자연수 몫 자리까지)
       const divSteps = [];
       let remVal = 0;
+      const maxIdx = wholeRem ? (effIntCols - 1) : (totCols0 - 1);
       if (showAns0 && bInt > 0 && qStr) {
-        const totPos = iCols0 + fCols0;
         let cur = 0, started = false;
         const padDigits = ia0.padStart(iCols0, '0') + fa0.padEnd(fCols0, '0');
-        for (let idx = 0; idx < totPos; idx++) {
+        for (let idx = 0; idx <= maxIdx; idx++) {
           cur = cur * 10 + Number(padDigits[idx]);
-          if (cur >= bInt || started || idx === iCols0 - 1) {
+          if (cur >= bInt || started || idx === effIntCols - 1) {
             const qd = Math.floor(cur / bInt);
-            if (!started && qd === 0 && idx < iCols0 - 1) continue;
+            if (!started && qd === 0 && idx < effIntCols - 1) continue;
             started = true;
             const prod = qd * bInt, rem = cur - prod;
-            if (qd > 0 || idx === totPos - 1) {
+            if (qd > 0 || idx === maxIdx) {
               divSteps.push({ idx: idx, cur: cur, prod: prod, rem: rem });
             }
             cur = rem;
-            if (rem === 0 && idx >= iCols0 - 1 && divSteps.length >= 1) { remVal = 0; break; }
             remVal = rem;
+            if (!wholeRem && rem === 0 && idx >= effIntCols - 1 && /^0*$/.test(padDigits.slice(idx + 1))) {
+              break;
+            }
           }
         }
       }
-      const stepH = divSteps.length ? (divSteps.length * 48 + 26) : 0;
-      const shiftPad = (showAns0 && shiftDec > 0) ? 18 : 0;
-      const H0 = showAns0 ? (156 + shiftPad + stepH) : 168;
+
+      const yBar = 68;
+      const shiftPad = (showAns0 && shiftDec > 0) ? 24 : 0;
+      // 단계별 실제 높이 정밀 계산
+      let calcY = yBar + 62 + shiftPad;
+      const stepYs = [];
+      divSteps.forEach((st, idx) => {
+        if (idx > 0) calcY += 24; // 내려쓴 중간 피제수(cur)
+        stepYs.push(calcY);
+        calcY += (idx === divSteps.length - 1) ? 32 : 24;
+      });
+      const hasDropDot = showAns0 && (wholeRem || (divSteps.length > 0 && remVal > 0));
+      const remBottomY = divSteps.length ? (calcY + (hasDropDot ? 22 : 6)) : (yBar + 58);
+      const H0 = showAns0 ? Math.max(168, remBottomY + (capStr0 ? 32 : 16)) : 168;
       const s0 = svg(W0, H0);
       s0.appendChild(box(8, 8, W0 - 16, H0 - 16, '#fffdf7', '#d8dce8', { rx: 14 }));
       const xStart0 = (W0 - gridW0) / 2;
@@ -31523,12 +31570,16 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       const xDot0 = xBracket + 10 + iCols0 * cw0 + dotW0 / 2;
       const colX0 = (isFrac, idx) => isFrac ? (xDot0 + dotW0 / 2 + idx * cw0 + cw0 / 2) : (xDot0 - dotW0 / 2 - (iCols0 - idx) * cw0 + cw0 / 2);
       const posX = (idx) => idx < iCols0 ? colX0(false, idx) : colX0(true, idx - iCols0);
-      const yBar = 68;
+      const xNewDot = shiftDec > 0
+        ? (effIntCols < totCols0 ? (posX(effIntCols - 1) + posX(effIntCols)) / 2 : posX(effIntCols - 1) + cw0 / 2 + 2)
+        : xDot0;
 
-      // 소수점 위로 올림 안내선
+      // 소수점 수직 안내선 (원래 소수점 기준: shiftDec===0 또는 wholeRem 시 나머지까지 연결)
+      const guideX = (shiftDec > 0 && !wholeRem && fq0.length > 0) ? xNewDot : xDot0;
+      const guideY2 = hasDropDot ? (calcY - 2) : (yBar + 46);
       s0.appendChild(mk('line', {
-        x1: f1(xDot0), x2: f1(xDot0), y1: 30, y2: yBar + 46 + (showAns0 && divSteps.length && remVal > 0 ? stepH - 12 : 12),
-        stroke: 'rgba(224,120,40,0.34)', 'stroke-width': 8, 'stroke-linecap': 'round'
+        x1: f1(guideX), x2: f1(guideX), y1: 30, y2: f1(guideY2),
+        stroke: 'rgba(224,120,40,0.30)', 'stroke-width': 8, 'stroke-linecap': 'round'
       }));
       // 나눗셈 기호 )‾‾‾
       s0.appendChild(mk('path', {
@@ -31542,55 +31593,82 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const bx = xStart0 + (divW - 6) / 2;
         s0.appendChild(mk('path', { d: `M${f1(bx - 6)},${yBar + 43} Q${f1(bx + 4)},${yBar + 56} ${f1(bx + 14)},${yBar + 43}`, fill: 'none', stroke: RED_L, 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
         s0.appendChild(mk('polyline', { points: `${f1(bx + 10)},${yBar + 42} ${f1(bx + 14)},${yBar + 43} ${f1(bx + 12)},${yBar + 48}`, fill: 'none', stroke: RED_L, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-        num(s0, bx + 4, yBar + 65, '×' + divScale, 11, RED_L);
-        const shiftEndX = f1(xDot0 + Math.min(fCols0, shiftDec) * cw0);
-        s0.appendChild(mk('path', { d: `M${f1(xDot0)},${yBar + 43} Q${f1((xDot0 + shiftEndX) / 2)},${yBar + 56} ${shiftEndX},${yBar + 43}`, fill: 'none', stroke: RED_L, 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
-        s0.appendChild(mk('polyline', { points: `${f1(shiftEndX - 4)},${yBar + 42} ${shiftEndX},${yBar + 43} ${f1(shiftEndX - 2)},${yBar + 48}`, fill: 'none', stroke: RED_L, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        num(s0, bx + 4, yBar + 66, '×' + divScale, 11, RED_L);
+        s0.appendChild(mk('path', { d: `M${f1(xDot0)},${yBar + 43} Q${f1((xDot0 + xNewDot) / 2)},${yBar + 58} ${f1(xNewDot)},${yBar + 43}`, fill: 'none', stroke: RED_L, 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
+        s0.appendChild(mk('polyline', { points: `${f1(xNewDot - 4)},${yBar + 42} ${f1(xNewDot)},${yBar + 43} ${f1(xNewDot - 2)},${yBar + 48}`, fill: 'none', stroke: RED_L, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
       }
-      // 나누어지는 수 a
+      // 나누어지는 수 a (소수점 이동에 필요한 빈자리 0은 연회색 표시)
       const padIa = ia0.padStart(iCols0, ' ');
       for (let i = 0; i < iCols0; i++) if (padIa[i] !== ' ') num(s0, colX0(false, i), yBar + 36, padIa[i], 25, '#2b3050');
-      s0.appendChild(mk('circle', { cx: f1(xDot0), cy: yBar + 32, r: 3.8, fill: RED_L }));
+      if (fa0.length > 0 || p.fillZero || shiftDec > 0 || fq0.length > 0) {
+        s0.appendChild(mk('circle', { cx: f1(xDot0), cy: yBar + 32, r: 3.8, fill: RED_L }));
+      }
       for (let j = 0; j < fCols0; j++) {
         if (fa0[j] != null) num(s0, colX0(true, j), yBar + 36, fa0[j], 25, '#2b3050');
-        else if (p.fillZero) num(s0, colX0(true, j), yBar + 36, '0', 23, '#8892ac');
+        else if (p.fillZero || j < shiftDec) num(s0, colX0(true, j), yBar + 36, '0', 23, '#8892ac');
       }
-      // 몫(강의) 또는 ?(문제)
+      // 몫(강의) 또는 ?(문제) — 소수점 이동된 effIntCols 기준 자릿값 정렬
       if (showAns0 && qStr) {
-        const padIq = iq0.padStart(iCols0, ' ');
-        for (let i = 0; i < iCols0; i++) if (padIq[i] !== ' ') num(s0, colX0(false, i), yBar - 14, padIq[i], 25, BLUE_L);
+        for (let i = 0; i < iq0.length; i++) {
+          const qCol = effIntCols - iq0.length + i;
+          if (qCol >= 0 && qCol < totCols0) num(s0, posX(qCol), yBar - 14, iq0[i], 25, BLUE_L);
+        }
         if (fq0.length) {
-          s0.appendChild(mk('circle', { cx: f1(xDot0), cy: yBar - 18, r: 3.8, fill: RED_L }));
+          s0.appendChild(mk('circle', { cx: f1(xNewDot), cy: yBar - 18, r: 3.8, fill: RED_L }));
           for (let j = 0; j < fq0.length; j++) {
+            const qCol = effIntCols + j;
             const hiZero = p.hiMidZero && fq0[j] === '0';
-            num(s0, colX0(true, j), yBar - 14, fq0[j], 25, hiZero ? RED_L : BLUE_L);
+            if (qCol < totCols0) num(s0, posX(qCol), yBar - 14, fq0[j], 25, hiZero ? RED_L : BLUE_L);
           }
         }
-        // 중간 뺄셈 단계 출력
-        let sy = yBar + 64 + shiftPad;
+        // 중간 뺄셈 단계 출력 (내려쓴 중간 피제수 cur + 곱 prod + 최종 나머지 rem)
         divSteps.forEach((st, idx) => {
+          const sy = stepYs[idx];
+          if (idx > 0) {
+            const sc = String(st.cur);
+            for (let k = 0; k < sc.length; k++) {
+              const pIdx = st.idx - sc.length + 1 + k;
+              if (pIdx >= 0 && pIdx < totCols0) num(s0, posX(pIdx), sy - 24, sc[k], 19, '#2b3050');
+            }
+          }
           const sp = String(st.prod);
           for (let k = 0; k < sp.length; k++) {
             const pIdx = st.idx - sp.length + 1 + k;
-            if (pIdx >= 0 && pIdx < iCols0 + fCols0) num(s0, posX(pIdx), sy, sp[k], 19, ORG_L);
+            if (pIdx >= 0 && pIdx < totCols0) num(s0, posX(pIdx), sy, sp[k], 19, ORG_L);
           }
           const lx1 = posX(Math.max(0, st.idx - sp.length + 1)) - cw0 / 2 + 2;
           const lx2 = posX(st.idx) + cw0 / 2 - 2;
           s0.appendChild(mk('line', { x1: f1(lx1), x2: f1(lx2), y1: sy + 7, y2: sy + 7, stroke: '#5a6080', 'stroke-width': 2 }));
           if (idx === divSteps.length - 1) {
-            const sr = String(st.rem);
-            for (let k = 0; k < sr.length; k++) {
-              const pIdx = st.idx - sr.length + 1 + k;
-              if (pIdx >= 0 && pIdx < iCols0 + fCols0) num(s0, posX(pIdx), sy + 27, sr[k], 19, st.rem > 0 ? RED_L : GRN_L);
-            }
-            if (st.rem > 0) {
-              s0.appendChild(mk('circle', { cx: f1(xDot0), cy: sy + 24, r: 3.2, fill: RED_L }));
-              num(s0, f1(xDot0), sy + 40, '↓', 12, RED_L);
+            const ry = sy + 28;
+            if (wholeRem) {
+              // 자연수 몫 나머지: 원래 소수점 위치(xDot0) 그대로 내려 찍어 실제 남는 양 표시
+              const minDigits = Math.max(1, st.idx - iCols0 + 2);
+              const sr = String(st.rem).padStart(minDigits, '0');
+              for (let k = 0; k < sr.length; k++) {
+                const pIdx = st.idx - sr.length + 1 + k;
+                if (pIdx >= 0 && pIdx < totCols0) num(s0, posX(pIdx), ry, sr[k], 19, RED_L);
+              }
+              // shiftDec===0 이고 아직 내려오지 않은 원래 소수 자리가 있으면 함께 내림 (예: 5.5 ÷ 2 → 1.5)
+              for (let extraIdx = st.idx + 1; extraIdx < iCols0 + fa0.length; extraIdx++) {
+                num(s0, posX(extraIdx), ry, fa0[extraIdx - iCols0], 19, RED_L);
+              }
+              s0.appendChild(mk('circle', { cx: f1(xDot0), cy: ry - 4, r: 3.4, fill: RED_L }));
+              num(s0, f1(xDot0), ry + 14, '↓', 13, RED_L);
+            } else {
+              const sr = String(st.rem);
+              for (let k = 0; k < sr.length; k++) {
+                const pIdx = st.idx - sr.length + 1 + k;
+                if (pIdx >= 0 && pIdx < totCols0) num(s0, posX(pIdx), ry, sr[k], 19, st.rem > 0 ? RED_L : GRN_L);
+              }
+              if (st.rem > 0) {
+                s0.appendChild(mk('circle', { cx: f1(xDot0), cy: ry - 4, r: 3.2, fill: RED_L }));
+                num(s0, f1(xDot0), ry + 14, '↓', 13, RED_L);
+              }
             }
           }
-          sy += 48;
         });
-        if (typeof p.cap === 'string') num(s0, W0 / 2, H0 - 14, tx(p.cap), 14, BLUE_L);
+        if (capStr0) num(s0, W0 / 2, H0 - 14, capStr0, 14, BLUE_L);
       } else {
         const qw = iCols0 * cw0 + dotW0 + fCols0 * cw0;
         s0.appendChild(box(xBracket + 10, 26, Math.max(70, qw), 34, '#fff9e6', YEL_L, { rx: 8, 'stroke-dasharray': '5 3', 'stroke-width': 2 }));
@@ -31606,12 +31684,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const fCols = Math.max(fa.length, fb.length, 1);
     const cw = 36, dotW = 16, signW = 30;
     const gridW = signW + iCols * cw + dotW + fCols * cw;
-    const W = Math.max(248, gridW + 44);
     const showAns = !!(p.op && p.cap);
+    const totDecMul = (p.op === '×') ? (fa.length + fb.length) : 0;
+    const mulNoteW = (showAns && p.op === '×' && totDecMul > 0) ? 78 : 0;
+    const capStr = typeof p.cap === 'string' ? tx(p.cap) : '';
+    const W = Math.max(248, gridW + 44 + mulNoteW, capStr ? Math.ceil(capStr.length * 9.5 + 36) : 0);
     const H = showAns ? 222 : 196;
     const s = svg(W, H);
     s.appendChild(box(8, 8, W - 16, H - 16, '#fffdf7', '#d8dce8', { rx: 14 }));
-    const xStart = (W - gridW) / 2;
+    const xStart = (W - mulNoteW - gridW) / 2;
     const xDot = xStart + signW + iCols * cw + dotW / 2;
 
     // 소수점 세로 안내선 (핵심 개념 강조)
@@ -31649,12 +31730,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
     if (showAns) {
       if (p.op === '×') {
-        const decA = fa.length, decB = fb.length, totDec = decA + decB;
-        const prod = (Number(sa) * Number(sb)).toFixed(totDec).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
+        const prod = (Number(sa) * Number(sb)).toFixed(totDecMul).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
         num(s, xStart + signW + (gridW - signW) / 2, 166, prod, 26, BLUE_L);
-        if (totDec > 0) {
-          const factor = '1/' + Math.pow(10, totDec);
-          num(s, xStart + gridW - 2, 146, '← ' + KE(factor + '배', '×' + factor), 11, RED_L);
+        if (totDecMul > 0) {
+          const factor = '1/' + Math.pow(10, totDecMul);
+          s.appendChild(mk('text', {
+            x: f1(xStart + gridW + 8), y: 162, 'text-anchor': 'start',
+            fill: RED_L, 'font-size': 12, 'font-weight': 700, class: 'c1-num'
+          }, '← ' + KE(factor + '배', '×' + factor)));
         }
       } else {
         const mul = Math.pow(10, fCols);
@@ -31664,7 +31747,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         const [ir, fr_] = splitD(strR);
         drawRow(ir, fr_, 166, BLUE_L, false);
       }
-      if (typeof p.cap === 'string') num(s, W / 2, H - 14, p.cap, 15, BLUE_L);
+      if (capStr) num(s, W / 2, H - 14, capStr, 14, BLUE_L);
     } else {
       const bw = Math.max(88, gridW - signW);
       s.appendChild(box(xStart + signW, 138, bw, 36, '#fff9e6', YEL_L, { rx: 8, 'stroke-dasharray': '5 3', 'stroke-width': 2 }));
@@ -42648,19 +42731,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c2_u68c5: L5([
       G2('주스 5.5 L를 한 통에 2 L씩 나누어 담으면 몇 통에 가득 채우고, 몇 L가 남을까요?',
         'If we pour 5.5 L of juice into 2 L jugs, how many full jugs do we fill and how much is left over?',
-        DV('5.5', '2', { cap: false }), '5.5 ÷ 2 = 몫 □, 나머지 □', 'think', '5.5 ÷ 2 = Q □, R □'),
+        DV('5.5', '2', { wholeRem: true, cap: false }), '5.5 ÷ 2 = 몫 □, 나머지 □', 'think', '5.5 ÷ 2 = Q □, R □'),
       G2('2통에 2 × 2 = 4 L를 담으면 5.5 − 4 = 1.5 L가 남아요! 자연수 몫을 구한 뒤 남는 양을 확인해요.',
         'Two full jugs hold 2 × 2 = 4 L, leaving 5.5 − 4 = 1.5 L! Find the whole-number quotient, then check what remains.',
-        DV('5.5', '2', { cap: '2통 담고 1.5 L 남아요' }), '5.5 = 2 × 2 + 1.5', 'happy'),
+        DV('5.5', '2', { wholeRem: true, cap: '2통 담고 1.5 L 남아요' }), '5.5 = 2 × 2 + 1.5', 'happy'),
       G2('세로셈에서 소수점을 옮겨 계산했더라도, 나머지의 소수점은 반드시 ‘처음 나누어지는 수의 소수점’ 자리 그대로 내려 찍어야 해요!',
         'Even if you shifted decimals to divide, the remainder’s decimal point MUST drop straight down from the ORIGINAL dividend!',
-        DV('4.7', '1.2', { cap: '1.2씩 3묶음(3.6) → 남는 양 1.1!' }), '4.7 = 1.2 × 3 + 1.1', 'clap'),
+        DV('4.7', '1.2', { wholeRem: true, cap: '1.2씩 3묶음(3.6) → 남는 양 1.1!' }), '4.7 = 1.2 × 3 + 1.1', 'clap'),
       G2('4.7 ÷ 1.2에서 47 ÷ 12의 나머지 11을 그대로 적어 ‘11 L 남았다’고 하면 원래 양(4.7 L)보다 커져요! 꼭 원래 소수점 위치에 찍어 1.1을 찾아요.',
         'Never leave the shifted remainder (11 > 4.7 is impossible)! Drop the original decimal point straight down to get 1.1.',
-        DV('4.7', '1.2', { cap: '나머지 11 ✗   나머지 1.1 ○' }), 'R = 11 ✗   R = 1.1 ○', 'think'),
+        DV('4.7', '1.2', { wholeRem: true, cap: '나머지 11 ✗   나머지 1.1 ○' }), 'R = 11 ✗   R = 1.1 ○', 'think'),
       G2('검산식 ‘나누는 수 × 몫 + 나머지 = 처음 수’로 확인하면 100% 정확해요! 이제 풀어 볼까요?',
         'Check with divisor × quotient + remainder = original dividend! Ready to solve remainder problems?',
-        DV('6.5', '1.5', { cap: '1.5 × 4 + 0.5 = 6.5 (남는 양 0.5)' }), '1.5 × 4 + 0.5 = 6.5', 'clap')
+        DV('6.5', '1.5', { wholeRem: true, cap: '1.5 × 4 + 0.5 = 6.5 (남는 양 0.5)' }), '1.5 × 4 + 0.5 = 6.5', 'clap')
     ]),
 
     // ===== 69 비례식과 비례배분 (5개념) =====
@@ -44275,8 +44358,35 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     provider: DEFAULT_PROXY_URL ? 'proxy' : 'gemini',
     model: { gemini: 'gemini-3.5-flash-lite', openrouter: '', proxy: '' },
     key: '',
-    proxy: DEFAULT_PROXY_URL
+    proxy: DEFAULT_PROXY_URL,
+    aiProxyUrl: DEFAULT_PROXY_URL
   };
+
+  function isValidProxyUrl(u) {
+    return /^https:\/\/[^\s/]+\.[^\s]+/.test(String(u || '').trim());
+  }
+
+  function globalProxyUrl() {
+    try {
+      const u = root && root.STARMATH_CONFIG && root.STARMATH_CONFIG.aiProxyUrl;
+      return u ? String(u).trim() : '';
+    } catch (e) { return ''; }
+  }
+
+  function resolveProxyUrl(cfg) {
+    if (cfg && typeof cfg === 'object') {
+      if (Object.prototype.hasOwnProperty.call(cfg, 'aiProxyUrl')) return String(cfg.aiProxyUrl || '').trim();
+      if (Object.prototype.hasOwnProperty.call(cfg, 'proxy')) return String(cfg.proxy || '').trim();
+      if (cfg.proxyCleared) return '';
+    }
+    return globalProxyUrl() || DEFAULT_PROXY_URL || '';
+  }
+
+  function effectiveProvider(cfg) {
+    if (cfg && cfg.provider) return cfg.provider;
+    if (cfg && (cfg.aiProxyUrl || cfg.proxy)) return 'proxy';
+    return (globalProxyUrl() || DEFAULT_PROXY_URL) ? 'proxy' : 'gemini';
+  }
 
   function systemPrompt(ctx) {
     const c = ctx || {};
@@ -44290,8 +44400,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         prob ? `Current problem: ${prob}` : '',
         'Rules:',
         '- Talk only about math and this app. For off-topic questions, gently redirect to math.',
-        '- Be direct and visual: use short numbered steps with equations (max 4 short lines total). No long stories, no filler metaphors ("imagine twinkling stars..."), and no cheesy pep talks.',
-        '- Never give the final answer to the current problem. Show only the first small step, then ask ONE clear question for the next unsolved step.',
+        `- Use very easy words for grade ${grade} in at most 2 short sentences (or up to 3 short numbered lines with equations). No long stories, no filler metaphors ("imagine twinkling stars..."), and no cheesy pep talks.`,
+        '- Never reveal the final answer to the current problem. Show only the first small step, then ask ONE clear question for the next unsolved step.',
         '- NEVER contradict yourself: never ask the child to solve a calculation whose answer you just wrote in the previous line.',
         '- If the child asks for an easy example, show a simpler example with smaller numbers solved cleanly in 2 short lines, then ask the child to try the first step of their own problem.',
         '- Never ask for or repeat personal details (name, school, address, phone).'
@@ -44303,8 +44413,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       prob ? `아이가 지금 풀고 있는 문제: ${prob}` : '',
       '지킬 것:',
       '- 수학과 이 앱 이야기만 해. 다른 질문이면 "나는 수학만 도와줄 수 있어"라고 짧게 말하고 수학 질문을 권해.',
-      '- 다정한 반말로, 한눈에 들어오게 **짧은 번호 단계 + 수식**으로 최대 4줄 안에 답해. ("별이 반짝이는 걸로 생각해 볼까?", "우리 친구는 멋지게 해낼 수 있어!" 같은 긴 비유·군더더기 응원은 쓰지 마.)',
-      '- 지금 문제의 최종 정답은 바로 말하지 마. 첫 단계 힌트 하나만 수식으로 보여 주고, **아직 안 푼 다음 한 단계**만 짧게 물어봐.',
+      `- 다정한 반말로 초등학교 ${grade}학년 수준에 맞는 쉬운 말을 써. 2문장 이내(짧은 번호 단계·수식 포함 최대 3줄)로 간결하게 답해. ("별이 반짝이는 걸로 생각해 볼까?", "우리 친구는 멋지게 해낼 수 있어!" 같은 긴 비유·군더더기 응원은 쓰지 마.)`,
+      '- 지금 문제의 최종 정답은 절대 직접 말하지 마(정답 노출 금지). 첫 단계 힌트 하나만 수식으로 보여 주고, **아직 안 푼 다음 한 단계**만 짧게 물어봐.',
       '- **자기모순 금지**: 방금 앞에서 이미 답을 써 준 계산(예: "6 + 4 = 10이야"라고 말해 놓고 "6 + 4는 얼마일까?" 묻기)은 절대 다시 묻지 마.',
       '- 아이가 "쉬운 예"를 달라고 하면, 현재 문제보다 숫자가 작은 비슷한 예제를 **풀이까지 2줄로 깔끔하게 보여 준 뒤**, "이제 원래 문제도 같은 방법으로 해 볼래?"라고 물어봐.',
       '- 아이 이름, 학교, 주소, 전화번호 같은 개인 정보는 묻지도 따라 말하지도 마.'
@@ -44326,24 +44436,27 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
 
   function buildRequest(cfg, ctx, history, question) {
-    const c = Object.assign({}, DEFAULTS, cfg || {});
+    const prov = effectiveProvider(cfg);
+    const c = Object.assign({}, DEFAULTS, cfg || {}, { provider: prov });
     const sys = systemPrompt(ctx);
     const turns = trimHistory(history).concat([{ role: 'user', text: cleanQ(question) }]);
-    const model = String((cfg && cfg.modelName) || (c.model && c.model[c.provider]) || '').trim();
-    if (c.provider === 'gemini') {
+    const model = String((cfg && cfg.modelName) || (c.model && c.model[prov]) || '').trim();
+    if (prov === 'gemini') {
       if (!c.key) return { error: 'no-key' };
       const m = model || DEFAULTS.model.gemini;
       const block = (cat) => ({ category: cat, threshold: 'BLOCK_LOW_AND_ABOVE' });
+      const genCfg = { maxOutputTokens: 300, temperature: 0.6 };
+      if (/^gemini-2\.5/i.test(m)) genCfg.thinkingConfig = { thinkingBudget: 0 };
       return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent',
         init: { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.key },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sys }] },
             contents: turns.map((t) => ({ role: t.role === 'ai' ? 'model' : 'user', parts: [{ text: t.text }] })),
-            generationConfig: { maxOutputTokens: 300, temperature: 0.6 },
+            generationConfig: genCfg,
             safetySettings: ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(block)
           }) } };
     }
-    if (c.provider === 'openrouter') {
+    if (prov === 'openrouter') {
       if (!c.key) return { error: 'no-key' };
       if (!model) return { error: 'no-model' };
       return { url: 'https://openrouter.ai/api/v1/chat/completions',
@@ -44351,9 +44464,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           body: JSON.stringify({ model: model, max_tokens: 300, temperature: 0.6,
             messages: [{ role: 'system', content: sys }].concat(turns.map((t) => ({ role: t.role === 'ai' ? 'assistant' : 'user', content: t.text }))) }) } };
     }
-    if (c.provider === 'proxy') {
-      const u = String(c.proxy || '').trim();
-      if (!/^https:\/\/[^\s/]+\.[^\s]+/.test(u)) return { error: 'no-proxy' };
+    if (prov === 'proxy') {
+      const u = resolveProxyUrl(cfg);
+      if (!isValidProxyUrl(u)) return { error: 'no-proxy' };
       const headers = { 'Content-Type': 'application/json' };
       // 로그인 상태면 Supabase 세션 토큰만 첨부(비밀 키 아님) — 워커의 사용자별 한도·인증 검증용
       let authToken = String((cfg && cfg.authToken) || '').trim();
@@ -44412,20 +44525,47 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function loadCfg(storage) {
     let j = null;
     try { j = JSON.parse((storage || root.localStorage).getItem(STORE_KEY) || 'null'); } catch (e) { j = null; }
-    const c = Object.assign({}, DEFAULTS, j && typeof j === 'object' ? j : {});
-    c.model = Object.assign({}, DEFAULTS.model, (j && j.model) || {});
-    if (!c.proxy && DEFAULT_PROXY_URL) c.proxy = DEFAULT_PROXY_URL;
+    const hasSaved = !!(j && typeof j === 'object');
+    const c = Object.assign({}, DEFAULTS, hasSaved ? j : {});
+    c.model = Object.assign({}, DEFAULTS.model, (hasSaved && j.model) || {});
+    if (hasSaved && j.proxyCleared) {
+      c.proxy = '';
+      c.aiProxyUrl = '';
+      c.proxyCleared = true;
+    } else {
+      const resolved = (hasSaved && (j.aiProxyUrl || j.proxy))
+        ? String(j.aiProxyUrl || j.proxy).trim()
+        : (globalProxyUrl() || DEFAULT_PROXY_URL || '');
+      c.proxy = resolved;
+      c.aiProxyUrl = resolved;
+      c.proxyCleared = false;
+    }
+    if (!c.provider) c.provider = c.proxy ? 'proxy' : 'gemini';
     return c;
   }
   function saveCfg(cfg, storage) {
-    const c = { provider: cfg.provider, key: String(cfg.key || '').trim(), proxy: String(cfg.proxy || '').trim(), model: Object.assign({}, DEFAULTS.model, cfg.model || {}) };
+    const raw = cfg || {};
+    const hasAiProxy = Object.prototype.hasOwnProperty.call(raw, 'aiProxyUrl');
+    const hasProxy = Object.prototype.hasOwnProperty.call(raw, 'proxy');
+    const px = hasAiProxy
+      ? String(raw.aiProxyUrl || '').trim()
+      : (hasProxy ? String(raw.proxy || '').trim() : '');
+    const c = {
+      provider: raw.provider || (px ? 'proxy' : DEFAULTS.provider),
+      key: String(raw.key || '').trim(),
+      proxy: px,
+      aiProxyUrl: px,
+      proxyCleared: (hasAiProxy || hasProxy) ? !px : Boolean(raw.proxyCleared),
+      model: Object.assign({}, DEFAULTS.model, raw.model || {})
+    };
     (storage || root.localStorage).setItem(STORE_KEY, JSON.stringify(c));
     return c;
   }
   function ready(cfg) {
     const c = cfg || {};
-    if (c.provider === 'proxy') return /^https:\/\/[^\s/]+\.[^\s]+/.test(String(c.proxy || '').trim());
-    if (c.provider === 'openrouter') return !!(c.key && c.model && String(c.model.openrouter || '').trim());
+    const prov = effectiveProvider(c);
+    if (prov === 'proxy') return isValidProxyUrl(resolveProxyUrl(c));
+    if (prov === 'openrouter') return !!(c.key && c.model && String(c.model.openrouter || '').trim());
     return !!c.key;
   }
   function maskKey(k) { k = String(k || ''); return k.length <= 8 ? (k ? '••••' : '') : k.slice(0, 4) + '••••' + k.slice(-4); }
@@ -44433,6 +44573,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const DEFAULT_TIMEOUT_MS = 10000;
 
   async function ask(cfg, ctx, history, question, fetchFn, opt) {
+    const prov = effectiveProvider(cfg);
     const req = buildRequest(cfg, ctx, history, question);
     if (req.error) return req;
     const f = fetchFn || root.fetch;
@@ -44466,36 +44607,123 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (!res.ok) {
       const code = res.status;
       const errCode = code === 429 ? 'busy'
-        : (code === 403 && cfg && cfg.provider === 'proxy') ? 'forbidden'
+        : (code === 503 && j && j.error === 'no-key') ? 'no-key'
+        : (code === 504) ? 'timeout'
+        : (code === 403 && prov === 'proxy') ? 'forbidden'
         : (code === 401 || code === 403) ? 'bad-key'
         : code === 404 ? 'no-model-found' : 'api';
-      return { error: errCode, status: code,
-        detail: String((j && j.error && (j.error.message || j.error)) || '').slice(0, 200) };
+      const outErr = {
+        error: errCode,
+        status: code,
+        detail: String((j && j.error && (j.error.message || j.error)) || '').slice(0, 200)
+      };
+      if (j && j.reason) outErr.reason = String(j.reason);
+      if (j && j.retryAfter) outErr.retryAfter = Number(j.retryAfter);
+      if (j && j.fallback) outErr.fallback = true;
+      return outErr;
     }
-    const out = parseResponse(cfg.provider, j);
+    const out = parseResponse(prov, j);
     if (out.text) out.text = tidy(out.text);
     return out;
+  }
+
+  // 로컬 힌트 폴백 사유 — 아이와 보호자가 "왜 로컬 힌트인지" 투명하게 알 수 있게 안내
+  const FALLBACK_REASONS = {
+    not_configured: {
+      ko: 'AI 서버 미연결 · 기본 힌트로 도와주고 있어요',
+      en: 'AI server not connected · Showing built-in hint'
+    },
+    offline: {
+      ko: '오프라인 상태 · 인터넷 없이 기본 힌트로 도와주고 있어요',
+      en: 'Offline right now · Showing built-in hint'
+    },
+    quota_exceeded: {
+      ko: '무료 AI 한도 초과 · 잠시 기본 힌트로 도와주고 있어요',
+      en: 'Free AI quota reached · Showing built-in hint for now'
+    },
+    monthly_limit: {
+      ko: '이번 달 AI 질문 한도 도달 · 기본 힌트로 도와주고 있어요',
+      en: 'Monthly AI limit reached · Showing built-in hint'
+    },
+    timeout: {
+      ko: 'AI 응답 지연 · 기다리지 않게 기본 힌트로 도와주고 있어요',
+      en: 'AI response slow · Showing built-in hint right away'
+    },
+    server_error: {
+      ko: 'AI 서버 일시 오류 · 기본 힌트로 도와주고 있어요',
+      en: 'AI server temporarily busy · Showing built-in hint'
+    }
+  };
+
+  function localHint(ctx, reason) {
+    const c = ctx || {};
+    const en = c.lang === 'en';
+    const unit = c.unit ? String(c.unit).trim() : '';
+    const hint = c.hint ? String(c.hint).trim() : '';
+    const prob = c.problem ? String(c.problem).trim() : '';
+    const key = FALLBACK_REASONS[reason] ? reason : 'not_configured';
+    const reasonLabel = FALLBACK_REASONS[key][en ? 'en' : 'ko'];
+    let text = '';
+    if (hint) {
+      text = en
+        ? `Good question! For ${unit || 'this problem'}, try this first step: ${hint}`
+        : `좋은 질문이야! ${unit ? `「${unit}」` : '이 문제'}에서는 먼저 이렇게 생각해 보자: ${hint}`;
+    } else if (prob) {
+      text = en
+        ? `Let's look at "${prob.slice(0, 60)}" step by step. Break the numbers into smaller parts and try the first step!`
+        : `"${prob.slice(0, 60)}" 문제를 작은 수로 나누어 첫 단계부터 차근차근 구해 볼까?`;
+    } else {
+      text = en
+        ? `Great question about ${unit || 'math'}! Break the numbers into smaller pieces and count step by step.`
+        : `좋은 질문이야! ${unit ? `「${unit}」` : '수학'} 문제는 그림이나 작은 수로 나누어 차근차근 세어 보면 훨씬 쉬워져!`;
+    }
+    return {
+      text: text,
+      offline: true,
+      fallback: true,
+      source: 'local',
+      fallbackReason: key,
+      reasonLabel: reasonLabel
+    };
+  }
+
+  function mapErrorToFallbackReason(r) {
+    if (!r) return 'server_error';
+    if (r.error === 'busy' || r.status === 429 || r.reason === 'quota_exceeded' || r.reason === 'rate_limit') return 'quota_exceeded';
+    if (r.error === 'network') return 'offline';
+    if (r.error === 'timeout' || r.status === 504) return 'timeout';
+    if (r.error === 'no-key' || r.error === 'no-proxy' || r.reason === 'not_configured') return 'not_configured';
+    return 'server_error';
   }
 
   async function askFree(cfg, ctx, history, question, fetchFn, opt) {
     const q = cleanQ(question);
     if (!q) return { error: 'empty' };
-    if (ready(cfg)) return ask(cfg, ctx, history, q, fetchFn, opt);
-    const c = ctx || {};
-    const en = c.lang === 'en';
-    const unit = c.unit ? String(c.unit) : '';
-    const hint = c.hint ? String(c.hint) : '';
-    if (hint) {
-      return { offline: true, text: en
-          ? `Good question! For ${unit || 'this problem'}, try this step first: ${hint} (AI Teacher connection is getting ready — you can set up a key in Parent Settings anytime!)`
-          : `좋은 질문이야! ${unit ? `「${unit}」` : '이 문제'}에서는 먼저 이렇게 생각해 보자: ${hint}\n지금은 별냥이 AI 선생님이 연결 준비 중이라 기본 힌트로 도와주고 있어!` };
+    if (opt && opt.limitReached) return localHint(ctx, 'monthly_limit');
+    if (!ready(cfg)) return localHint(ctx, 'not_configured');
+    const skipOfflineCheck = !!(opt && opt.ignoreNavigatorOffline);
+    if (!skipOfflineCheck && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return localHint(ctx, 'offline');
     }
-    return { offline: true, text: en
-        ? `Great question about ${unit || 'math'}! Break the numbers into smaller pieces and count step by step. (AI Teacher is getting ready — once connected in Parent Settings, I can explain even more!)`
-        : `좋은 질문이야! ${unit ? `「${unit}」` : '수학'} 문제는 그림이나 작은 수로 나누어 차근차근 세어 보면 훨씬 쉬워져!\n지금은 별냥이 AI 선생님이 수업 연결 준비 중이라 기본 안내로 답하고 있어.` };
+    const r = await ask(cfg, ctx, history, q, fetchFn, opt);
+    if (r.text) {
+      return Object.assign({}, r, { source: 'remote', offline: false, fallback: false });
+    }
+    // 안전 필터(blocked)는 폴백으로 숨기지 않고 그대로 전달
+    if (r.error === 'blocked') return r;
+    const fbReason = mapErrorToFallbackReason(r);
+    return Object.assign(localHint(ctx, fbReason), {
+      upstreamError: r.error || 'api',
+      status: r.status || 0,
+      retryable: fbReason !== 'not_configured' && fbReason !== 'monthly_limit'
+    });
   }
 
-  const api = { STORE_KEY, MAX_Q, MAX_TURNS, DEFAULT_TIMEOUT_MS, DEFAULT_PROXY_URL, DEFAULTS, monthKey, systemPrompt, buildRequest, parseResponse, tidy, usage, canAsk, countAsk, loadCfg, saveCfg, ready, maskKey, ask, askFree, cleanQ };
+  const api = {
+    STORE_KEY, MAX_Q, MAX_TURNS, DEFAULT_TIMEOUT_MS, DEFAULT_PROXY_URL, DEFAULTS, FALLBACK_REASONS,
+    monthKey, isValidProxyUrl, resolveProxyUrl, systemPrompt, buildRequest, parseResponse, tidy,
+    usage, canAsk, countAsk, loadCfg, saveCfg, ready, maskKey, ask, localHint, askFree, cleanQ
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AiTeacher = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -51441,6 +51669,9 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       paused: '여행 중이라 별냥이가 쉬고 있어요',
       aiTitle: '별냥이 선생님', aiCard: '별냥이 선생님에게 물어보기', aiLeft: '이번 달 {n}번 더 물어볼 수 있어',
       aiNone: '이번 달 질문 횟수를 다 썼어. 다음 달에 또 물어봐!',
+      aiNoneLocal: '이번 달 AI 질문 한도를 다 써서 기본 힌트로 도와주고 있어!',
+      aiLocalMode: 'AI 서버 미연결 · 기본 힌트 모드로 도와주고 있어',
+      aiLiveTag: '별냥이 AI',
       aiPlanOff: '지금 구독에는 별냥이 선생님이 없어요.', aiOpenSet: '부모님 설정 열기',
       aiHello: '안녕! 궁금한 수학 문제를 물어봐!',
       aiHelloProb: '이 문제가 궁금하구나! 천천히 같이 풀어 보자!',
@@ -51506,6 +51737,9 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       paused: 'StarCat is resting while you travel',
       aiTitle: 'StarCat Teacher', aiCard: 'Ask StarCat Teacher', aiLeft: '{n} more questions this month',
       aiNone: 'That’s all for this month. Ask again next month!',
+      aiNoneLocal: 'Monthly AI limit reached · Using built-in hints for now!',
+      aiLocalMode: 'AI server not connected · Built-in hint mode',
+      aiLiveTag: 'StarCat AI',
       aiPlanOff: 'Your plan doesn’t include StarCat Teacher.', aiOpenSet: 'Open parent settings',
       aiHello: 'Hi! Ask me any math question!',
       aiHelloProb: 'Working on this problem? Let’s figure it out together!',
@@ -52469,9 +52703,16 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       </div>`, { modalCls: 'mapmodal sb-modal ai-modal ai-v14 ai-popup', cls: 'mapov sb-ov ai-ov ai-v14-ov ai-popup-ov' });
     const log = $('[data-ailog]', ov), leftEl = $('[data-aileft]', ov), chipsWrap = $('[data-aichips]', ov), formEl = $('[data-aiform]', ov), inp = $('[data-aiinp]', ov);
     let busy = false;
-    const add = (role, txt, cls) => {
+    const add = (role, txt, cls, meta) => {
+      const m = meta || null;
+      let badgeHtml = '';
+      if (role === 'ai' && m && m.source === 'local' && m.reasonLabel) {
+        badgeHtml = `<span class="ai-src-badge local" data-fallback-reason="${esc(m.fallbackReason || '')}">💡 ${esc(m.reasonLabel)}</span>`;
+      } else if (role === 'ai' && m && m.source === 'remote') {
+        badgeHtml = `<span class="ai-src-badge remote" data-ai-source="remote">✨ ${esc(gt('aiLiveTag'))}</span>`;
+      }
       const b = role === 'ai'
-        ? h(`<div class="ai-msg ai${cls ? ' ' + cls : ''}"><i class="ai-av">${teacherAv}</i><p>${esc(txt).replace(/\n/g, '<br>')}</p></div>`)
+        ? h(`<div class="ai-msg ai${cls ? ' ' + cls : ''}"><i class="ai-av">${teacherAv}</i><div class="ai-msg-col"><p>${esc(txt).replace(/\n/g, '<br>')}</p>${badgeHtml}</div></div>`)
         : h(`<div class="ai-msg user${cls ? ' ' + cls : ''}"><p>${esc(txt).replace(/\n/g, '<br>')}</p><i class="ai-uav" aria-hidden="true">${userAv}</i></div>`);
       log.appendChild(b);
       log.scrollTop = log.scrollHeight;
@@ -52484,11 +52725,16 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     }
     const drawLeft = () => {
       const a = aiState();
-      if (!a.limit) { leftEl.textContent = '\u00A0'; chipsWrap.classList.add('off'); formEl.classList.add('off'); return false; }
-      leftEl.textContent = a.left ? gt('aiLeft', { n: a.left }) : gt('aiNone');
-      chipsWrap.classList.toggle('off', !a.left);
-      formEl.classList.toggle('off', !a.left);
-      return a.left > 0;
+      if (!a.ready) {
+        leftEl.textContent = gt('aiLocalMode');
+      } else if (!a.limit || !a.left) {
+        leftEl.textContent = gt('aiNoneLocal');
+      } else {
+        leftEl.textContent = gt('aiLeft', { n: a.left });
+      }
+      chipsWrap.classList.remove('off');
+      formEl.classList.remove('off');
+      return true;
     };
     drawLeft();
     const subBtn = $('button[type="submit"]', formEl);
@@ -52505,23 +52751,30 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       setBusy(true);
       add('user', q);
       const a = aiState();
-      if (a.ready && typeof navigator !== 'undefined' && navigator.onLine === false) {
-        const errs = gt('aiErr');
-        lastFailedQ = q;
-        const eb = add('ai', errs.network || errs.api, 'err');
-        eb.appendChild(h(`<div class="ai-retry-row"><button type="button" class="ai-retry-btn" data-airetry>${esc(gt('aiRetry'))}</button></div>`));
-        setBusy(false); drawLeft();
-        return;
-      }
+      const limitReached = !!(a.ready && (!a.limit || a.left <= 0));
       const wait = add('ai', gt('aiThink'), 'wait');
-      if (a.ready) { AiTeacher.countAsk(S, today()); save(); }
       const r = (window.AiTeacher && AiTeacher.askFree)
-        ? await AiTeacher.askFree(a.cfg, ctx, hist, q)
-        : (a.ready ? await AiTeacher.ask(a.cfg, ctx, hist, q) : { text: gt('aiPrep'), offline: true });
+        ? await AiTeacher.askFree(a.cfg, ctx, hist, q, null, { limitReached: limitReached })
+        : (a.ready && !limitReached ? await AiTeacher.ask(a.cfg, ctx, hist, q) : { text: gt('aiPrep'), offline: true, source: 'local', fallbackReason: 'not_configured' });
       wait.remove();
       if (r.text) {
-        lastFailedQ = '';
-        add('ai', r.text);
+        if (a.ready && r.source === 'remote') {
+          AiTeacher.countAsk(S, today());
+          save();
+        }
+        const msgCls = r.source === 'local' ? 'local-fb' : '';
+        const eb = add('ai', r.text, msgCls, {
+          source: r.source || (r.offline ? 'local' : 'remote'),
+          fallbackReason: r.fallbackReason || '',
+          reasonLabel: r.reasonLabel || ''
+        });
+        if (r.retryable) {
+          lastFailedQ = q;
+          const col = $('.ai-msg-col', eb) || eb;
+          col.appendChild(h(`<div class="ai-retry-row"><button type="button" class="ai-retry-btn" data-airetry>${esc(gt('aiRetry'))}</button></div>`));
+        } else {
+          lastFailedQ = '';
+        }
         hist.push({ role: 'user', text: q }, { role: 'ai', text: r.text });
         FX.sound('tap');
       } else {
@@ -52529,9 +52782,9 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
         const errs = gt('aiErr');
         const eb = add('ai', errs[r.error] || errs.api, 'err');
         if (r.error === 'network' || r.error === 'timeout' || r.error === 'busy' || r.error === 'api') {
-          eb.appendChild(h(`<div class="ai-retry-row"><button type="button" class="ai-retry-btn" data-airetry>${esc(gt('aiRetry'))}</button></div>`));
+          const col = $('.ai-msg-col', eb) || eb;
+          col.appendChild(h(`<div class="ai-retry-row"><button type="button" class="ai-retry-btn" data-airetry>${esc(gt('aiRetry'))}</button></div>`));
         }
-        if (a.ready && (r.error === 'network' || r.error === 'timeout' || r.error === 'busy')) { S.ai.used = Math.max(0, S.ai.used - 1); save(); }
       }
       setBusy(false); drawLeft();
     };
@@ -53022,8 +53275,8 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
           <div class="gt-prov">${[['gemini', 'gProvGemini'], ['openrouter', 'gProvOr'], ['proxy', 'gProvProxy']].map(([id, k]) => `<button class="pbtn${prov === id ? ' on' : ''}" data-g="prov" data-v="${id}">${gt(k)}</button>`).join('')}</div>
           <p class="sg-tip">${esc(how)}</p>
           ${prov !== 'proxy' ? `<label class="gt-field"><span>${gt('gKey')}</span><input type="password" class="prof-inp" data-gkey autocomplete="off" placeholder="${esc(AiTeacher.maskKey(cfg.key))}"></label>` : ''}
-          ${prov !== 'proxy' ? `<label class="gt-field"><span>${gt('gModel')}</span><input type="text" class="prof-inp" data-gmodel value="${esc(cfg.model[prov] || '')}" placeholder="${prov === 'openrouter' ? 'provider/model:free' : 'gemini-2.5-flash-lite'}"></label>` : ''}
-          ${prov === 'proxy' ? `<label class="gt-field"><span>${gt('gProxy')}</span><input type="url" class="prof-inp" data-gproxy value="${esc(cfg.proxy || '')}" placeholder="https://"></label>` : ''}
+          ${prov !== 'proxy' ? `<label class="gt-field"><span>${gt('gModel')}</span><input type="text" class="prof-inp" data-gmodel value="${esc(cfg.model[prov] || '')}" placeholder="${prov === 'openrouter' ? 'provider/model:free' : 'gemini-3.5-flash-lite'}"></label>` : ''}
+          ${prov === 'proxy' ? `<label class="gt-field"><span>${gt('gProxy')}</span><input type="url" class="prof-inp" data-gproxy value="${esc(cfg.aiProxyUrl || cfg.proxy || '')}" placeholder="https://starmath-ai-proxy.xxx.workers.dev"></label>` : ''}
           <div class="sg-btns"><button class="pbtn" data-g="aisave">${gt('gSave')}</button><button class="pbtn" data-g="aitest">${gt('gTest')}</button><button class="pbtn danger" data-g="aiclear">${gt('gClear')}</button></div>
           <p class="sg-tip">${gt('gAiNote')}</p>
           ${sbBlock}</div></details>
@@ -53040,7 +53293,12 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       const k = $('[data-gkey]', panel), m = $('[data-gmodel]', panel), px = $('[data-gproxy]', panel);
       if (k && k.value.trim()) c.key = k.value.trim();
       if (m) c.model[c.provider] = m.value.trim();
-      if (px) c.proxy = px.value.trim();
+      if (px) {
+        const u = px.value.trim();
+        c.proxy = u;
+        c.aiProxyUrl = u;
+        c.proxyCleared = !u;
+      }
       return c;
     };
     const readSbCfg = () => {
@@ -53056,7 +53314,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       const g = b.dataset.g;
       if (g === 'prov') { const c = readCfg(); c.provider = b.dataset.v; AiTeacher.saveCfg(c); return redraw(true); }
       if (g === 'aisave') { AiTeacher.saveCfg(readCfg()); toast(gt('gSaved')); return redraw(true); }
-      if (g === 'aiclear') { const c = AiTeacher.loadCfg(); c.key = ''; c.proxy = ''; AiTeacher.saveCfg(c); toast(gt('gCleared')); return redraw(true); }
+      if (g === 'aiclear') { const c = AiTeacher.loadCfg(); c.key = ''; c.proxy = ''; c.aiProxyUrl = ''; c.proxyCleared = true; AiTeacher.saveCfg(c); toast(gt('gCleared')); return redraw(true); }
       if (g === 'aitest') {
         const c = AiTeacher.saveCfg(readCfg());
         const out = $('[data-gtest]', panel); out.textContent = gt('gTesting');
