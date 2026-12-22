@@ -1,6 +1,6 @@
 {
-  "name": "새 별모아",
-  "short_name": "새 별모아",
+  "name": "별모아 수학",
+  "short_name": "별모아",
   "start_url": "./index.html?v=123",
   "scope": "./",
   "display": "fullscreen",
