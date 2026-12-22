@@ -2986,13 +2986,32 @@ div.sb-slot { color: var(--sub); }
 .lp-thin { stroke-width: 15; }
 .lp-road-d.lp-thin { stroke-width: 1.6; stroke-dasharray: 1.5 5; }
 
+/* 모양·비교 (js/lesson_look.js) — 자리는 transform 이 맡으므로 흔들림은 translate 속성으로 */
+.lp-jolt { animation: lpJolt .4s ease; }
+@keyframes lpJolt { 25% { translate: -9px 0; } 75% { translate: 9px 0; } }
+.lp-choice:active { opacity: .85; }
+.lp-lift { filter: drop-shadow(0 0 9px #FFB300); }
+.lp-shadow { opacity: .3; pointer-events: none; }
+.lp-cover, .lp-fade { transition: opacity .6s; }
+.lp-cover { cursor: grab; }
+.lp-badge { animation: lpIn .25s ease both; }
+.lp-slow { transition: transform .7s cubic-bezier(.3, 1.2, .5, 1); }
+.lp-live.lp-slow { transition: none; }
+.lp-beam { transition: transform .7s cubic-bezier(.3, 1.2, .5, 1); }
+.lp-water { transition: transform .9s ease-in-out; }
+.lp-slide { transition: transform .8s ease-in; }
+.lp-mark { transform-box: fill-box; transform-origin: center; }
+.lp-spin .lp-mark { animation: lpRoll .55s linear infinite; }
+@keyframes lpRoll { to { transform: rotate(360deg); } }
+.lp-next > .lp-stop { stroke: #FF7FA6; stroke-width: 7; }
+
 /* 아이 차례인 장면: '다음' 단추는 눌러도 되지만 눈에 덜 띄게 */
 .ls-hands .ls-nav.ls-next { opacity: .55; }
 .ls-screen.ls-paused .lp { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-it, .lp-hand { transition: none; }
-  .lp-bob > image, .lp-hop > image, .lp-shake > image, .lp-flip > image, .lp-in, .lp-beat, .lp-drop, .lp-arrive, .lp-beat2 { animation: none; }
+  .lp-it, .lp-hand, .lp-beam, .lp-water, .lp-cover, .lp-fade { transition: none; }
+  .lp-bob > image, .lp-hop > image, .lp-shake > image, .lp-flip > image, .lp-in, .lp-beat, .lp-drop, .lp-arrive, .lp-beat2, .lp-jolt, .lp-badge, .lp-spin .lp-mark { animation: none; }
   .lp-wrap { transition: none; }
 }
 </style>
@@ -13175,7 +13194,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 1학년이 한눈에 셀 수 있게 적게 — 상자 0~2 · 둥근기둥 0~3 · 공 0~3
     const box = ri(rnd, 0, 2), cyl = ri(rnd, 0, 3), ball = ri(rnd, 0, 3);
     const pic = { model: 'solidCount', box: box, cyl: cyl, ball: ball };
-    if (box + cyl + ball === 0) pic.box = 1;
+    if (!pic[key]) pic[key] = 1;                                     // 그림에 없는 모양은 묻지 않는다(답이 0이 되지 않게)
     return mk(2, 't_c1_solidCount', '이 모양을 만드는 데 ' + SOLID_NAME[key] + josa(SOLID_NAME[key], 'eul') + ' 몇 개 썼을까요?',
       pic[key], digitsInput(1), { box: pic.box, cyl: pic.cyl, ball: pic.ball, which: key },
       { variant: key, pic: pic });
@@ -38543,6 +38562,427 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   if (typeof module !== 'undefined' && module.exports) module.exports = LP;
 })(typeof self !== 'undefined' ? self : this);
 </script>
+<script data-from="js/lesson_look.js">
+/* 손으로 하는 강의 도구 3 (2026-12-23) — 2단원 여러 가지 모양, 4단원 비교하기
+   peek(구멍으로 보기) · faces(평평한 곳) · sort(바구니에 담기) · slope(굴려 보기) · props(굴러가요·쌓여요 표) · tower(쌓기)
+   build(모양으로 만들기) · dots(차례로 잇기) · ropes(끝 맞추기) · scale(저울) · paper(겹치기) · pour(물 붓기) · rank(차례로 고르기)
+   규칙은 lesson_play.js 와 같다. */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, press = k.press, drag = k.drag, numRow = k.numRow, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK;
+  const NAME = { box: ['상자', 'box'], cyl: ['둥근기둥', 'cylinder'], ball: ['공', 'ball'] }, KEYS = ['box', 'cyl', 'ball'];
+  const nm = (s, q) => s.T(NAME[q][0] + ' 모양', NAME[q][1]);
+  const shake = (g) => { g.classList.remove('lp-jolt'); void g.getBoundingClientRect(); g.classList.add('lp-jolt'); };
+  const clear = (s) => { while (s.svg.firstChild) s.svg.removeChild(s.svg.firstChild); };
+  const near = (x, y, q, r) => Math.hypot(x - q[0], y - q[1]) < r;
+
+  // ---------- 쌓기 좋은 입체: 바닥 가운데가 (0,0) ----------
+  function solid(kind, w, h, lying) {
+    const g = mk('g', { class: 'lp-it' }), a = (t, o) => g.appendChild(mk(t, o));
+    if (kind === 'ball') { const c = pic('ball', w * 1.09); if (c.firstChild) c.firstChild.classList.add('lp-mark'); g.appendChild(at(c, 0, -w / 2)); g._top = w; return g; }
+    if (kind === 'box') {
+      const d = w * 0.16;
+      a('path', { d: 'M' + -w / 2 + ' ' + -h + 'l' + d + ' ' + -d + 'h' + (w - d * 2) + 'l' + d + ' ' + d + 'z', fill: '#EBC08C', stroke: '#A8703A', 'stroke-width': 3.5, 'stroke-linejoin': 'round' });
+      a('rect', { x: -w / 2, y: -h, width: w, height: h, rx: 5, fill: '#D99C5E', stroke: '#A8703A', 'stroke-width': 3.5 });
+      a('rect', { x: -w * 0.09, y: -h, width: w * 0.18, height: h * 0.32, fill: '#F3D7A8' });
+    } else if (lying) {
+      const r = h / 2, o = w * 0.34;
+      a('path', { d: 'M0 ' + -h + 'h' + o + 'a' + r + ' ' + r + ' 0 0 1 0 ' + h + 'H0z', fill: '#5FAE3A', stroke: '#2F7A22', 'stroke-width': 3.5 });
+      a('circle', { cx: 0, cy: -r, r: r, fill: '#8FD06A', stroke: '#2F7A22', 'stroke-width': 3.5 });
+      const m = mk('g', { class: 'lp-mark' }); m.appendChild(mk('path', { d: 'M' + -r * 0.55 + ' ' + -r + 'h' + r * 1.1 + 'M0 ' + -r * 1.55 + 'v' + r * 1.1, stroke: '#2F7A22', 'stroke-width': 5, 'stroke-linecap': 'round' })); g.appendChild(m);
+    } else {
+      const e = w * 0.13;
+      a('path', { d: 'M' + -w / 2 + ' ' + -h + 'V' + -e + 'a' + w / 2 + ' ' + e + ' 0 0 0 ' + w + ' 0V' + -h, fill: '#6DBB48', stroke: '#2F7A22', 'stroke-width': 3.5 });
+      a('ellipse', { cx: 0, cy: -h, rx: w / 2, ry: e, fill: '#A3DB80', stroke: '#2F7A22', 'stroke-width': 3.5 });
+    }
+    g._top = h; return g;
+  }
+  // 그림이 든 고르기 단추
+  function picBtn(s, x, y, w, h, name, label, fn, parent) {
+    const g = s.add(at(mk('g', { class: 'lp-row lp-choice' }), x, y), parent);
+    g.appendChild(mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 22, class: 'lp-row-f' }));
+    const z = h * (label ? 0.56 : 0.8); g.appendChild(at(pic(name, z), 0, label ? -h * 0.13 : 0));
+    if (label) g.appendChild(text(0, h * 0.34, label, Math.min(27, w / (label.length * 0.95)), INK));
+    return press(g, label || name, () => fn(g));
+  }
+
+  // ===== 구멍으로 조금만 보기 =====
+  TOOLS.peek = (s, p) => {
+    const story = p.mode === 'story', rounds = p.rounds || ['ball'], bot = story ? 10 : 128, bh = s.H - bot - 12, bw = Math.min(s.W - 20, bh * 1.5), cx = s.W / 2, cy = 8 + bh / 2, R = Math.min(bw, bh) * 0.17; let r = 0, layer = null;
+    const round = () => {
+      if (layer) layer.remove(); layer = s.add(mk('g'));
+      const key = rounds[r], size = Math.min(bw, bh) * 0.74, x0 = cx - bw / 2, y0 = cy - bh / 2; let hx = cx - bw * 0.3, hy = cy - bh * 0.24, open = false;
+      s.add(mk('rect', { x: x0, y: y0, width: bw, height: bh, rx: 28, fill: '#FFFDF8' }), layer);
+      s.add(at(pic(key, size), cx, cy), layer);
+      const cover = s.add(mk('path', { 'fill-rule': 'evenodd', fill: '#5C6BA8', class: 'lp-cover' }), layer), ring = s.add(mk('circle', { r: R, fill: 'none', stroke: '#FFD75E', 'stroke-width': 9, 'pointer-events': 'none' }), layer);
+      const draw = () => {
+        hx = Math.max(x0 + R, Math.min(x0 + bw - R, hx)); hy = Math.max(y0 + R, Math.min(y0 + bh - R, hy));
+        cover.setAttribute('d', 'M' + (x0 + 28) + ' ' + y0 + 'h' + (bw - 56) + 'q28 0 28 28v' + (bh - 56) + 'q0 28 -28 28h' + -(bw - 56) + 'q-28 0 -28 -28v' + -(bh - 56) + 'q0 -28 28 -28zM' + (hx - R) + ' ' + hy + 'a' + R + ' ' + R + ' 0 1 0 ' + R * 2 + ' 0a' + R + ' ' + R + ' 0 1 0 ' + -R * 2 + ' 0z');
+        ring.setAttribute('cx', hx); ring.setAttribute('cy', hy);
+      };
+      draw();
+      if (story) { let t = 0; const step = () => { t += 0.045; hx = cx + Math.cos(t * 2.1 + 2.6) * bw * 0.24; hy = cy + Math.sin(t * 1.7 + 3.6) * bh * 0.22; draw(); if (t < 9) s.later(40, step); }; step(); return; }
+      let on = false;
+      const mv = (e) => { const q = s.pt(e); hx = q.x; hy = q.y; draw(); };
+      layer.addEventListener('pointerdown', (e) => { if (open || s.pt(e).y > y0 + bh) return; on = true; e.preventDefault(); try { s.svg.setPointerCapture(e.pointerId); } catch (err) { /* 없음 */ } mv(e); });
+      s.svg.onpointermove = (e) => { if (on) mv(e); }; s.svg.onpointerup = s.svg.onpointercancel = () => { on = false; };
+      const w = Math.min(180, (s.W - 40) / 3), bs = KEYS.map((q, i) => picBtn(s, s.W / 2 + (i - 1) * (w + 10), s.H - 58, w, 108, q, nm(s, q), (b) => {
+        if (q !== key) { dim(b); s.sound('tap'); s.say('구멍을 이리저리 움직여 보세요. 뾰족한 곳이 있나요, 둥근 곳이 있나요?', 'Move the hole around. Do you see corners or curves?'); return; }
+        open = true; bs.forEach((x) => { x._off = true; }); b.classList.add('lp-pick'); s.sound('ok'); cover.style.opacity = '0'; ring.style.opacity = '0';
+        s.say('맞아요! ' + NAME[q][0] + ' 모양이에요.', 'Yes! It is a ' + NAME[q][1] + '.');
+        s.later(1900, () => { r++; if (r < rounds.length) { s.say('이번에는 무슨 모양일까요?', 'What shape is it this time?'); round(); } else s.done(); });
+      }, layer));
+      s.hintFn = () => [[cx - bw * 0.26, cy - bh * 0.2], [cx + bw * 0.24, cy + bh * 0.2]];
+    };
+    round();
+  };
+
+  // ===== 평평한 곳 찾기 · 세 모양의 생김새 =====
+  TOOLS.faces = (s, p) => {
+    if (p.mode === 'rule') {
+      const T = [['box', s.T('뾰족하고 평평해요', 'corners and flat'), BLUE], ['cyl', s.T('위아래가 평평해요', 'flat top and bottom'), GREEN], ['ball', s.T('모두 둥글어요', 'round all over'), ORANGE]];
+      T.forEach((t, i) => {
+        const w = s.wide ? s.W / 3 - 16 : s.W - 16, h = s.wide ? s.H - 40 : s.H / 3 - 12, x = s.wide ? s.W * (i + 0.5) / 3 : s.W / 2, y = s.wide ? s.H / 2 : s.H * (i + 0.5) / 3;
+        const g = s.add(mk('g', { class: 'lp-in' })); g.style.setProperty('--d', (i * 0.6) + 's');
+        s.add(mk('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 26, class: 'lp-card' }), g);
+        const z = s.wide ? Math.min(w * 0.7, h * 0.52) : h * 0.74;
+        s.add(at(pic(t[0], z), s.wide ? x : x - w * 0.28, s.wide ? y - h * 0.14 : y), g);
+        s.add(text(s.wide ? x : x + w * 0.16, s.wide ? y + h * 0.25 : y - 26, nm(s, t[0]), 40, t[2]), g); s.add(text(s.wide ? x : x + w * 0.16, s.wide ? y + h * 0.38 : y + 26, t[1], s.wide ? 28 : 30), g);
+      });
+      return;
+    }
+    const z = Math.min(s.W * 0.4, s.H * 0.6), X = [s.W * 0.27, s.W * 0.73], Y = s.H * 0.48;
+    const cyl = s.add(at(pic('cyl', z), X[0], Y)), ball = s.add(at(pic('ball', z * 0.9), X[1], Y));
+    press(ball, nm(s, 'ball'), () => { s.sound('tap'); shake(ball); s.say('공은 어디를 만져도 둥글어요. 평평한 곳이 없어요.', 'A ball is round everywhere. It has no flat part.'); });
+    press(cyl, nm(s, 'cyl'), () => {
+      cyl._off = ball._off = true; s.sound('ok');
+      s.add(mk('ellipse', { cx: X[0], cy: Y - z * 0.36, rx: z * 0.3, ry: z * 0.11, fill: 'rgba(255,215,94,.55)', stroke: ORANGE, 'stroke-width': 6, class: 'lp-in' }));
+      s.add(text(X[0], Y - z * 0.36 + 1, s.T('평평', 'flat'), 30));
+      s.say('맞아요! 둥근기둥은 위와 아래가 평평해요.', 'Yes! A cylinder is flat on the top and bottom.'); s.done();
+    });
+    s.hintFn = () => [[X[0], Y - z * 0.36]];
+  };
+
+  // ===== 바구니에 담기 =====
+  function thing(name, w) {   // 그림이 없는 물건은 간단히 그린다
+    if (name !== 'can' && name !== 'gift') return pic(name, w);
+    const g = mk('g', { class: 'lp-it' });
+    if (name === 'can') { const c = solid('cyl', w * 0.62, w * 0.78); c.appendChild(mk('rect', { x: -w * 0.31, y: -w * 0.6, width: w * 0.62, height: w * 0.3, fill: '#FF9DAE', stroke: '#CF5C74', 'stroke-width': 3 })); g.appendChild(at(c, 0, w * 0.42)); }
+    else { const c = solid('box', w * 0.8, w * 0.6); c.appendChild(mk('path', { d: 'M' + -w * 0.4 + ' ' + -w * 0.3 + 'h' + w * 0.8, stroke: '#E5566F', 'stroke-width': w * 0.1 })); c.appendChild(mk('path', { d: 'M0 ' + -w * 0.66 + 'q' + -w * 0.24 + ' ' + -w * 0.22 + ' ' + -w * 0.2 + ' 0q' + w * 0.1 + ' ' + w * 0.06 + ' ' + w * 0.2 + ' 0q' + w * 0.24 + ' ' + -w * 0.22 + ' ' + w * 0.2 + ' 0q' + -w * 0.1 + ' ' + w * 0.06 + ' ' + -w * 0.2 + ' 0', fill: '#FF8FA3', stroke: '#CF5C74', 'stroke-width': 3 })); g.appendChild(at(c, 0, w * 0.4)); }
+    return g;
+  }
+  TOOLS.sort = (s, p) => {
+    const list = p.items, n = list.length, cw = Math.min((s.W - 20) / 3 - 10, 300), bh = Math.min(s.H * 0.34, 210), BY = s.H - bh / 2 - 8, BX = [0, 1, 2].map((i) => s.W / 2 + (i - 1) * (cw + 10));
+    const cols = s.wide ? n : 3, z = Math.min((s.W - 20) / cols * 0.8, (BY - bh / 2 - 20) / (s.wide ? 1 : 2) * 0.86, 150), rowsN = Math.ceil(n / cols), TH = BY - bh / 2;
+    const cnt = [0, 0, 0]; let left = n, sel = -1;
+    const nodes = [], home = (i) => [s.W / 2 + (i % cols - (cols - 1) / 2) * (s.W - 20) / cols, TH * (Math.floor(i / cols) + 0.5) / rowsN];
+    const pickOff = () => { if (sel >= 0) nodes[sel].classList.remove('lp-lift'); sel = -1; };
+    const put = (i, b) => {
+      const g = nodes[i], ok = KEYS[b] === list[i][1], h = home(i); pickOff();
+      if (!ok) { at(g, h[0], h[1]); s.sound('tap'); shake(g); s.say({ box: '이 물건은 뾰족한 곳이 있고 면이 평평해요.', cyl: '이 물건은 위아래가 평평하고 옆이 둥글어요.', ball: '이 물건은 어디를 봐도 둥글어요.' }[list[i][1]] + ' 어느 바구니일까요?', { box: 'This one has corners and flat sides.', cyl: 'This one is flat on top and bottom, and round on the side.', ball: 'This one is round all over.' }[list[i][1]] + ' Which basket?'); return; }
+      g._off = true; const c = cnt[b]++; at(g, BX[b] + (c - 0.5) * Math.min(cw * 0.36, z * 0.62), BY - bh * 0.1, 0.62); left--; s.sound('star', n - left);
+      if (!left) { s.sound('ok'); s.say('모두 알맞게 담았어요!', 'Everything is in the right basket!'); s.done(); }
+    };
+    BX.forEach((x, b) => {
+      const g = s.add(at(mk('g', { class: 'lp-row' }), x, BY));
+      g.appendChild(mk('path', { d: 'M' + -cw / 2 + ' ' + -bh / 2 + 'h' + cw + 'l' + -cw * 0.07 + ' ' + (bh - 14) + 'q-3 14 -18 14h' + -(cw * 0.86 - 36) + 'q-15 0 -18 -14z', fill: ['#FFE9C9', '#DFF3D3', '#DCEBFB'][b], stroke: ['#D99C5E', '#6DBB48', '#5B9FD3'][b], 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+      g.appendChild(text(0, bh * 0.33, nm(s, KEYS[b]), Math.min(32, cw / 7.6)));
+      press(g, nm(s, KEYS[b]), () => { if (sel >= 0) put(sel, b); });
+    });
+    list.forEach((q, i) => {
+      const h = home(i), g = s.add(at(mk('g', { class: 'lp-it' }), h[0], h[1])); g.appendChild(thing(q[0], z)); nodes.push(g);
+      drag(s, g, s.T('물건', 'toy') + ' ' + (i + 1), {
+        start: () => { pickOff(); s.svg.appendChild(g); }, move: (x, y) => at(g, x, y),
+        drop: (x, y) => { let b = -1; if (y > TH - 20) BX.forEach((bx, j) => { if (Math.abs(x - bx) < cw / 2 + 8) b = j; }); if (b >= 0) put(i, b); else at(g, h[0], h[1]); },
+        tap: () => { const was = sel; pickOff(); if (was !== i) { sel = i; g.classList.add('lp-lift'); s.sound('tap'); s.say('어느 바구니에 담을까요?', 'Which basket does it go in?'); } }
+      });
+    });
+    s.hintFn = () => { const i = nodes.findIndex((g) => !g._off); return [[nodes[i]._x, nodes[i]._y], [BX[KEYS.indexOf(list[i][1])], BY]]; };
+  };
+
+  // ===== 경사로에 굴려 보기 =====
+  TOOLS.slope = (s) => {
+    const z = Math.min(s.W * 0.17, s.H * 0.2, 120), X0 = s.W * 0.05, X1 = s.W * 0.63, Y0 = s.H * 0.3, Y1 = s.H * 0.62, XE = s.W * 0.9;
+    s.add(mk('path', { d: 'M' + X0 + ' ' + Y0 + 'h' + z * 1.15 + 'L' + X1 + ' ' + Y1 + 'H' + (s.W - 10) + 'v16H' + X0 + 'z', fill: '#BFDDFB', stroke: '#5B9FD3', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+    const HY = s.H - 26, HX = [0.22, 0.5, 0.78].map((f) => s.W * f), done = [0, 0, 0]; let guess = -1, busy = false, ended = 0;
+    const it = KEYS.map((q, i) => s.add(at(solid(q, q === 'cyl' ? z * 0.95 : z, q === 'cyl' ? z * 0.9 : z * 0.82, q === 'cyl'), HX[i], HY)));
+    const top = [X0 + z * 0.62, Y0], drop = (i) => {
+      if (busy || done[i]) return; busy = true; const g = it[i], q = KEYS[i]; g._off = true; at(g, top[0], top[1]); s.sound('tap');
+      if (q === 'box') { s.later(500, () => { shake(g); s.say('상자는 굴러가지 않아요. 평평한 면이 딱 붙어 있어요.', 'The box does not roll. Its flat side stays put.'); }); s.later(1900, () => { at(g, HX[i], HY); end(i); }); return; }
+      s.later(450, () => { g.classList.add('lp-slide', 'lp-spin'); at(g, X1 - z * 0.2, Y1 - 3); s.sound('whoosh'); });
+      s.later(1250, () => at(g, q === 'ball' ? XE : XE - z * 1.3, Y1));
+      s.later(1350, () => s.say(q === 'ball' ? '공은 데굴데굴 잘 굴러가요!' : '둥근기둥을 눕혔더니 굴러가요!', q === 'ball' ? 'The ball rolls away!' : 'Lying down, the cylinder rolls!'));
+      s.later(2500, () => { g.classList.remove('lp-spin', 'lp-slide'); end(i); });
+    };
+    const end = (i) => { done[i] = 1; busy = false; ended++; if (ended === 3) { it.forEach((g) => { g._off = true; }); s.say(guess === 0 ? '해 보니 공과 둥근기둥이 굴러가네요!' : '짐작이 맞았어요! 둥근 부분이 있으면 굴러가요.', guess === 0 ? 'So the ball and the cylinder roll!' : 'Good guess! Shapes with a round part can roll.'); s.done(); } };
+    it.forEach((g, i) => drag(s, g, nm(s, KEYS[i]), {
+      start: () => s.svg.appendChild(g), move: (x, y) => { if (guess >= 0 && !busy) at(g, x, y); },
+      drop: (x, y) => { if (guess < 0) { pick(i); at(g, HX[i], HY); return; } if (y < s.H * 0.68) { if (busy) at(g, HX[i], HY); else drop(i); } else at(g, HX[i], HY); },
+      tap: () => { if (guess < 0) pick(i); else drop(i); }
+    }));
+    const pick = (i) => { guess = i; s.sound('star', 1); const c = mk('circle', { cx: HX[i], cy: HY - z * 0.42, r: z * 0.68, class: 'lp-ring' }); s.svg.insertBefore(c, it[0]); s.later(1500, () => c.remove()); s.say('좋아요! 정말 그런지 하나씩 경사로에 놓아 보세요.', 'Good guess! Put each one on the ramp and see.'); };
+    s.hintFn = () => { if (busy) return null; if (guess < 0) return [[HX[0], HY - z * 0.4], [HX[2], HY - z * 0.4]]; const i = done.indexOf(0); return i < 0 ? null : [[HX[i], HY - z * 0.4], [top[0], top[1] - z * 0.4]]; };
+  };
+  TOOLS.props = (s) => {
+    const rows = [['ball', '○', '✕', '', ''], ['box', '✕', '○', '', ''], ['cyl', '○', '○', s.T('눕히면', 'lying'), s.T('세우면', 'standing')]], CX = [0.2, 0.52, 0.83].map((f) => s.W * f), top = 64, rh = (s.H - top - 10) / 3;
+    s.add(text(CX[1], 34, s.T('굴러가요', 'rolls'), 38, ORANGE)); s.add(text(CX[2], 34, s.T('쌓여요', 'stacks'), 38, BLUE));
+    rows.forEach((r, i) => {
+      const g = s.add(mk('g', { class: 'lp-in' })), y = top + rh * (i + 0.5); g.style.setProperty('--d', (i * 0.6) + 's');
+      s.add(mk('rect', { x: 8, y: y - rh / 2 + 5, width: s.W - 16, height: rh - 10, rx: 24, class: 'lp-card' }), g); s.add(at(pic(r[0], Math.min(rh * 0.78, 150)), CX[0], y), g);
+      [1, 2].forEach((c) => { const lab = r[c + 2]; s.add(text(CX[c], y - (lab ? 16 : 0), r[c], 58, r[c] === '○' ? GREEN : '#C2C7D8'), g); if (lab) s.add(text(CX[c], y + 34, lab, 28), g); });
+    });
+  };
+
+  // ===== 탑 쌓기: 공 위에는 못 쌓는다 =====
+  TOOLS.tower = (s, p) => {
+    const parts = p.parts || ['ball', 'box', 'cyl', 'box'], n = parts.length, h = Math.min((s.H - 30) / (n + 1.7), 108), w = h * 1.35, BX = s.W * (s.wide ? 0.68 : 0.7), BY = s.H - 20, HX = s.wide ? (i) => s.W * 0.09 + i * Math.min(w * 1.2, s.W * 0.12) : (i) => s.W * (0.13 + (i % 2) * 0.24), HYf = s.wide ? () => BY : (i) => BY - (1 - Math.floor(i / 2)) * h * 1.6;
+    s.add(mk('path', { d: 'M12 ' + BY + 'H' + (s.W - 12), class: 'lp-line' })); s.add(mk('rect', { x: BX - w * 0.8, y: BY - 6, width: w * 1.6, height: 14, rx: 7, fill: '#FFD15C' }));
+    for (let i = 1; i <= n; i++) s.add(text(BX + w * 1.05, BY - (i - 0.5) * h, s.T(i + '층', i), 26, '#8089A5'));
+    const tower = [], sizes = { ball: [h, h], box: [w, h], cyl: [h * 1.05, h] };
+    const it = parts.map((q, i) => s.add(at(solid(q, sizes[q][0], sizes[q][1]), HX(i), HYf(i))));
+    const put = (i) => {
+      const g = it[i], top = tower.length ? parts[tower[tower.length - 1]] : null; s.svg.appendChild(g);
+      if (top === 'ball') { at(g, BX, BY - tower.length * h); s.sound('tap'); s.later(420, () => { at(g, HX(i), HYf(i)); s.say('공은 둥글어서 위에 쌓을 수 없어요. 공을 눌러 내려 볼까요?', 'You cannot stack on a round ball. Tap the ball to take it down.'); }); return; }
+      at(g, BX, BY - tower.length * h); tower.push(i); s.sound('star', tower.length);
+      if (tower.length === n) { it.forEach((x) => { x._off = true; }); s.sound('ok'); s.say(n + '층 탑이에요! 공은 맨 위에 올렸어요.', 'A tower of ' + n + '! The ball goes on the very top.'); s.done(); }
+      else if (parts[i] === 'ball') s.say('공 위에 또 쌓을 수 있을까요?', 'Can anything go on top of the ball?');
+    };
+    const off = (i) => { const j = tower.indexOf(i); if (j !== tower.length - 1) { s.say('맨 위에 있는 것부터 내려 주세요.', 'Take the top one off first.'); shake(it[i]); at(it[i], BX, BY - j * h); return; } tower.pop(); at(it[i], HX(i), HYf(i)); s.sound('tap'); };
+    it.forEach((g, i) => drag(s, g, nm(s, parts[i]), {
+      start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y),
+      drop: (x) => { const on = tower.indexOf(i) >= 0, over = Math.abs(x - BX) < w * 1.3; if (over && !on) put(i); else if (!over && on) off(i); else if (on) at(g, BX, BY - tower.indexOf(i) * h); else at(g, HX(i), HYf(i)); },
+      tap: () => (tower.indexOf(i) >= 0 ? off(i) : put(i))
+    }));
+    s.hintFn = () => { if (tower.length && parts[tower[tower.length - 1]] === 'ball' && tower.length < n) { const b = tower[tower.length - 1]; return [[it[b]._x, it[b]._y - h / 2], [HX(b), HYf(b) - h / 2]]; } const i = parts.findIndex((q, j) => tower.indexOf(j) < 0 && (q !== 'ball' || tower.length === n - 1)); return i < 0 ? null : [[it[i]._x, it[i]._y - h / 2], [BX, BY - tower.length * h - h / 2]]; };
+  };
+
+  // ===== 모양으로 만들기 =====  자리: [모양, 가운데 x, 바닥 y, 너비, 높이] (칸 단위)
+  const PLAN = {
+    rocket: [['cyl', 0, 0, 1, 1], ['box', -1.02, 0, 0.92, 0.7], ['box', 1.02, 0, 0.92, 0.7], ['cyl', 0, 1.02, 1, 1], ['ball', 0, 2.08, 0.9, 0.9]],
+    robot: [['cyl', -0.45, 0, 0.55, 0.55], ['cyl', 0.45, 0, 0.55, 0.55], ['box', 0, 0.6, 1.7, 1.15], ['ball', -1.2, 0.95, 0.55, 0.55], ['ball', 1.2, 0.95, 0.55, 0.55], ['box', 0, 1.88, 1.05, 0.75], ['ball', 0, 2.72, 0.42, 0.42]]
+  };
+  const tally = (plan, q) => PLAN[plan].filter((z) => z[0] === q).length;
+  TOOLS.build = (s, p) => {
+    const L = PLAN[p.plan], m = p.mode, bot = m === 'do' ? (s.wide ? 24 : 150) : m === 'rule' ? 84 : 104, u = Math.min((s.H - bot - 30) / 3.3, s.W * (m === 'do' && s.wide ? 0.4 : 0.9) / 3.2), CX = s.W * (m === 'do' && s.wide ? 0.7 : 0.5), BY = s.H - bot;
+    const spot = (z) => [CX + z[1] * u, BY - z[2] * u];
+    const face = () => { if (p.plan === 'robot') [-0.2, 0.2].forEach((x) => s.add(mk('circle', { cx: CX + x * u, cy: BY - 2.25 * u, r: u * 0.07, fill: INK, 'pointer-events': 'none' }))); else s.add(mk('circle', { cx: CX, cy: BY - 1.5 * u, r: u * 0.2, fill: '#D9F1FF', stroke: '#2F7A22', 'stroke-width': 4, 'pointer-events': 'none' })); };
+    if (m !== 'do') {
+      const it = L.map((z) => { const q = spot(z); return s.add(at(solid(z[0], z[3] * u, z[4] * u), q[0], q[1])); }); face();
+      if (m === 'rule') { KEYS.forEach((q, i) => { const x = s.W / 2 + (i - 1) * Math.min(190, s.W * 0.32), g = s.add(mk('g', { class: 'lp-in' })); g.style.setProperty('--d', (0.4 + i * 0.6) + 's'); s.add(at(pic(q, 58), x - 38, s.H - 40), g); s.add(text(x + 34, s.H - 38, s.T(tally(p.plan, q) + '개', '× ' + tally(p.plan, q)), 40, GREEN), g); }); return; }
+      let r = 0;
+      const ask = () => {
+        const q = p.ask[r], n = tally(p.plan, q); let c = 0, counting = false;
+        if (r) s.say('이번에는 ' + NAME[q][0] + ' 모양을 몇 개 썼을까요?', 'Now, how many ' + NAME[q][1] + (NAME[q][1] === 'box' ? 'es' : 's') + ' are there?');
+        const g = s.add(mk('g')), bs = numRow(s, s.H - 46, [1, 2, 3, 4], (v, b) => {
+          if (v === n) { bs.forEach((x) => { x._off = true; }); b.classList.add('lp-yes'); s.sound('ok'); s.say('맞아요! ' + NAME[q][0] + ' 모양은 ' + n + '개예요.', 'Yes! There are ' + n + '.'); s.later(1700, () => { g.remove(); s.svg.querySelectorAll('.lp-badge').forEach((x) => x.remove()); r++; if (r < p.ask.length) ask(); else s.done(); }); return; }
+          dim(b); s.sound('tap'); s.say(NAME[q][0] + ' 모양만 하나씩 눌러 세어 보세요.', 'Tap only the ' + NAME[q][1] + ' shapes and count.');
+          if (counting) return; counting = true;
+          L.forEach((z, i) => { if (z[0] !== q) return; it[i]._off = false; press(it[i], nm(s, q), () => { if (it[i]._cnt === r) return; it[i]._cnt = r; c++; s.sound('star', c); const o = spot(z), d = s.add(at(mk('g', { class: 'lp-badge', 'pointer-events': 'none' }), o[0], o[1] - z[4] * u / 2)); d.appendChild(mk('circle', { r: 20, fill: '#E3F7EF', stroke: GREEN, 'stroke-width': 4 })); d.appendChild(text(0, 1, c, 27, GREEN)); }); });
+        }, 80);
+        bs.forEach((b) => g.appendChild(b)); s.hintFn = () => [[bs[0]._x, bs[0]._y], [bs[3]._x, bs[3]._y]];
+      };
+      ask(); return;
+    }
+    // do: 점선 자리에 부품 놓기
+    const ghost = L.map((z) => { const q = spot(z), g = at(solid(z[0], z[3] * u, z[4] * u), q[0], q[1]); g.classList.add('lp-shadow'); return s.add(g); });
+    const n = L.length, used = Array(n).fill(false), HX = (i) => (s.wide ? s.W * 0.1 + (i % 3) * u * 1.12 : s.W * (i + 0.5) / n), HY = (i) => (s.wide ? s.H * (i < 3 ? 0.45 : 0.86) : s.H - 24), k0 = s.wide ? 0.95 : Math.min(0.8, s.W / n / u * 0.86);
+    const mix = [4, 1, 0, 2, 3]; let left = n;
+    const it = mix.map((a, i) => s.add(at(solid(L[a][0], L[a][3] * u, L[a][4] * u), HX(i), HY(i), k0)));
+    const put = (i, j) => {
+      if (j < 0) { at(it[i], HX(i), HY(i), k0); return; }
+      const q = spot(L[j]); used[j] = true; ghost[j].remove(); it[i]._off = true; at(it[i], q[0], q[1], 1); left--; s.sound('star', n - left);
+      if (left) return; s.later(350, face); s.sound('ok'); s.say('우주선 완성!', 'The rocket is ready!'); s.done();
+    };
+    it.forEach((g, i) => { const kind = L[mix[i]][0]; drag(s, g, nm(s, kind), {
+      start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y, 1),
+      drop: (x, y) => { let b = -1, d0 = u * 0.95, any = false; L.forEach((z, j) => { if (used[j]) return; const q = spot(z), d = Math.hypot(x - q[0], y - q[1]); if (d < u * 0.6) any = true; if (z[0] === kind && d < d0) { d0 = d; b = j; } }); if (b < 0 && any) s.say('점선과 같은 모양을 찾아 보세요.', 'Look for the shape that matches the outline.'); put(i, b); },
+      tap: () => put(i, L.findIndex((z, j) => !used[j] && z[0] === kind))
+    }); });
+    s.hintFn = () => { const i = it.findIndex((g) => !g._off), j = L.findIndex((z, a) => !used[a] && z[0] === L[mix[i]][0]), q = spot(L[j]); return [[it[i]._x, it[i]._y - u * 0.3], [q[0], q[1] - u * 0.3]]; };
+  };
+
+  // ===== 차례로 잇기 =====  (100×100 칸)
+  const DOTS = {
+    star: { p: [[20, 78], [50, 12], [80, 78], [12, 36], [88, 36]], fill: '#FFE08A' },
+    rocket: { p: [[50, 5], [68, 32], [68, 66], [86, 92], [50, 78], [14, 92], [32, 66], [32, 32]], fill: '#BFDDFB' },
+    cat: { p: [[18, 42], [20, 8], [40, 24], [60, 24], [80, 8], [82, 42], [78, 70], [50, 88], [22, 70]], fill: '#FFFDF8' }
+  };
+  TOOLS.dots = (s, p) => {
+    const rounds = p.rounds, z = Math.min(s.W - 60, s.H - 50), x0 = (s.W - z) / 2, y0 = (s.H - z) / 2; let r = 0;
+    const round = () => {
+      clear(s); const D = DOTS[rounds[r]], P = D.p.map((q) => [x0 + q[0] * z / 100, y0 + q[1] * z / 100]), n = P.length;
+      const area = s.add(mk('path', { d: 'M' + P.map((q) => q.join(' ')).join('L') + 'z', fill: D.fill, opacity: 0, class: 'lp-fade' })), line = s.add(mk('path', { d: '', fill: 'none', stroke: BLUE, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })), pull = s.add(mk('path', { d: '', class: 'lp-pull' }));
+      let c = 0, on = false;
+      const nodes = P.map((q, i) => { const g = s.add(at(mk('g'), q[0], q[1])); g.appendChild(mk('circle', { r: 36, fill: 'transparent' })); g._c = g.appendChild(mk('circle', { r: 25, class: 'lp-stop' })); g.appendChild(text(0, 1, i + 1, 29)); return g; });
+      const mark = () => nodes.forEach((g, i) => { g._c.style.fill = i < c ? '#BFE8CF' : ''; g.classList.toggle('lp-next', i === c); });
+      const hit = (i) => {
+        if (i !== c) return; c++; s.sound('star', c); line.setAttribute('d', 'M' + P.slice(0, c).map((q) => q.join(' ')).join('L')); mark();
+        if (c < n) return;
+        on = false; pull.setAttribute('d', ''); line.setAttribute('d', line.getAttribute('d') + 'z'); area.setAttribute('opacity', 1); nodes.forEach((g) => { g._off = true; g.style.opacity = '0'; });
+        if (rounds[r] === 'cat') { const f = s.add(mk('g', { class: 'lp-in', transform: 'translate(' + x0 + ' ' + y0 + ') scale(' + z / 100 + ')' })); [[36, 48], [64, 48]].forEach((q) => f.appendChild(mk('circle', { cx: q[0], cy: q[1], r: 4, fill: INK }))); f.appendChild(mk('path', { d: 'M44 60q3 5 6 0q3 5 6 0M12 52l14 3M12 64l14 -2M88 52l-14 3M88 64l-14 -2', fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round' })); [[27, 60], [73, 60]].forEach((q) => f.appendChild(mk('ellipse', { cx: q[0], cy: q[1], rx: 5, ry: 3.4, fill: '#FFB3C1' }))); }
+        if (rounds[r] === 'rocket') s.add(mk('circle', { cx: s.W / 2, cy: y0 + z * 0.4, r: z * 0.08, fill: '#FFFDF8', stroke: BLUE, 'stroke-width': 7, class: 'lp-in' }));
+        s.sound('ok'); const W = { cat: ['별냥이 얼굴이에요!', 'It is Star Cat!'], rocket: ['우주선이에요!', 'It is a rocket!'], star: ['별이에요!', 'It is a star!'] }[rounds[r]];
+        if (p.mode === 'rule') return;
+        s.say(W[0], W[1]); s.later(2100, () => { r++; if (r < rounds.length) { s.say('하나 더! 이번에는 무엇이 나올까요?', 'One more! What will appear this time?'); round(); } else s.done(); });
+      };
+      mark();
+      if (p.mode === 'rule') { P.forEach((q, i) => s.later(700 + i * 650, () => hit(i))); return; }
+      nodes.forEach((g, i) => press(g, String(i + 1), () => { if (i === c) hit(i); else if (i > c) { s.sound('tap'); s.say((c + 1) + '을 찾아 보세요.'.replace('을', k.jong(c + 1) ? '을' : '를'), 'Find ' + (c + 1) + '.'); } }));
+      const to = (e) => { const q = s.pt(e); if (c && c < n) pull.setAttribute('d', 'M' + P[c - 1].join(' ') + 'L' + q.x + ' ' + q.y); if (c < n && near(q.x, q.y, P[c], 40)) hit(c); };
+      s.svg.onpointerdown = (e) => { const q = s.pt(e); if (c && near(q.x, q.y, P[c - 1], 44)) { on = true; e.preventDefault(); } else if (c === 0 && near(q.x, q.y, P[0], 40)) { on = true; hit(0); } };
+      s.svg.onpointermove = (e) => { if (on) to(e); }; s.svg.onpointerup = s.svg.onpointercancel = () => { on = false; pull.setAttribute('d', ''); };
+      s.hintFn = () => (c >= n ? null : c ? [P[c - 1], P[c]] : [P[0]]);
+    };
+    round();
+  };
+
+  // ===== 끈: 한쪽 끝을 맞추기 =====
+  const ROPE = { red: ['#FF8FA3', '#CF5C74', '빨간 끈', 'red rope'], blue: ['#8CC8F2', '#3E7FB8', '파란 끈', 'blue rope'], green: ['#A3DB80', '#4C9A2E', '초록 끈', 'green rope'] };
+  function rope(col, len) {
+    const g = mk('g', { class: 'lp-it' }), c = ROPE[col]; g.appendChild(mk('rect', { x: 0, y: -40, width: len, height: 80, fill: 'transparent' }));
+    g.appendChild(mk('rect', { x: 0, y: -17, width: len, height: 34, rx: 15, fill: c[0], stroke: c[1], 'stroke-width': 4 }));
+    for (let x = 22; x < len - 14; x += 24) g.appendChild(mk('path', { d: 'M' + x + ' 13l12 -26', stroke: c[1], 'stroke-width': 3.5, 'stroke-linecap': 'round', opacity: 0.6 }));
+    return g;
+  }
+  TOOLS.ropes = (s, p) => {
+    const m = p.mode, X0 = s.W * 0.09, LA = s.W * 0.7, LB = s.W * 0.5, off = s.W * 0.37, Y = [s.H * 0.34, s.H * 0.62], lined = m === 'pick' || m === 'rule';
+    const guide = s.add(mk('path', { d: 'M' + X0 + ' ' + (Y[0] - 70) + 'V' + (Y[1] + 70), class: 'lp-pair' })); if (m === 'story') guide.style.opacity = '0';
+    const A = s.add(at(rope('red', LA), X0, Y[0])), B = s.add(at(rope('blue', LB), X0 + (lined ? 0 : off), Y[1]));
+    if (m === 'story') return;
+    const more = () => { s.add(mk('rect', { x: X0 + LB, y: Y[0] - 30, width: LA - LB + 6, height: 60, rx: 16, fill: 'rgba(255,215,94,.45)', stroke: ORANGE, 'stroke-width': 5, class: 'lp-in', 'pointer-events': 'none' })); s.add(mk('path', { d: 'M' + (X0 + LB) + ' ' + (Y[0] + 34) + 'V' + (Y[1] + 34), class: 'lp-pair' })); };
+    if (m === 'rule') { more(); s.add(text(X0 + LA / 2, Y[0] - 66, s.T('더 길어요', 'longer'), 40, '#CF5C74')); s.add(text(X0 + LB / 2, Y[1] + 66, s.T('더 짧아요', 'shorter'), 40, BLUE)); return; }
+    if (m === 'do') {
+      const snap = () => { B._off = true; at(B, X0, Y[1]); s.sound('ok'); s.say('한쪽 끝을 똑같이 맞췄어요!', 'Now the ends line up!'); s.done(); };
+      drag(s, B, s.T('파란 끈', 'blue rope'), { move: (x) => at(B, Math.max(6, Math.min(s.W - LB * 0.6, x)), Y[1]), drop: (x) => { if (Math.abs(x - X0) < s.W * 0.07) snap(); else s.say('왼쪽 끝을 점선에 맞춰 볼까요?', 'Can you bring its left end to the dotted line?'); }, tap: snap });
+      s.hintFn = () => [[B._x + 40, Y[1]], [X0 + 40, Y[1]]]; return;
+    }
+    press(B, s.T('파란 끈', 'blue rope'), () => { s.sound('tap'); shake(B); s.say('오른쪽 끝을 보세요. 어느 끈이 더 많이 나왔나요?', 'Look at the right ends. Which rope sticks out more?'); });
+    press(A, s.T('빨간 끈', 'red rope'), () => { A._off = B._off = true; more(); s.sound('ok'); s.say('맞아요! 빨간 끈이 이만큼 더 길어요.', 'Yes! The red rope is this much longer.'); s.done(); });
+    s.hintFn = () => [[X0 + LB, Y[1]], [X0 + LA, Y[0]]];
+  };
+
+  // ===== 저울 =====
+  const HEAVY = { '풍선': 1, '지우개': 2, '사과': 3, '배': 3, '구슬': 2 }, ENG = { '풍선': 'balloon', '지우개': 'eraser', '사과': 'apple', '배': 'pear', '구슬': 'marble' };
+  const big = (n) => (n === '풍선' ? 1.5 : n === '지우개' ? 0.8 : 1), ka = (w) => ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '이' : '가');
+  function balance(s, cy, L) {
+    const cx = s.W / 2, base = s.add(mk('g')); base.appendChild(mk('path', { d: 'M' + cx + ' ' + cy + 'l' + 46 + ' ' + 116 + 'h-92z', fill: '#FFD15C', stroke: '#E09B1B', 'stroke-width': 4, 'stroke-linejoin': 'round' }));
+    const beam = s.add(mk('g', { class: 'lp-beam' })); beam.appendChild(mk('rect', { x: -L, y: -8, width: L * 2, height: 16, rx: 8, fill: '#8CC8F2', stroke: '#3E7FB8', 'stroke-width': 4 })); base.appendChild(mk('circle', { cx: cx, cy: cy, r: 13, fill: '#FFFDF8', stroke: '#E09B1B', 'stroke-width': 4 }));
+    const pans = [0, 1].map(() => { const g = s.add(mk('g', { class: 'lp-it lp-slow' })); g.appendChild(mk('path', { d: 'M-78 -16h156q-10 30 -48 30h-60q-38 0 -48 -30z', fill: '#FFFDF8', stroke: '#3E7FB8', 'stroke-width': 4, 'stroke-linejoin': 'round' })); return g; });
+    const end = (i, a) => { const t = a * Math.PI / 180, d = i ? 1 : -1; return [cx + d * L * Math.cos(t), cy + d * L * Math.sin(t) - 12]; };
+    return { angle: 0, L: L, pans: pans, pos(i) { return end(i, this.angle); }, tilt(a) { this.angle = a; beam.style.transform = 'translate(' + cx + 'px,' + cy + 'px) rotate(' + a + 'deg)'; pans.forEach((g, i) => { const q = end(i, a); at(g, q[0], q[1]); }); } };
+  }
+  TOOLS.scale = (s, p) => {
+    const items = p.items, m = p.mode, play = m === 'play', TILT = play && s.wide ? 9 : 13, z = Math.min(s.W * 0.17, play && s.wide ? 90 : 116), cy = s.H * (play ? (s.wide ? 0.4 : 0.36) : 0.5), B = balance(s, cy, Math.min(s.W * 0.34, 300)); B.tilt(0);
+    const PX = s.W * (s.wide ? 0.73 : 0.5), side = [-1, -1], HY = play ? s.H * (s.wide ? 0.8 : 0.66) : s.H - z * 0.78 - 8, HX = items.map((_, i) => s.W * (play ? (s.wide ? 0.11 + i * 0.16 : 0.21 + i * 0.29) : i ? 0.8 : 0.2));
+    const node = items.map((n, i) => { const g = s.add(at(mk('g', { class: 'lp-it lp-slow' }), HX[i], HY)); g.appendChild(pic(n, z * big(n))); return g; });
+    const sit = (i, q) => [q[0], q[1] - z * big(items[i]) * 0.46 - 6];
+    const W = (j) => (side[j] < 0 ? 0 : HEAVY[items[side[j]]]);
+    const settle = () => { B.tilt(W(0) === W(1) ? 0 : W(0) > W(1) ? -TILT : TILT); side.forEach((i, j) => { if (i >= 0) { const q = sit(i, B.pos(j)); at(node[i], q[0], q[1]); } }); node.forEach((g, i) => { if (side.indexOf(i) < 0) at(g, HX[i], HY); }); };
+    if (m === 'rule') {
+      side[0] = 0; side[1] = 1; settle(); const hi = HEAVY[items[0]] > HEAVY[items[1]] ? 0 : 1;
+      [0, 1].forEach((j) => { const q = B.pos(j); s.add(text(q[0], q[1] + 58, j === hi ? s.T('더 무거워요', 'heavier') : s.T('더 가벼워요', 'lighter'), 34, j === hi ? ORANGE : BLUE)); }); return;
+    }
+    let guess = m === 'do' ? -1 : 0;
+    const word = (i) => (s.en ? ENG[items[i]] : items[i]);
+    const put = (i, j) => {
+      const was = side.indexOf(i); if (was >= 0) side[was] = -1; if (j >= 0) side[j] = i;
+      s.sound('star', 1); settle(); if (side[0] < 0 || side[1] < 0) return;
+      const hi = W(0) > W(1) ? 0 : 1, h = items[side[hi]], l = items[side[1 - hi]];
+      s.later(700, () => {
+        if (s.over) return;
+        s.say((m === 'do' ? (guess === side[hi] ? '짐작이 맞았어요! ' : '어? ') : '') + h + ' 쪽이 내려갔어요. ' + h + ka(h) + ' 더 무거워요.', (m === 'do' ? (guess === side[hi] ? 'You guessed right! ' : 'Oh! ') : '') + 'The ' + ENG[h] + ' went down, so it is heavier than the ' + ENG[l] + '.');
+        if (m === 'do') { node.forEach((g) => { g._off = true; }); s.done(); }
+      });
+    };
+    const free = () => (side[0] < 0 ? 0 : side[1] < 0 ? 1 : -1);
+    const pick = (i) => { guess = i; s.sound('star', 1); s.say('좋아요! 이제 둘 다 저울에 올려 보세요.', 'Good guess! Now put them both on the scale.'); const c = mk('circle', { cx: HX[i], cy: HY, r: z * 0.7, class: 'lp-ring' }); s.svg.insertBefore(c, node[0]); s.later(1200, () => c.remove()); };
+    node.forEach((g, i) => drag(s, g, word(i), {
+      start: () => s.svg.appendChild(g), move: (x, y) => { if (guess >= 0) at(g, x, y); },
+      drop: (x, y) => { if (guess < 0) { pick(i); return; } if (y < cy + z * 0.5) { const j = x < s.W / 2 ? 0 : 1; if (side[j] >= 0 && side[j] !== i) side[j] = -1; put(i, j); } else put(i, -1); },
+      tap: () => { if (guess < 0) { pick(i); return; } if (side.indexOf(i) >= 0) { put(i, -1); return; } const j = free(); if (j < 0) { s.say('저울에서 하나를 내려 주세요.', 'Take one off the scale first.'); return; } put(i, j); }
+    }));
+    const goal = items.reduce((a, n, i) => (HEAVY[n] > HEAVY[items[a]] ? i : a), 0);
+    if (play) {
+      s.add(text(PX, s.H - 122, s.T('가장 무거운 것은?', 'Which is the heaviest?'), 30));
+      const w = 116; items.forEach((n, i) => picBtn(s, PX + (i - 1) * (w + 14), s.H - 52, w, 92, n, '', (b) => {
+        if (i !== goal) { s.sound('tap'); shake(b); s.say('저울에 올려서 다른 것과 견주어 볼까요?', 'Weigh it against another one and see.'); return; }
+        s.svg.querySelectorAll('.lp-tap,.lp-drag').forEach((x) => { x._off = true; }); b.classList.add('lp-pick'); s.sound('ok'); s.say('맞아요! ' + n + ka(n) + ' 가장 무거워요.', 'Yes! The ' + ENG[n] + ' is the heaviest.'); s.done();
+      }).setAttribute('aria-label', s.T(n, ENG[n]) + ' ' + s.T('고르기', 'pick')));
+    }
+    s.hintFn = () => {
+      if (guess < 0) return [[HX[0], HY], [HX[1], HY]];
+      const j = free(); if (j >= 0) { const i = items.findIndex((_, x) => side.indexOf(x) < 0); const q = B.pos(j); return [[node[i]._x, node[i]._y], [q[0], q[1] - 30]]; }
+      return play ? [[PX + (goal - 1) * 130, s.H - 52]] : null;
+    };
+  };
+
+  // ===== 종이 겹치기 =====
+  TOOLS.paper = (s, p) => {
+    const u = Math.min(s.W * 0.42, s.H * 0.62), A = [u, u * 0.8], B = [u * 0.68, u * 0.58], rule = p.mode === 'rule', AX = s.W * (rule ? 0.5 : 0.27) - (rule ? A[0] / 2 : A[0] / 2), AY = s.H * (rule ? 0.42 : 0.5) - A[1] / 2, BX = s.W * 0.76 - B[0] / 2, BY = s.H * 0.5 - B[1] / 2;
+    const sheet = (w, h, f, st) => { const g = mk('g', { class: 'lp-it' }); g.appendChild(mk('rect', { width: w, height: h, rx: 6, fill: f, stroke: st, 'stroke-width': 4 })); return g; };
+    const a = s.add(at(sheet(A[0], A[1], '#A9D3F7', '#3E7FB8'), AX, AY)), b = s.add(at(sheet(B[0], B[1], '#FFE08A', '#E0A93A'), rule ? AX : BX, rule ? AY : BY));
+    const more = () => { const d = 'M' + (AX + B[0]) + ' ' + AY + 'H' + (AX + A[0]) + 'V' + (AY + A[1]) + 'H' + AX + 'V' + (AY + B[1]) + 'H' + (AX + B[0]) + 'z'; s.add(mk('path', { d: d, fill: 'rgba(255,127,166,.3)', stroke: '#E5566F', 'stroke-width': 5, 'stroke-dasharray': '11 8', class: 'lp-in', 'pointer-events': 'none' })); s.add(text(AX + (A[0] + B[0]) / 2, AY + A[1] - (A[1] - B[1]) / 2, s.T('남아요', 'extra'), 28, '#B8324B')); };
+    if (rule) { more(); s.add(text(s.W / 2, AY + A[1] + 44, s.T('파란 종이가 더 넓어요', 'The blue paper is wider'), 36, BLUE)); s.add(text(s.W / 2, AY + A[1] + 92, s.T('노란 종이가 더 좁아요', 'The yellow paper is narrower'), 36, '#A86B00')); return; }
+    let step = 0;
+    const snap = () => { step = 1; b._off = true; at(b, AX, AY); s.sound('ok'); s.later(450, () => { more(); s.say('겹쳤더니 남는 곳이 있어요. 더 넓은 종이를 눌러 보세요.', 'Something is left over. Tap the wider paper.'); }); };
+    drag(s, b, s.T('노란 종이', 'yellow paper'), { move: (x, y) => at(b, x, y), drop: (x, y) => { if (step) return; if (Math.abs(x - AX) < A[0] * 0.6 && Math.abs(y - AY) < A[1] * 0.6) snap(); else { at(b, BX, BY); s.say('파란 종이 위에 겹쳐 놓아 보세요.', 'Lay it on top of the blue paper.'); } }, tap: () => { if (!step) snap(); } });
+    b.addEventListener('click', () => { if (step === 1 && !s.over) s.say('노란 종이는 파란 종이에 다 들어가요. 남는 쪽을 찾아 보세요.', 'The yellow paper fits inside the blue one. Which one has extra?'); });
+    press(a, s.T('파란 종이', 'blue paper'), () => { if (!step) { s.say('먼저 노란 종이를 끌어 겹쳐 보세요.', 'First drag the yellow paper on top.'); return; } a._off = true; s.sound('ok'); s.say('맞아요! 남는 파란 종이가 더 넓어요.', 'Yes! The blue paper has extra, so it is wider.'); s.done(); });
+    s.hintFn = () => (step ? [[AX + A[0] * 0.85, AY + A[1] * 0.4]] : [[BX + B[0] / 2, BY + B[1] / 2], [AX + B[0] / 2, AY + B[1] / 2]]);
+  };
+
+  // ===== 컵과 물 =====  바닥 가운데가 (0,0)
+  function cup(w, h, col) {
+    const g = mk('g', { class: 'lp-it lp-slow' }), t = w * 0.09, id = 'cup' + Math.random().toString(36).slice(2), cp = mk('clipPath', { id: id }), d = 'M' + -w / 2 + ' ' + -h + 'L' + (-w / 2 + t) + ' 0H' + (w / 2 - t) + 'L' + w / 2 + ' ' + -h + 'z';
+    cp.appendChild(mk('path', { d: d })); g.appendChild(cp); g.appendChild(mk('path', { d: d, fill: 'rgba(255,255,255,.75)' }));
+    const wat = mk('rect', { x: -w / 2, y: -h, width: w, height: h, fill: '#7CC4F5', class: 'lp-water' }), wg = mk('g', { 'clip-path': 'url(#' + id + ')' }); wg.appendChild(wat); g.appendChild(wg);
+    g.appendChild(mk('path', { d: 'M' + -w / 2 + ' ' + -h + 'L' + (-w / 2 + t) + ' 0H' + (w / 2 - t) + 'L' + w / 2 + ' ' + -h, fill: 'none', stroke: col || '#3E7FB8', 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    g._fill = (f) => { wat.style.transform = 'translateY(' + h * (1 - f * 0.94) + 'px)'; }; g._w = w; g._h = h; return g;
+  }
+  TOOLS.pour = (s, p) => {
+    const rule = p.mode === 'rule', h = Math.min(s.H * 0.46, 260), A = [h * 0.86, h], B = [h * 0.6, h * 0.62], X = [s.W * 0.27, s.W * 0.73], Y = s.H * (rule ? 0.68 : 0.82);
+    s.add(mk('path', { d: 'M20 ' + (Y + 4) + 'H' + (s.W - 20), class: 'lp-line' }));
+    const pool = s.add(mk('ellipse', { cx: X[1], cy: Y + 12, rx: B[0] * 0.95, ry: 13, fill: '#7CC4F5', opacity: rule ? 1 : 0, class: 'lp-fade' }));
+    const b = s.add(at(cup(B[0], B[1], '#E09B1B'), X[1], Y)), a = s.add(at(cup(A[0], A[1], '#3E7FB8'), X[0], Y)); a._fill(rule ? 0.45 : 1); b._fill(rule ? 1 : 0);
+    if (rule) { s.add(text(X[0], Y + 62, s.T('더 많이 담아요', 'holds more'), 36, BLUE)); s.add(text(X[1], Y + 62, s.T('더 적게 담아요', 'holds less'), 36, '#A86B00')); s.add(text(X[0], Y - A[1] - 30, s.T('물이 남았어요', 'water left'), 28, '#5C6BA8')); return; }
+    const go = () => {
+      a._off = true; const im = a; at(im, X[1] - B[0] * 0.5 - A[0] * 0.42, Y - B[1] - A[1] * 0.1); s.sound('whoosh');
+      s.later(420, () => { im.style.transform += ' rotate(38deg)'; b._fill(1); a._fill(0.45); });
+      s.later(1300, () => { pool.setAttribute('opacity', 1); s.sound('tap'); s.say('앗, 넘쳤어요! 큰 컵에는 아직 물이 남았어요.', 'Oh, it overflowed! There is still water in the big cup.'); });
+      s.later(2300, () => { at(im, X[0], Y); s.done(); });
+    };
+    drag(s, a, s.T('파란 컵', 'blue cup'), { start: () => s.svg.appendChild(a), move: (x, y) => at(a, x, y), drop: (x) => { if (x > s.W * 0.45) go(); else { at(a, X[0], Y); s.say('노란 컵 쪽으로 가져가 보세요.', 'Bring it over to the yellow cup.'); } }, tap: go });
+    s.hintFn = () => (a._off ? null : [[X[0], Y - A[1] / 2], [X[1], Y - A[1] / 2]]);
+  };
+
+  // ===== 셋을 차례로 고르기: 가장 긴 것부터 =====
+  TOOLS.rank = (s, p) => {
+    const kind = p.kind, V = p.sizes, order = V.map((_, i) => i).sort((x, y) => V[y] - V[x]), WORD = { rope: ['긴', 'longest'], paper: ['넓은', 'widest'], cup: ['많이 담는', 'one that holds the most'] }[kind]; let c = 0;
+    const RK = ['red', 'blue', 'green'], PC = [['#FFC2CE', '#CF5C74'], ['#A9D3F7', '#3E7FB8'], ['#BFE8A8', '#4C9A2E']], spot = [];
+    const it = V.map((v, i) => {
+      let g, x, y;
+      if (kind === 'rope') { x = s.W * 0.13; y = s.H * (0.2 + i * 0.3); g = rope(RK[i], v * s.W * 0.78); spot.push([x - 38, y]); }
+      else if (kind === 'paper') { const z = Math.min(s.W / 3.3, s.H * 0.62) * v; x = s.W * (i + 0.5) / 3; y = s.H * 0.48; g = mk('g'); g.appendChild(mk('rect', { x: -z / 2, y: -z * 0.4, width: z, height: z * 0.8, rx: 6, fill: PC[i][0], stroke: PC[i][1], 'stroke-width': 4 })); spot.push([x, y]); }
+      else { const h = Math.min(s.H * 0.6, s.W / 3.1 / 0.82) * v; x = s.W * (i + 0.5) / 3; y = s.H * 0.78; g = cup(h * 0.82, h, PC[i][1]); g._fill(1); spot.push([x, y - h / 2]); }
+      s.add(at(g, x, y));
+      return press(g, s.T((i + 1) + '번째', 'number ' + (i + 1)), () => {
+        if (i !== order[c]) { s.sound('tap'); shake(g); s.say('남은 것 가운데 가장 ' + WORD[0] + ' 것을 찾아 보세요.', 'Look for the ' + WORD[1] + ' of the ones that are left.'); return; }
+        g._off = true; c++; s.sound('star', c); const d = s.add(at(mk('g', { class: 'lp-badge', 'pointer-events': 'none' }), spot[i][0], spot[i][1])); d.appendChild(mk('circle', { r: 27, fill: '#FFF7D6', stroke: '#F2AD17', 'stroke-width': 5 })); d.appendChild(text(0, 1, c, 34));
+        if (c === 1) s.say('맞아요! 가장 ' + WORD[0] + ' 것이에요. 다음은요?', 'Yes, that is the ' + WORD[1] + '. What comes next?');
+        if (c === V.length) { s.sound('ok'); s.say('차례대로 모두 찾았어요!', 'You put all three in order!'); s.done(); }
+      });
+    });
+    if (kind === 'rope') s.svg.insertBefore(mk('path', { d: 'M' + s.W * 0.13 + ' ' + s.H * 0.07 + 'V' + s.H * 0.93, class: 'lp-pair' }), it[0]);
+    s.hintFn = () => { const i = order[c]; return i == null ? null : [kind === 'rope' ? [it[i]._x + 60, it[i]._y] : spot[i]]; };
+  };
+
+  Object.assign(LP.PASSIVE, { 'peek:story': 1, 'faces:rule': 1, 'props:': 1, 'build:rule': 1, 'dots:rule': 1, 'ropes:story': 1, 'ropes:rule': 1, 'scale:rule': 1, 'paper:rule': 1, 'pour:rule': 1 });
+  LP.tally = tally; LP.DOTS = DOTS;
+  if (typeof module !== 'undefined' && module.exports) module.exports = LP;
+})(typeof self !== 'undefined' ? self : this);
+</script>
 <script data-from="js/lessons.js">
 /* ① 강의 플레이어 + 1~29단원 강의 데이터
    - 장면은 데이터(LESSONS)다. 그림은 Scene 부품, 움직임은 act.
@@ -39760,6 +40200,28 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       H('rule', '빨간 쪽이 남았어요. 7은 4보다 커요. 4는 7보다 작아요.', 'Some reds are left over. 7 is greater than 4. 4 is less than 7.', { tool: 'match', mode: 'rule', a: 7, b: 4 }, 'clap'),
       H('play', '카드를 뒤집어요. 더 큰 수를 눌러 보세요!', 'Flip the cards. Tap the greater number!', { tool: 'duel', rounds: [[3, 5], [9, 6], [7, 8]] })
     ],
+    // ---------- 2단원 여러 가지 모양: 장난감 우주선 창고 ----------
+    u2c1: [
+      H('story', '작은 구멍으로 창고 안을 들여다봐요. 무엇이 숨어 있을까요?', 'We peek into the toy room through a small hole. What is hiding inside?', { tool: 'peek', mode: 'story', rounds: ['box'] }, 'wow'),
+      H('do', '구멍을 끌어 움직여 보세요. 무슨 모양일까요?', 'Drag the hole around. What shape is it?', { tool: 'peek', mode: 'do', rounds: ['ball', 'box', 'cyl'] }),
+      H('huh', '어? 둥근기둥도 공처럼 둥글어요. 그런데 하나만 평평한 곳이 있어요. 찾아서 눌러 보세요.', 'Huh? The cylinder is round like the ball. But only one of them has a flat part. Find it and tap it.', { tool: 'faces', mode: 'do' }, 'think'),
+      H('rule', '상자 모양은 뾰족하고 평평해요. 둥근기둥 모양은 위아래만 평평해요. 공 모양은 모두 둥글어요.', 'A box has corners and flat sides. A cylinder is flat only on the top and bottom. A ball is round all over.', { tool: 'faces', mode: 'rule' }, 'clap'),
+      H('play', '장난감을 정리해요. 같은 모양끼리 바구니에 담아 주세요!', 'Time to tidy up. Put the toys with the same shape in the same basket!', { tool: 'sort', items: [['gift', 'box'], ['can', 'cyl'], ['구슬', 'ball'], ['ball', 'ball'], ['box', 'box'], ['cyl', 'cyl']] })
+    ],
+    u2c2: [
+      H('do', '무엇이 데굴데굴 굴러갈까요? 먼저 짐작한 것을 눌러 보세요.', 'Which one will roll? Tap your guess first.', { tool: 'slope' }, 'think'),
+      H('rule', '둥근 부분이 있으면 굴러가고, 평평한 부분이 있으면 쌓여요. 둥근기둥은 둘 다 돼요.', 'A round part rolls. A flat part stacks. A cylinder can do both.', { tool: 'props' }, 'clap'),
+      H('play', '네 개를 모두 써서 높은 탑을 쌓아 주세요!', 'Use all four to build a tall tower!', { tool: 'tower', parts: ['ball', 'box', 'cyl', 'box'] }, 'wow')
+    ],
+    u2c3: [
+      H('do', '부품을 끌어 점선에 맞추면 우주선이 돼요. 만들어 보세요!', 'Drag the parts onto the outlines to build a rocket!', { tool: 'build', mode: 'do', plan: 'rocket' }),
+      H('rule', '이 우주선은 상자 모양 2개, 둥근기둥 모양 2개, 공 모양 1개로 만들었어요.', 'This rocket is made of 2 boxes, 2 cylinders and 1 ball.', { tool: 'build', mode: 'rule', plan: 'rocket' }, 'clap'),
+      H('play', '이번에는 로봇이에요. 공 모양을 몇 개 썼을까요?', 'Now it is a robot. How many balls were used?', { tool: 'build', mode: 'play', plan: 'robot', ask: ['ball', 'box'] }, 'wow')
+    ],
+    u2c4: [
+      H('rule', '1부터 차례대로 이으면 숨은 그림이 나와요.', 'Join the dots in order from 1, and a hidden picture appears.', { tool: 'dots', mode: 'rule', rounds: ['star'] }, 'think'),
+      H('play', '1부터 차례대로 이어 보세요. 무엇이 나올까요?', 'Join the dots in order from 1. What will appear?', { tool: 'dots', mode: 'play', rounds: ['rocket', 'cat'] })
+    ],
     // ---------- 3단원 덧셈과 뺄셈: 접시와 기차 ----------
     u3c1: [
       H('do', '별사탕 3개와 2개가 있어요. 큰 접시에 모두 모아 보세요.', 'There are 3 star candies and 2 more. Put them all on the big plate.', { tool: 'gather', mode: 'do', a: 3, b: 2 }),
@@ -39801,6 +40263,29 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     u3c9: [
       H('rule', '기차표에 식이 적혀 있어요. 식의 답이 바로 내 자리 번호예요.', 'Each ticket has a number sentence. The answer is your seat number on the train.', { tool: 'link', mode: 'rule', kind: 'ticket', list: ['4 + 1'] }, 'think'),
       H('play', '기차표를 알맞은 기차 좌석에 이어 주세요!', 'Match each ticket to its train seat!', { tool: 'link', mode: 'seat', a: ['4 + 2', '7 − 4', '5 + 4', '8 − 1'], b: [3, 6, 7, 9] })
+    ],
+    // ---------- 4단원 비교하기: 별나라 이삿날 ----------
+    u4c1: [
+      H('story', '이삿짐을 묶을 끈이 두 개 있어요. 파란 끈이 더 길까요?', 'We have two ropes to tie the boxes. Is the blue rope longer?', { tool: 'ropes', mode: 'story' }, 'think'),
+      H('do', '끈이 비뚤게 놓여 있어요. 파란 끈을 끌어 왼쪽 끝을 점선에 맞춰 보세요.', 'The ropes do not line up. Drag the blue rope so its left end is on the dotted line.', { tool: 'ropes', mode: 'do' }),
+      H('huh', '어? 끝을 맞추니 달라 보여요. 어느 끈이 더 길까요? 눌러 보세요.', 'Huh? It looks different now. Which rope is longer? Tap it.', { tool: 'ropes', mode: 'pick' }, 'think'),
+      H('rule', '길이는 한쪽 끝을 맞추고 비교해요. 반대쪽이 더 많이 나온 쪽이 더 길어요.', 'To compare lengths, line up one end. The one that sticks out more is longer.', { tool: 'ropes', mode: 'rule' }, 'clap'),
+      H('play', '세 개도 비교해요. 가장 긴 끈부터 차례로 눌러 주세요!', 'Now compare three. Tap them in order, starting with the longest!', { tool: 'rank', kind: 'rope', sizes: [0.62, 0.96, 0.4] })
+    ],
+    u4c2: [
+      H('do', '커다란 풍선과 작은 사과예요. 어느 것이 더 무거울까요? 짐작한 것을 눌러 보세요.', 'A big balloon and a small apple. Which is heavier? Tap your guess.', { tool: 'scale', mode: 'do', items: ['풍선', '사과'] }, 'think'),
+      H('rule', '저울에서 내려간 쪽이 더 무거워요. 크다고 꼭 무거운 것은 아니에요.', 'The side that goes down is heavier. Bigger does not always mean heavier.', { tool: 'scale', mode: 'rule', items: ['풍선', '사과'] }, 'clap'),
+      H('play', '두 개씩 저울에 올려 보고, 가장 무거운 것을 찾아 주세요!', 'Weigh them two at a time and find the heaviest!', { tool: 'scale', mode: 'play', items: ['풍선', '지우개', '사과'] })
+    ],
+    u4c3: [
+      H('do', '어느 종이가 더 넓을까요? 노란 종이를 끌어 파란 종이 위에 겹쳐 보세요.', 'Which paper is wider? Drag the yellow paper on top of the blue one.', { tool: 'paper', mode: 'do' }),
+      H('rule', '겹쳤을 때 남는 쪽이 더 넓어요.', 'When you lay one on the other, the one with extra left over is wider.', { tool: 'paper', mode: 'rule' }, 'clap'),
+      H('play', '세 장을 비교해요. 가장 넓은 종이부터 차례로 눌러 주세요!', 'Compare three papers. Tap them in order, starting with the widest!', { tool: 'rank', kind: 'paper', sizes: [0.7, 0.45, 1] })
+    ],
+    u4c4: [
+      H('do', '파란 컵에 물이 가득해요. 노란 컵에 부으면 어떻게 될까요? 컵을 끌어 부어 보세요.', 'The blue cup is full of water. What happens if you pour it into the yellow cup? Drag it over and pour.', { tool: 'pour', mode: 'do' }, 'think'),
+      H('rule', '노란 컵은 넘치고 파란 컵에는 물이 남았어요. 파란 컵에 더 많이 담을 수 있어요.', 'The yellow cup overflowed and water is left in the blue cup. The blue cup holds more.', { tool: 'pour', mode: 'rule' }, 'clap'),
+      H('play', '세 컵을 비교해요. 가장 많이 담을 수 있는 컵부터 차례로 눌러 주세요!', 'Compare three cups. Tap them in order, starting with the one that holds the most!', { tool: 'rank', kind: 'cup', sizes: [0.55, 1, 0.78] })
     ]
   };
   const api = { H: H, HANDS: HANDS };
