@@ -1867,6 +1867,15 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .c1-lab.c1-end { fill: #8a8aa0; font-weight: 600; }
 .c1-lab.c1-minor { fill: #9a9aaa; font-weight: 500; }
 .c1-lab.c1-zero { fill: #b0b0bd; }
+.c1-plate-rim { fill: #fffdf8; stroke: #cbb896; stroke-width: 2.4; }
+.c1-plate-in { fill: #f5efe2; stroke: #dfd2b8; stroke-width: 1.5; }
+.c1-plate-tray { fill: #fffdf8; stroke: #d4c3a3; stroke-width: 2.2; }
+.c1-join-tray { stroke-width: 2.2; }
+.c1-join-a { fill: #fff7ed; stroke: #f0a44b; }
+.c1-join-b { fill: #eff7ff; stroke: #64aef2; }
+.c1-join-sum { fill: #fffdf3; stroke: #e0a800; }
+.c1-node-a { fill: #fff7ed; stroke: #e07b00; }
+.c1-node-b { fill: #eff7ff; stroke: #2f86d6; }
 .c1-set { fill: none; stroke: #e6dcc6; stroke-width: 2; stroke-dasharray: 5 4; }
 .c1-set1 { stroke: #b9d6f5; }
 .c1-first2 { fill: rgba(232, 119, 46, .06); stroke: #E8772E; stroke-width: 2.5; stroke-dasharray: 6 4; }
@@ -1899,6 +1908,33 @@ html.no-fs [data-act="full"], html.no-fs [data-full], html.no-fs [data-do="full"
 .c1-shp { stroke-width: 2.4; stroke-linejoin: round; }
 .c1-c0 { fill: #ffd27a; stroke: #d99a00; } .c1-c1 { fill: #9fd8ff; stroke: #2f86d6; } .c1-c2 { fill: #b9e7b0; stroke: #3a9a4a; } .c1-c3 { fill: #ffc2d4; stroke: #d0527a; }
 .c1-startline { stroke: #8a8aa0; stroke-width: 2; stroke-dasharray: 5 4; }
+.c1-startline.c1-startline-hi { stroke: #e07b00; stroke-width: 2.8; stroke-dasharray: 6 3; }
+.c1-anim .c1-align-slide { animation: c1AlignSlide 1.15s cubic-bezier(.25,.9,.35,1) .25s both; }
+@keyframes c1AlignSlide {
+  0% { transform: translateX(34px); }
+  100% { transform: translateX(0); }
+}
+.c1-anim .c1-bal-beam { animation: c1BalTilt 1.35s cubic-bezier(.34,.12,.25,1) .3s both; }
+.c1-anim .c1-bal-pan { animation: c1BalPan 1.35s cubic-bezier(.34,.12,.25,1) .3s both; }
+.c1-anim .c1-bal-badge { animation: c1pop .42s cubic-bezier(.3,1.6,.5,1) 1.05s both; transform-box: fill-box; transform-origin: center; }
+@keyframes c1BalTilt {
+  0% { transform: rotate(0deg); }
+  58% { transform: rotate(var(--bal-over, -12.8deg)); }
+  80% { transform: rotate(var(--bal-back, -8.4deg)); }
+  100% { transform: rotate(var(--bal-t, -10deg)); }
+}
+@keyframes c1BalPan {
+  0% { transform: translate(0px, 0px); }
+  58% { transform: translate(var(--bal-dx, 1.2px), var(--bal-dy-over, 17.3px)); }
+  80% { transform: translate(var(--bal-dx, 1.2px), var(--bal-dy-back, 11.4px)); }
+  100% { transform: translate(var(--bal-dx, 1.2px), var(--bal-dy, 13.5px)); }
+}
+/* 구체물 색 ↔ 식/숫자 색 1:1 매칭 (배경 대비 WCAG AA+ 가독성 확보) */
+.pt-eq .eq-tok.eq-tone-a { color: #C95B00; font-weight: 900; }
+.pt-eq .eq-tok.eq-tone-b { color: #1D64B8; font-weight: 900; }
+.pt-eq .eq-tok.eq-tone-sum { color: #1E293B; font-weight: 900; }
+.pt-eq .eq-tok.eq-boxed.eq-tone-a { border-color: #E07B00; background: #FFF5E8; color: #C95B00; }
+.pt-eq .eq-tok.eq-boxed.eq-tone-b { border-color: #2F86D6; background: #EDF6FF; color: #1D64B8; }
 .c1-pencil0 { fill: #ffd34d; stroke: #d9a300; stroke-width: 1.6; } .c1-pencil1 { fill: #8fd6a8; stroke: #3a9a62; stroke-width: 1.6; }
 .c1-pentip { fill: #f6dcb4; stroke: #b98a4a; stroke-width: 1.4; }
 .c1-string0 { fill: #ff9f9f; } .c1-string1 { fill: #8cc4ff; }
@@ -2043,7 +2079,7 @@ div.pm-node { cursor: default; }
 @keyframes c1spincyl { from { transform: rotate(0); } to { transform: rotate(720deg); } }
 .c1-drop { animation: c1drop 1.1s cubic-bezier(.5,0,.6,1.4) .6s both; }
 @keyframes c1drop { from { transform: translateY(-120px); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .c1-anim .c1-pop, .c1-roll, .c1-spin, .c1-spin-cyl, .c1-drop { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .c1-anim .c1-pop, .c1-roll, .c1-spin, .c1-spin-cyl, .c1-drop, .c1-anim .c1-align-slide, .c1-anim .c1-bal-beam, .c1-anim .c1-bal-pan, .c1-anim .c1-bal-badge { animation: none !important; } .c1-anim .c1-bal-beam { transform: rotate(var(--bal-t, -10deg)); } .c1-anim .c1-bal-pan { transform: translate(var(--bal-dx, 1.2px), var(--bal-dy, 13.5px)); } }
 /* 축하 화면 */
 .cb-modal { text-align: center; }
 .cb-hero { position: relative; width: 120px; height: 120px; margin: 4px auto 0; animation: cbIn .7s cubic-bezier(.3,1.7,.5,1) both; }
@@ -5144,10 +5180,7 @@ button.sg-row:active, summary.sg-row:active, .sg-tog-row:active { background: #F
 .ls-nav.ls-next { right: 12px; }
 .ls-ctl .ls-btn:disabled { opacity: .38; cursor: default; }
 @media (max-width: 560px) {
-  .ls-nav { width: 40px; height: 40px; }
-  .ls-nav svg { width: 20px; height: 20px; }
-  .ls-nav.ls-prev { left: 6px; }
-  .ls-nav.ls-next { right: 6px; }
+  .ls-nav { display: none; }   /* 좁은 화면에서는 그림을 가린다. 같은 일을 하는 이전·다음 단추가 아래에 있다 */
   .ls-ctl { gap: 6px; flex-wrap: nowrap; }
   .ls-ctl .ls-btn { font-size: 13.5px; padding: 7px 9px; gap: 3px; }
 }
@@ -5329,7 +5362,7 @@ button.sg-row:active, summary.sg-row:active, .sg-tog-row:active { background: #F
 .pg-ans.shake { animation: pinShake .36s ease; }
 
 /* ===== 검수 모드 홈 배너 & 문제 이동 바 ===== */
-.home.c1-home.ui14 .home-body > .rv-banner { order: 0; flex: 0 0 100%; }
+.home.c1-home.ui14 .home-body > .rv-banner { order: 0; flex: 0 0 auto; width: 100%; }   /* 세로로 쌓이는 휴대폰에서 100%가 '높이'가 되지 않게 */
 .rv-banner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
   padding: 10px 14px; border-radius: 18px;
@@ -5782,6 +5815,10 @@ input, textarea {
     align-items: flex-start;
   }
 }
+
+/* ===== 숫자판의 확인 단추: 영어(Check)가 두 줄로 끊기지 않게 ===== */
+.btn.confirm[data-role="confirm"] { white-space: nowrap; }
+@media (max-width: 600px) { .key ~ .btn.confirm[data-role="confirm"] { padding-left: 4px; padding-right: 4px; font-size: 15px; } }
 </style>
 <style id="sm-boot-css">
   html,body{margin:0;padding:0;background:#FFFBF0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -12860,9 +12897,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_nmore: (q) => 'What number is 1 ' + (q.dir === 'less' ? 'less' : 'more') + ' than ' + q.n + '?',
     t_c1_zero: (q) => q.op === '+' ? '0 + ' + q.n + ' = ?' : q.n + ' − ' + q.n + ' = ?',
     t_c1_ncmp: (q) => 'Choose the sign that fits: ' + q.a + ' □ ' + q.b + '.',
-    t_c1_solid3d: (q) => (q.form === 'name' ? 'What shape is this?' : 'Choose the ' + saySolid(q.solid) + '.'),
+    t_c1_solid3d: (q) => (q.form === 'name' ? 'What shape is this?' : 'Choose the ' + saySolid(SOLID_NAME[q.solid]) + '.'),
     t_c1_solidprop: (q) => SOLID_Q_EN[q.form] || 'Which shape fits?',
-    t_c1_solidCount: (q) => 'How many ' + saySolid(SOLID_NAME[q.which]) + ' did you use to make this?',
+    t_c1_solidCount: (q) => 'How many ' + ({ box: 'boxes', cyl: 'cylinders', ball: 'balls' })[q.which] + ' did you use to make this?',
     t_c1_dotOrder: (q) => 'Join the dots in order from 1 to ' + q.n + '.',
     t_c1_join: (q) => q.a + ' + ' + q.b + ' = ?',
     t_c1_split: (q) => 'Split ' + q.total + ' into ' + q.a + ' and ?',
@@ -13094,7 +13131,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   GEN.join = (rnd, v) => {
     const a = ri(rnd, 1, 8), b = ri(rnd, 1, 9 - a);
     return mk(3, 't_c1_join', a + ' + ' + b + ' = □', a + b, digitsInput(2), { a: a, b: b },
-      { variant: 'result', pic: { model: 'tenFrame', start: a, add: b } });
+      { variant: 'result', pic: { model: 'joinBeads', a: a, b: b, stage: 'ask' } });
   };
   GEN.split = (rnd, v) => {
     const total = ri(rnd, 3, 9);                                      // 2는 '1과 1'뿐이라 가르기로 쓰지 않는다
@@ -22502,6 +22539,72 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
 
   // 셈 문제(연산·수 개념)의 첫걸음 — 답을 말하지 않는다
+  // 1학년 코스(course1) 문제 유형별 첫 힌트. 영어(C1_HINT_EN)와 짝이다.
+  const C1_HINT_KO = {
+    t_c1_cnt: '그림을 하나씩 짚으며 차례대로 세어 봐',
+    t_c1_ordinal: '앞에서부터인지 뒤에서부터인지 먼저 보고, 하나씩 차례대로 세어 봐',
+    t_c1_nmore: '수직선에서 1 큰 수는 오른쪽, 1 작은 수는 왼쪽에 있어',
+    t_c1_zero: '0은 아무것도 없다는 뜻이야. 더하거나 빼는 수가 몇인지 먼저 봐',
+    t_c1_ncmp: '두 수만큼 하나씩 짝을 지어 보고, 남는 쪽을 찾아봐',
+    t_c1_solid3d: '평평한 부분과 둥근 부분이 어디에 있는지 살펴봐',
+    t_c1_solidprop: '굴려 보고 쌓아 본다고 생각하면서 평평한 부분과 둥근 부분을 찾아봐',
+    t_c1_solidCount: '찾는 모양만 하나씩 표시하며 세어 봐',
+    t_c1_dotOrder: '1에서 시작해서 다음 수를 차례대로 찾아봐',
+    t_c1_join: '두 무리를 한곳에 모아서 모두 세어 봐',
+    t_c1_split: '전체에서 한쪽을 덜어 내고 남은 쪽을 세어 봐',
+    t_c1_storyAdd: '처음에 있던 수에서 시작해서, 더 생긴 만큼 이어 세어 봐',
+    t_c1_storySub: '처음에 있던 수에서 없어진 만큼 덜어 내 봐',
+    t_c1_storyExpr: '이야기에서 늘어났는지 줄어들었는지 먼저 봐',
+    t_c1_same: '두 식을 각각 계산한 다음에 답을 견주어 봐',
+    t_c1_expr: '그림에서 두 무리의 수를 먼저 세어 봐',
+    t_c1_connectPair: '식을 하나씩 먼저 계산하고, 같은 답을 찾아봐',
+    t_c1_cmpLength: '한쪽 끝을 맞추고 반대쪽 끝을 견주어 봐',
+    t_c1_cmpWeight: '저울에서 내려간 쪽이 더 무거워',
+    t_c1_cmpArea: '겹쳐 본다고 생각하고, 남는 부분이 있는 쪽을 찾아봐',
+    t_c1_cmpCap: '그릇이 얼마나 크고 깊은지 견주어 봐',
+    t_c1_make10: '10칸을 다 채우려면 몇 칸이 더 필요한지 세어 봐',
+    t_c1_split10: '10에서 한쪽을 덜어 내고 남은 쪽을 세어 봐',
+    t_c1_teen: '10개 한 묶음과 낱개로 나누어 봐',
+    t_c1_tens: '십 막대 하나가 10이야. 10, 20, 30처럼 세어 봐',
+    t_c1_tens100: '십 막대 하나가 10이야. 10, 20, 30처럼 세어 봐',
+    t_c1_order50: '바로 다음 수는 1 큰 수, 바로 앞의 수는 1 작은 수야',
+    t_c1_order99: '바로 다음 수는 1 큰 수, 바로 앞의 수는 1 작은 수야',
+    t_c1_cmp50: '10개씩 묶음의 수를 먼저 견주어 봐',
+    t_c1_cmp99: '10개씩 묶음의 수를 먼저 견주고, 같으면 낱개를 견주어 봐',
+    t_c1_coin: '10원씩 10, 20, 30처럼 세어 봐',
+    t_c1_upto99: '십 막대를 먼저 세고, 낱개를 이어서 세어 봐',
+    t_c1_parity: '둘씩 짝을 지었을 때 혼자 남는 것이 있는지 봐',
+    t_c1_add2_1: '낱개끼리 먼저 더해 봐',
+    t_c1_sub2_1: '낱개끼리 먼저 빼 봐',
+    t_c1_add2_2: '낱개는 낱개끼리, 십은 십끼리 더해 봐',
+    t_c1_sub2_2: '낱개는 낱개끼리, 십은 십끼리 빼 봐',
+    t_c1_blank: '전체와 한쪽을 알 때 나머지 한쪽이 몇인지 생각해 봐',
+    t_c1_shpcnt: '찾는 모양에만 하나씩 표시하며 세어 봐',
+    t_c1_clock: '짧은바늘이 가리키는 수를 먼저 봐',
+    t_c1_three: '앞의 두 수를 먼저 더하고, 남은 수를 더해 봐',
+    t_c1_threeSub: '앞의 수를 먼저 빼고, 다음 수를 또 빼 봐',
+    t_c1_make10back: '10이 되려면 몇이 더 필요한지 세어 봐',
+    t_c1_from10: '10에서 빼는 수만큼 거꾸로 세어 봐',
+    t_c1_make10add: '10이 되는 두 수를 먼저 더해 봐',
+    t_c1_carryAdd: '뒤의 수를 갈라서 10을 먼저 만들어 봐',
+    t_c1_borrowSub: '앞의 수를 10과 낱개로 갈라서 빼 봐',
+    t_c1_multiWay: '10을 먼저 만들고 남은 수를 더해 봐',
+    t_c1_pattern: '무늬를 소리 내어 읽으며 되풀이되는 부분을 찾아봐',
+    t_c1_numrule: '수가 얼마씩 커지거나 작아지는지 봐',
+    t_c1_numgrid: '오른쪽으로 한 칸, 아래로 한 칸 갈 때 얼마씩 커지는지 봐',
+    t_c1_makeRule: '수가 얼마씩 커지는지 봐'
+  };
+  // 유형표에 없는 코스 문제는 문제 글에 맞는 영역 힌트를 쓴다(도형 문제에 '수를 짚어'가 나오지 않게)
+  function courseHint(p, lang) {
+    const k = String((p && p.kind) || '');
+    if (!p || !(p.course1 === true || /^t_c\d/.test(k))) return '';
+    if (lang === 'ko' && C1_HINT_KO[k]) return C1_HINT_KO[k];
+    const T = root.AiTeacher, C = root.Course1;
+    if (!T || !T.topicHint) return '';
+    const un = C && C.UNITS ? C.UNITS.filter((x) => x.id === p.unit)[0] : null;
+    return T.topicHint(String(p.text || ''), lang, un ? un.name : '');
+  }
+
   const HINT = {
     legacy: '무엇을 더하는지 하나씩 짚어 봐', add: '하나씩 옮겨 가며 세어 봐', join: '두 무리를 모아서 세어 봐',
     sub: '덜어 내고 남은 것을 세어 봐', split: '전체를 두 무리로 나누어 봐', three: '앞에서부터 차례로 계산해 봐', three2: '앞에서부터 차례로 계산해 봐',
@@ -22780,7 +22883,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (q.answer == null && p.answer != null) q.answer = p.answer;
     // 4c-14: 사고력·수 개념은 종류마다 그 문제의 수로 힌트·푸는 법을 만든다(TH)
     const h = H[q.kind] || TH[q.kind];
-    const hint0 = TH[q.kind] ? '' : (HINT[q.kind] || '그림과 수를 하나씩 짚으며 다시 해 봐');
+    const hint0 = TH[q.kind] ? '' : (HINT[q.kind] || courseHint(p, 'ko') || '그림과 수를 하나씩 짚으며 다시 해 봐');
     if (h) {
       try {
         const r = h(q) || { lines: [], facts: [] };
@@ -22856,7 +22959,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const isC1 = (p) => !!(p && (p.course1 === true || /^t_/.test(String(p.kind || ''))));
   function c1HintEn(p) {
     const k = String((p && p.kind) || '');
-    return C1_HINT_EN[k] || 'Look at the picture again and go one step at a time.';
+    return C1_HINT_EN[k] || courseHint(p, 'en') || 'Look at the picture again and go one step at a time.';
   }
   const api = {
     // 영어 모드 + 1학년 코스 문제일 때만 영어로 답한다(그 밖에는 지금까지와 똑같다)
@@ -25401,6 +25504,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           }
         }
         const nodes = [];
+        const tones = spec.tones || null;
         toks.forEach((tk, ti) => {
           let node;
           if (/^[+\-−×÷=]$/.test(tk)) { node = el('span', 'eq-tok eq-op', tk); }
@@ -25409,6 +25513,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           else if (tk === '□') { node = el('span', 'eq-tok eq-blank', '□'); }
           else if (/^\[(.+)\]$/.test(tk)) { node = el('span', 'eq-tok eq-boxed', tk.slice(1, -1)); }
           else { node = el('span', 'eq-tok eq-num', tk); }
+          const tone = tones ? tones[ti] : null;
+          if (tone === 'a' || tone === 'b' || tone === 'sum') {
+            node.classList.add('eq-tone-' + tone);
+          }
           node.line = li;
           nodes.push(node);
         });
@@ -27895,13 +28003,38 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return { w: cols * CELL, h: rows * CELL };
   }
   const C = 46, R = 19;
+  const TONE_A = '#C95B00', TONE_B = '#1D64B8', TONE_SUM = '#1E293B', TONE_OP = '#64748B';
+  // 빈 접시: 0 개념 도입 및 0 더하기 장면에서 "아무것도 없음"을 직관적으로 표현(내부에 숫자 '0'을 넣지 않음)
+  function emptyPlate(parent, cx, cy, rx, ry) {
+    const g = mk('g', { class: 'c1-plate-g' });
+    g.appendChild(mk('ellipse', { cx: f1(cx), cy: f1(cy + ry * 0.24), rx: f1(rx * 0.92), ry: f1(ry * 0.88), fill: 'rgba(120, 95, 60, .10)' }));
+    g.appendChild(mk('ellipse', { cx: f1(cx), cy: f1(cy), rx: f1(rx), ry: f1(ry), class: 'c1-plate-rim' }));
+    g.appendChild(mk('ellipse', { cx: f1(cx), cy: f1(cy + 1), rx: f1(rx * 0.72), ry: f1(ry * 0.65), class: 'c1-plate-in' }));
+    g.appendChild(mk('path', {
+      d: 'M' + f1(cx - rx * 0.52) + ' ' + f1(cy - ry * 0.36) + 'A' + f1(rx * 0.62) + ' ' + f1(ry * 0.48) + ' 0 0 1 ' + f1(cx - rx * 0.08) + ' ' + f1(cy - ry * 0.56),
+      fill: 'none', stroke: '#ffffff', 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: '.85'
+    }));
+    parent.appendChild(g);
+    return g;
+  }
   // 묶음마다 <g>: 둘째 묶음부터는 '바뀜'(강의에서 나중에 나타남)
   function setG(s, gi) { const g = mk('g', { class: gi ? 'c1-chg-set' : 'c1-base-set' }); s.appendChild(g); return g; }
   function items(p) {
     const name = p.item || '구슬';
     if (Array.isArray(p.sets)) {
       const sets = p.sets.map((v) => Math.max(0, v | 0));
-      const ws = sets.map((n) => Math.max(1, Math.min(5, n)) * C), hs = sets.map((n) => Math.max(1, Math.ceil(n / 5)) * C);
+      // 단일 빈 묶음([0]): 0 개념 도입 — 넉넉한 빈 접시 하나만 보여 주어 "아무것도 없음" 직관 전달(중복 '0' 없음)
+      if (sets.length === 1 && sets[0] === 0) {
+        const W0 = 210, H0 = 126;
+        const s0 = svg(W0, H0);
+        emptyPlate(s0, W0 / 2, 54, 76, 36);
+        const cap = label(W0 / 2, 114, KE('빈 접시', 'Empty plate'), 16, 'c1-sub');
+        s0.appendChild(cap);
+        return s0;
+      }
+      const hasZero = sets.indexOf(0) >= 0;
+      const ws = sets.map((n) => (n === 0 ? 96 : Math.max(1, Math.min(5, n)) * C));
+      const hs = sets.map((n) => (n === 0 ? 64 : Math.max(1, Math.ceil(n / 5)) * C));
       const GAP = 40, W = ws.reduce((a, b) => a + b, 0) + GAP * (sets.length - 1) + 16, H = Math.max.apply(null, hs) + 16;
       // 옆으로 너무 길면(물건 칸 8개 넘음) 무리를 위아래로 쌓는다 — 폰에서 그림이 37px로 납작해지던 것(2 + 5 + 4)
       if (sets.length >= 3 && W / H > 4) {
@@ -27916,8 +28049,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         sets.forEach((n, gi) => {
           const x0 = 56 + (VW - 68 - ws[gi]) / 2;
           if (gi > 0) sv.appendChild(label(26, y + hs[gi] / 2 + 10, '+', 30, 'c1-op'));
-          sv.appendChild(mk('rect', { x: x0 - 4, y: y - 4, width: ws[gi] + 8, height: hs[gi] + 8, rx: 12, class: 'c1-set c1-set' + gi }));
-          groupBox(setG(sv, gi), x0, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+          if (n === 0) {
+            emptyPlate(sv, x0 + ws[gi] / 2, y + hs[gi] / 2, 42, 24);
+          } else {
+            sv.appendChild(mk('rect', { x: x0 - 4, y: y - 4, width: ws[gi] + 8, height: hs[gi] + 8, rx: 12, class: 'c1-set c1-set' + gi }));
+            groupBox(setG(sv, gi), x0, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+          }
           y += hs[gi] + VG;
         });
         return sv;
@@ -27931,9 +28068,17 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       let x = 8 + pad3;
       sets.forEach((n, gi) => {
         const y = 8 + pad3 + (H - 16 - hs[gi]) / 2;
-        s.appendChild(mk('rect', { x: x - 4, y: y - 4, width: ws[gi] + 8, height: hs[gi] + 8, rx: 12, class: 'c1-set c1-set' + gi }));
-        if (n === 0) s.appendChild(label(x + ws[gi] / 2, y + hs[gi] / 2 + 7, '0', 22, 'c1-zero'));
-        groupBox(setG(s, gi), x, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+        if (n === 0) {
+          // 0 묶음은 숫자 '0'을 상자 안에 넣지 않고 빈 접시로 표현
+          emptyPlate(s, x + ws[gi] / 2, y + hs[gi] / 2, 44, 26);
+        } else if (hasZero || p.plate) {
+          // 0 접시와 짝을 이루는 묶음도 따뜻한 접시(둥근 쟁반) 위에 올려 일관된 구체물 대비 제공
+          s.appendChild(mk('rect', { x: x - 6, y: y - 6, width: ws[gi] + 12, height: hs[gi] + 12, rx: 24, class: 'c1-plate-tray' }));
+          groupBox(setG(s, gi), x, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+        } else {
+          s.appendChild(mk('rect', { x: x - 4, y: y - 4, width: ws[gi] + 8, height: hs[gi] + 8, rx: 12, class: 'c1-set c1-set' + gi }));
+          groupBox(setG(s, gi), x, y, n, (i, cx, cy) => item(name, cx, cy, R, 'o' + [0, 3, 1][gi % 3]), C);
+        }
         x += ws[gi];
         if (gi < sets.length - 1) { s.appendChild(label(x + GAP / 2, H / 2 + pad3 + 9, '+', 30, 'c1-op')); x += GAP; }
       });
@@ -28010,20 +28155,116 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
 
+  // ---------- 모으기 (3단원: 10칸 없이 두 색 구슬이 한곳으로 모이는 직관 도식) ----------
+  function joinBeads(p) {
+    const a = Math.max(0, p.a | 0), b = Math.max(0, p.b | 0);
+    const stage = p.stage || 'apart'; // 'apart' | 'merge' | 'ask'
+    const drawBeadsInBox = (parent, x, y, w, h, list, r, clsWrap) => {
+      const n = list.length;
+      if (!n) return;
+      const cols = Math.min(n <= 5 ? n : (n <= 8 ? 4 : 5), n);
+      const rows = Math.ceil(n / cols);
+      const stepX = Math.min(r * 2.55, (w - 16) / Math.max(1, cols));
+      const stepY = Math.min(r * 2.45, (h - 12) / Math.max(1, rows));
+      const startY = y + (h - (rows - 1) * stepY) / 2;
+      for (let i = 0; i < n; i++) {
+        const row = Math.floor(i / cols);
+        const inRow = row === rows - 1 ? (n - row * cols) : cols;
+        const col = i % cols;
+        const startX = x + (w - (inRow - 1) * stepX) / 2;
+        const d = dot(startX + col * stepX, startY + row * stepY, r, list[i]);
+        if (clsWrap) d.classList.add(clsWrap);
+        parent.appendChild(d);
+      }
+    };
+    const arrA = Array.from({ length: a }, () => 'c1-a');
+    const arrB = Array.from({ length: b }, () => 'c1-b');
+
+    if (stage === 'apart') {
+      // 1/2 장면: 주황 구슬 묶음과 파랑 구슬 묶음이 따로 놓여 있음 (10칸·'+' 라벨 없음)
+      const W = 356, H = 138;
+      const s = svg(W, H);
+      const tw = 148, th = 84;
+      s.appendChild(mk('rect', { x: 14, y: 12, width: tw, height: th, rx: 18, class: 'c1-join-tray c1-join-a' }));
+      const gA = mk('g', { class: 'c1-base-set' });
+      drawBeadsInBox(gA, 14, 12, tw, th, arrA, 13);
+      s.appendChild(gA);
+      num(s, 14 + tw / 2, 124, String(a), 24, TONE_A);
+
+      s.appendChild(mk('rect', { x: W - 14 - tw, y: 12, width: tw, height: th, rx: 18, class: 'c1-join-tray c1-join-b' }));
+      const gB = mk('g', { class: 'c1-chg-set' });
+      drawBeadsInBox(gB, W - 14 - tw, 12, tw, th, arrB, 13);
+      s.appendChild(gB);
+      num(s, W - 14 - tw / 2, 124, String(b), 24, TONE_B);
+      return s;
+    }
+
+    // 'merge'(2/2 강의) 및 'ask'(문제): 위 두 묶음이 곡선 화살표로 아래 하나의 바구니로 모임
+    const W = 360, H = 204;
+    const s = svg(W, H);
+    const tw = 142, th = 64, topY = 10, leftX = 16, rightX = W - 16 - tw;
+    // 위 왼쪽(주황) 묶음
+    s.appendChild(mk('rect', { x: leftX, y: topY, width: tw, height: th, rx: 16, class: 'c1-join-tray c1-join-a' }));
+    const gTopA = mk('g', { class: 'c1-base-set' });
+    drawBeadsInBox(gTopA, leftX, topY, tw, th, arrA, a > 4 ? 10 : 12);
+    s.appendChild(gTopA);
+    // 왼쪽 묶음 수 뱃지 (주황 1:1 매칭)
+    s.appendChild(mk('circle', { cx: leftX + 3, cy: topY + 4, r: 12, fill: '#fff5e8', stroke: '#e07b00', 'stroke-width': 1.8 }));
+    num(s, leftX + 3, topY + 9, String(a), 14, TONE_A);
+
+    // 위 오른쪽(파랑) 묶음
+    s.appendChild(mk('rect', { x: rightX, y: topY, width: tw, height: th, rx: 16, class: 'c1-join-tray c1-join-b' }));
+    const gTopB = mk('g', { class: 'c1-base-set' });
+    drawBeadsInBox(gTopB, rightX, topY, tw, th, arrB, b > 4 ? 10 : 12);
+    s.appendChild(gTopB);
+    // 오른쪽 묶음 수 뱃지 (파랑 1:1 매칭)
+    s.appendChild(mk('circle', { cx: rightX + tw - 3, cy: topY + 4, r: 12, fill: '#edf6ff', stroke: '#2f86d6', 'stroke-width': 1.8 }));
+    num(s, rightX + tw - 3, topY + 9, String(b), 14, TONE_B);
+
+    // 모이는 곡선 화살표 (좌→중앙, 우→중앙)
+    const arG = mk('g', { class: stage === 'merge' ? 'c1-chg-step' : '' });
+    arG.appendChild(mk('path', { d: 'M87 77 Q98 102 146 112', fill: 'none', stroke: TONE_A, 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+    arG.appendChild(mk('polygon', { points: '150,113 139,106 141,117', fill: TONE_A }));
+    arG.appendChild(mk('path', { d: 'M273 77 Q262 102 214 112', fill: 'none', stroke: TONE_B, 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+    arG.appendChild(mk('polygon', { points: '210,113 219,117 221,106', fill: TONE_B }));
+    s.appendChild(arG);
+
+    // 아래 모인 바구니
+    const bw = 296, bh = 66, bx = (W - bw) / 2, by = 118;
+    if (stage === 'ask') {
+      s.appendChild(mk('rect', { x: bx, y: by, width: bw, height: bh, rx: 18, class: 'c1-askbox' }));
+      s.appendChild(label(W / 2, by + 44, '?', 32, 'c1-q'));
+    } else {
+      const mG = mk('g', { class: 'c1-chg-step' });
+      mG.appendChild(mk('rect', { x: bx, y: by, width: bw, height: bh, rx: 18, class: 'c1-join-tray c1-join-sum' }));
+      const merged = arrA.concat(arrB);
+      const mr = merged.length > 7 ? 10 : 12.5;
+      drawBeadsInBox(mG, bx, by, bw, bh, merged, mr);
+      s.appendChild(mG);
+      // 합계 표시 (중립 진회색)
+      const sumG = mk('g', { class: 'c1-chg-step' });
+      num(sumG, W / 2, by + bh + 18, KE('모두 ' + (a + b) + '개', (a + b) + ' in all'), 16, TONE_SUM);
+      s.appendChild(sumG);
+    }
+    return s;
+  }
+
   // ---------- 가르기 ----------
   function splitTree(p) {
     const total = p.total | 0, left = p.left | 0;
     const s = svg(260, 190);
-    const node = (cx, cy, txt, cls, stepCls) => {
+    const node = (cx, cy, txt, cls, stepCls, numCol) => {
       const g = mk('g', { class: stepCls });
       g.appendChild(mk('circle', { cx: cx, cy: cy, r: 30, class: 'c1-node ' + (cls || '') }));
-      g.appendChild(label(cx, cy + 10, txt, 28, cls === 'c1-ask' ? 'c1-q' : ''));
+      if (numCol) num(g, cx, cy + 10, txt, 28, numCol);
+      else g.appendChild(label(cx, cy + 10, txt, 28, cls === 'c1-ask' ? 'c1-q' : ''));
       s.appendChild(g);
     };
     s.appendChild(mk('path', { d: 'M130 66L66 128M130 66L194 128', class: 'c1-branch' }));
-    node(130, 40, String(total), '', 'c1-step');
-    node(66, 152, String(left), '', 'c1-step');
-    if (p.right != null) node(194, 152, String(p.right), '', 'c1-chg-step'); else node(194, 152, '?', 'c1-ask', 'c1-chg-step');
+    node(130, 40, String(total), '', 'c1-step', TONE_SUM);
+    node(66, 152, String(left), 'c1-node-a', 'c1-step', TONE_A);
+    if (p.right != null) node(194, 152, String(p.right), 'c1-node-b', 'c1-chg-step', TONE_B);
+    else node(194, 152, '?', 'c1-ask', 'c1-chg-step');
     return s;
   }
 
@@ -28752,7 +28993,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ---------- 비교하기 ----------
   function barCompare(p) {
     const a = Math.max(1, +p.a || 1), b = Math.max(1, +p.b || 1), mx = Math.max(a, b);
-    const unit = 300 / mx, W = 392, H = 136;
+    const focus = p.focus || ''; // 'long' | 'short' | ''
+    const phase = p.phase || ''; // 'align' | ''
+    const hasTopBand = phase === 'align' || focus === 'long';
+    const hasBotBand = focus === 'short';
+    const yOff = hasTopBand ? 24 : 0;
+    const unit = 296 / mx, W = 398, H = 136 + yOff + (hasBotBand ? 26 : 0);
     const s = svg(W, H);
     const id = ++uid;
     const defs = mk('defs', {});
@@ -28767,55 +29013,188 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     mkG('pm_' + id, [['0%', '#f1f5f9'], ['45%', '#cbd5e1'], ['100%', '#94a3b8']]);
     mkG('pw_' + id, [['0%', '#fbe2be'], ['55%', '#ecc089'], ['100%', '#d19b5e']]);
     s.appendChild(defs);
-    s.appendChild(mk('line', { x1: 54, y1: 10, x2: 54, y2: H - 10, class: 'c1-startline' }));
+
+    const x0 = 54;
+    const lenA = Math.max(72, a * unit), lenB = Math.max(72, b * unit);
+    const longIdx = a >= b ? 0 : 1, shortIdx = 1 - longIdx;
+    const xLong = x0 + Math.max(lenA, lenB), xShort = x0 + Math.min(lenA, lenB);
+    const yRow = (idx) => yOff + 22 + idx * 58;
+
+    // 왼쪽 끝 맞춤 기준선
+    const startLineCls = phase === 'align' ? 'c1-startline c1-startline-hi' : 'c1-startline';
+    s.appendChild(mk('line', { x1: x0, y1: yOff + 8, x2: x0, y2: yOff + 126, class: startLineCls }));
+    if (phase === 'align') {
+      const badgeG = mk('g', { class: p.anim ? 'c1-pop' : '' });
+      const bTxt = KE('끝 맞추기', 'Line up');
+      const bw = bTxt.length * 10 + 20;
+      badgeG.appendChild(mk('rect', { x: f1(x0 - bw / 2 + 18), y: 2, width: bw, height: 22, rx: 11, fill: '#fff4e5', stroke: '#e07b00', 'stroke-width': 1.5 }));
+      num(badgeG, x0 + 18, 17, bTxt, 12, TONE_A);
+      s.appendChild(badgeG);
+    }
+
+    // 2/3(더 길어요): 짧은 연필 끝 위치에 비교 점선 + 긴 연필이 더 튀어나온 구간 강조
+    if (focus === 'long' && xLong > xShort + 8) {
+      const ly = yRow(longIdx);
+      const hiG = mk('g', { class: p.anim ? 'c1-chg-step' : '' });
+      hiG.appendChild(mk('rect', {
+        x: f1(xShort), y: f1(ly - 2), width: f1(xLong - xShort + 4), height: 38, rx: 10,
+        fill: 'rgba(255, 169, 77, .22)', stroke: '#e07b00', 'stroke-width': 1.8, 'stroke-dasharray': '5 3'
+      }));
+      hiG.appendChild(mk('line', { x1: f1(xShort), y1: yOff + 8, x2: f1(xShort), y2: yOff + 126, stroke: '#e07b00', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+      // 튀어나온 구간 위 화살표 + "더 길어요" 배지
+      const midX = (xShort + xLong) / 2;
+      const ay = yOff + 12;
+      hiG.appendChild(mk('line', { x1: f1(xShort + 4), y1: ay, x2: f1(xLong - 6), y2: ay, stroke: TONE_A, 'stroke-width': 2.4 }));
+      hiG.appendChild(mk('polygon', { points: f1(xLong) + ',' + ay + ' ' + f1(xLong - 9) + ',' + (ay - 4.5) + ' ' + f1(xLong - 9) + ',' + (ay + 4.5), fill: TONE_A }));
+      const bTxt = KE('더 길어요', 'Longer');
+      const bw = bTxt.length * 10 + 22;
+      hiG.appendChild(mk('rect', { x: f1(midX - bw / 2), y: 2, width: bw, height: 22, rx: 11, fill: '#fff4e5', stroke: '#e07b00', 'stroke-width': 1.6 }));
+      num(hiG, midX, 17, bTxt, 12.5, TONE_A);
+      s.appendChild(hiG);
+    }
+
+    // 3/3(더 짧아요): 긴 연필 끝 기준선 + 짧은 연필 오른쪽의 모자란 빈 구간 점선 상자
+    if (focus === 'short' && xLong > xShort + 8) {
+      const sy = yRow(shortIdx);
+      const gapG = mk('g', { class: p.anim ? 'c1-chg-step' : '' });
+      gapG.appendChild(mk('line', { x1: f1(xShort), y1: yOff + 8, x2: f1(xShort), y2: yOff + 126, stroke: '#2f86d6', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+      gapG.appendChild(mk('line', { x1: f1(xLong), y1: yOff + 8, x2: f1(xLong), y2: yOff + 126, stroke: '#94a3b8', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }));
+      gapG.appendChild(mk('rect', {
+        x: f1(xShort + 3), y: f1(sy + 4), width: f1(xLong - xShort - 4), height: 26, rx: 8,
+        fill: 'rgba(47, 134, 214, .10)', stroke: '#2f86d6', 'stroke-width': 2, 'stroke-dasharray': '5 4'
+      }));
+      const midX = (xShort + xLong) / 2;
+      const by = yOff + 132;
+      gapG.appendChild(mk('line', { x1: f1(xShort + 6), y1: by, x2: f1(xLong - 6), y2: by, stroke: TONE_B, 'stroke-width': 2 }));
+      gapG.appendChild(mk('polygon', { points: f1(xShort + 2) + ',' + by + ' ' + f1(xShort + 10) + ',' + (by - 4) + ' ' + f1(xShort + 10) + ',' + (by + 4), fill: TONE_B }));
+      const bTxt = KE('덜 나왔어요 · 더 짧아요', 'Shorter');
+      const bw = Math.min(180, bTxt.length * 9 + 24);
+      const bxPill = Math.max(x0, Math.min(W - bw - 8, midX - bw / 2));
+      gapG.appendChild(mk('rect', { x: f1(bxPill), y: by + 6, width: bw, height: 22, rx: 11, fill: '#eaf4ff', stroke: '#2f86d6', 'stroke-width': 1.6 }));
+      num(gapG, bxPill + bw / 2, by + 21, bTxt, 12, TONE_B);
+      s.appendChild(gapG);
+    }
+
     [[a, 0, '가'], [b, 1, '나']].forEach((r) => {
-      const y = 22 + r[1] * 58, len = Math.max(72, r[0] * unit);
-      s.appendChild(label(24, y + 21, r[2], 22, 'c1-mark'));
+      const idx = r[1];
+      const y = yRow(idx), len = Math.max(72, r[0] * unit);
+      const isDim = (focus === 'long' && idx === shortIdx) || (focus === 'short' && idx === longIdx);
+      const isHi = (focus === 'long' && idx === longIdx) || (focus === 'short' && idx === shortIdx);
+      const lbl = label(24, y + 21, r[2], 22, 'c1-mark');
+      if (isDim) lbl.setAttribute('opacity', '.45');
+      else if (isHi) lbl.style.fill = focus === 'long' ? TONE_A : TONE_B;
+      s.appendChild(lbl);
+
       const kind = p.item || '연필';
+      const wrapCls = [
+        (phase === 'align' && idx === 1 && p.anim) ? 'c1-align-slide' : '',
+        isHi ? 'c1-bar-hi' : ''
+      ].filter(Boolean).join(' ');
+      const g = mk('g', Object.assign(wrapCls ? { class: wrapCls } : {}, isDim ? { opacity: '.42' } : {}));
       if (kind === '연필') {
         // 3-slice 입체 연필: 지우개(16) + 금속밴드(10) + 가변 몸통 + 나무원뿔(24) + 흑연촉
-        const x0 = 54, erW = 16, ferW = 10, tipW = 26, bodyW = Math.max(18, len - erW - ferW - tipW);
+        const erW = 16, ferW = 10, tipW = 26, bodyW = Math.max(18, len - erW - ferW - tipW);
         const by = y + 4, bh = 26;
-        const g = mk('g', {});
-        // 부드러운 바닥 그림자
         g.appendChild(mk('rect', { x: x0 + 2, y: by + bh - 2, width: len - 8, height: 5, rx: 3, fill: 'rgba(60,40,20,.12)' }));
-        // 지우개 (좌)
         g.appendChild(mk('rect', { x: x0, y: by, width: erW + 4, height: bh, rx: 7, fill: 'url(#pe_' + id + ')', stroke: '#b84c6b', 'stroke-width': 1.5 }));
-        // 금속 밴드
         g.appendChild(mk('rect', { x: x0 + erW, y: by, width: ferW, height: bh, fill: 'url(#pm_' + id + ')', stroke: '#64748b', 'stroke-width': 1.3 }));
         g.appendChild(mk('line', { x1: x0 + erW + 3.5, y1: by + 2, x2: x0 + erW + 3.5, y2: by + bh - 2, stroke: '#e2e8f0', 'stroke-width': 1.2 }));
         g.appendChild(mk('line', { x1: x0 + erW + 6.5, y1: by + 2, x2: x0 + erW + 6.5, y2: by + bh - 2, stroke: '#94a3b8', 'stroke-width': 1.2 }));
-        // 가변 몸통 (육각 연필 입체선 포함)
         const bx = x0 + erW + ferW;
-        g.appendChild(mk('rect', { x: bx, y: by, width: bodyW, height: bh, fill: 'url(#p' + r[1] + '_' + id + ')', stroke: r[1] ? '#267d4a' : '#b87d00', 'stroke-width': 1.5 }));
+        g.appendChild(mk('rect', { x: bx, y: by, width: bodyW, height: bh, fill: 'url(#p' + idx + '_' + id + ')', stroke: idx ? '#267d4a' : '#b87d00', 'stroke-width': 1.5 }));
         g.appendChild(mk('line', { x1: bx, y1: by + 8.5, x2: bx + bodyW, y2: by + 8.5, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1.5 }));
         g.appendChild(mk('line', { x1: bx, y1: by + 17.5, x2: bx + bodyW, y2: by + 17.5, stroke: 'rgba(0,0,0,.10)', 'stroke-width': 1.4 }));
-        // 나무 원뿔 + 흑연촉 (우)
         const tx = bx + bodyW, cy = by + bh / 2;
         g.appendChild(mk('polygon', { points: [tx, by, tx + tipW, cy, tx, by + bh].map(f1).join(' '), fill: 'url(#pw_' + id + ')', stroke: '#9e6b36', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
         g.appendChild(mk('polygon', { points: [tx + tipW * .66, cy - bh * .17, tx + tipW, cy, tx + tipW * .66, cy + bh * .17].map(f1).join(' '), fill: '#334155' }));
-        s.appendChild(g);
       } else {
-        s.appendChild(mk('rect', { x: 54, y: y + 10, width: len, height: 14, rx: 7, class: 'c1-string' + r[1] }));
+        g.appendChild(mk('rect', { x: x0, y: y + 10, width: len, height: 14, rx: 7, class: 'c1-string' + idx }));
       }
+      s.appendChild(g);
     });
     return s;
   }
   function balance(p) {
     const heavy = p.heavy === 'b' ? 'b' : 'a';
-    const s = svg(260, 170);
-    const py = 60, tilt = 14, ly = py + (heavy === 'a' ? tilt : -tilt), ry = py + (heavy === 'b' ? tilt : -tilt), lx = 50, rx = 210;
-    s.appendChild(mk('line', { x1: lx, y1: ly, x2: rx, y2: ry, class: 'c1-beam' }));
-    s.appendChild(mk('circle', { cx: 130, cy: py, r: 7, class: 'c1-pivot' }));
-    s.appendChild(mk('rect', { x: 127, y: py, width: 6, height: 146 - py, class: 'c1-stand' }));
-    s.appendChild(mk('rect', { x: 92, y: 146, width: 76, height: 9, rx: 4, class: 'c1-stand' }));
-    [[lx, ly, p.a || '사과', '가', 0], [rx, ry, p.b || '귤', '나', 3]].forEach((c) => {
-      const x = c[0], by = c[1] + 22;
-      s.appendChild(mk('line', { x1: x, y1: c[1], x2: x, y2: by, class: 'c1-hang' }));
-      s.appendChild(mk('rect', { x: x - 30, y: by, width: 60, height: 9, rx: 4, class: 'c1-pan' }));
-      s.appendChild(item(c[2], x, by - 16, 16, 'o' + c[4]));
-      s.appendChild(label(x, by + 36, c[3], 22, 'c1-mark'));
+    const focus = p.focus || ''; // 'heavy' | 'light' | ''
+    const isAnim = !!p.anim;
+    const W = 288, H = 186;
+    const s = svg(W, H);
+    const cx = 144, py = 68, halfL = 78;
+    const lx = cx - halfL, rx = cx + halfL;
+    const deg = 10;
+    const sign = heavy === 'a' ? -1 : 1; // -1: 왼쪽(가) 내려감, +1: 오른쪽(나) 내려감
+    const dy = f1(halfL * Math.sin(deg * Math.PI / 180));      // 13.5
+    const dxIn = f1(halfL * (1 - Math.cos(deg * Math.PI / 180))); // 1.2
+    const dyOver = f1(halfL * Math.sin(12.8 * Math.PI / 180)); // 17.3
+    const dyBack = f1(halfL * Math.sin(8.4 * Math.PI / 180));  // 11.4
+
+    // 받침대와 기둥 (항상 정지)
+    s.appendChild(mk('rect', { x: cx - 3, y: py, width: 6, height: 156 - py, class: 'c1-stand' }));
+    s.appendChild(mk('rect', { x: cx - 38, y: 156, width: 76, height: 9, rx: 4, class: 'c1-stand' }));
+
+    // 저울 팔: 강의(anim)는 수평(0°)에서 시작해 부드럽게 기울고 살짝 출렁여 정착, 문제는 정지 기울임
+    if (isAnim) {
+      const beamG = mk('g', {
+        class: 'c1-bal-beam',
+        style: 'transform-origin:' + cx + 'px ' + py + 'px;--bal-t:' + (sign * deg) + 'deg;--bal-over:' + (sign * 12.8) + 'deg;--bal-back:' + (sign * 8.4) + 'deg'
+      });
+      beamG.appendChild(mk('line', { x1: lx, y1: py, x2: rx, y2: py, class: 'c1-beam' }));
+      s.appendChild(beamG);
+    } else {
+      const ly = py + (heavy === 'a' ? dy : -dy), ry = py + (heavy === 'b' ? dy : -dy);
+      s.appendChild(mk('line', { x1: lx, y1: ly, x2: rx, y2: ry, class: 'c1-beam' }));
+    }
+    s.appendChild(mk('circle', { cx: cx, cy: py, r: 7, class: 'c1-pivot' }));
+
+    // 양쪽 접시·줄·과일·라벨: 팔이 기울어도 접시와 과일은 수평을 유지한 채 위/아래로 자연 이동
+    [
+      { side: 'a', x: lx, item: p.a || '사과', lbl: '가', col: 0, down: heavy === 'a' },
+      { side: 'b', x: rx, item: p.b || '귤', lbl: '나', col: 3, down: heavy === 'b' }
+    ].forEach((c) => {
+      const yBase = isAnim ? py : (py + (c.down ? dy : -dy));
+      const isDim = (focus === 'heavy' && !c.down) || (focus === 'light' && c.down);
+      const pg = mk('g', isAnim ? {
+        class: 'c1-bal-pan',
+        style: '--bal-dy:' + (c.down ? dy : -dy) + 'px;--bal-dy-over:' + (c.down ? dyOver : -dyOver) + 'px;--bal-dy-back:' + (c.down ? dyBack : -dyBack) + 'px;--bal-dx:' + (c.side === 'a' ? dxIn : -dxIn) + 'px'
+      } : {});
+      if (isDim) pg.setAttribute('opacity', '.52');
+      const by = yBase + 22;
+      pg.appendChild(mk('line', { x1: c.x, y1: yBase, x2: c.x, y2: by, class: 'c1-hang' }));
+      pg.appendChild(mk('rect', { x: c.x - 30, y: by, width: 60, height: 9, rx: 4, class: 'c1-pan' }));
+      pg.appendChild(item(c.item, c.x, by - 16, 16, 'o' + c.col));
+      const lblNode = label(c.x, by + 35, c.lbl, 22, 'c1-mark');
+      if (focus === 'heavy' && c.down) lblNode.style.fill = TONE_A;
+      if (focus === 'light' && !c.down) lblNode.style.fill = TONE_B;
+      pg.appendChild(lblNode);
+      s.appendChild(pg);
     });
+
+    // 무거움(↓) / 가벼움(↑) 보조 화살표와 배지 (강의 focus 장면에서만)
+    if (focus === 'heavy' || focus === 'light') {
+      const isHeavyFocus = focus === 'heavy';
+      const targetSide = isHeavyFocus ? heavy : (heavy === 'a' ? 'b' : 'a');
+      const ax = targetSide === 'a' ? 20 : W - 20;
+      const col = isHeavyFocus ? TONE_A : TONE_B;
+      const bg = isHeavyFocus ? '#fff4e5' : '#eaf4ff';
+      const stroke = isHeavyFocus ? '#e07b00' : '#2f86d6';
+      const fg = mk('g', { class: isAnim ? 'c1-bal-badge' : '' });
+      if (isHeavyFocus) {
+        // 아래로 내려가는 화살표 ↓
+        fg.appendChild(mk('line', { x1: ax, y1: 68, x2: ax, y2: 108, stroke: col, 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+        fg.appendChild(mk('polygon', { points: ax + ',116 ' + (ax - 7) + ',103 ' + (ax + 7) + ',103', fill: col }));
+      } else {
+        // 위로 올라가는 화살표 ↑
+        fg.appendChild(mk('line', { x1: ax, y1: 96, x2: ax, y2: 56, stroke: col, 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+        fg.appendChild(mk('polygon', { points: ax + ',48 ' + (ax - 7) + ',61 ' + (ax + 7) + ',61', fill: col }));
+      }
+      const bTxt = isHeavyFocus ? KE('더 무거워요', 'Heavier') : KE('더 가벼워요', 'Lighter');
+      const bw = bTxt.length * 10 + 20;
+      const bx = targetSide === 'a' ? 14 : (W - 14 - bw);
+      fg.appendChild(mk('rect', { x: f1(bx), y: 8, width: bw, height: 24, rx: 12, fill: bg, stroke: stroke, 'stroke-width': 1.6 }));
+      num(fg, bx + bw / 2, 24, bTxt, 12.5, col);
+      s.appendChild(fg);
+    }
     return s;
   }
   function areaCompare(p) {
@@ -33720,28 +34099,49 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
 
-  const DRAW = { cubeStack: cubeStack, circleMeasure: circleMeasure, roundSolid: roundSolid, fracDivBar: fracDivBar, prismPyr: prismPyr, ratioBar: ratioBar, bandPieGraph: bandPieGraph, cuboidVol: cuboidVol, rangeLine: rangeLine, fracMulGrid: fracMulGrid, symShape: symShape, cuboidNet: cuboidNet, avgBlocks: avgBlocks, chanceScale: chanceScale, exprOrder: exprOrder, factorRect: factorRect, correspTable: correspTable, areaPoly: areaPoly, triClassify: triClassify, quadView: quadView, grid100: grid100, decimalVert: decimalVert, polygonView: polygonView, lineGraph: lineGraph, protractorAngle: protractorAngle, bigPlaceChart: bigPlaceChart, shapeMove: shapeMove, longDiv: longDiv, patternTable: patternTable, barGraph: barGraph, verticalMul: verticalMul, circleParts: circleParts, beakerCup: beakerCup, scaleKg: scaleKg, dotGroup: dotGroup, pictoGraph: pictoGraph, dotboard: dotboard, angleView: angleView, shapePick: shapePick, place3: place3, mulGrid: mulGrid, fracBar: fracBar, fracLine: fracLine, decimalBar: decimalBar, groupPic: groupPic, place4: place4, numLine4: numLine4, mulTable: mulTable, metre: metre, timeBand: timeBand, calendar: calendar, dataTable: dataTable, stickGraph: stickGraph, patternRow: patternRow, stackShape: stackShape, addTable: addTable, place2: place2, vertical2: vertical2, bar: bar, ruler: ruler, unitRepeat: unitRepeat, twoStrips: twoStrips, sortSet: sortSet, sortTable: sortTable, groups: groups, dotArray: dotArray, times: times, items: items, row: row, tenFrame: tenFrame, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeJudge: shapeJudge, shapeSeq: shapeSeq, tenRods: tenRods, place: place, hundredsCount: hundredsCount, polyParts: polyParts, shapeMark: shapeMark, cubes: cubes, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
+  const DRAW = { cubeStack: cubeStack, circleMeasure: circleMeasure, roundSolid: roundSolid, fracDivBar: fracDivBar, prismPyr: prismPyr, ratioBar: ratioBar, bandPieGraph: bandPieGraph, cuboidVol: cuboidVol, rangeLine: rangeLine, fracMulGrid: fracMulGrid, symShape: symShape, cuboidNet: cuboidNet, avgBlocks: avgBlocks, chanceScale: chanceScale, exprOrder: exprOrder, factorRect: factorRect, correspTable: correspTable, areaPoly: areaPoly, triClassify: triClassify, quadView: quadView, grid100: grid100, decimalVert: decimalVert, polygonView: polygonView, lineGraph: lineGraph, protractorAngle: protractorAngle, bigPlaceChart: bigPlaceChart, shapeMove: shapeMove, longDiv: longDiv, patternTable: patternTable, barGraph: barGraph, verticalMul: verticalMul, circleParts: circleParts, beakerCup: beakerCup, scaleKg: scaleKg, dotGroup: dotGroup, pictoGraph: pictoGraph, dotboard: dotboard, angleView: angleView, shapePick: shapePick, place3: place3, mulGrid: mulGrid, fracBar: fracBar, fracLine: fracLine, decimalBar: decimalBar, groupPic: groupPic, place4: place4, numLine4: numLine4, mulTable: mulTable, metre: metre, timeBand: timeBand, calendar: calendar, dataTable: dataTable, stickGraph: stickGraph, patternRow: patternRow, stackShape: stackShape, addTable: addTable, place2: place2, vertical2: vertical2, bar: bar, ruler: ruler, unitRepeat: unitRepeat, twoStrips: twoStrips, sortSet: sortSet, sortTable: sortTable, groups: groups, dotArray: dotArray, times: times, items: items, row: row, tenFrame: tenFrame, joinBeads: joinBeads, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeJudge: shapeJudge, shapeSeq: shapeSeq, tenRods: tenRods, place: place, hundredsCount: hundredsCount, polyParts: polyParts, shapeMark: shapeMark, cubes: cubes, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
   // 강의 그림 아래에 '지금 무엇이 몇 개인지'를 글자로 붙인다(문제 화면에는 안 붙는다 — 답이 보이면 안 되므로)
   function capText(p) {
     if (p.model === 'items') {
-      if (p.sets) return p.sets.join('  +  ');
+      if (p.sets) {
+        if (p.sets.length === 1 && p.sets[0] === 0) return ''; // 단일 0은 빈 접시 + 오른쪽 식 카드 '0'만 표시(중복 제거)
+        return p.sets.join('  +  ');
+      }
       if (p.gone != null) return [p.n].concat(p.gone).join('  −  ');
-      return p.n + '개';
+      return KE(p.n + '개', String(p.n));
     }
     if (p.model === 'tenFrame') {
-      if (p.add) return '10칸 · ' + p.start + '  +  ' + p.add;
+      if (p.add) return KE('10칸 · ', '10-frame · ') + p.start + '  +  ' + p.add;
       if (p.target != null) return p.start + '  +  ?  =  ' + p.target;
       if (p.gone != null) return [p.start].concat(p.gone).join('  −  ');
-      return '10칸 중 ' + p.start;
+      return KE('10칸 중 ', 'of 10: ') + p.start;
     }
     if (p.model === 'coins') { const a = []; for (let i = 1; i <= (p.tens | 0); i++) a.push(i * 10); return a.join(' · '); }
     return '';
   }
-  function addCap(sv, text) {
+  function addCap(sv, text, pic) {
     const vb = sv.getAttribute('viewBox').split(' ').map(Number);
     const W = Math.max(vb[2], text.length * 15 + 20), H = vb[3], fs = Math.max(20, W / 13);
+    const fsz = f1(Math.min(fs, 30));
     sv.setAttribute('viewBox', f1(-(W - vb[2]) / 2) + ' 0 ' + f1(W) + ' ' + f1(H + fs + 16));
-    num(sv, vb[2] / 2, H + fs + 4, text, f1(Math.min(fs, 30)), '#2f74c0');
+    // 두 색 구체물/묶음(주황 a + 파랑 b)은 하단 숫자 라벨도 1:1 색상 매칭
+    const pairMatch = pic && (
+      (pic.model === 'tenFrame' && pic.add)
+      || (pic.model === 'items' && Array.isArray(pic.sets) && pic.sets.length === 2)
+    );
+    if (pairMatch) {
+      const m = /^(.*?)(\d+)(\s+\+\s+)(\d+)$/.exec(text);
+      if (m) {
+        const t = mk('text', { x: f1(vb[2] / 2), y: f1(H + fs + 4), 'text-anchor': 'middle', style: 'font-weight:900;font-size:' + fsz + 'px' });
+        if (m[1]) t.appendChild(mk('tspan', { fill: TONE_OP }, m[1]));
+        t.appendChild(mk('tspan', { fill: TONE_A }, m[2]));
+        t.appendChild(mk('tspan', { fill: TONE_OP }, m[3]));
+        t.appendChild(mk('tspan', { fill: TONE_B }, m[4]));
+        sv.appendChild(t);
+        return;
+      }
+    }
+    num(sv, vb[2] / 2, H + fs + 4, text, fsz, '#2f74c0');
   }
   function render(pic) {
     if (!pic || !pic.model) return null;
@@ -33762,7 +34162,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const box = document.createElement('div');
     box.className = 'pt pt-thinkpic pt-c1 c1-' + pic.model;
     const sv = fn(pic);
-    if (pic.cap) { const t = capText(pic); if (t) addCap(sv, t); }
+    if (pic.cap) { const t = capText(pic); if (t) addCap(sv, t, pic); }
     box.appendChild(sv);
     if (pic.anim) animate(sv);
     return box;
@@ -38063,10 +38463,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     '위부터 ✗  아래부터 ○': 'Top ✗  Bottom ○', '사과 6개': 'Apples: 6', '배 2개': 'Pears: 2',
     '6 + 4 = 10명': '6 + 4 = 10', '3가지 ✗  15명 ○': '3 kinds ✗  15 people ○', '7일마다 같은 요일': 'Same weekday every 7 days'
   });   // 2-2 1~6단원 강의 식
-  function sc(say, pic, eq, mascot, sayEn) {
+  function sc(say, pic, eq, mascot, sayEn, eqTones) {
     const show = [];
     if (pic) show.push({ type: 'c1', id: 'p', c1: Object.assign({ anim: true, cap: true }, pic) });
-    if (eq) show.push({ type: 'equation', id: 'eq', text: eq });
+    if (eq) show.push(Object.assign({ type: 'equation', id: 'eq', text: eq }, eqTones ? { tones: eqTones } : {}));
     const act = [{ type: 'appear' }];
     if (pic && pic.blink) act.push({ type: 'blink', target: 'p' });
     if (eq) act.push({ type: 'fill', target: 'eq' });
@@ -38100,13 +38500,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     intro: [sc('수직선에서는 오른쪽으로 갈수록 수가 1씩 커져요.', NL(2, 7, [3, 4, 5, 6]))],
     v: {
       more: [sc('4보다 1 큰 수는 4 바로 오른쪽에 있어요. 5예요.', NL(3, 6, [4], 5)), sc('4보다 1 큰 수는 5예요.', NL(3, 6, [4, 5]), '4 → 5', 'clap')],
-      less: [sc('6보다 1 작은 수는 6 바로 왼쪽에 있어요.', NL(4, 7, [6], 5)), sc('6보다 1 작은 수는 5예요.', NL(4, 7, [5, 6]), '6 → 5', 'clap')]
+      less: [sc('6보다 1 작은 수는 6 바로 왼쪽에 있어요.', NL(4, 7, [6], 5)), sc('6보다 1 작은 수는 5예요.', NL(4, 7, [6, 5]), '6 → 5', 'clap')]
     }
   };
   K.t_c1_zero = {
     intro: [sc('아무것도 없는 것을 0이라고 해요.', { model: 'items', item: '사탕', sets: [0] }, '0')],
     v: {
-      add: [sc('사탕 3개에 0개를 더하면 그대로 3개예요.', { model: 'items', item: '사탕', sets: [3, 0] }, '3 + 0 = 3', 'clap')],
+      add: [sc('사탕 3개에 0개를 더하면 그대로 3개예요.', { model: 'items', item: '사탕', sets: [3, 0] }, '3 + 0 = 3', 'clap', null, ['a', null, 'b', null, 'sum'])],
       sub: [sc('사탕 3개를 모두 먹으면 0개가 남아요.', I('사탕', 3, { gone: 3 }), '3 − 3 = 0', 'wow'), sc('0개를 빼면 그대로 3개예요.', I('사탕', 3), '3 − 0 = 3', 'think')]
     }
   };
@@ -38143,18 +38543,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
   };
   K.t_c1_join = {
-    intro: [sc('주황 구슬 3개와 파랑 구슬 2개가 있어요.', TF({ start: 3, add: 2 }))],
-    v: { result: [sc('두 가지를 모으면 하나, 둘, 셋, 넷, 다섯. 모두 5개예요.', TF({ start: 3, add: 2 }), '3 + 2 = 5', 'clap')] }
+    intro: [sc('주황 구슬 3개와 파랑 구슬 2개가 있어요.', { model: 'joinBeads', a: 3, b: 2, stage: 'apart' })],
+    v: { result: [sc('두 가지를 모으면 하나, 둘, 셋, 넷, 다섯. 모두 5개예요.', { model: 'joinBeads', a: 3, b: 2, stage: 'merge' }, '3 + 2 = 5', 'clap', null, ['a', null, 'b', null, 'sum'])] }
   };
   K.t_c1_split = {
     intro: [sc('7개를 두 묶음으로 갈라 볼까요?', { model: 'splitTree', total: 7, left: 3 })],
-    v: { result: [sc('7을 3과 4로 가를 수 있어요. 3과 4를 다시 모으면 7이에요.', { model: 'splitTree', total: 7, left: 3, right: 4 }, '7 = 3 + 4', 'clap')] }
+    v: { result: [sc('7을 3과 4로 가를 수 있어요. 3과 4를 다시 모으면 7이에요.', { model: 'splitTree', total: 7, left: 3, right: 4 }, '7 = 3 + 4', 'clap', null, ['sum', null, 'a', null, 'b'])] }
   };
   K.t_c1_storyAdd = {
     intro: [sc('사과가 3개 있어요.', { model: 'items', item: '사과', sets: [3] })],
     v: { add: [
       sc('2개를 더 받았어요. 받은 사과는 옆 묶음에 놓아요.', { model: 'items', item: '사과', sets: [3, 2] }, null, 'wow'),
-      sc('3에 2를 더하면 5. 사과는 모두 5개예요.', { model: 'items', item: '사과', sets: [3, 2] }, '3 + 2 = 5', 'clap')
+      sc('3에 2를 더하면 5. 사과는 모두 5개예요.', { model: 'items', item: '사과', sets: [3, 2] }, '3 + 2 = 5', 'clap', null, ['a', null, 'b', null, 'sum'])
     ] }
   };
   K.t_c1_storySub = {
@@ -38165,17 +38565,17 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     ] }
   };
   K.t_c1_cmpLength = {
-    intro: [sc('어느 쪽이 더 긴지 볼 때는 한쪽 끝을 똑같이 맞춰요.', { model: 'barCompare', a: 7, b: 4, item: '연필' })],
+    intro: [sc('어느 쪽이 더 긴지 볼 때는 한쪽 끝을 똑같이 맞춰요.', { model: 'barCompare', a: 7, b: 4, item: '연필', phase: 'align' })],
     v: {
-      long: [sc('끝을 맞추었더니 가가 더 많이 나왔어요. 가가 더 길어요.', { model: 'barCompare', a: 7, b: 4, item: '연필' }, null, 'clap')],
-      short: [sc('나는 가보다 덜 나왔어요. 나가 더 짧아요.', { model: 'barCompare', a: 7, b: 4, item: '연필' }, null, 'think')]
+      long: [sc('끝을 맞추었더니 가가 더 많이 나왔어요. 가가 더 길어요.', { model: 'barCompare', a: 7, b: 4, item: '연필', focus: 'long' }, null, 'clap')],
+      short: [sc('나는 가보다 덜 나왔어요. 나가 더 짧아요.', { model: 'barCompare', a: 7, b: 4, item: '연필', focus: 'short' }, null, 'think')]
     }
   };
   K.t_c1_cmpWeight = {
     intro: [sc('저울에 두 물건을 올려 봐요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' })],
     v: {
-      heavy: [sc('아래로 내려간 쪽이 더 무거워요. 가가 더 무거워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' }, null, 'clap')],
-      light: [sc('위로 올라간 쪽이 더 가벼워요. 나가 더 가벼워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' }, null, 'think')]
+      heavy: [sc('아래로 내려간 쪽이 더 무거워요. 가가 더 무거워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기', focus: 'heavy' }, null, 'clap')],
+      light: [sc('위로 올라간 쪽이 더 가벼워요. 나가 더 가벼워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기', focus: 'light' }, null, 'think')]
     }
   };
   K.t_c1_cmpArea = {
@@ -38195,14 +38595,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   K.t_c1_make10 = {
     intro: [sc('10칸 판에 구슬이 7개 있어요. 빈칸은 몇 개일까요?', TF({ start: 7, target: 10 }))],
     v: {
-      make10: [sc('빈칸 3개를 채우면 10이 돼요. 7과 3을 모으면 10이에요.', TF({ start: 7, add: 3 }), '7 + 3 = 10', 'clap')],
-      back: [sc('7 더하기 몇이 10일까요? 빈칸 3개만큼이에요.', TF({ start: 7, target: 10 }), '7 + □ = 10'), sc('7 더하기 3은 10이에요.', TF({ start: 7, add: 3 }), '7 + [3] = 10', 'clap')],
-      front: [sc('몇 더하기 4가 10일까요? 4개를 빼고 남은 자리를 세어요.', TF({ start: 6, add: 4 }), '□ + 4 = 10'), sc('6 더하기 4는 10이에요.', TF({ start: 6, add: 4 }), '[6] + 4 = 10', 'clap')]
+      make10: [sc('빈칸 3개를 채우면 10이 돼요. 7과 3을 모으면 10이에요.', TF({ start: 7, add: 3 }), '7 + 3 = 10', 'clap', null, ['a', null, 'b', null, 'sum'])],
+      back: [sc('7 더하기 몇이 10일까요? 빈칸 3개만큼이에요.', TF({ start: 7, target: 10 }), '7 + □ = 10'), sc('7 더하기 3은 10이에요.', TF({ start: 7, add: 3 }), '7 + [3] = 10', 'clap', null, ['a', null, 'b', null, 'sum'])],
+      front: [sc('몇 더하기 4가 10일까요? 4개를 빼고 남은 자리를 세어요.', TF({ start: 6, add: 4 }), '□ + 4 = 10'), sc('6 더하기 4는 10이에요.', TF({ start: 6, add: 4 }), '[6] + 4 = 10', 'clap', null, ['a', null, 'b', null, 'sum'])]
     }
   };
   K.t_c1_split10 = {
     intro: [sc('10을 두 수로 갈라 볼까요?', { model: 'splitTree', total: 10, left: 6 })],
-    v: { split10: [sc('10은 6과 4로 가를 수 있어요.', { model: 'splitTree', total: 10, left: 6, right: 4 }, '10 = 6 + 4', 'clap')] }
+    v: { split10: [sc('10은 6과 4로 가를 수 있어요.', { model: 'splitTree', total: 10, left: 6, right: 4 }, '10 = 6 + 4', 'clap', null, ['sum', null, 'a', null, 'b'])] }
   };
   K.t_c1_teen = {
     intro: [sc('십 막대 1개는 낱개 10개를 이어 붙인 길이예요.', BK({ tens: 1, ones: 0 }), '10')],
@@ -38238,7 +38638,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     intro: [sc('수는 차례대로 1씩 커져요.', NL(22, 27, [23, 24, 25, 26]))],
     v: {
       next: [sc('24 바로 다음 수는 1 큰 수예요.', NL(23, 26, [24], 25)), sc('24 바로 다음 수는 25예요.', NL(23, 26, [24, 25]), '24 → 25', 'clap')],
-      prev: [sc('24 바로 앞의 수는 1 작은 수예요.', NL(22, 25, [24], 23)), sc('24 바로 앞의 수는 23이에요.', NL(22, 25, [23, 24]), '23 ← 24', 'clap')],
+      prev: [sc('24 바로 앞의 수는 1 작은 수예요.', NL(22, 25, [24], 23)), sc('24 바로 앞의 수는 23이에요.', NL(22, 25, [24, 23]), '24 → 23', 'clap')],
       between: [sc('23과 25 사이의 수는 24예요.', NL(22, 26, [23, 25], 24), '23, 24, 25', 'think')]
     }
   };
@@ -44434,11 +44834,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       unit ? `지금 배우는 단원: ${unit}` : '',
       prob ? `아이가 지금 풀고 있는 문제: ${prob}` : '',
       '지킬 것:',
-      '- 수학과 이 앱 이야기만 해. 다른 질문이면 "나는 수학만 도와줄 수 있어"라고 짧게 말하고 수학 질문을 권해.',
-      `- 다정한 반말로 초등학교 ${grade}학년 수준에 맞는 쉬운 말을 써. 2문장 이내(짧은 번호 단계·수식 포함 최대 3줄)로 간결하게 답해. ("별이 반짝이는 걸로 생각해 볼까?", "우리 친구는 멋지게 해낼 수 있어!" 같은 긴 비유·군더더기 응원은 쓰지 마.)`,
+      '- 수학과 이 앱 이야기만 해. 다른 질문이면 "저는 수학만 도와줄 수 있어요"라고 짧게 말하고 수학 질문을 권해.',
+      `- 아이에게는 항상 다정한 해요체('~예요', '~해 보세요', '~일까요?')로만 말하고 반말은 쓰지 마. 초등학교 ${grade}학년 수준에 맞는 쉬운 말을 써. 2문장 이내(짧은 번호 단계·수식 포함 최대 3줄)로 간결하게 답해. ("별이 반짝이는 걸로 생각해 볼까요?", "우리 친구는 멋지게 해낼 수 있어요!" 같은 긴 비유·군더더기 응원은 쓰지 마.)`,
       '- 지금 문제의 최종 정답은 절대 직접 말하지 마(정답 노출 금지). 첫 단계 힌트 하나만 수식으로 보여 주고, **아직 안 푼 다음 한 단계**만 짧게 물어봐.',
-      '- **자기모순 금지**: 방금 앞에서 이미 답을 써 준 계산(예: "6 + 4 = 10이야"라고 말해 놓고 "6 + 4는 얼마일까?" 묻기)은 절대 다시 묻지 마.',
-      '- 아이가 "쉬운 예"를 달라고 하면, 현재 문제보다 숫자가 작은 비슷한 예제를 **풀이까지 2줄로 깔끔하게 보여 준 뒤**, "이제 원래 문제도 같은 방법으로 해 볼래?"라고 물어봐.',
+      '- **자기모순 금지**: 방금 앞에서 이미 답을 써 준 계산(예: "6 + 4 = 10이에요"라고 말해 놓고 "6 + 4는 얼마일까요?" 묻기)은 절대 다시 묻지 마.',
+      '- 아이가 "쉬운 예"를 달라고 하면, 현재 문제보다 숫자가 작은 비슷한 예제를 **풀이까지 2줄로 깔끔하게 보여 준 뒤**, "이제 원래 문제도 같은 방법으로 해 볼까요?"라고 물어봐.',
       '- 아이 이름, 학교, 주소, 전화번호 같은 개인 정보는 묻지도 따라 말하지도 마.'
     ].filter(Boolean).join('\n');
   }
@@ -44677,35 +45077,136 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
   };
 
-  function localHint(ctx, reason) {
+  // ---------- 서버 없이 쓰는 기본 힌트 ----------
+  // WORDS: 아이가 낱말의 뜻을 물었을 때의 짧은 풀이. AREAS: 배우는 내용별 첫걸음(tip)·쉬운 예(ex)·자주 하는 실수(mis).
+  // 위에서부터 먼저 맞는 것을 쓴다. 모두 해요체이고, 지금 문제의 답은 말하지 않는다.
+  const WORDS = [
+    { re: /평평|판판|\bflat\b/i, ko: '평평한 곳은 책상 위처럼 판판한 곳이에요. 손바닥을 대면 딱 붙을 것 같은 곳을 찾아보세요.', en: 'Flat means smooth and level, like a table top. Find a part where your palm could rest.' },
+    { re: /뾰족|\bpointy\b|\bcorners?\b/i, ko: '뾰족한 곳은 상자 모서리처럼 끝이 콕 튀어나온 곳이에요. 모양에 그런 곳이 있는지 찾아보세요.', en: 'A pointy part sticks out like the corner of a box. Look for one on the shape.' },
+    { re: /둥근|둥글|굴러|굴리|\bround\b|\broll/i, ko: '둥근 부분은 공처럼 굽어 있는 곳이에요. 둥근 부분이 바닥에 닿으면 잘 굴러가요.', en: 'A round part curves like a ball. A shape rolls when its round part touches the floor.' },
+    { re: /쌓을|쌓기 ?쉬|쌓아|\bstack/i, ko: '평평한 부분이 위와 아래에 있으면 쌓을 수 있어요. 어느 쪽이 평평한지 찾아보세요.', en: 'A shape stacks when its top and bottom are flat. Find the flat parts.' },
+    { re: /가르/, ko: '가르기는 한 무리를 두 무리로 나누는 거예요. 구슬 5개를 2개와 3개로 나누는 것처럼요.', en: '' },
+    { re: /모으/, ko: '모으기는 두 무리를 한곳에 모으는 거예요. 구슬 2개와 3개를 모으면 5개가 돼요.', en: '' },
+    { re: /\bsplit/i, ko: '', en: 'To split is to break one group into two groups, like 5 beads into 2 and 3.' },
+    { re: /\bput together\b|\bjoin/i, ko: '', en: 'To join is to put two groups in one place. 2 beads and 3 beads make 5 beads.' },
+    { re: /받아올림|\bcarry|\bregroup/i, ko: '받아올림은 낱개가 10개가 되면 10개씩 묶음 하나로 바꾸는 거예요.', en: 'When you have ten ones, trade them for one ten. That is carrying.' },
+    { re: /받아내림|\bborrow/i, ko: '받아내림은 낱개가 모자랄 때 10개씩 묶음 하나를 낱개 10개로 바꾸는 거예요.', en: 'When you need more ones, trade one ten for ten ones. That is borrowing.' },
+    { re: /짝수|홀수|\beven\b|\bodd\b/i, ko: '둘씩 짝을 지어 남는 것이 없으면 짝수, 하나가 남으면 홀수예요.', en: 'If everything has a partner, the number is even. If one is left over, it is odd.' },
+    { re: /꼭짓점/, ko: '꼭짓점은 곧은 선 두 개가 만나는 점이에요.', en: '' }
+  ];
+  const AREAS = [
+    { id: 'solid', re: /상자 모양|둥근기둥|공 모양|입체|직육면체|정육면체|각기둥|각뿔|원기둥|원뿔|(?:^|[^가-힣])구(?:$|[^가-힣])|쌓기나무|여러 가지 모양|이 모양을 만드|굴러가|쌓을 수|평평한 면|뾰족한 곳|\bsolids?\b|3-?D|\bcubes?\b|\bcuboids?\b|\bprisms?\b|\bpyramids?\b|\bcylinders?\b|\bspheres?\b|\bshapes around us\b|\b(?:box|cylinder|ball) shape/i,
+      ko: { tip: '평평한 부분과 둥근 부분이 어디에 있는지 살펴보세요.', ex: '상자 모양은 모든 면이 평평해서 잘 쌓을 수 있고, 공 모양은 둥글어서 잘 굴러가요.', mis: '크기나 색깔만 보고 다른 모양이라고 할 때가 많아요. 크기와 색깔이 달라도 생김새가 같으면 같은 모양이에요.' },
+      en: { tip: 'Look for the flat parts and the round parts.', ex: 'A box has flat faces, so it stacks well. A ball is round, so it rolls well.', mis: 'Kids often look only at size or color. Shapes can be the same kind even when their size and color differ.' } },
+    { id: 'fraction', re: /분수|분모|분자|약분|통분|\d+\/\d+|색칠한 부분|\bfractions?\b|denominator|numerator/i,
+      ko: { tip: '전체를 똑같이 몇으로 나누었는지 먼저 보세요.', ex: '피자를 똑같이 4조각으로 나눈 것 중 1조각은 4분의 1이에요.', mis: '크기가 다르게 나눈 조각을 세는 실수가 많아요. 똑같이 나누었는지 먼저 확인하세요.' },
+      en: { tip: 'First see how many equal parts the whole has.', ex: 'Cut a pizza into 4 equal pieces. One piece is one fourth.', mis: 'Kids often count pieces that are not equal. Check that the parts are equal first.' } },
+    { id: 'decimal', re: /소수|0\.\d|\bdecimals?\b/i,
+      ko: { tip: '소수점 자리를 맞추고, 큰 자리부터 살펴보세요.', ex: '1을 똑같이 10으로 나눈 것 중 하나가 0.1이에요. 0.1이 3개면 0.3이에요.', mis: '숫자가 길면 더 큰 수라고 생각하기 쉬워요. 0.5는 0.35보다 커요.' },
+      en: { tip: 'Line up the decimal points and look at the biggest place first.', ex: 'Split 1 into 10 equal parts. One part is 0.1, and three parts are 0.3.', mis: 'A longer number is not always bigger. 0.5 is bigger than 0.35.' } },
+    { id: 'time', re: /시각|시계|시간|(?:^|[^가-힣])\d+분|\d+초|달력|요일|며칠|하루|\bclocks?\b|\btime\b|\bcalendar\b|\bhours?\b|\bminutes?\b/i,
+      ko: { tip: '짧은바늘로 몇 시인지 먼저 보고, 긴바늘로 몇 분인지 보세요.', ex: '짧은바늘이 3, 긴바늘이 12를 가리키면 3시예요.', mis: '짧은바늘과 긴바늘을 바꾸어 읽는 실수가 많아요. 짧은바늘이 시를 알려 줘요.' },
+      en: { tip: 'Read the short hand for the hour, then the long hand for the minutes.', ex: 'Short hand on 3 and long hand on 12 means 3 o’clock.', mis: 'Kids often mix up the two hands. The short hand shows the hour.' } },
+    { id: 'weight', re: /무게|무거|가벼|저울|\d ?k?g(?:$|[^a-z])|\bweigh|\bheav|\blighter\b/i,
+      ko: { tip: '저울에서 내려간 쪽이 더 무거워요. 어느 쪽이 내려갔는지 보세요.', ex: '한 손에 책, 다른 손에 연필을 들면 책을 든 손이 더 내려가요. 책이 더 무거워요.', mis: '큰 것이 늘 더 무겁다고 생각하기 쉬워요. 풍선은 커도 가벼워요.' },
+      en: { tip: 'The lower side of the balance is heavier. See which side went down.', ex: 'Hold a book and a pencil. The hand with the book drops, so the book is heavier.', mis: 'Bigger does not always mean heavier. A balloon is big but light.' } },
+    { id: 'capacity', re: /들이|담을 수|\d ?m?L(?:$|[^a-z])|\bcapacity\b|\bhold(?:s)? more\b/i,
+      ko: { tip: '그릇이 얼마나 크고 깊은지 함께 보세요.', ex: '컵보다 양동이에 물을 더 많이 담을 수 있어요.', mis: '키가 큰 그릇에 늘 더 많이 담긴다고 생각하기 쉬워요. 폭도 함께 보세요.' },
+      en: { tip: 'Look at both how wide and how deep the container is.', ex: 'A bucket holds more water than a cup.', mis: 'A taller container does not always hold more. Check how wide it is too.' } },
+    { id: 'area', re: /넓이|넓은|좁은|부피|겉넓이|둘레|비교하기|\barea\b|\bperimeter\b|\bvolume\b|^comparing$/i,
+      ko: { tip: '무엇을 비교하거나 재는지 먼저 찾고, 끝을 맞추거나 겹쳐서 살펴보세요.', ex: '공책 위에 색종이를 겹치면 공책이 남아요. 공책이 더 넓어요.', mis: '맞추지 않고 눈으로만 비교하는 실수가 많아요. 한쪽 끝을 꼭 맞추어 보세요.' },
+      en: { tip: 'Find what you are comparing or measuring, then line up the edges.', ex: 'Lay a sticky note on a notebook. The notebook sticks out, so it covers more space.', mis: 'Kids often compare without lining things up. Match one edge first.' } },
+    { id: 'length', re: /길이|더 긴|더 짧은|두 줄|클립|\d ?(?:c|m|k)?m(?:$|[^a-zL²])|몇 (?:c|m|k)?m|자로 재|\blengths?\b|\blonger\b|\bshorter\b|\brulers?\b/i,
+      ko: { tip: '한쪽 끝을 맞추고, 반대쪽 끝이 어디까지 가는지 보세요.', ex: '연필과 크레파스의 왼쪽 끝을 맞추면, 오른쪽으로 더 나온 쪽이 더 길어요.', mis: '한쪽 끝을 맞추지 않고 비교하는 실수가 많아요. 끝부터 맞추세요.' },
+      en: { tip: 'Line up one end, then see how far the other end goes.', ex: 'Line up a pencil and a crayon on the left. The one that reaches farther right is longer.', mis: 'Kids often forget to line up one end. Do that first.' } },
+    { id: 'rule', re: /규칙|무늬|되풀이|수 배열표|덧셈표|곱셈표|대응|\bpatterns?\b|\brules?\b/i,
+      ko: { tip: '되풀이되는 부분이나 얼마씩 바뀌는지를 찾아보세요.', ex: '빨강, 파랑, 빨강, 파랑이면 빨강과 파랑이 되풀이되는 규칙이에요.', mis: '앞의 두 개만 보고 규칙을 정하는 실수가 많아요. 끝까지 맞는지 확인하세요.' },
+      en: { tip: 'Find the part that repeats, or how much it changes each time.', ex: 'Red, blue, red, blue: the red-blue part repeats.', mis: 'Kids often decide after two items. Check that the rule works to the end.' } },
+    { id: 'data', re: /그래프|표에서|표와|표·|분류|기준|자료|평균|가능성|조사|\bgraphs?\b|\bdata\b|\bsort(?:ing)?\b|(?:^|[^s] )\btables?\b|\baverage\b/i,
+      ko: { tip: '무엇을 기준으로 나누었는지 먼저 보고, 빠뜨리지 않게 표시하며 세어 보세요.', ex: '단추를 색깔로 나누면 빨간 단추끼리, 파란 단추끼리 모여요.', mis: '같은 것을 두 번 세거나 빠뜨리는 실수가 많아요. 센 것에는 표시를 하세요.' },
+      en: { tip: 'See what the groups are based on, then mark each item as you count.', ex: 'Sort buttons by color: red ones together, blue ones together.', mis: 'Kids often count something twice or miss one. Mark each one you count.' } },
+    { id: 'plane', re: /도형|삼각형|사각형|오각형|육각형|다각형|마름모|평행|수직(?!선)|직각|각도|(?:^|[^가-힣])각(?:$|을|에|과|의|[^가-힣])|선분|직선|꼭짓점|변은|변의|[○△□] 모양|(?:^|[^가-힣])원(?:$|을|의|은|[^가-힣])|지름|합동|대칭|시계 ?방향|모양과 시각|\bshapes?\b|\btriangles?\b|\bsquares?\b|\brectangles?\b|\bcircles?\b|\bangles?\b|\blines?\b|\bpolygons?\b/i,
+      ko: { tip: '곧은 선이 몇 개인지, 뾰족한 곳이 몇 군데인지 살펴보세요.', ex: '삼각형은 곧은 선 3개로 둘러싸여 있고, 원은 곧은 선이 없어요.', mis: '돌려 놓으면 다른 도형이라고 생각하기 쉬워요. 돌려 놓아도 같은 도형이에요.' },
+      en: { tip: 'Look at how many straight sides and corners there are.', ex: 'A triangle has 3 straight sides. A circle has none.', mis: 'A turned shape can look different, but it is still the same shape.' } },
+    { id: 'ratio', re: /비와 비율|비율|비례|백분율|%|\bratios?\b|\bproportions?\b|\bpercent/i,
+      ko: { tip: '무엇을 기준으로 견주는지 먼저 찾아보세요.', ex: '우유 1컵에 가루 2숟가락이면, 우유 2컵에는 가루 4숟가락이에요.', mis: '기준이 되는 수와 견주는 수를 바꾸어 쓰는 실수가 많아요.' },
+      en: { tip: 'First find which number you are comparing to.', ex: 'If 1 cup of milk needs 2 spoons of powder, 2 cups need 4 spoons.', mis: 'Kids often swap the two numbers. Check which one is the base.' } },
+    { id: 'factor', re: /약수|배수|\bfactors?\b|\bmultiples?\b/i,
+      ko: { tip: '1부터 차례로 나누어 보며 나누어떨어지는 수를 찾아보세요.', ex: '6은 1, 2, 3, 6으로 나누어떨어져요. 그래서 6의 약수는 1, 2, 3, 6이에요.', mis: '1과 자기 자신을 빠뜨리는 실수가 많아요.' },
+      en: { tip: 'Divide by 1, 2, 3 and so on, and keep the ones with nothing left over.', ex: '6 can be divided by 1, 2, 3 and 6. Those are its factors.', mis: 'Kids often forget 1 and the number itself.' } },
+    { id: 'div', re: /나눗셈|÷|똑같이 나|몫|묶으면 몇 묶음|\bdivi(?:de|sion|ding)/i,
+      ko: { tip: '모두 몇 개를 몇 개씩 묶는지 먼저 찾아보세요.', ex: '사탕 6개를 2개씩 묶으면 3묶음이에요. 6 ÷ 2 = 3이에요.', mis: '남은 것이 나누는 수보다 크면 한 번 더 나눌 수 있어요. 끝까지 확인하세요.' },
+      en: { tip: 'Find how many there are in all and how many go in each group.', ex: 'Put 6 candies in groups of 2. You get 3 groups, so 6 ÷ 2 = 3.', mis: 'If what is left is bigger than the divisor, you can divide once more.' } },
+    { id: 'mul', re: /곱셈|곱하|×|\d단|몇 배|(?:\d|몇)씩 (?:\d|몇) ?묶음|접시 \d+개에|\bmultipl(?:y|ication)|\btimes\b/i,
+      ko: { tip: '몇 개씩 몇 묶음인지 먼저 찾아보세요.', ex: '사탕이 2개씩 3묶음이면 2 + 2 + 2이고, 2 × 3 = 6이에요.', mis: '몇 개씩인지와 몇 묶음인지를 헷갈리는 실수가 많아요. 한 묶음부터 세어 보세요.' },
+      en: { tip: 'Find how many are in each group and how many groups there are.', ex: '3 groups of 2 candies is 2 + 2 + 2, so 2 × 3 = 6.', mis: 'Kids often mix up the group size and the number of groups. Count one group first.' } },
+    { id: 'addsub', re: /덧셈과 뺄셈|덧셈|뺄셈|더하|더했|빼|합하|합은|차는|남은|남을|모두 몇|더 받|주었어요|모으|가르|\d ?[+−-] ?[\d□?]|□ ?[+−-]|\badd(?:ing|ition)?\b|\bsubtract|\btake away\b|\bplus\b|\bminus\b/i,
+      ko: { tip: '수가 늘어나는지 줄어드는지 먼저 보고, 낱개끼리 먼저 계산해 보세요.', ex: '사과 2개에 1개가 더 생기면 2 + 1 = 3이에요. 3개에서 1개를 먹으면 3 − 1 = 2예요.', mis: '더하기와 빼기 기호를 바꾸어 보는 실수가 많아요. 계산하기 전에 기호를 한 번 더 보세요.' },
+      en: { tip: 'See if the number grows or shrinks, then work on the ones first.', ex: '2 apples and 1 more is 2 + 1 = 3. Eat 1 of 3 apples: 3 − 1 = 2.', mis: 'Kids often mix up + and −. Look at the sign once more before you start.' } },
+    { id: 'number', re: /수|몇|셈|세기|세어|어림|동전|원짜리|이어 보|번째|크기|\bnumbers?\b|\bcount|\bmore than\b|\bless than\b|\bbigger\b|\bsmaller\b/i,
+      ko: { tip: '10개씩 묶음과 낱개로 나누어 보거나, 앞뒤의 수를 차례대로 떠올려 보세요.', ex: '12는 10개 한 묶음과 낱개 2개예요. 12 바로 다음 수는 13이에요.', mis: '두 수를 비교할 때 낱개부터 보는 실수가 많아요. 큰 자리부터 비교하세요.' },
+      en: { tip: 'Split the number into tens and ones, or think of the numbers just before and after it.', ex: '12 is one ten and 2 ones. The number after 12 is 13.', mis: 'Kids often compare the ones first. Start with the biggest place.' } }
+  ];
+  const GENERAL = {
+    ko: { tip: '문제에서 무엇을 묻는지 먼저 찾고, 그림을 천천히 살펴보세요.', ex: '작은 수로 바꾸거나 그림을 그려 보면 더 쉬워요.', mis: '문제를 끝까지 읽지 않는 실수가 많아요. 무엇을 묻는지 한 번 더 읽어 보세요.' },
+    en: { tip: 'Find what the question asks, then look at the picture slowly.', ex: 'Try smaller numbers or draw a picture. It gets easier.', mis: 'Kids often skip the end of the question. Read what it asks once more.' }
+  };
+
+  // 앞에 있는 글일수록 먼저 본다. 못 찾으면 null
+  function areaOf(texts) {
+    const list = (Array.isArray(texts) ? texts : [texts]).map((x) => String(x || '').trim()).filter(Boolean);
+    for (let i = 0; i < list.length; i++) {
+      const hit = AREAS.filter((a) => a.re.test(list[i]))[0];
+      if (hit) return hit;
+    }
+    return null;
+  }
+  function wordHint(q, lang) {
+    const hit = WORDS.filter((w) => w[lang] && w.re.test(String(q || '')))[0];
+    return hit ? hit[lang] : '';
+  }
+  // 글이 무엇에 관한 것인지 뚜렷하면 그 영역, 아니면('몇 개', '모르겠어요') 둘레의 문제·단원 영역
+  function pickArea(text, around) {
+    const own = areaOf(text);
+    return own && own.id !== 'number' ? own : (areaOf(around) || own);
+  }
+  // 문제 글에 맞는 첫걸음 한 문장. 글만으로 알 수 없으면 단원 이름을 본다. 맞는 영역이 없으면 빈 글
+  function topicHint(text, lang, unit) {
+    const a = pickArea(text, unit);
+    return a ? a[lang === 'en' ? 'en' : 'ko'].tip : '';
+  }
+
+  function localHint(ctx, reason, question) {
     const c = ctx || {};
-    const en = c.lang === 'en';
+    const lang = c.lang === 'en' ? 'en' : 'ko';
+    const en = lang === 'en';
     const unit = c.unit ? String(c.unit).trim() : '';
     const hint = c.hint ? String(c.hint).trim() : '';
     const prob = c.problem ? String(c.problem).trim() : '';
+    const q = cleanQ(question);
     const key = FALLBACK_REASONS[reason] ? reason : 'not_configured';
-    const reasonLabel = FALLBACK_REASONS[key][en ? 'en' : 'ko'];
+    const wantEx = /예를|예시|보기를|example/i.test(q);
+    const wantMis = /실수|틀리|mistake/i.test(q);
+    // 물음에 단원 이름이 들어 있으면(추천 질문) 그 낱말을 뜻풀이로 받지 않는다
+    const plainQ = unit ? q.split(unit).join(' ') : q;
+    const here = pickArea(prob, unit);
+    const asked = areaOf(plainQ);
+    const area = asked && asked.id !== 'number' ? asked : (here || asked);
+    const set = (area || GENERAL)[lang];
+    const word = wantEx || wantMis ? '' : wordHint(plainQ, lang);
     let text = '';
-    if (hint) {
-      text = en
-        ? `Good question! For ${unit || 'this problem'}, try this first step: ${hint}`
-        : `좋은 질문이야! ${unit ? `「${unit}」` : '이 문제'}에서는 먼저 이렇게 생각해 보자: ${hint}`;
-    } else if (prob) {
-      text = en
-        ? `Let's look at "${prob.slice(0, 60)}" step by step. Break the numbers into smaller parts and try the first step!`
-        : `"${prob.slice(0, 60)}" 문제를 작은 수로 나누어 첫 단계부터 차근차근 구해 볼까?`;
-    } else {
-      text = en
-        ? `Great question about ${unit || 'math'}! Break the numbers into smaller pieces and count step by step.`
-        : `좋은 질문이야! ${unit ? `「${unit}」` : '수학'} 문제는 그림이나 작은 수로 나누어 차근차근 세어 보면 훨씬 쉬워져!`;
-    }
+    if (word) text = word;
+    else if (wantEx) text = (en ? 'Here is an easy example. ' : '쉬운 예를 볼게요. ') + set.ex;
+    else if (wantMis) text = set.mis;
+    else if (hint && (!here || area === here)) text = (en ? 'Try this first step: ' : '먼저 이렇게 해 보세요. ') + hint;
+    else text = (en ? 'Let’s start here: ' : '먼저 이것부터 해 봐요. ') + set.tip;
     return {
       text: text,
       offline: true,
       fallback: true,
       source: 'local',
       fallbackReason: key,
-      reasonLabel: reasonLabel
+      reasonLabel: FALLBACK_REASONS[key][lang]
     };
   }
 
@@ -44721,11 +45222,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   async function askFree(cfg, ctx, history, question, fetchFn, opt) {
     const q = cleanQ(question);
     if (!q) return { error: 'empty' };
-    if (opt && opt.limitReached) return localHint(ctx, 'monthly_limit');
-    if (!ready(cfg)) return localHint(ctx, 'not_configured');
+    if (opt && opt.limitReached) return localHint(ctx, 'monthly_limit', q);
+    if (!ready(cfg)) return localHint(ctx, 'not_configured', q);
     const skipOfflineCheck = !!(opt && opt.ignoreNavigatorOffline);
     if (!skipOfflineCheck && typeof navigator !== 'undefined' && navigator.onLine === false) {
-      return localHint(ctx, 'offline');
+      return localHint(ctx, 'offline', q);
     }
     const r = await ask(cfg, ctx, history, q, fetchFn, opt);
     if (r.text) {
@@ -44734,7 +45235,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     // 안전 필터(blocked)는 폴백으로 숨기지 않고 그대로 전달
     if (r.error === 'blocked') return r;
     const fbReason = mapErrorToFallbackReason(r);
-    return Object.assign(localHint(ctx, fbReason), {
+    return Object.assign(localHint(ctx, fbReason, q), {
       upstreamError: r.error || 'api',
       status: r.status || 0,
       retryable: fbReason !== 'not_configured' && fbReason !== 'monthly_limit'
@@ -44744,7 +45245,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const api = {
     STORE_KEY, MAX_Q, MAX_TURNS, DEFAULT_TIMEOUT_MS, DEFAULT_PROXY_URL, DEFAULTS, FALLBACK_REASONS,
     monthKey, isValidProxyUrl, resolveProxyUrl, systemPrompt, buildRequest, parseResponse, tidy,
-    usage, canAsk, countAsk, loadCfg, saveCfg, ready, maskKey, ask, localHint, askFree, cleanQ
+    usage, canAsk, countAsk, loadCfg, saveCfg, ready, maskKey, ask, localHint, topicHint, areaOf, AREAS, WORDS, askFree, cleanQ
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AiTeacher = api;
@@ -48775,7 +49276,8 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       probs = prepProbs((opt.items || []).map((p) => Object.assign({}, p)), { nocap: true });
       // 1학년 그림은 문제의 일부(세기·몇째·비교·모양·시각): 그림 자리를 크게 잡는 '그림 문제' 배치로
       probs.forEach((p) => {
-        if (p.pic && p.pic.model === 'solidPick' && window.C1ART) { p.picChoices = true; delete p.pic; return; }   // 보기 단추가 곧 그림
+        // 그림 여럿이 곧 보기일 때만 단추를 그림으로 바꾼다. 그림 하나를 가리켜 묻는 문제('이것은 무슨 모양일까요?')는 그림을 남기고 이름을 고르게 한다
+        if (p.pic && p.pic.model === 'solidPick' && (p.pic.keys || []).length > 1 && window.C1ART) { p.picChoices = true; delete p.pic; return; }
         if (p.pic && !(window.C1Pic && C1Pic.has(p.pic))) delete p.pic; else if (p.pic) p.pic = Object.assign({}, p.pic, { required: true });
       });
     } else if (mode === 'unitTest') {
@@ -51687,24 +52189,24 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
       sayFeed: '냠냠! 맛있어~', sayWash: '뽀득뽀득, 개운해!', sayPlay: '와아, 운동하니까 신난다!',
       moodHappy: '오늘 기분 최고야!', moodOk: '같이 공부하자~', moodWant: '나 좀 봐 줘~', moodMiss: '보고 싶었어!',
       paused: '여행 중이라 별냥이가 쉬고 있어요',
-      aiTitle: '별냥이 선생님', aiCard: '별냥이 선생님에게 물어보기', aiLeft: '이번 달 {n}번 더 물어볼 수 있어',
-      aiNone: '이번 달 질문 횟수를 다 썼어. 다음 달에 또 물어봐!',
-      aiNoneLocal: '이번 달 AI 질문 한도를 다 써서 기본 힌트로 도와주고 있어!',
-      aiLocalMode: 'AI 서버 미연결 · 기본 힌트 모드로 도와주고 있어',
+      aiTitle: '별냥이 선생님', aiCard: '별냥이 선생님에게 물어보기', aiLeft: '이번 달에 {n}번 더 물어볼 수 있어요',
+      aiNone: '이번 달 질문 횟수를 다 썼어요. 다음 달에 또 물어보세요!',
+      aiNoneLocal: '이번 달 AI 질문 한도를 다 써서 기본 힌트로 도와주고 있어요',
+      aiLocalMode: 'AI 서버 미연결 · 기본 힌트 모드로 도와주고 있어요',
       aiLiveTag: '별냥이 AI',
       aiPlanOff: '지금 구독에는 별냥이 선생님이 없어요.', aiOpenSet: '부모님 설정 열기',
-      aiHello: '안녕! 궁금한 수학 문제를 물어봐!',
-      aiHelloProb: '이 문제가 궁금하구나! 천천히 같이 풀어 보자!',
+      aiHello: '안녕하세요! 궁금한 수학 문제를 물어보세요!',
+      aiHelloProb: '이 문제가 궁금하군요! 천천히 같이 풀어 봐요!',
       aiRecTitle: '이런 질문도 해보세요!',
       aiPh: '선생님께 질문해 보세요', aiSend: '보내기', aiThink: '생각하는 중…',
       aiChips: ['「{unit}」 다시 알려 줘요', '쉬운 예를 보여 줘요', '자주 하는 실수를 알려 줘요'],
-      aiTrial: '무료 체험 · 이번 달 {n}번 물어볼 수 있어', aiPrep: '별냥이 선생님이 수업 준비 중이야. 조금 뒤에 다시 물어봐 줘!',
+      aiTrial: '무료 체험 · 이번 달에 {n}번 물어볼 수 있어요', aiPrep: '별냥이 선생님이 수업 준비 중이에요. 조금 뒤에 다시 물어봐 주세요!',
       sgProfile: '아이 프로필', sgStudy: '학습 설정', sgPet: '별냥이 관리', sgParent: '보호자 관리', sgAcct: '계정 연결 및 백업', sgAcctNote: '부모님 이메일 로그인으로 다른 기기에서도 기록을 이어갈 수 있어요.', sgChange: '변경', sgGrowRec: '성장 기록', sgPin: '비밀번호 바꾸기', sgReset: '기록 모두 지우기',
       rvBannerTitle: '검수 모드 켜짐', rvBannerSub: '모든 단원 열림 · 별과 진도는 기록되지 않아요', rvGoMap: '별 여행', rvJumpPick: '단원 선택', rvTurnOff: '끄기',
       gGrowSec: '별냥이 성장', gXp: '경험치 {a} / {b}', gHouseGo: '별냥이의 집 가기', gAiSec: 'AI 학습 도우미', gAiDesc: '모르는 문제를 물어보면 별냥이 선생님이 단계별로 차근차근 설명해요.', gAiUsage: '이번 달 사용량', gAiToday: '이번 달 {n}번 물어봤어요 · {m}번 남았어요', gAiPrepNow: '별냥이 선생님이 수업 준비 중이에요. 준비되면 바로 쓸 수 있어요.', gAdmin: '연결 설정 (운영자용)', gPlanSec: '이용 플랜', gPlanAi: 'AI 설명 월 {n}번', gPlanAiNone: 'AI 설명은 들어 있지 않아요', gPlanCmp: '플랜 비교하기',
       hungerHi: '배불러요', hungerMid: '조금 출출해요', hungerLo: '배고파요', cleanHi: '깨끗해요', cleanMid: '조금 꼬질해요', cleanLo: '씻고 싶어요', joyHi: '신나요', joyMid: '심심해요', joyLo: '놀고 싶어요',
       recDaily: '날짜별 공부', recEmpty: '아직 공부 기록이 없어요. 첫 공부를 마치면 날짜별로 여기에 쌓여요.',
-      aiErr: { 'no-key': '아직 준비가 안 됐어요.', 'no-model': '모델 이름이 비어 있어요.', 'no-proxy': '중계 서버 주소가 없어요.', forbidden: '중계 서버에서 이 주소를 허용하지 않았어요. 부모님 설정을 확인해 주세요.', busy: '지금 사람이 많대. 조금 있다 다시 물어봐!', 'bad-key': '열쇠가 맞지 않아요. 부모님께 알려 줘.', 'no-model-found': '모델 이름을 찾을 수 없어요.', timeout: '응답이 너무 늦어졌어. 인터넷을 확인하고 다시 물어봐 줄래?', network: '인터넷이 안 되는 것 같아. 연결을 확인해 줘!', blocked: '그 질문엔 대답할 수 없어. 수학 질문을 해 볼래?', empty: '음… 다시 한 번 물어봐 줄래?', api: '잠깐 문제가 생겼어. 다시 해 볼래?' },
+      aiErr: { 'no-key': '아직 준비가 안 됐어요.', 'no-model': '모델 이름이 비어 있어요.', 'no-proxy': '중계 서버 주소가 없어요.', forbidden: '중계 서버에서 이 주소를 허용하지 않았어요. 부모님 설정을 확인해 주세요.', busy: '지금 질문이 많아요. 조금 있다가 다시 물어보세요!', 'bad-key': '열쇠가 맞지 않아요. 부모님께 알려 주세요.', 'no-model-found': '모델 이름을 찾을 수 없어요.', timeout: '답이 너무 늦어졌어요. 인터넷을 확인하고 다시 물어봐 주세요.', network: '인터넷이 안 되는 것 같아요. 연결을 확인해 주세요!', blocked: '그 질문에는 답할 수 없어요. 수학 질문을 해 볼까요?', empty: '음… 다시 한 번 물어봐 주세요.', api: '잠깐 문제가 생겼어요. 다시 해 볼까요?' },
       gTabGrow: '성장', gStage: '단계', gTravel: '여행 모드', gTravelNote: '가족 여행이나 학습을 쉬는 기간에는 켜 두세요. 별냥이의 상태가 그대로 유지돼요.',
       gPetNow: '지금 수치', gAi: 'AI 선생님', gAiNote: '무료 열쇠를 이 기기 브라우저에만 저장해요. 백업 파일에는 들어가지 않아요. 아이 이름은 보내지 않고, 학년과 단원 이름만 보내요.',
       gProvGemini: 'Gemini 무료', gProvOr: 'OpenRouter 무료 모델', gProvProxy: '중계 서버',
@@ -52743,7 +53245,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     if (ctx.problem) {
       add('ai', (S.settings.lang === 'en'
         ? `Let's look at this problem: "${ctx.problem}".${ctx.hint ? '\nHint: ' + ctx.hint : ''}\nTell me which part is tricky!`
-        : `지금 푸는 문제는 "${ctx.problem}" 이구나!${ctx.hint ? '\n1단계 힌트: ' + ctx.hint : ''}\n어디가 헷갈리는지 말해 줄래?`));
+        : `지금 이 문제를 풀고 있군요: "${ctx.problem}"${ctx.hint ? '\n1단계 힌트: ' + ctx.hint : ''}\n어디가 헷갈리는지 말해 주세요.`));
     }
     const drawLeft = () => {
       const a = aiState();
