@@ -1,5 +1,5 @@
 // 오프라인 저장: 한 번 열면 인터넷 없이도 동작 + 느린 망에서 3.5초 타임아웃 시 저장본 즉시 응답
-const VERSION = 'starmath2-v161';
+const VERSION = 'starmath2-v162';
 const NET_TIMEOUT_MS = 3500;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
