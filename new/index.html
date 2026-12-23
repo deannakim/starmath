@@ -38118,6 +38118,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const bw = w || 92, gap = 22, x0 = s.W / 2 - ((list.length - 1) * (bw + gap)) / 2;
     return list.map((v, i) => { const b = button(s, x0 + i * (bw + gap), y, bw, 78, String(v), () => fn(v, b), '', 42); return b; });
   };
+  // 약속 장면: ms 뒤에 (dx, dy) 만큼 떨어진 곳에서 제자리로 미끄러져 들어온다
+  function enter(s, g, ms, dx, dy) { const to = g.style.transform, x = g._x, y = g._y; g.style.transform = to.replace(/translate\([^)]*\)/, 'translate(' + (x + (dx || 0)).toFixed(1) + 'px,' + (y + (dy || 0)).toFixed(1) + 'px)'); g.style.opacity = 0; s.later(ms, () => { g.style.transform = to; g.style.opacity = 1; }); return g; }
+  // 식의 조각(tspan)을 가려 두었다가 하나씩 보인다
+  function veil(t, from) { const P = [...t.childNodes]; P.forEach((e, i) => { e.style.transition = 'fill-opacity .3s'; if (i >= from) e.style.fillOpacity = 0; }); return (a, b) => { for (let i = a; i <= b; i++) P[i].style.fillOpacity = 1; }; }
   const dim = (b) => { b._off = true; b.classList.add('lp-off'); b.setAttribute('aria-disabled', 'true'); };
 
   const TOOLS = {};
@@ -38587,7 +38591,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   }
   // 면을 고르는 동그라미: 앞면은 흰색에 파란 테, 뒷면은 살구색에 갈색 테
   const spot = (vis, r) => mk('circle', { r: r, fill: vis ? '#fff' : '#FFD9AE', stroke: vis ? BLUE : '#A85A22', 'stroke-width': 5 });
-  const kit = { solid3: solid3, spot: spot, art: art, mk: mk, at: at, pic: pic, text: text, toned: toned, press: press, button: button, drag: drag, numRow: numRow, dim: dim, jong: jong, BLUE: BLUE, ORANGE: ORANGE, GREEN: GREEN, INK: INK };
+  const kit = { enter: enter, veil: veil, solid3: solid3, spot: spot, art: art, mk: mk, at: at, pic: pic, text: text, toned: toned, press: press, button: button, drag: drag, numRow: numRow, dim: dim, jong: jong, BLUE: BLUE, ORANGE: ORANGE, GREEN: GREEN, INK: INK };
   const api = { TOOLS: TOOLS, PASSIVE: PASSIVE, kit: kit, mount: mount, passive: passive, splits: splits, wa: wa, ro: ro, eun: eun };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LessonPlay = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -38732,10 +38736,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     },
     // 그림에서 식으로
     eq(s, p) {
-      const plus = p.op === '+', c = calc(p.a, p.op, p.b), R = ride(s, { kind: p.kind, on: c, wait: plus ? 0 : p.b, bot: 104, rows: Math.max(p.a, c) > 5 ? 2 : 1 }), r = R.cell * 0.46;
+      const plus = p.op === '+', c = calc(p.a, p.op, p.b), R = ride(s, { kind: p.kind, on: p.a, wait: plus ? p.b : 0, plat: p.b, bot: 104, rows: Math.max(p.a, c) > 5 ? 2 : 1 }), r = R.cell * 0.46, show = k.veil(eqLine(s, s.W / 2, s.H - 50, p, 68), 1), T0 = 900, G = 550, TE = T0 + p.b * G + 300;
+      for (let j = 0; j < p.b; j++) s.later(T0 + j * G, () => { if (plus) R.seats.push(R.plat.shift()); else R.plat.push(R.seats.pop()); R.place(); });
+      s.later(T0 + 300, () => show(1, 2)); s.later(TE + 500, () => show(3, 4));
+      s.later(TE, () => {
       R.seats.forEach((i, j) => { const g = R.node[i]; halo(s, g._x, g._y, r, plus && j >= p.a ? TO : TB, R.node[0]); });
       if (!plus) { for (let j = c; j < p.a; j++) { const q = R.v.seat(j); s.add(mk('circle', { cx: q[0], cy: q[1], r: r * 0.86, class: 'lp-gap' })); } R.plat.forEach((i) => { const g = R.node[i]; halo(s, g._x, g._y, r, TO, R.node[0]); g.style.opacity = '.75'; }); }
-      eqLine(s, s.W / 2, s.H - 50, p, 68);
+      });
     },
     off(s, p) {
       const R = ride(s, { kind: p.kind, on: p.on, wait: 0, plat: p.off, can: (i, isOn) => isOn, change: () => {
@@ -38942,7 +38949,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   // ===== 정류장 길 1~9 =====
   TOOLS.walk = (s, p) => {
-    const N = 9, gap = (s.W - (s.wide ? 120 : 62)) / (N - 1), X = (v) => s.W / 2 + (v - 5) * gap, R = Math.min(gap * 0.45, 40), Y = s.H * (p.mode === 'order' ? (s.wide ? 0.3 : 0.24) : 0.62), at0 = p.at || 4;
+    const N = 9, gap = (s.W - (s.wide ? 120 : 62)) / (N - 1), X = (v) => s.W / 2 + (v - 5) * gap, R = Math.min(gap * 0.45, 40), Y = s.H * (p.mode === 'order' ? (s.wide ? 0.3 : 0.24) : p.mode === 'rule' ? 0.48 : 0.62), at0 = p.at || 4;
     s.add(mk('path', { d: 'M' + X(1) + ' ' + Y + 'H' + X(N), class: 'lp-line' }));
     const order = p.mode === 'order', stops = [];
     for (let v = 1; v <= N; v++) {
@@ -38955,10 +38962,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       b._q = q; return s.add(b, parent);
     };
     if (p.mode === 'rule') {
-      const arrow = (a, b, col, label, up) => { const dir = b > a ? 1 : -1, y = Y + (up ? -R - 14 : R + 14), c = up ? -R * 1.6 : R * 1.6; s.add(mk('path', { d: 'M' + X(a) + ' ' + y + 'Q' + (X(a) + X(b)) / 2 + ' ' + (y + c) + ' ' + X(b) + ' ' + y, class: 'lp-arrow', style: 'stroke:' + col })); s.add(mk('circle', { cx: X(b), cy: y, r: 9, fill: col })); s.add(text(Math.max(170, X(b) + dir * 20), y + (up ? -R * 1.6 - 34 : R * 1.6 + 34), label, 36, col)); };
-      [[at0, '#FFE9A6'], [at0 + 1, TO], [at0 - 1, TB]].forEach((q) => { stops[q[0]].style.fill = q[1]; });
-      arrow(at0, at0 + 1, ORANGE, s.T('1만큼 더 큰 수 ' + (at0 + 1), '1 more: ' + (at0 + 1)), true);
-      arrow(at0, at0 - 1, BLUE, s.T('1만큼 더 작은 수 ' + (at0 - 1), '1 less: ' + (at0 - 1)), false);
+      const bus = miniBus(), by = Y - R - 42 * bus._q, park = (v) => at(bus, X(v), by); bus.classList.add('lp-slow'); park(at0); stops[at0].style.fill = '#FFE9A6';
+      const step = (to, col, tint, ko, en) => { const d = to > at0 ? 1 : -1, y = Y + R + 12, x = s.W / 2 + d * s.W * (s.wide ? 0.2 : 0.25), g = s.add(mk('g', { class: 'lp-in' })); stops[to].style.fill = tint; g.appendChild(mk('path', { d: 'M' + X(at0) + ' ' + y + 'Q' + (X(at0) + X(to)) / 2 + ' ' + (y + R * 1.1) + ' ' + X(to) + ' ' + y, class: 'lp-arrow', style: 'stroke:' + col })); g.appendChild(mk('circle', { cx: X(to), cy: y, r: 8, fill: col })); g.appendChild(text(x, y + R + 40, s.T(ko, en), 30, col)); g.appendChild(text(x, y + R + 92, to, 60, col)); };
+      s.later(900, () => park(at0 + 1)); s.later(1600, () => step(at0 + 1, ORANGE, TO, '1만큼 더 큰 수', '1 more')); s.later(2500, () => park(at0)); s.later(3400, () => park(at0 - 1)); s.later(4100, () => step(at0 - 1, BLUE, TB, '1만큼 더 작은 수', '1 less'));
       return;
     }
     if (order) {
@@ -39039,10 +39045,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const join = (i, j) => s.add(mk('path', { d: 'M' + X(i) + ' ' + (Y[0] + w * 0.5) + 'L' + X(j) + ' ' + (Y[1] - w * 0.56), class: 'lp-tie' }), lines);
     const red = Array.from({ length: a }, (_, i) => s.add(at(alien('red', w), X(i), Y[0]))), blue = Array.from({ length: b }, (_, i) => s.add(at(alien('blue', w), X(i), Y[1])));
     if (rule) {
-      for (let i = 0; i < b; i++) join(i, i);
-      for (let i = b; i < a; i++) { halo(s, X(i), Y[0], w * 0.6, '#FFE9A6', lines); red[i].classList.add('lp-beat2'); }
+      const T0 = 700 + b * 380, L1 = LP.calc.layerOf(s, (T0 + 700) / 1000), L2 = LP.calc.layerOf(s, (T0 + 1500) / 1000);
+      for (let i = 0; i < b; i++) s.later(700 + i * 380, () => join(i, i).classList.add('lp-in'));
+      s.later(T0 + 100, () => { for (let i = b; i < a; i++) { halo(s, X(i), Y[0], w * 0.6, '#FFE9A6', lines); red[i].classList.add('lp-beat2'); } });
       s.add(text(side / 2 + 4, Y[0], a, 60, '#C93F4E')); s.add(text(side / 2 + 4, Y[1], b, 60, BLUE));
-      const t = (y, x) => s.add(toned(s.W / 2, y, x, s.wide ? 40 : 38)), R = '#C93F4E';
+      const t = (y, x) => s.add(toned(s.W / 2, y, x, s.wide ? 40 : 38), y < s.H * 0.86 ? L1 : L2), R = '#C93F4E';
       if (s.en) { t(s.H * 0.8, [[String(a), R], [' is greater than '], [String(b), BLUE]]); t(s.H * 0.92, [[String(b), BLUE], [' is less than '], [String(a), R]]); }
       else { t(s.H * 0.8, [[String(a), R], [LP.eun(a).slice(-1) + ' '], [String(b), BLUE], ['보다 커요']]); t(s.H * 0.92, [[String(b), BLUE], [LP.eun(b).slice(-1) + ' '], [String(a), R], ['보다 작아요']]); }
       return;
@@ -39108,11 +39115,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const bigAt = (j) => [s.W / 2 + (j - (n - 1) / 2) * Math.min(cw * 1.04, bw * 0.8 / n), BY - 10];
     const num = (x, y, t, c) => { s.add(mk('circle', { cx: x, cy: y, r: 32, fill: '#fff', stroke: c, 'stroke-width': 5 })); return s.add(text(x, y + 1, t, 40, c)); };
     const ny = PY + pw * 0.26 + 38;
-    if (rule) { const by = BY - bw * 0.26 - 34; PX.forEach((x, i) => s.add(mk('path', { d: 'M' + x + ' ' + (ny + 32) + 'L' + s.W / 2 + ' ' + by, class: 'lp-line' }))); num(s.W / 2, by, n, GREEN); }
+    if (rule) { const by = BY - bw * 0.26 - 34; PX.forEach((x, i) => s.add(mk('path', { d: 'M' + x + ' ' + (ny + 32) + 'L' + s.W / 2 + ' ' + by, class: 'lp-line' }))); const t = num(s.W / 2, by, '', GREEN); for (let i = 0; i < n; i++) s.later(900 + i * 480 + 250, () => { t.textContent = i + 1; }); }
     num(PX[0], ny, a, BLUE); num(PX[1], ny, b, ORANGE);
-    const it = Array.from({ length: n }, (_, i) => { const q = rule ? bigAt(i) : small(i); if (rule) { const z = small(i); s.add(mk('circle', { cx: z[0], cy: z[1], r: cw * 0.36, class: 'lp-gap' })); s.add(mk('circle', { cx: q[0], cy: q[1], r: cw * 0.52, fill: i < a ? TB : TO })); } return s.add(at(pic('candy', cw * 0.92), q[0], q[1])); });
+    const it = Array.from({ length: n }, (_, i) => { const q = rule ? bigAt(i) : small(i); if (rule) { const z = small(i); s.add(mk('circle', { cx: z[0], cy: z[1], r: cw * 0.36, class: 'lp-gap' })); s.later(1150 + i * 480, () => halo(s, q[0], q[1], cw * 0.52, i < a ? TB : TO, it[0])); s.later(900 + i * 480, () => at(it[i], q[0], q[1])); const g = at(pic('candy', cw * 0.92), z[0], z[1]); g.classList.add('lp-slow'); return g; } return s.add(at(pic('candy', cw * 0.92), q[0], q[1])); }); if (rule) it.forEach((g) => s.add(g));
     if (rule) return;
-    const cnt = s.add(text(s.W / 2, BY + bw * 0.26 + 26, '', 46, GREEN)); let c = 0;
+    const cnt = s.add(text(s.W / 2, Math.min(BY + bw * 0.26 + 26, s.H - 28), '', 46, GREEN)); let c = 0;
     const put = (i) => { const g = it[i]; g._off = true; const q = bigAt(c); at(g, q[0], q[1]); c++; cnt.textContent = c; s.sound('star', c); if (c === n) { s.say('모두 모았어요! ' + n + '개예요.', 'All together! ' + n + ' candies.'); s.done(); } };
     it.forEach((g, i) => drag(s, g, s.T('별사탕', 'star candy'), { start: () => s.svg.appendChild(g), move: (x, y) => at(g, x, y), drop: (x, y) => { if (y > s.H * 0.42) put(i); else { const q = small(i); at(g, q[0], q[1]); } }, tap: () => put(i) }));
     s.hintFn = () => { const g = it.find((x) => !x._off); return [[g._x, g._y], [s.W / 2, BY]]; };
@@ -39152,15 +39159,19 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     else g.appendChild(text(0, 1, str, Math.min(48, w * 0.25), INK));
     return g;
   }
+  const dot = (r, first) => { const g = mk('g', { class: 'lp-it' }); g.appendChild(mk('circle', { r: r, fill: first ? '#7DB6F2' : '#FFB067' })); return g; };
   TOOLS.link = (s, p) => {
     if (p.mode === 'rule') {
       const w = Math.min(s.W * 0.42, 330), h = 130, X = [s.W / 2 - w * 0.56, s.W / 2 + w * 0.56], y = s.H * 0.42;
       if (p.kind === 'car') {
-        s.add(mk('path', { d: 'M' + X[0] + ' ' + y + 'H' + X[1], stroke: '#6B7390', 'stroke-width': 12 }));
-        p.list.forEach((e, i) => { const m = e.split(' '), c = Math.min(38, w / 8), n = +m[0] + +m[2]; card(s, X[i], y, w, h, e, 'car').classList.add('lp-in'); for (let j = 0; j < n; j++) s.add(mk('circle', { cx: X[i] + (j - (n - 1) / 2) * c, cy: y - h / 2 - 34, r: c * 0.4, fill: j < +m[0] ? '#7DB6F2' : '#FFB067' })); s.add(text(X[i], y + h / 2 + 62, '= ' + n, 54, GREEN)); });
+        const bar = s.add(mk('path', { d: 'M' + X[0] + ' ' + y + 'H' + X[1], stroke: GREEN, 'stroke-width': 14, 'stroke-linecap': 'round', opacity: 0 }));
+        p.list.forEach((e, i) => { const m = e.split(' '), c = Math.min(38, w / 8), n = +m[0] + +m[2], t0 = 800 + i * 1500; card(s, X[i], y, w, h, e, 'car'); for (let j = 0; j < n; j++) k.enter(s, s.add(at(dot(c * 0.4, j < +m[0]), X[i] + (j - (n - 1) / 2) * c, y - h / 2 - 34)), t0 + (j < +m[0] ? 0 : 550), j < +m[0] ? -50 : 50, -40); s.add(text(X[i], y + h / 2 + 62, '= ' + n, 54, GREEN), LP.calc.layerOf(s, (t0 + 1050) / 1000)); });
+        s.later(4000, () => { bar.setAttribute('opacity', 1); bar.classList.add('lp-in'); s.svg.querySelectorAll('.lp-row').forEach((g) => g.classList.add('lp-pick')); });
       } else {
-        const e = p.list[0]; card(s, X[0], y, w, h, e, 'ticket'); card(s, X[1] + 10, y, Math.min(w, 190), 170, String(val(e)), 'seat'); s.add(mk('path', { d: 'M' + (X[0] + w / 2 + 14) + ' ' + y + 'H' + (X[1] - Math.min(w, 190) / 2 - 8) + 'm-14 -12l14 12l-14 12', class: 'lp-arrow' }));
-        const m = e.split(' '); s.add(toned(s.W / 2, s.H * 0.82, [[m[0], BLUE], [' ' + m[1] + ' '], [m[2], ORANGE], [' = '], [String(val(e)), GREEN]], 64));
+        const e = p.list[0], q = e.split(' '), n = val(e), c = Math.min(46, w / 6); card(s, X[0], y, w, h, e, 'ticket'); const seat = card(s, X[1] + 10, y, Math.min(w, 190), 170, String(n), 'seat');
+        for (let j = 0; j < n; j++) k.enter(s, s.add(at(dot(c * 0.4, j < +q[0]), X[0] + (j - (n - 1) / 2) * c, y - h / 2 - 42)), j < +q[0] ? 700 : 1400, j < +q[0] ? -40 : 40, -36);
+        s.later(3000, () => seat.classList.add('lp-pick', 'lp-lift')); s.add(mk('path', { d: 'M' + (X[0] + w / 2 + 14) + ' ' + y + 'H' + (X[1] - Math.min(w, 190) / 2 - 8) + 'm-14 -12l14 12l-14 12', class: 'lp-arrow' }), LP.calc.layerOf(s, 2.6));
+        const m = q; s.add(toned(s.W / 2, s.H * 0.82, [[m[0], BLUE], [' ' + m[1] + ' '], [m[2], ORANGE], [' = '], [String(n), GREEN]], 64), LP.calc.layerOf(s, 2));
       }
       return;
     }
@@ -39486,7 +39497,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const A = s.add(at(rope('red', LA), X0, Y[0])), B = s.add(at(rope('blue', LB), X0 + (lined ? 0 : off), Y[1]));
     if (m === 'story') return;
     const more = () => { s.add(mk('rect', { x: X0 + LB, y: Y[0] - 30, width: LA - LB + 6, height: 60, rx: 16, fill: 'rgba(255,215,94,.45)', stroke: ORANGE, 'stroke-width': 5, class: 'lp-in', 'pointer-events': 'none' })); s.add(mk('path', { d: 'M' + (X0 + LB) + ' ' + (Y[0] + 34) + 'V' + (Y[1] + 34), class: 'lp-pair' })); };
-    if (m === 'rule') { more(); s.add(text(X0 + LA / 2, Y[0] - 66, s.T('더 길어요', 'longer'), 40, '#CF5C74')); s.add(text(X0 + LB / 2, Y[1] + 66, s.T('더 짧아요', 'shorter'), 40, BLUE)); return; }
+    if (m === 'rule') {   // 파란 끈이 점선으로 와서 끝을 맞추면 남는 만큼이 보인다
+      B.classList.add('lp-slow'); at(B, X0 + off, Y[1]); s.later(900, () => at(B, X0, Y[1])); s.later(1900, more);
+      s.add(text(X0 + LA / 2, Y[0] - 66, s.T('더 길어요', 'longer'), 40, '#CF5C74'), LP.calc.layerOf(s, 2.6)); s.add(text(X0 + LB / 2, Y[1] + 66, s.T('더 짧아요', 'shorter'), 40, BLUE), LP.calc.layerOf(s, 3.2)); return;
+    }
     if (m === 'do') {
       const snap = () => { B._off = true; at(B, X0, Y[1]); s.sound('ok'); s.say('한쪽 끝을 똑같이 맞췄어요!', 'Now the ends line up!'); s.done(); };
       drag(s, B, s.T('파란 끈', 'blue rope'), { move: (x) => at(B, Math.max(6, Math.min(s.W - LB * 0.6, x)), Y[1]), drop: (x) => { if (Math.abs(x - X0) < s.W * 0.07) snap(); else s.say('왼쪽 끝을 점선에 맞춰 볼까요?', 'Can you bring its left end to the dotted line?'); }, tap: snap });
@@ -39516,8 +39530,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const W = (j) => (side[j] < 0 ? 0 : HEAVY[items[side[j]]]);
     const settle = () => { B.tilt(W(0) === W(1) ? 0 : W(0) > W(1) ? -TILT : TILT); side.forEach((i, j) => { if (i >= 0) { const q = sit(i, B.pos(j)); at(node[i], q[0], q[1]); } }); node.forEach((g, i) => { if (side.indexOf(i) < 0) at(g, HX[i], HY); }); };
     if (m === 'rule') {
-      side[0] = 0; side[1] = 1; settle(); const hi = HEAVY[items[0]] > HEAVY[items[1]] ? 0 : 1;
-      [0, 1].forEach((j) => { const q = B.pos(j); s.add(text(q[0], q[1] + 58, j === hi ? s.T('더 무거워요', 'heavier') : s.T('더 가벼워요', 'lighter'), 34, j === hi ? ORANGE : BLUE)); }); return;
+      const hi = HEAVY[items[0]] > HEAVY[items[1]] ? 0 : 1;   // 저울에 올리면 무거운 쪽이 내려간다
+      s.later(800, () => [0, 1].forEach((j) => { const q = sit(j, B.pos(j)); at(node[j], q[0], q[1]); })); s.later(1700, () => { side[0] = 0; side[1] = 1; settle(); });
+      s.later(2700, () => [0, 1].forEach((j) => { const q = B.pos(j), g = LP.calc.layerOf(s, j === hi ? 0 : 0.6); s.add(text(q[0], q[1] + 58, j === hi ? s.T('더 무거워요', 'heavier') : s.T('더 가벼워요', 'lighter'), 34, j === hi ? ORANGE : BLUE), g); })); return;
     }
     let guess = m === 'do' ? -1 : 0;
     const word = (i) => (s.en ? ENG[items[i]] : items[i]);
@@ -39559,7 +39574,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const sheet = (w, h, f, st) => { const g = mk('g', { class: 'lp-it' }); g.appendChild(mk('rect', { width: w, height: h, rx: 6, fill: f, stroke: st, 'stroke-width': 4 })); return g; };
     const a = s.add(at(sheet(A[0], A[1], '#A9D3F7', '#3E7FB8'), AX, AY)), b = s.add(at(sheet(B[0], B[1], '#FFE08A', '#E0A93A'), rule ? AX : BX, rule ? AY : BY));
     const more = () => { const d = 'M' + (AX + B[0]) + ' ' + AY + 'H' + (AX + A[0]) + 'V' + (AY + A[1]) + 'H' + AX + 'V' + (AY + B[1]) + 'H' + (AX + B[0]) + 'z'; s.add(mk('path', { d: d, fill: 'rgba(255,127,166,.3)', stroke: '#E5566F', 'stroke-width': 5, 'stroke-dasharray': '11 8', class: 'lp-in', 'pointer-events': 'none' })); s.add(text(AX + (A[0] + B[0]) / 2, AY + A[1] - (A[1] - B[1]) / 2, s.T('남아요', 'extra'), 28, '#B8324B')); };
-    if (rule) { more(); s.add(text(s.W / 2, AY + A[1] + 44, s.T('파란 종이가 더 넓어요', 'The blue paper is wider'), 36, BLUE)); s.add(text(s.W / 2, AY + A[1] + 92, s.T('노란 종이가 더 좁아요', 'The yellow paper is narrower'), 36, '#A86B00')); return; }
+    if (rule) {   // 노란 종이가 와서 겹치면 남는 곳이 보인다
+      b.classList.add('lp-slow'); at(b, s.W - B[0] - 12, AY + A[1] - B[1]); s.later(900, () => at(b, AX, AY)); s.later(1900, more);
+      s.add(text(s.W / 2, AY + A[1] + 44, s.T('파란 종이가 더 넓어요', 'The blue paper is wider'), 36, BLUE), LP.calc.layerOf(s, 2.6)); s.add(text(s.W / 2, AY + A[1] + 92, s.T('노란 종이가 더 좁아요', 'The yellow paper is narrower'), 36, '#A86B00'), LP.calc.layerOf(s, 3.2)); return;
+    }
     let step = 0;
     const snap = () => { step = 1; b._off = true; at(b, AX, AY); s.sound('ok'); s.later(450, () => { more(); s.say('겹쳤더니 남는 곳이 있어요. 더 넓은 종이를 눌러 보세요.', 'Something is left over. Tap the wider paper.'); }); };
     drag(s, b, s.T('노란 종이', 'yellow paper'), { move: (x, y) => at(b, x, y), drop: (x, y) => { if (step) return; if (Math.abs(x - AX) < A[0] * 0.6 && Math.abs(y - AY) < A[1] * 0.6) snap(); else { at(b, BX, BY); s.say('파란 종이 위에 겹쳐 놓아 보세요.', 'Lay it on top of the blue paper.'); } }, tap: () => { if (!step) snap(); } });
@@ -39579,15 +39597,17 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   TOOLS.pour = (s, p) => {
     const rule = p.mode === 'rule', h = Math.min(s.H * 0.46, 260), A = [h * 0.86, h], B = [h * 0.6, h * 0.62], X = [s.W * 0.27, s.W * 0.73], Y = s.H * (rule ? 0.68 : 0.82);
     s.add(mk('path', { d: 'M20 ' + (Y + 4) + 'H' + (s.W - 20), class: 'lp-line' }));
-    const pool = s.add(mk('ellipse', { cx: X[1], cy: Y + 12, rx: B[0] * 0.95, ry: 13, fill: '#7CC4F5', opacity: rule ? 1 : 0, class: 'lp-fade' }));
-    const b = s.add(at(cup(B[0], B[1], '#E09B1B'), X[1], Y)), a = s.add(at(cup(A[0], A[1], '#3E7FB8'), X[0], Y)); a._fill(rule ? 0.45 : 1); b._fill(rule ? 1 : 0);
-    if (rule) { s.add(text(X[0], Y + 62, s.T('더 많이 담아요', 'holds more'), 36, BLUE)); s.add(text(X[1], Y + 62, s.T('더 적게 담아요', 'holds less'), 36, '#A86B00')); s.add(text(X[0], Y - A[1] - 30, s.T('물이 남았어요', 'water left'), 28, '#5C6BA8')); return; }
+    const pool = s.add(mk('ellipse', { cx: X[1], cy: Y + 12, rx: B[0] * 0.95, ry: 13, fill: '#7CC4F5', opacity: 0, class: 'lp-fade' }));
+    const b = s.add(at(cup(B[0], B[1], '#E09B1B'), X[1], Y)), a = s.add(at(cup(A[0], A[1], '#3E7FB8'), X[0], Y)); a._fill(1); b._fill(0);
     const go = () => {
       a._off = true; const im = a; at(im, X[1] - B[0] * 0.5 - A[0] * 0.42, Y - B[1] - A[1] * 0.1); s.sound('whoosh');
       s.later(420, () => { im.style.transform += ' rotate(38deg)'; b._fill(1); a._fill(0.45); });
-      s.later(1300, () => { pool.setAttribute('opacity', 1); s.sound('tap'); s.say('앗, 넘쳤어요! 큰 컵에는 아직 물이 남았어요.', 'Oh, it overflowed! There is still water in the big cup.'); });
-      s.later(2300, () => { at(im, X[0], Y); s.done(); });
+      s.later(1300, () => { pool.setAttribute('opacity', 1); s.sound('tap'); if (!rule) s.say('앗, 넘쳤어요! 큰 컵에는 아직 물이 남았어요.', 'Oh, it overflowed! There is still water in the big cup.'); });
+      s.later(2300, () => { at(im, X[0], Y); if (!rule) s.done(); });
     };
+    if (rule) {   // 큰 컵의 물을 작은 컵에 부으면 물이 남는다
+      s.later(800, go); [[X[0], Y - A[1] - 30, s.T('물이 남았어요', 'water left'), 28, '#5C6BA8', 3.7], [X[0], Y + 62, s.T('더 많이 담아요', 'holds more'), 36, BLUE, 4.2], [X[1], Y + 62, s.T('더 적게 담아요', 'holds less'), 36, '#A86B00', 4.7]].forEach((q) => s.add(text(q[0], q[1], q[2], q[3], q[4]), LP.calc.layerOf(s, q[5]))); return;
+    }
     drag(s, a, s.T('파란 컵', 'blue cup'), { start: () => s.svg.appendChild(a), move: (x, y) => at(a, x, y), drop: (x) => { if (x > s.W * 0.45) go(); else { at(a, X[0], Y); s.say('노란 컵 쪽으로 가져가 보세요.', 'Bring it over to the yellow cup.'); } }, tap: go });
     s.hintFn = () => (a._off ? null : [[X[0], Y - A[1] / 2], [X[1], Y - A[1] / 2]]);
   };
@@ -39632,6 +39652,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const EN10 = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
   const sino = (n) => (n >= 100 ? '백' : (Math.floor(n / 10) > 1 ? SINO[Math.floor(n / 10)] : '') + (n >= 10 ? '십' : '') + SINO[n % 10]), native = (n) => TENS[Math.floor(n / 10)] + ONES[n % 10];
   const jj = (n, a, b) => n + (k.jong(n) ? a : b), yeyo = (n) => jj(n, '이에요', '예요'), iga = (n) => jj(n, '이', '가'), eul = (n) => jj(n, '을', '를');
+  const late = (s, sec) => { const g = s.add(mk('g', { class: 'lp-in' })); g.style.setProperty('--d', sec + 's'); return g; };
   const shake = (g) => { g.classList.remove('lp-jolt'); void g.getBoundingClientRect(); g.classList.add('lp-jolt'); };
 
   // 답 단추 한 줄. ok 이면 모두 잠그고 yes, 아니면 흐리게 하고 no
@@ -39768,8 +39789,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   TOOLS.pack = (s, p) => {
     const n = p.n, m = p.mode, rnd = (i, q) => ((Math.sin(i * 12.9 + q) * 43758.5) % 1 + 1) % 1;
     if (m === 'rule') {
-      pile(s, null, 'bag', s.W * (s.wide ? 0.27 : 0.5), s.H * (s.wide ? 0.5 : 0.28), s.W * (s.wide ? 0.42 : 0.7), s.H * (s.wide ? 0.62 : 0.4), n);
-      const x = s.W * (s.wide ? 0.72 : 0.5), y = s.H * (s.wide ? 0.4 : 0.64); s.add(text(x, y, n, 130, GREEN)); s.add(text(x, y + 104, s.T(readOut(n), 'thirteen'), 46)); return;
+      const g = pile(s, null, 'bag', s.W * (s.wide ? 0.27 : 0.5), s.H * (s.wide ? 0.5 : 0.28), s.W * (s.wide ? 0.42 : 0.7), s.H * (s.wide ? 0.62 : 0.4), n), b = g._t[0], c = Math.min(s.W * (s.wide ? 0.4 : 0.8) / 5, 84);
+      // 낱개 10개가 모여 봉지 하나가 된다
+      b.style.opacity = 0; const it = Array.from({ length: 10 }, (_, i) => { const e = s.add(at(pic('candy', c * 0.8), b._x + (i % 5 - 2) * c, b._y + (Math.floor(i / 5) - 0.5) * c)); e.classList.add('lp-slow'); return e; });
+      s.later(1100, () => it.forEach((e) => { at(e, b._x, b._y, 0.3); })); s.later(1700, () => { it.forEach((e) => e.remove()); b.style.opacity = 1; shake(b); }); s.later(2300, () => g._o.forEach((e, i) => s.later(i * 260, () => shake(e))));
+      const x = s.W * (s.wide ? 0.72 : 0.5), y = s.H * (s.wide ? 0.4 : 0.64); s.add(text(x, y, n, 130, GREEN), late(s, 3.2)); s.add(text(x, y + 104, s.T(readOut(n), 'thirteen'), 46), late(s, 3.8)); return;
     }
     if (m === 'ask') {
       const g = pile(s, null, 'bag', s.W / 2, s.H * 0.4, s.W * 0.7, s.H * 0.56, n), t = Math.floor(n / 10), o = n % 10;
@@ -39824,8 +39848,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   TOOLS.make = (s, p) => {
     const kind = p.kind || 'bag', bh = 84, area = s.wide ? [s.W * 0.38, 78 + (s.H - 88) / 2, s.W * 0.58, s.H - 88] : [s.W / 2, 78 + (s.H - 78 - bh * 2 - 34) / 2, s.W * (s.wide ? 0.6 : 0.92), s.H - 78 - bh * 2 - 44]; let r = 0, layer = null;
     if (p.mode === 'rule') {
-      const n = p.n; pile(s, null, kind, s.W * (s.wide ? 0.32 : 0.5), s.H * (s.wide ? 0.5 : 0.34), s.W * (s.wide ? 0.56 : 0.92), s.H * (s.wide ? 0.9 : 0.62), n);
-      const x = s.W * (s.wide ? 0.81 : 0.5), y = s.H * (s.wide ? 0.42 : 0.78); s.add(toned(x, y, [[String(Math.floor(n / 10)), BLUE], [String(n % 10), ORANGE]], 116)); s.add(text(x, y + (s.wide ? 96 : 90), s.T(readOut(n), EN10[Math.floor(n / 10)] + '-' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n % 10]), s.wide ? 34 : 44)); return;
+      const n = p.n, P = pile(s, null, kind, s.W * (s.wide ? 0.32 : 0.5), s.H * (s.wide ? 0.5 : 0.34), s.W * (s.wide ? 0.56 : 0.92), s.H * (s.wide ? 0.9 : 0.62), n);
+      const x = s.W * (s.wide ? 0.81 : 0.5), y = s.H * (s.wide ? 0.42 : 0.78), all = P._t.concat(P._o), big = s.add(text(x, y, '', 116, BLUE)), G = 340, end = 700 + all.length * G; all.forEach((g, i) => { k.enter(s, g, 700 + i * G, i < P._t.length ? -120 : 0, i < P._t.length ? 0 : -40); s.later(700 + i * G + 120, () => { big.textContent = i < P._t.length ? (i + 1) * 10 : P._t.length * 10 + i + 1 - P._t.length; big.setAttribute('fill', i < P._t.length ? BLUE : ORANGE); }); });
+      s.later(end + 300, () => { big.remove(); s.add(toned(x, y, [[String(Math.floor(n / 10)), BLUE], [String(n % 10), ORANGE]], 116)); }); s.add(text(x, y + (s.wide ? 96 : 90), s.T(readOut(n), EN10[Math.floor(n / 10)] + '-' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n % 10]), s.wide ? 34 : 44), late(s, (end + 700) / 1000)); return;
     }
     const round = () => {
       if (layer) layer.remove(); layer = s.add(mk('g')); const goal = p.rounds[r], T = Math.floor(goal / 10), O = goal % 10; let t = 0, o = 0, inner = null;
@@ -39877,9 +39902,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   TOOLS.chart = (s, p) => {
     const m = p.mode, bot = m === 'last' ? 116 : 0, c = Math.min((s.W - 8) / 10, 96), h = Math.min((s.H - bot - 86) / 5, 92), x0 = s.W / 2 - c * 5, y0 = 78;
     s.add(mk('path', { d: 'M' + (s.W / 2 - 170) + ' 12h340l-26 38h-288z', fill: '#C8B6F2', stroke: '#8D73CC', 'stroke-width': 4, 'stroke-linejoin': 'round' })); s.add(text(s.W / 2, 32, s.T('무대', 'stage'), 26));
-    const cells = Array.from({ length: 50 }, (_, i) => { const v = 51 + i, g = s.add(at(mk('g', { class: 'lp-row' }), x0 + (i % 10 + 0.5) * c, y0 + (Math.floor(i / 10) + 0.5) * h)); g.appendChild(mk('rect', { x: -c / 2 + 2, y: -h / 2 + 3, width: c - 4, height: h - 6, rx: 12, class: 'lp-row-f' })); g._t = g.appendChild(text(0, 1, v === 100 && m !== 'rule' ? '?' : v, v === 100 ? c * 0.42 : c * 0.48, v === 100 ? GREEN : INK)); return g; });
+    const cells = Array.from({ length: 50 }, (_, i) => { const v = 51 + i, g = s.add(at(mk('g', { class: 'lp-row' }), x0 + (i % 10 + 0.5) * c, y0 + (Math.floor(i / 10) + 0.5) * h)); g.appendChild(mk('rect', { x: -c / 2 + 2, y: -h / 2 + 3, width: c - 4, height: h - 6, rx: 12, class: 'lp-row-f' })); g._t = g.appendChild(text(0, 1, v === 100 ? '?' : v, v === 100 ? c * 0.42 : c * 0.48, v === 100 ? GREEN : INK)); return g; });
     if (m === 'story') return;
-    if (m === 'rule') { cells[48].classList.add('lp-pick'); cells[49].classList.add('lp-pick'); return; }
+    if (m === 'rule') {   // 97, 98, 99 를 지나 한 칸 더
+      const hop = s.add(at(mk('g', { class: 'lp-it lp-slow' }), cells[46]._x, cells[46]._y)); hop.appendChild(mk('rect', { x: -c / 2 + 1, y: -h / 2 + 2, width: c - 2, height: h - 4, rx: 13, fill: 'none', stroke: ORANGE, 'stroke-width': 7 }));
+      [47, 48, 49].forEach((i, j) => s.later(800 + j * 850, () => at(hop, cells[i]._x, cells[i]._y)));
+      s.later(3200, () => { const g = cells[49]; g._t.textContent = '100'; g.classList.add('lp-pick'); shake(g); }); return;
+    }
     if (m === 'last') {
       cells[48].classList.add('lp-pick');
       choices(s, s.H - 52, [90, 100, 910], 100, () => { cells[49]._t.textContent = '100'; cells[49].classList.add('lp-pick'); s.say('맞아요! 99 다음은 100이에요. 백이라고 읽어요.', 'Yes! After 99 comes 100, one hundred.'); s.done(); }, (v) => s.say(v === 90 ? '90은 99보다 앞에 있어요. 좌석표에서 찾아 볼까요?' : '99에서 하나만 더 커져요. 십 묶음이 모두 열 개가 돼요.', v === 90 ? '90 comes before 99. Can you find it on the chart?' : 'It is just one more than 99. That makes ten tens.'));
@@ -40058,8 +40087,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       // 봉지와 낱개. home = 처음 있던 곳, out = 받침(덜어 낸 것·더할 것)
       const items = [], add = (ten, out, can) => { const g = s.add(ten ? bag(100) : pic('candy', 100), layer), it = { g: g, ten: ten, out: out, can: can }; items.push(it); return it; };
       const made = m === 'ask' || m === 'rule', at0 = Math.floor(a / 10), ao = a % 10;
-      for (let i = 0; i < at0; i++) add(true, sub && made && i >= at0 - bt, sub); for (let i = 0; i < ao; i++) add(false, sub && made && i >= ao - bo, sub);
-      if (!sub) { for (let i = 0; i < bt; i++) add(true, !made, true); for (let i = 0; i < bo; i++) add(false, !made, true); }
+      for (let i = 0; i < at0; i++) add(true, sub && m === 'ask' && i >= at0 - bt, sub); for (let i = 0; i < ao; i++) add(false, sub && m === 'ask' && i >= ao - bo, sub);
+      if (!sub) { for (let i = 0; i < bt; i++) add(true, m !== 'ask', true); for (let i = 0; i < bo; i++) add(false, m !== 'ask', true); }
       const per = 3, tz = Math.min((TW - 16) / Math.min(per, Math.max(3, T)), (MH - 48) / Math.ceil(Math.max(T, 1) / per) * 0.86, 130), oz = Math.min((MW - TW - 14) / 3, (MH - 48) / 3), kz = Math.min((MW - 30) / Math.max(5, bt * 1.25 + bo), TH - 12, 96);
       const cnt = (ten, out) => items.filter((x) => x.ten === ten && x.out === out).length;
       const lay = () => {
@@ -40069,13 +40098,17 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
           else if (!x.out) { at(x.g, MX + TW + (MW - TW) / 2 + (j % 3 - 1) * oz, MY + 42 + (MH - 46) * (Math.floor(j / 3) + 0.5) / 3, oz * 0.86 / 100); j++; }
           else if (x.ten) { at(x.g, MX + MW / 2 - wd / 2 + (e + 0.5) * kz * 1.15, TY + TH / 2, kz * 1.05 / 100); e++; }
           else { at(x.g, MX + MW / 2 - wd / 2 + qT * kz * 1.15 + (f + 0.5) * kz, TY + TH / 2, kz * 0.84 / 100); f++; }
-          if (made && x.out) x.g.style.opacity = 0.45;
+          if (made && sub && x.out) x.g.style.opacity = 0.45;
         });
       };
       lay();
       const RT = Math.floor(res / 10), RO = res % 10, cy = s.H - 46, CX = w ? FX : s.W / 2, CW = w ? Math.min(100, FW / 3 - 10) : 130;
       const full = () => s.say(a + (sub ? ' 빼기 ' : ' 더하기 ') + eun(b) + ' ' + yeyo(res) + '.', a + (sub ? ' minus ' : ' plus ') + b + ' is ' + res + '.');
-      if (m === 'rule') { put(RT, RO); return; }
+      if (m === 'rule') {   // 낱개가 먼저 옮겨 가고 일의 자리, 그다음 봉지가 옮겨 가고 십의 자리
+        const mv = (ten) => items.filter((x) => x.ten === ten && x.out === !sub).slice(sub ? -(ten ? bt : bo) : 0), O = bo ? mv(false) : [], B = bt ? mv(true) : [], G = Math.min(420, 1300 / Math.max(1, O.length)), t1 = 900 + O.length * G + 300, t2 = t1 + 700 + (B.length ? B.length * 450 + 300 : 0);
+        const run = (L, t, g) => L.forEach((x, i) => s.later(t + i * g, () => { layer.appendChild(x.g); void x.g.getBoundingClientRect(); x.out = !x.out; lay(); }));
+        run(O, 900, G); s.later(t1, () => put('', RO)); run(B, t1 + 600, 450); if (!B.length) s.later(t1 + 500, () => items.filter((x) => x.ten).forEach((x) => shake(x.g))); s.later(t2, () => put(RT, RO)); return;
+      }
       if (m === 'story') { put('?', '?'); return; }
       if (m === 'ask') {
         put('?', RO); const wrong = RT + (sub ? -bo : bo);
@@ -40115,7 +40148,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       let e = null; const eq = (ans) => { if (e) e.remove(); const B = [ans == null ? '□' : String(ans), ORANGE], A = [String(vis), BLUE]; e = s.add(toned(s.W / 2, EY, v[2] === 2 ? [[String(tot)], [' − '], B, [' = '], A] : [v[2] ? B : A, [' + '], v[2] ? A : B, [' = '], [String(tot)]], s.wide ? 60 : 64), layer); }; eq(open ? hid : null);
       return { cloth: cloth, q: q, h: h, cx: cx, vx: X[side[0]], hid: hid, vis: vis, tot: tot, eq: eq };
     };
-    if (p.mode === 'rule') { base(layerOf(s), p.rounds[0], true); return; }
+    if (p.mode === 'rule') {   // 보이는 수에서 이어 세다가 모두의 수가 되면 천이 걷힌다. minus 면 전체에서 보이는 수를 뺀 식도 보인다
+      const b = base(layerOf(s), p.rounds[0], false), G = Math.min(600, 2400 / b.hid), end = 900 + b.hid * G; b.q.textContent = b.vis;
+      for (let i = 1; i <= b.hid; i++) s.later(900 + (i - 1) * G, () => { b.q.textContent = b.vis + i; shake(b.q); });
+      s.later(end + 300, () => { b.cloth.style.opacity = 0; }); s.later(end + 900, () => b.eq(b.hid));
+      if (p.minus) s.add(toned(s.W / 2, EY + (s.wide ? 66 : 82), [[String(b.tot)], [' − '], [String(b.vis), BLUE], [' = '], [String(b.hid), ORANGE]], s.wide ? 52 : 58), layerOf(s, (end + 1600) / 1000)); return;
+    }
     if (p.mode === 'do') {   // 천을 누를 때마다 하나씩 이어 센다
       const layer = layerOf(s), b = base(layer, p.rounds[0]); let c = 0; const hit = s.add(mk('rect', { x: b.cx - bw / 2, y: 90, width: bw, height: ph, rx: 26, fill: 'transparent' }), layer), dots = [];
       press(hit, s.T('천', 'cloth'), () => {
@@ -40381,9 +40419,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   TOOLS.clock = (s, p) => {
     const m = p.mode, w = s.wide, r = Math.min(w ? s.H * 0.46 : s.W * 0.43, (s.H - (w ? 20 : 230)) / 2), CX = w ? s.W * 0.34 : s.W / 2, CY = w ? s.H / 2 : 118 + r, RX = w ? s.W * 0.78 : s.W / 2;
     if (m === 'story' || m === 'rule') {
-      const c = face(s, null, CX, w ? CY : (m === 'rule' ? r + 14 : CY), r); c.set(p.t);
+      const c = face(s, null, CX, w ? CY : (m === 'rule' ? r + 14 : CY), r); c.set(p.t); const on = m === 'rule';
+      if (on) { const t0 = p.t - (p.t % 60 || 60); c.set(t0); s.later(800, () => LP.symm.tween(s, 1800, (q) => c.set(t0 + (p.t - t0) * q))); }
       if (m === 'story') { s.add(at(pic(p.cat || 'sleepy', w ? 200 : 104), w ? RX : s.W * 0.3, w ? s.H * 0.4 : 56)); s.add(text(w ? RX : s.W * 0.62, w ? s.H * 0.72 : 58, say(s, p.t), 58, GREEN)); return; }
-      const y0 = w ? s.H * 0.3 : c.cy + r + 44, L = p.lines || []; L.forEach((q, i) => s.add(text(RX, y0 + i * (w ? 62 : 54), s.T(q[0], q[1]), w ? 32 : 36, [ORANGE, BLUE, INK][i]))); s.add(text(RX, y0 + L.length * (w ? 62 : 54) + 14, say(s, p.t), 62, GREEN)); return;
+      const y0 = w ? s.H * 0.3 : c.cy + r + 44, L = p.lines || []; L.forEach((q, i) => s.add(text(RX, y0 + i * (w ? 62 : 54), s.T(q[0], q[1]), w ? 32 : 36, [ORANGE, BLUE, INK][i]), layerOf(s, 2.8 + i * 0.7))); s.add(text(RX, y0 + L.length * (w ? 62 : 54) + 14, say(s, p.t), 62, GREEN), layerOf(s, 2.8 + L.length * 0.7)); return;
     }
     if (m === 'ask') {
       const c = face(s, null, CX, w ? CY : r + 14, r), t = p.t; c.set(t); const o = p.o.map((x) => say(s, x)), good = say(s, t), ow = w ? s.W * 0.3 : Math.min(180, (s.W - 60) / 3);
@@ -40613,9 +40652,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ===== 자리마다 채우기 · 자릿값 =====
   TOOLS.place = (s, p) => {
     const m = p.mode, w = s.wide, MX = w ? 52 : 6, MW = s.W - MX * 2;
-    if (m === 'rule') { const n = p.n, h = s.H * (w ? 0.52 : 0.46), C = cols(s, null, MX, 6, MW, h, true, true); fill(s, null, C, n, unitOf(C)); const d = dig(n), y = h + (s.H - h) * 0.36; C.forEach((c, i) => s.add(text(c.x, y, d[i], w ? 96 : 104, UNIT[i][3]))); s.add(text(s.W / 2, y + (w ? 92 : 110), s.T(read(n), p.en), s.en ? 34 : 46)); return; }
+    if (m === 'rule') { const n = p.n, h = s.H * (w ? 0.52 : 0.46), C = cols(s, null, MX, 6, MW, h, true, true); fill(s, null, C, n, unitOf(C)); const d = dig(n), y = h + (s.H - h) * 0.36; let t = 700; C.forEach((c, i) => { c.it.forEach((g) => { k.enter(s, g, t, 0, -h * 0.35); t += 300; }); s.add(text(c.x, y, d[i], w ? 96 : 104, UNIT[i][3]), layerOf(s, t / 1000)); t += 300; }); s.add(text(s.W / 2, y + (w ? 92 : 110), s.T(read(n), p.en), s.en ? 34 : 46), layerOf(s, t / 1000 + 0.2)); return; }   // 자리마다 모형이 내려오고 그 자리의 숫자가 뜬다
     if (m === 'sum' || m === 'value') {   // 555: 같은 숫자라도 자리마다 값이 다르다
-      const n = p.n, d = dig(n), h = s.H * (w ? 0.5 : 0.44), layer = layerOf(s), C = cols(s, layer, MX, s.H - h - 4, MW, h, true, true), y = (s.H - h) * 0.36, seen = [0, 0, 0], show = m === 'sum'; fill(s, layer, C, n, unitOf(C)); const val = C.map((c, i) => s.add(text(c.x, (s.H - h) * 0.78, show ? d[i] * UNIT[i][0] : '', 50, UNIT[i][3]))); if (show) { [0, 1].forEach((i) => s.add(text((C[i].x + C[i].w / 2) + 3, (s.H - h) * 0.78, '+', 44))); C.forEach((c, i) => s.add(text(c.x, y, d[i], 100, UNIT[i][3]))); return; }
+      const n = p.n, d = dig(n), h = s.H * (w ? 0.5 : 0.44), layer = layerOf(s), C = cols(s, layer, MX, s.H - h - 4, MW, h, true, true), y = (s.H - h) * 0.36, seen = [0, 0, 0], show = m === 'sum'; fill(s, layer, C, n, unitOf(C)); const val = C.map((c, i) => s.add(text(c.x, (s.H - h) * 0.78, '', 50, UNIT[i][3]))); if (show) { C.forEach((c, i) => { s.add(text(c.x, y, d[i], 100, UNIT[i][3])); c.it.forEach((g) => { g.style.opacity = 0.2; }); s.later(800 + i * 1200, () => { c.it.forEach((g) => { g.style.opacity = 1; shake(g); }); }); s.later(1300 + i * 1200, () => { val[i].textContent = d[i] * UNIT[i][0]; }); if (i) s.add(text((C[i - 1].x + C[i - 1].w / 2) + 3, (s.H - h) * 0.78, '+', 44), layerOf(s, 1.3 + i * 1.2)); }); return; }
       const T = C.map((c, i) => { c.it.forEach((g) => { g.style.opacity = 0.25; }); const b = button(s, c.x, y, Math.min(130, c.w - 6), 116, String(d[i]), () => { if (seen[i]) return; seen[i] = 1; b._off = true; b.classList.add('lp-yes'); c.it.forEach((g) => { g.style.opacity = 1; shake(g); }); val[i].textContent = d[i] * UNIT[i][0]; s.sound('star', seen[0] + seen[1] + seen[2]); s.say(UNIT[i][1] + '의 자리 숫자 ' + d[i] + LP.eun(d[i]).slice(-1) + ' ' + eul(d[i] * UNIT[i][0]) + ' 나타내요.', 'The ' + d[i] + ' in the ' + UNIT[i][2] + ' place means ' + d[i] * UNIT[i][0] + '.'); if (seen[0] + seen[1] + seen[2] === 3) { s.sound('ok'); s.later(1500, () => s.done()); } }, '', 84); return b; }); s.hintFn = () => { const i = seen.indexOf(0); return i < 0 ? null : [[T[i]._x, y]]; }; return;
     }
     if (m === 'pick') {   // 밑줄 친 숫자가 나타내는 값
@@ -40738,7 +40777,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       s.add(mk('rect', { x: 0, y: Y + bw * 0.34, width: s.W, height: 16, rx: 8, fill: '#C9D1E6' }), layer); let e = null; const eq = (x) => { if (e) e.remove(); e = s.add(toned(s.W / 2, EY, [[ex(v) + ' = '], [x == null ? '□' : String(x), GREEN]], Math.min(56, s.W / 11)), layer); }; eq();
       const bus = s.add(at(mk('g', { class: 'lp-it lp-slow' }), X[0], Y), layer), q = bw / 100; bus.appendChild(k.art('bus2', 100 * q, 49 * q)); const num = bus.appendChild(text(-4.4 * q, -3 * q, s.T(n + '명', n), 20 * q, BLUE));
       const sign = s.add(mk('g'), layer); const stop = () => { while (sign.firstChild) sign.firstChild.remove(); const d = v[st + 1], y = Y + bw * 0.34 + (w ? 70 : 84); s.add(mk('rect', { x: s.W / 2 - 190, y: y - 38, width: 380, height: 76, rx: 22, class: 'lp-ticket' }), sign); s.add(text(s.W / 2, y + 1, d < 0 ? s.T(-d + '명이 내려요', -d + ' get off') : s.T(d + '명이 타요', d + ' get on'), 36, d < 0 ? ORANGE : GREEN), sign); };
-      const step = () => { stop(); const d = v[st + 1], r = n + d; const bs = choices(s, s.H - 52, opts(r, [n - d > 0 ? n - d : r + 10, r + 10]), r, () => { const was = n; n = r; num.textContent = s.T(n + '명', n); s.sound('star', st + 1); st++; s.say(was + (d < 0 ? ' 빼기 ' : ' 더하기 ') + LP.eun(Math.abs(d)) + ' ' + yeyo(r) + '. ' + (st < 2 ? '다음 정류장으로 가요!' : '도착했어요!'), was + (d < 0 ? ' minus ' : ' plus ') + Math.abs(d) + ' is ' + r + '. ' + (st < 2 ? 'On to the next stop!' : 'We are here!')); at(bus, X[st % 2], Y); s.later(1500, () => { bs.forEach((b) => b.remove()); if (st < 2) { s.say(v[2] < 0 ? '이번에는 ' + -v[2] + '명이 내려요. 몇 명이 남을까요?' : '이번에는 ' + v[2] + '명이 타요. 모두 몇 명일까요?', v[2] < 0 ? 'Now ' + -v[2] + ' get off. How many are left?' : 'Now ' + v[2] + ' get on. How many are there?'); step(); return; } sign.remove(); eq(n); s.sound('ok'); s.say('앞에서부터 차례로 계산했어요. 답은 ' + yeyo(n) + '!', 'You worked in order from the front. The answer is ' + n + '!'); next(); }); }, () => s.say(d < 0 ? '내리면 사람이 줄어요. ' + n + '에서 ' + eul(-d) + ' 빼 볼까요?' : '타면 사람이 늘어요. ' + n + '에 ' + eul(d) + ' 더해 볼까요?', d < 0 ? 'People got off, so there are fewer. Take ' + -d + ' from ' + n + '.' : 'People got on, so there are more. Add ' + d + ' to ' + n + '.'), layer); s.hintFn = () => [[X[st], Y], [s.W / 2, Y + bw * 0.34 + 70]]; }; step();
+      const step = () => { stop(); const d = v[st + 1], r = n + d; const bs = choices(s, s.H - 52, opts(r, [n - d > 0 ? n - d : r + 10, r + 10]), r, () => { const was = n; n = r; num.textContent = s.T(n + '명', n); s.sound('star', st + 1); st++; s.say(was + (d < 0 ? ' 빼기 ' : ' 더하기 ') + LP.eun(Math.abs(d)) + ' ' + yeyo(r) + '. ' + (st < 2 ? '다음 정류장으로 가요!' : '도착했어요!'), was + (d < 0 ? ' minus ' : ' plus ') + Math.abs(d) + ' is ' + r + '. ' + (st < 2 ? 'On to the next stop!' : 'We are here!')); at(bus, X[st % 2], Y); s.later(1500, () => { bs.forEach((b) => b.remove()); if (st < 2) { s.say(v[2] < 0 ? '이번에는 ' + -v[2] + '명이 내려요. 몇 명이 남을까요?' : '이번에는 ' + v[2] + '명이 타요. 모두 몇 명일까요?', v[2] < 0 ? 'Now ' + -v[2] + ' get off. How many are left?' : 'Now ' + v[2] + ' get on. How many are there?'); step(); return; } sign.remove(); eq(n); s.sound('ok'); s.say('앞에서부터 차례로 계산했어요. 답은 ' + yeyo(n) + '!', 'You worked in order from the front. The answer is ' + n + '!'); next(); }); }, () => s.say(d < 0 ? '내리면 사람이 줄어요. ' + n + '에서 ' + eul(-d) + ' 빼 볼까요?' : '타면 사람이 늘어요. ' + n + '에 ' + eul(d) + ' 더해 볼까요?', d < 0 ? 'People got off, so there are fewer. Take ' + -d + ' from ' + n + '.' : 'People got on, so there are more. Add ' + d + ' to ' + n + '.'), layer); s.hintFn = () => (X[st] == null ? null : [[X[st], Y], [s.W / 2, Y + bw * 0.34 + 70]]); }; step();
     }, (v) => '다음 버스예요. ' + v[0] + '명이 타고 있어요!', (v) => 'Next bus! ' + v[0] + ' people are on it.');
   };
 
@@ -41429,7 +41468,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const cell = (r, q, head) => { const g = s.add(at(mk('g'), ...(head ? (r == null ? [P(lo, q)[0], y0 + c / 2] : [x0 + c / 2, P(r, lo)[1]]) : P(r, q)))); g._r = g.appendChild(mk('rect', { x: -c / 2 + 2, y: -c / 2 + 2, width: c - 4, height: c - 4, rx: 12, fill: head ? '#FFE9A6' : '#FFFDF8', stroke: '#C9B98F', 'stroke-width': 3 })); g.appendChild(text(0, 1, head ? (r == null ? q : r) : r * q, c * 0.4, INK)); return g; };
     s.add(text(x0 + c / 2, y0 + c / 2, '×', c * 0.44, INK)); for (let i = lo; i <= hi; i++) { cell(null, i, true); cell(i, null, true); }
     const C = {}; for (let r = lo; r <= hi; r++) for (let q = lo; q <= hi; q++) { C[r + '-' + q] = cell(r, q); C[r + '-' + q]._k = [r, q]; } const all = Object.values(C), paint = (g, f, st) => { g._r.setAttribute('fill', f); g._r.setAttribute('stroke', st); }, head = s.add(text(s.W / 2, 38, '', 42, BLUE));
-    if (p.mode === 'rule') { const a = C[p.pair[0] + '-' + p.pair[1]], b = C[p.pair[1] + '-' + p.pair[0]]; paint(a, '#CDE7FF', BLUE); paint(b, '#FFD9A8', ORANGE); head.textContent = p.pair[0] + X + p.pair[1] + ' = ' + p.pair[1] + X + p.pair[0]; for (let i = lo; i <= hi; i++) C[i + '-' + i]._r.setAttribute('fill', '#EFECE2'); return; }
+    if (p.mode === 'rule') { const a = C[p.pair[0] + '-' + p.pair[1]], b = C[p.pair[1] + '-' + p.pair[0]]; paint(a, '#CDE7FF', BLUE); head.textContent = p.pair[0] + X + p.pair[1] + ' = ' + p.pair[0] * p.pair[1];
+      // 가운데 대각선을 접는 선처럼 넘어가면 같은 답이 있다
+      for (let i = lo; i <= hi; i++) s.later(900 + (i - lo) * 120, () => C[i + '-' + i]._r.setAttribute('fill', '#E3DDCB'));
+      const g = at(mk('g', { class: 'lp-it' }), a._x, a._y); g.style.transition = 'transform 1.1s ease-in-out'; g.appendChild(mk('rect', { x: -c / 2 + 2, y: -c / 2 + 2, width: c - 4, height: c - 4, rx: 12, fill: '#FFD9A8', stroke: ORANGE, 'stroke-width': 4 })); g.appendChild(text(0, 1, p.pair[0] * p.pair[1], c * 0.4, INK));
+      s.later(1900, () => { s.add(g); void g.getBoundingClientRect(); at(g, b._x, b._y); }); s.later(3200, () => { head.textContent = p.pair[0] + X + p.pair[1] + ' = ' + p.pair[1] + X + p.pair[0]; }); return; }
     let r = 0; const go = () => {
       const v = p.rounds[r], t = v[0] * v[1], base = C[v[0] + '-' + v[1]]; all.forEach((g) => { g._off = false; paint(g, '#FFFDF8', '#C9B98F'); }); paint(base, '#CDE7FF', BLUE); base._off = true; head.textContent = v[0] + X + v[1] + ' = ' + t;
       s.hintFn = () => { const g = all.find((x) => x !== base && x._k[0] * x._k[1] === t); return [[g._x, g._y]]; };
@@ -42305,7 +42348,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         ST.push([0, () => ['이제 ' + Bk + '끼리 빼요. ' + Bk + ' 칸을 눌러 보세요.', 'Now subtract the ' + U.b[1] + '. Tap the ' + U.b[1] + ' box.'], () => { S.R[0].textContent = q.r[0]; }]);
       }
       bar(start); const ko = (h, n) => [h ? KB(h) : '', n ? KM(n) : ''].filter(Boolean).join(' '), en = (h, n) => [h ? h + ' ' + (h > 1 ? U.b[1] : U.b[2]) : '', n ? n + ' ' + U.m[1] : ''].filter(Boolean).join(' '), told = () => { s.sound('ok'); s.say('답은 ' + ko(q.r[0], q.r[1]) + ((q.r[1] ? U.jm : U.jb) ? '이에요!' : '예요!'), 'The answer is ' + en(q.r[0], q.r[1]) + '!'); next(); };
-      if (m === 'rule') { ST.forEach((x) => x[2]()); return; }
+      if (m === 'rule') { ST.forEach((x, i) => s.later(1100 + i * 1500, x[2])); return; }
       if (m === 'play') {   // 분 → 시간 차례로 답을 고른다
         const step = (i) => { const good = q.r[i], L = i && F > 60 ? opts(good, op === '+' ? (q.c ? [q.t, good + 100] : [good + 100, good - 100]) : [q.c ? m2 - m1 : good + 100, good + 100]) : i ? opts(good, op === '+' ? [q.c ? q.t : good + 10, q.c && q.t >= 100 ? q.t - 100 : good + 5] : [Math.abs(m1 - m2) === good ? good + 10 : Math.abs(m1 - m2), good + 40]) : opts(good, op === '+' ? [v[0] + v[2] === good ? good + 1 : v[0] + v[2], good + 2] : [v[0] - v[2] === good ? good + 2 : v[0] - v[2], good + 1]); if (op === '-' && i && q.c) { S.cross(0); S.top(0, v[0] - 1); S.top(1, F); bar([[F, CO[0], CO[1], one(s, U)], A]); } const mark = s.add(mk('rect', { x: +S.box[i].getAttribute('x'), y: top, width: +S.box[i].getAttribute('width'), height: +S.box[i].getAttribute('height'), rx: 18, fill: 'none', stroke: '#FF7FA6', 'stroke-width': 7 }), layer);
           const bs = choices(s, s.H - 48, L, good, () => { S.R[i].textContent = good; mark.remove(); if (i) { if (op === '+' && q.c) { S.top(0, 1); bar([[F, CB[0], CB[1], h1], [q.t - F, CG[0], CG[1], mn(s, q.t - F)]]); s.say(KM(q.t) + eun1 + ko(1, good) + (U.jm ? '이에요. ' : '예요. ') + KB(1) + (U.jb ? '을' : '를') + ' 올려요!', q.t + ' ' + U.m[1] + ' is ' + en(1, good) + '. Carry the ' + U.b[2] + '!'); } else s.say('좋아요! 이제 ' + Bk + ' 칸을 채워 볼까요?', 'Good! Now fill in the ' + U.b[1] + '.'); s.later(1700, () => { bs.forEach((x) => x.remove()); step(0); }); return; } told(); }, () => { const c = i ? (op === '+' ? [M + '끼리 더하면 ' + KM(q.t) + (U.jm ? '이에요. ' : '예요. ') + (q.c ? KM(F) + eun1 + KB(1) + ro1 + ' 바꿔요.' : ''), 'The ' + EM + ' make ' + q.t + '.' + (q.c ? ' Trade ' + F + ' of them for 1 ' + U.b[2] + '.' : '')] : [(q.c ? KB(1) + (U.jb ? '을 ' : '를 ') + KM(F) + (U.jm ? '으로' : '로') + ' 바꿔서 ' : '') + KM(q.t) + (U.jm ? '이에요. ' : '예요. ') + q.t + '에서 ' + eul(m2) + ' 빼요.', 'There are ' + q.t + ' ' + U.m[1] + '. Take ' + m2 + ' from ' + q.t + '.']) : op === '+' ? [q.c ? '올린 ' + KB(1) + '도 더했나요?' : Bk + '끼리 다시 더해 볼까요?', q.c ? 'Did you add the 1 ' + U.b[2] + ' you carried?' : 'Try adding the ' + U.b[1] + ' again.'] : [q.c ? KB(1) + (U.jb ? '을' : '를') + ' 바꿔 줬으니 ' + (v[0] - 1) + '에서 빼요.' : Bk + '끼리 다시 빼 볼까요?', q.c ? 'We traded 1 ' + U.b[2] + ', so subtract from ' + (v[0] - 1) + '.' : 'Try subtracting the ' + U.b[1] + ' again.']; s.say(c[0], c[1]); }, layer, 130); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; }; step(1); return;
@@ -42430,10 +42473,20 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 끝에 붙은 0 만 다른 색으로
   const zeroTone = (t) => { const o = []; t.split(/(\d+)/).forEach((q) => { const m = /^(\d*[1-9])(0+)$/.exec(q); if (m) o.push([m[1], INK], [m[2], PINK]); else if (q) o.push([q, INK]); }); return o; };
 
+  // 식 한 줄: 앞 수의 0 이 답 뒤로 날아가 붙는다. 답에 붙을 0 이 없으면(240 ÷ 30) 두 0 이 함께 지워진다
+  function zeroRow(s, L, r, y, z, t0) {
+    const ch = []; let x = 0; zeroTone(r).forEach((q) => q[0].split('').forEach((c) => { const w = c === ' ' ? 0.27 : /\d/.test(c) ? 0.6 : 0.62; ch.push({ c: c, x: x + w / 2, zero: q[1] === PINK, ans: false }); x += w; }));
+    const eq = ch.findIndex((q) => q.c === '='); ch.forEach((q, i) => { q.x = s.W / 2 + (q.x - x / 2) * z; q.ans = i > eq; }); const src = ch.filter((q) => q.zero && !q.ans), dst = ch.filter((q) => q.zero && q.ans), fly = src.length === dst.length;
+    ch.forEach((q) => { if (q.c !== ' ' && !(fly && dst.indexOf(q) >= 0)) s.add(text(q.x, y, q.c, z, q.zero ? PINK : INK), L); });
+    if (fly) dst.forEach((q) => { q.box = s.add(mk('rect', { x: q.x - z * 0.27, y: y - z * 0.4, width: z * 0.54, height: z * 0.8, rx: 8, class: 'lp-ghost' }), L); });   // 0 이 올 빈자리
+    if (fly) src.forEach((q, i) => { const g = at(mk('g', { class: 'lp-it' }), q.x, y); g.style.transition = 'transform .7s ease-in-out'; g.appendChild(text(0, 0, '0', z, PINK)); s.later(t0 + i * 130, () => { s.add(g); void g.getBoundingClientRect(); at(g, dst[i].x, y); s.later(700, () => dst[i].box.remove()); }); });
+    else s.later(t0, () => src.forEach((q) => s.add(mk('path', { d: 'M' + (q.x - z * 0.3) + ' ' + (y + z * 0.36) + 'L' + (q.x + z * 0.3) + ' ' + (y - z * 0.36), stroke: PINK, 'stroke-width': 7, 'stroke-linecap': 'round', class: 'lp-in' }))));
+  }
+
   // ===== 0 의 개수 =====
   TOOLS.zeros = (s, p) => {
     const w = s.wide;
-    if (p.mode === 'rule') { const n = p.rows.length, h = s.H * 0.92 / n, z = Math.min(74, h * 0.6, (s.W - 30) / 8.6); p.rows.forEach((r, i) => s.add(toned(s.W / 2, h * (i + 0.5) + 6, zeroTone(r), z), layerOf(s, 0.1 + i * 0.9))); return; }
+    if (p.mode === 'rule') { const n = p.rows.length, h = s.H * 0.92 / n, z = Math.min(74, h * 0.6, (s.W - 30) / 8.6); p.rows.forEach((r, i) => zeroRow(s, layerOf(s, 0.1 + i * 1.2), r, h * (i + 0.5) + 6, z, 700 + i * 1200)); return; }
     rounds(s, p.rounds, (layer, v, next) => {   // [a, b]
       const a = v[0], b = v[1], mul = p.op !== '÷', r = mul ? a * b : a / b, sg = mul ? ' × ' : ' ÷ ', a0 = +String(a).replace(/0+$/, ''), b0 = +String(b).replace(/0+$/, ''), base = mul ? a0 * b0 : null, cut = mul ? 0 : a / 10, e = s.add(text(s.W / 2, s.H * 0.24, a + sg + b + ' = □', w ? 76 : 70, INK), layer), h = s.add(text(s.W / 2, s.H * 0.46, '', 46, BLUE), layer), L = [r / 10, r, r * 10], bs = choices(s, s.H - 56, L, r, () => { e.remove(); s.add(toned(s.W / 2, s.H * 0.24, zeroTone(a + sg + b + ' = ' + r), w ? 76 : 70), layer); const z = (String(a) + String(b)).length - String(a0).length - String(b0).length; if (mul) s.say('맞아요! ' + a0 + ' 곱하기 ' + eun(b0) + ' ' + base + ', 뒤에 0을 ' + z + '개 붙여요.', 'Yes! ' + a0 + ' times ' + b0 + ' is ' + base + '. Then add ' + z + (z > 1 ? ' zeros.' : ' zero.')); else s.say('맞아요! ' + cut + ' 나누기 ' + eun(b) + ' ' + cut / b + ', 뒤에 0을 1개 붙여요.', 'Yes! ' + cut + ' divided by ' + b + ' is ' + cut / b + '. Then add one zero.'); next(); }, () => { h.textContent = mul ? a0 + ' × ' + b0 + ' = ' + base : cut + ' ÷ ' + b + ' = ' + cut / b; s.say('0을 빼고 먼저 계산한 다음, 뺀 0을 다시 붙여요.', 'Work it out without the zeros, then put them back.'); }, layer, 156); s.hintFn = () => [[bs[1]._x, bs[1]._y]];
     }, () => '이번에는 0이 몇 개 붙을까요?', () => 'How many zeros this time?');
@@ -42542,7 +42595,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (m === 'story') { const n = p.n, G = grid(n, s.W - side(s) * 2, s.H * 0.4, 110); for (let i = 0; i < n; i++) { const c = G.at(i); s.add(at(LP.cookie(G.z * 0.92), s.W / 2 + c[0], s.H * 0.24 + c[1])); } s.add(at(k.pic('default', w ? 170 : 190), s.W / 2, s.H * 0.72)); return; }
     if (m === 'huh') { const n = p.n, b = p.b, q = p.q, L0 = bags(s, null, 0, s.H - 190, b, q, n - q * b); L0.forEach((e) => fillBag(s, null, e, e.n)); s.add(toned(s.W / 2, s.H - 142, [[n + ' ÷ ' + b + ' = ' + q + ' … ', INK], [String(n - q * b), PINK], [' ?', INK]], 56)); const O = [s.T('네, 더 담아요', 'Yes, one more'), s.T('아니요', 'No')], bs = choices(s, s.H - 50, O, O[0], () => { s.say('맞아요! 남은 과자가 ' + b + '개보다 많으면 한 봉지 더 담을 수 있어요. 그래서 나머지는 늘 ' + b + '보다 작아요.', 'Yes! If more than ' + b + ' are left, we can fill one more bag. So the remainder is always less than ' + b + '.'); s.done(); }, () => s.say('남은 과자를 세어 보세요. 한 봉지에는 ' + b + '개가 들어가요.', 'Count what is left. One bag holds ' + b + '.'), null, 230); s.hintFn = () => [[bs[0]._x, bs[0]._y]]; return; }
     if (m === 'rule') { const n = p.n, b = p.b, q = Math.floor(n / b), L0 = bags(s, layerOf(s), 0, s.H * 0.42, b, q, n % b); L0.forEach((e, i) => fillBag(s, layerOf(s, 0.2 + i * 0.25), e, e.n)); const z = Math.min(80, s.W / 7.6), y = s.H * 0.57, g = layerOf(s, 1.3), xs = [-2.75, -1.7, -0.85, 0, 0.9, 1.75, 2.6].map((e) => s.W / 2 + e * z), T = [n, '÷', b, '=', q, '…', n % b], C = [INK, INK, INK, INK, GREEN, INK, PINK]; T.forEach((t, i) => g.appendChild(text(xs[i], y, t, z, C[i]))); [[4, '몫', 'quotient', GREEN, 1.9], [6, '나머지', 'remainder', PINK, 2.5]].forEach((e) => { const h = layerOf(s, e[4]); s.add(mk('path', { d: 'M' + xs[e[0]] + ' ' + (y + z * 1.02) + 'V' + (y + z * 0.62) + 'm-10 12l10 -12l10 12', stroke: e[3], 'stroke-width': 4.5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), h); s.add(text(xs[e[0]], y + z * 1.34, s.T(e[1], e[2]), s.en ? 30 : 36, e[3]), h); }); s.add(text(s.W / 2, s.H * (w ? 0.93 : 0.9), s.T('나머지 ' + n % b + ' < 나누는 수 ' + b, 'remainder ' + n % b + ' < ' + b), 36, SOFT), layerOf(s, 3.1)); return; }
-    if (m === 'crule') { const n = p.n, b = p.b, q = Math.floor(n / b), r = n % b, z = Math.min(86, s.W / 7.6), Y = [s.H * 0.2, s.H * 0.62]; s.add(toned(s.W / 2, Y[0], [[String(n), PURPLE], [' ÷ ', INK], [String(b), BLUE], [' = ', INK], [String(q), GREEN], [' … ', INK], [String(r), PINK]], z), layerOf(s, 0.1)); const a = layerOf(s, 0.9), yy = (Y[0] + Y[1]) / 2; a.appendChild(mk('path', { d: 'M' + s.W / 2 + ' ' + (yy - 34) + 'v64m-15 -17l15 17l15 -17', stroke: PINK, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); s.add(toned(s.W / 2, Y[1], [[String(b), BLUE], [' × ', INK], [String(q), GREEN], [' + ', INK], [String(r), PINK], [' = ', INK], [String(n), PURPLE]], z), layerOf(s, 1.5)); s.add(text(s.W / 2, s.H * 0.86, s.T('처음 수가 나오면 맞아요!', 'Back to the start? Correct!'), 40, GREEN), layerOf(s, 2.4)); return; }
+    if (m === 'crule') { const n = p.n, b = p.b, q = Math.floor(n / b), r = n % b, z = Math.min(86, s.W / 7.6), Y = [s.H * 0.2, s.H * 0.62]; const xs = [-2.6, -1.55, -0.75, 0.1, 0.95, 1.75, 2.55].map((e) => s.W / 2 + e * z), Q = [n, '÷', b, '=', q, '…', r], xb = [-2.45, -1.7, -0.95, -0.2, 0.55, 1.3, 2.35].map((e) => s.W / 2 + e * z), K = [PURPLE, INK, BLUE, INK, GREEN, INK, PINK], T0 = layerOf(s, 0.1); Q.forEach((t, i) => s.add(text(xs[i], Y[0], t, z, K[i]), T0));
+      // 나누는 수, 몫, 나머지가 차례로 내려와 처음 수가 된다
+      [[2, 0], [4, 2], [6, 4], [0, 6]].forEach((e, i) => { const g = at(mk('g', { class: 'lp-it' }), xs[e[0]], Y[0]); g.style.transition = 'transform .7s ease-in-out'; g.appendChild(text(0, 0, Q[e[0]], z, K[e[0]])); s.later(1200 + i * 700, () => { s.add(g); void g.getBoundingClientRect(); at(g, xb[e[1]], Y[1]); }); }); [' ×', '+', '='].forEach((t, i) => s.add(text(xb[i * 2 + 1], Y[1], t.trim(), z, INK), layerOf(s, 1.9 + i * 0.7)));
+      const a = layerOf(s, 0.9), yy = (Y[0] + Y[1]) / 2; a.appendChild(mk('path', { d: 'M' + s.W / 2 + ' ' + (yy - 34) + 'v64m-15 -17l15 17l15 -17', stroke: PINK, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); s.add(text(s.W / 2, s.H * 0.86, s.T('처음 수가 나오면 맞아요!', 'Back to the start? Correct!'), 40, GREEN), layerOf(s, 4.4)); return; }
     rounds(s, p.rounds, (layer, v, next) => {
       const n = v[0], b = v[1], q = Math.floor(n / b), r = n % b;
       if (m === 'cplay') { const ex = (o, e) => b + ' × ' + q + (o ? ' ' + o + ' ' + r : '') + ' = ' + e, good = ex('+', n), L = [good, ex('', n), ex('−', n)], od = [0, 1, 2].map((i) => L[(i + v[2]) % 3]); s.add(WORD(n, b, s.W / 2, s.H * 0.13, 64), layer); const top = s.H * 0.24, h = (s.H - top) / 3, bw = Math.min(480, s.W - 40), Bn = od.map((e, i) => { const g = button(s, s.W / 2, top + h * (i + 0.5), bw, Math.min(94, h - 16), e, () => { if (e !== good) { dim(g); s.sound('tap'); s.say(e === L[1] ? '남은 ' + r + '개를 빠뜨렸어요. 모두 몇 개였을까요?' : '남은 것도 처음 수에 들어 있어요. 더해야 할까요, 빼야 할까요?', e === L[1] ? 'The ' + r + ' left over is missing. How many were there in all?' : 'The leftover was part of the start. Add it or take it away?'); return; } Bn.forEach((x) => { x._off = true; }); g.classList.add('lp-yes'); s.sound('ok'); s.say('맞아요! 나누는 수와 몫을 곱하고 나머지를 더해요.', 'Yes! Multiply the divisor and the quotient, then add the remainder.'); next(); }, '', 46); layer.appendChild(g); return g; }); s.hintFn = () => [[Bn[od.indexOf(good)]._x, Bn[od.indexOf(good)]._y]]; return; }
@@ -43236,7 +43292,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   if (typeof module !== 'undefined' && module.exports && !LP.balance) require('./lesson_look.js');
   const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, text = k.text, toned = k.toned, button = k.button, press = k.press, dim = k.dim;
   const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, PINK = '#B23A5B', SOFT = '#5F6785';
-  const N = LP.ten, choices = N.choices, yeyo = N.yeyo, eul = N.eul, iga = N.iga, eun = LP.eun, rounds = LP.calc.rounds, opts = LP.calc.opts, layerOf = LP.calc.layerOf, side = (s) => (s.wide ? 66 : 12);
+  const N = LP.ten, choices = N.choices, shake = N.shake, yeyo = N.yeyo, eul = N.eul, iga = N.iga, eun = LP.eun, rounds = LP.calc.rounds, opts = LP.calc.opts, layerOf = LP.calc.layerOf, side = (s) => (s.wide ? 66 : 12);
   const inner = (s, layer) => layer.appendChild(layerOf(s));
   const cell = (s, parent, x, y, w, h, t, f, c) => { const g = s.add(at(mk('g'), x, y), parent); g.appendChild(mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 12, fill: f || '#FFFDF8', stroke: c || '#D9C79B', 'stroke-width': 3.5 })); g._t = g.appendChild(text(0, 1, t, Math.min(44, h * 0.56, w / Math.max(2.2, String(t).length * 0.66)), INK)); return g; };
 
@@ -43263,7 +43319,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const eqLine = (s, parent, x, y, q, op, z, ans) => s.add(toned(x, y, [[q[0], BLUE], [' ' + op + ' ', INK], [q[1], ORANGE], [' = ', INK], [ans, ans === '□' ? PINK : GREEN]], z), parent);
   TOOLS.eqrow = (s, p) => {
     const w = s.wide;
-    if (p.mode === 'rule') { const h = s.H * 0.72 / 4, z = Math.min(68, h * 0.62, (s.W - 20) / 11); p.rows.forEach((q, i) => eqLine(s, layerOf(s, 0.2 + i * 0.6), s.W / 2, h * (i + 0.6) + 6, q, p.op, z, q[2])); s.add(toned(s.W / 2, s.H * 0.86, [[s.T(p.note[0], p.note[3]), BLUE], ['   ', INK], [s.T(p.note[1], p.note[4]), ORANGE], ['   ', INK], [s.T(p.note[2], p.note[5]), GREEN]], w ? 40 : 34), layerOf(s, 3)); return; }
+    if (p.mode === 'rule') { const h = s.H * 0.72 / 4, z = Math.min(68, h * 0.62, (s.W - 20) / 11); // 앞줄이 그대로 내려온 다음, 바뀌는 수만 바뀐다
+      const xs = [-2.75, -1.62, -0.5, 0.65, 2.15].map((e) => s.W / 2 + e * z), Y = (i) => h * (i + 0.6) + 6, C = [BLUE, INK, ORANGE, INK, GREEN]; p.rows.forEach((q, i) => { const from = p.rows[Math.max(0, i - 1)], V = (r) => [r[0], p.op, r[1], '=', r[2]], g = at(mk('g', { class: 'lp-it lp-slow' }), 0, i ? Y(i - 1) : Y(0)), T = V(from).map((t, j) => g.appendChild(text(xs[j], 0, t, z, C[j]))); if (!i) { s.add(g); return; }
+        const t0 = 900 + (i - 1) * 1300; s.later(t0, () => { s.add(g); void g.getBoundingClientRect(); at(g, 0, Y(i)); }); s.later(t0 + 750, () => V(q).forEach((t, j) => { if (String(t) === T[j].textContent) return; T[j].textContent = t; shake(T[j]); })); }); s.add(toned(s.W / 2, s.H * 0.86, [[s.T(p.note[0], p.note[3]), BLUE], ['   ', INK], [s.T(p.note[1], p.note[4]), ORANGE], ['   ', INK], [s.T(p.note[2], p.note[5]), GREEN]], w ? 40 : 34), layerOf(s, 4.9)); return; }
     rounds(s, p.rounds, (layer, v, next) => {
       const R = v.rows, n = R.length, h = (s.H - 104) / n, len = String(R[n - 1][0]).length + String(R[n - 1][1]).length + String(R[n - 1][2]).length + 5, z = Math.min(70, h * 0.62, (s.W - side(s) * 2) / (len * 0.62)), Y = (i) => h * (i + 0.5) + 4, good = R[n - 1][2]; let open = p.mode === 'play' ? n - 1 : 0, line = []; const g = [];
       const ask = () => { if (p.mode === 'do') s.say('규칙대로라면 마지막 식의 답은 얼마일까요?', 'If the rule goes on, what is the last answer?'); const L = [good].concat(v.no).sort((a, b) => a - b), bs = choices(s, s.H - 44, L, good, () => { line[n - 1].remove(); eqLine(s, layer, s.W / 2, Y(n - 1), R[n - 1], v.op, z, good); s.say('맞아요! ' + v.why[0], 'Yes! ' + v.why[1]); next(); }, () => s.say(v.tip[0], v.tip[1]), layer, String(good).length > 5 ? 184 : 158); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; };
@@ -44102,7 +44160,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const places = (t) => (String(t).split('.')[1] || '').length, whole = (t) => +String(t).replace('.', ''), TEN = ['1', '10', '100', '1000'];
   TOOLS.putdot = (s, p) => {
     const head = (L, v, y, z) => { const n = whole(v.x) * whole(v.y); s.add(text(s.W / 2, y, whole(v.x) + ' × ' + whole(v.y) + ' = ' + n, z, SOFT), L); return n; };
-    if (p.mode === 'rule') { const n = p.items.length, h = s.H / n; p.items.forEach((v, i) => { const L = layerOf(s, 0.2 + i * 1.4), d = places(v.x) + places(v.y), y = h * i, z = Math.min(56, h * 0.24, (s.W - side(s) * 2) / 11.5); head(L, v, y + h * 0.2, z); row(s, layerOf(s, 0.9 + i * 1.4), s.W / 2, y + h * 0.5, ['↓ ', [1, TEN[d]], s.T('배', ' of it')], Math.min(42, h * 0.2), PINK); s.add(text(s.W / 2, y + h * 0.8, v.x + ' × ' + v.y + ' = ' + (whole(v.x) * whole(v.y) / Math.pow(10, d)).toFixed(d), z, GREEN), layerOf(s, 1.4 + i * 1.4)); }); return; }
+    if (p.mode === 'rule') { const n = p.items.length, h = s.H / n; p.items.forEach((v, i) => { const L = layerOf(s, 0.2 + i * 2.1), d = places(v.x) + places(v.y), y = h * i, z = Math.min(56, h * 0.24, (s.W - side(s) * 2) / 11.5); head(L, v, y + h * 0.2, z); row(s, layerOf(s, 0.9 + i * 2.1), s.W / 2, y + h * 0.5, ['↓ ', [1, TEN[d]], s.T('배', ' of it')], Math.min(42, h * 0.2), PINK); // 곱의 숫자가 그대로 내려오고, 소수점이 끝에서 d칸 뛰어 들어온다
+      const N = String(whole(v.x) * whole(v.y)), e = v.x + ' × ' + v.y, gp = z * 0.3, ew = e.replace(/ /g, '').length * 0.55 * z + z * 1.5, dw = z * 0.66, x0 = s.W / 2 - (ew + N.length * dw + gp) / 2, Y = y + h * 0.8, t0 = 1500 + i * 2100; s.add(text(x0 + ew - z * 0.5, Y, '=', z, INK), layerOf(s, (t0 + 1250 + d * 330) / 1000)); s.add(mk('text', { x: x0 + ew - z * 1.05, y: Y, 'text-anchor': 'end', 'dominant-baseline': 'central', 'font-size': z, fill: INK, class: 'lp-t' }, e), layerOf(s, t0 / 1000));
+      const D = N.split('').map((c, j) => { const g = at(mk('g', { class: 'lp-it lp-slow' }), x0 + ew + dw * (j + 0.5), Y); g._t = g.appendChild(text(0, 0, c, z, SOFT)); return k.enter(s, s.add(g), t0 + 100, 0, -h * 0.4); });
+      const dot = at(mk('g', { class: 'lp-it' }), x0 + ew + dw * N.length, Y + z * 0.34); dot.appendChild(mk('circle', { r: z * 0.12, fill: '#D6336C' })); s.later(t0 + 800, () => { s.add(dot); void dot.getBoundingClientRect(); }); for (let j = 1; j <= d; j++) s.later(t0 + 850 + j * 330, () => { at(dot, x0 + ew + dw * (N.length - j) + (j === d ? gp / 2 : 0), Y + z * 0.34); if (j === d) D.forEach((g, q) => { if (q >= N.length - d) at(g, g._x + gp, Y); }); }); s.later(t0 + 1250 + d * 330, () => D.forEach((g) => g._t.setAttribute('fill', GREEN))); }); return; }
     rounds(s, p.rounds, (layer, v, next) => {
       const d = places(v.x) + places(v.y), z = Math.min(66, s.H * 0.13), n = head(layer, v, s.H * 0.12, Math.min(54, (s.W - 40) / 11)), D = String(n).padStart(d + 1, '0').split(''), dw = Math.min(100, (s.W - side(s) * 2) / (D.length + 0.4)), x0 = s.W / 2 - dw * D.length / 2, y = s.H * 0.68; s.add(text(s.W / 2, s.H * 0.34, v.x + ' × ' + v.y + ' = ?', z, BLUE), layer); D.forEach((c, i) => { s.add(mk('rect', { x: x0 + dw * i + 8, y: y - 52, width: dw - 16, height: 104, rx: 16, fill: '#FFF3DC', stroke: '#E0BC78', 'stroke-width': 3 }), layer); s.add(text(x0 + dw * (i + 0.5), y + 2, c, Math.min(70, dw * 0.8), INK), layer); });
       const P = []; for (let i = 1; i < D.length + 1; i++) { const c = D.length - i, g = s.add(at(mk('g'), x0 + dw * i, y + 46), layer); g.appendChild(mk('rect', { x: -dw / 2 + 2, y: -106, width: i === D.length ? dw / 2 + 24 : dw - 4, height: 150, fill: 'transparent' })); g._d = g.appendChild(mk('circle', { r: 12, fill: '#fff', stroke: PINK, 'stroke-width': 4, 'stroke-dasharray': '5 5' })); g._c = c; P.push(press(g, s.T('뒤에서 ' + c + '번째에 점', 'point with ' + c + ' digits after'), () => { if (c !== d) { shake(g); s.sound('tap'); s.say('소수점 아래 숫자가 ' + v.x + '에 ' + places(v.x) + '개, ' + v.y + '에 ' + places(v.y) + '개 있어요. 모두 몇 개일까요?', v.x + ' has ' + places(v.x) + ' and ' + v.y + ' has ' + places(v.y) + ' digits after the point. How many in all?'); return; } P.forEach((q) => { q._off = true; if (q !== g) q.setAttribute('opacity', 0); }); g._d.setAttribute('fill', PINK); g._d.setAttribute('stroke-dasharray', 'none'); const R = (n / Math.pow(10, d)).toFixed(d), Q = tidy(+R); s.add(text(s.W / 2, s.H * 0.92, R + (Q !== R ? ' = ' + Q : ''), 54, GREEN), layer); s.sound('ok'); s.say('맞아요! 소수점 아래 숫자가 모두 ' + d + '개라서 ' + yeyo(Q) + '.', 'Yes! ' + d + (d > 1 ? ' digits' : ' digit') + ' after the point in all, so it is ' + Q + '.'); next(); })); }
@@ -46236,8 +46297,11 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const LP = () => root.LessonPlay;
   //   sayOf(기억, 말): 아이가 만든 수를 넣어 말할 때만. say·sayEn 은 아무것도 안 했을 때의 글이다.
   //   play.because: 해설에 쓰는 자세한 이유 [ko, en]. 자막은 40자 안쪽으로 짧게 하되, 움직임이 끝날 때까지 장면은 머문다.
+  // 약속 장면의 움직임이 끝나는 때(ms) + 잠깐 볼 시간
+  const MS = { 'walk:rule': 5600, 'match:rule': 4800, 'ride:eq': 4200, 'gather:rule': 4400, 'link:rule': 5200, 'pack:rule': 5000, 'make:rule': 5600, 'chart:rule': 4400, 'mat:rule': 5400, 'cover:rule': 6200, 'clock:rule': 5600,
+    'ropes:rule': 4400, 'scale:rule': 4500, 'paper:rule': 4400, 'pour:rule': 5900, 'place:rule': 6000, 'place:sum': 5000, 'table:rule': 4600, 'hms:rule': 5600, 'zeros:rule': 5600, 'leftover:crule': 5600, 'putdot:rule': 6200, 'eqrow:rule': 6200 };
   function H(beat, say, sayEn, play, mascot, sayOf) {
-    const scene = { say: say, sayEn: sayEn, beat: beat, play: play, show: [], act: [{ type: 'wait', ms: play.ms || (play.tool === 'show' ? play.lines.length * 2100 : play.because ? Math.max(2600, play.because[0].length * 130 - 700) : 2600) }], mascot: mascot || 'happy' };
+    const scene = { say: say, sayEn: sayEn, beat: beat, play: play, show: [], act: [{ type: 'wait', ms: play.ms || (play.tool === 'show' ? play.lines.length * 2100 : Math.max(MS[play.tool + ':' + play.mode] || 2600, play.because ? play.because[0].length * 130 - 700 : 0)) }], mascot: mascot || 'happy' };
     if (sayOf) scene.sayOf = sayOf;
     return scene;
   }
@@ -46623,7 +46687,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     ],
     u14c9: [
       H('do', '천을 누르면서 17 다음부터 23까지 이어 세어 보세요.', 'Tap the cloth and count on from 17 up to 23.', { tool: 'cover', mode: 'do', rounds: [[23, 17]] }, 'think'),
-      H('rule', '모르는 수를 □로 나타내요. 23에서 17을 빼면 □를 구할 수 있어요.', 'We write □ for the number we do not know. Take 17 from 23 to find it.', { tool: 'cover', mode: 'rule', rounds: [[23, 17]] }, 'clap'),
+      H('rule', '모르는 수를 □로 나타내요. 23에서 17을 빼면 □를 구할 수 있어요.', 'We write □ for the number we do not know. Take 17 from 23 to find it.', { tool: 'cover', mode: 'rule', minus: true, rounds: [[23, 17]] }, 'clap'),
       H('play', '식을 보고 천 밑에 있는 별사탕의 수를 골라 주세요!', 'Read the problem and pick how many candies are under the cloth!', { tool: 'cover', mode: 'play', rounds: [[42, 27], [35, 8, 1], [36, 28, 2]] }, 'wow')
     ],
     u14c10: [
