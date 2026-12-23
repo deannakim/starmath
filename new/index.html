@@ -13841,7 +13841,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     concat: '받아올림 수를 붙여 씀', noCarry: '받아올린 1을 빠뜨림', drop100: '백을 빠뜨림',
     swap: '아래 수에서 위 수를 뺌', noBorrow: '받아내린 십을 안 줄임', wrongWhole: '전체가 아닌 수에서 뺌',
     addInstead: '거꾸로 계산', rightFirst: '뒤부터 계산', countTicks: '눈금 선을 셈', readEnd: '끝 눈금을 읽음',
-    alwaysDown: '늘 작은 눈금', skipMiss: '한 번 덜 셈', addTimes: '몇 배를 더함', addFactors: '곱하기를 더하기로'
+    lowMark: '늘 작은 눈금', skipMiss: '한 번 덜 셈', addTimes: '몇 배를 더함', addFactors: '곱하기를 더하기로'
   };
   const t2 = (n) => Math.floor(n / 10);
   const o2 = (n) => n % 10;
@@ -14402,10 +14402,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const end = x + f / 10, up = f >= 6, near = up ? x + 1 : x, low = x;
     if (slot === 4) {
       return putMis(g2q(15, 'u15c6', 4, '별냥이는 약 ' + low + ' cm라고 했어요. 더 가까운 눈금은 몇 cm일까요?', near, digitsInput(2), { x: x, f: f, w: low }, { pic: rulerPic(0, end, obj) }),
-        [[low, 'alwaysDown']]);
+        [[low, 'lowMark']]);
     }
     return putMis(g2q(15, 'u15c6', slot, '약 몇 cm일까요?', near, digitsInput(2), { x: x, f: f, near: near }, { pic: rulerPic(0, end, obj) }),
-      up ? [[low, 'alwaysDown']] : []);
+      up ? [[low, 'lowMark']] : []);
   };
   // u15c7 길이 어림하기
   const LEN_EST = { '연필': 15, '지우개': 4, '크레파스': 8, '숟가락': 18, '칫솔': 17 };
@@ -15269,7 +15269,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     hundredOnly: '자리 올림을 빼먹음', wrongPlace: '자리를 하나 옆으로 올림', dropZero: '십 자리 0을 건너뜀', faceValue: '숫자 값만 말함',
     lastDigit: '일의 자리만 보고 비교', oneUnit: '한 칸을 1로 봄', tenUnit: '한 칸을 10으로 봄',
     plusNot: '곱하기를 더하기로', neighbor: '앞 곱에 단−1을 더함', zeroKeep: '0을 곱해도 그대로',
-    swapWrong: '곱셈을 두 수의 합으로 읽음', dropUnit: 'm를 cm로 씀', zeroDrop: '0을 빼먹음', noCarry: 'cm 100을 m로 안 바꿈', onlyM: 'm만 셈하고 cm는 그대로 둠',
+    swapWrong: '곱셈을 두 수의 합으로 읽음', dropUnit: 'm를 cm로 씀', zeroDrop: '0을 빼먹음', onlyM: 'm만 셈하고 cm는 그대로 둠',
     unitMix: 'm와 cm를 섞음', hourDigit: '긴바늘 숫자를 분으로 읽음', hourOff: '두 시 사이를 큰 시로 읽음',
     forward: '전을 후로 셈', hundred: '1시간을 100분으로 셈', ampm: '오전·오후를 안 씀',
     inclusive: '포함해서 셈', sumMiss: '합계가 전체와 다름', fromTop: '위에서부터 쌓음',
@@ -21593,6 +21593,178 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   C.DRILL_OPS_READY = true;
 })(typeof self !== 'undefined' ? self : this);
 </script>
+<script data-from="js/mis1.js">
+/* 1학년 실수 유형 (2026-12-24) — 2~6학년은 문제를 만들 때 q.mis 를 붙이지만, 1학년 문제(t_c1_*·t_drill)에는 없다.
+   여기서 문제의 params 만 보고 '이렇게 틀리면 이 실수'라는 표 {답: [유형]} 를 만든다. 문제 만드는 코드는 건드리지 않는다.
+   유형을 정할 수 없는 답은 표에 넣지 않는다(지어내지 않는다). */
+(function (root) {
+  'use strict';
+  const RULES = {
+    countOff: '세다가 하나를 빼먹거나 두 번 셈', countOn: '이어 세다가 하나 더 세거나 덜 셈', countAll: '모든 모양을 다 셈', countOther: '다른 모양을 셈',
+    emptyOne: '빈 곳을 0이 아닌 수로 씀', ordRev: '앞과 뒤를 바꿔 셈', ordOff: '순서를 한 칸 밀려 셈', dotSkip: '점을 순서대로 잇지 않음',
+    dirRev: '큰 수와 작은 수, 앞과 뒤를 바꿈', keepNum: '문제에 나온 수를 그대로 씀', tensStay: '9 다음에 십의 자리를 안 올림',
+    cmpRev: '큰 수와 작은 수를 바꿔 고름', signRev: '부등호의 방향을 바꿈', attrRev: '반대되는 것을 고름', attrMid: '가장이 아니라 가운데 것을 고름',
+    solidMix: '입체 모양의 이름을 헷갈림', solidProp: '구르는 모양과 쌓이는 모양을 헷갈림',
+    zeroGone: '0을 더하면 0이 된다고 봄', zeroKeep1: '모두 없어졌는데 처음 수를 씀',
+    addAsSub: '더할 것을 뺌', subAsAdd: '뺄 것을 더함', takenAns: '뺀 수를 답으로 씀', wholeAgain: '전체 수를 그대로 씀', partAgain: '나온 부분을 다시 씀',
+    sameLook: '계산하지 않고 같은 숫자가 있는 식을 고름', opRev: '더하기와 빼기를 바꿈', exprNum: '식에 쓸 수를 잘못 찾음',
+    tenOff: '10을 만들 때 하나 많거나 적음', dropTen: '10을 빠뜨림', tensAsOnes: '십 막대나 10원을 1로 셈', digitSwap: '십의 자리와 일의 자리를 바꿔 씀', tensName: '몇십의 이름을 헷갈림',
+    parityRev: '짝수와 홀수를 바꿈', lastDrop: '마지막 수를 빠뜨림', lastFlip: '마지막 수를 거꾸로 계산', clockOff: '짧은바늘이 가리키는 시를 잘못 읽음',
+    swap1: '큰 수에서 작은 수를 빼는 것으로 바꿈', dropRest: '10에서 빼고 남은 낱개를 안 더함',
+    patLast: '바로 앞 모양을 한 번 더 고름', patOrder: '되풀이되는 순서를 놓침', stepOne: '늘거나 주는 수를 1로 봄', ruleRev: '커지는 것과 작아지는 것을 바꿈',
+    gridOff: '표에서 한 칸 옆의 수를 씀', gridRow: '표에서 한 줄 위나 아래의 수를 씀',
+    tensPlace: '낱개를 십의 자리에 계산함', tensKept: '십의 자리를 계산하지 않음', blankAdd: '빼야 하는데 전체에 더함'
+  };
+  const num = (v) => typeof v === 'number' && isFinite(v);
+  // 연산 드릴 이름 → 1학년 개념
+  const DRILL_CID = {
+    seqNext: 'u1c3', seqPrev: 'u1c3', moreOne: 'u1c3', lessOne: 'u1c3', bigger: 'u1c5', smaller: 'u1c5', add9: 'u3c1', sub9: 'u3c4',
+    make10: 'u5c1', split10: 'u5c2', tensCount: 'u5c4', tensAdd: 'u5c3', tensSub: 'u5c3', tensNext: 'u5c5', tensRead: 'u6c2', order99: 'u6c3',
+    add21: 'u7c1', sub21: 'u7c2', add22: 'u7c3', make10add: 'u9c5', threeAdd: 'u9c1', threeSub: 'u9c2', carry: 'u11c1', borrow: 'u11c2'
+  };
+  const nameOf = (p) => {
+    const k = String((p && p.kind) || '');
+    if (k === 't_drill') { const d = (p.params || {}).drill; return DRILL_CID[d] ? d : null; }
+    return k.indexOf('t_c1_') === 0 ? k.slice(5) : null;
+  };
+  let kindCid = null;
+  function cidOf(p) {
+    const n = nameOf(p), q = (p && p.params) || {};
+    if (!n) return null;
+    if (p.kind === 't_drill') return DRILL_CID[n];
+    if (n === 'zero') return q.see ? 'u1c4' : 'u3c5';
+    if (n === 'clock') return q.m ? 'u8c3' : 'u8c2';
+    if (!kindCid) {
+      kindCid = {};
+      const C = root.Course1 || (typeof module !== 'undefined' && module.exports ? require('./course1.js') : null);
+      ((C && C.CONCEPTS) || []).forEach((c) => { if (c.unit <= 11 && !kindCid[c.kind]) kindCid[c.kind] = c.id; });
+    }
+    return kindCid[p.kind] || null;
+  }
+  // 문제 하나 → {답 글자: [유형]}. 정답, 칸에 못 쓰는 수, 보기에 없는 말은 넣지 않는다
+  function mapOf(p) {
+    const n = nameOf(p), m = {};
+    if (!n) return m;
+    const q = p.params || {}, inp = p.input || {}, a = q.a, b = q.b, c = q.c, ans = p.answer;
+    const opts = inp.type === 'pick' ? inp.options.map(String) : null;
+    const put = (v, rule) => {
+      const k = String(v);
+      if (k === String(ans) || (opts ? opts.indexOf(k) < 0 : !(num(v) && v >= 0 && k.length <= (inp.cells || 1)))) return;
+      if (!m[k]) m[k] = [rule];                             // 한 답이 두 실수와 맞으면 더 그럴듯한(먼저 적은) 것 하나만. 둘 다 세면 하지 않은 실수가 쌓인다
+    };
+    const near = (rule) => { put(ans - 1, rule); put(ans + 1, rule); };
+    const others = (rule) => (opts || []).forEach((o) => put(o, rule));
+    // 답이 다른 실수와 겹치면 뜻이 뚜렷한 유형을 먼저 적고, '하나 더·덜 셈'은 비어 있을 때만 적는다
+    const nearIfFree = (rule) => { [ans - 1, ans + 1].forEach((v) => { if (!m[String(v)]) put(v, rule); }); };
+    const next = (x, up) => { put(up ? x - 1 : x + 1, 'dirRev'); put(x, 'keepNum'); if (up && x % 10 === 9) put(x - 9, 'tensStay'); };
+    const bigger = (x, y) => {
+      const hi = Math.max(x, y), lo = Math.min(x, y);
+      if (hi >= 10 && Math.floor(hi / 10) !== Math.floor(lo / 10) && lo % 10 > hi % 10) return 'lastDigit';
+      return null;
+    };
+    switch (n) {
+      case 'cnt': near('countOff'); break;
+      case 'ordinal': {
+        const it = q.items || [], i = q.idx - 1, r = it.length - 1 - i;
+        if (r !== i) put(it[r], 'ordRev');
+        [i - 1, i + 1].forEach((j) => { if (it[j] != null && j !== r) put(it[j], 'ordOff'); });
+        break;
+      }
+      case 'nmore': next(q.n, q.dir === 'more'); break;
+      case 'seqNext': case 'moreOne': case 'order50': case 'order99': case 'tensNext': next(q.n, true); break;
+      case 'seqPrev': case 'lessOne': next(q.n, false); break;
+      case 'zero':
+        if (q.see) { if (q.eaten) put(q.n, 'zeroKeep1'); else if (q.n === 0) put(1, 'emptyOne'); else near('countOff'); }
+        else if (q.op === '+') put(0, 'zeroGone'); else put(q.n, 'zeroKeep1');
+        break;
+      case 'ncmp': case 'cmp50': case 'bigger': case 'smaller': {
+        const small = n === 'smaller' || !!q.small, wrong = small ? Math.max(a, b) : Math.min(a, b);
+        put(wrong, bigger(a, b) || 'cmpRev');
+        break;
+      }
+      case 'cmp99': put(ans === '>' ? '<' : '>', bigger(a, b) || 'signRev'); break;
+      case 'solid3d': others('solidMix'); break;
+      case 'solidprop': others('solidProp'); break;
+      case 'solidCount': case 'shpcnt': {
+        const set = n === 'shpcnt' ? { '○': q.o, '△': q.t, '□': q.q } : { box: q.box, cyl: q.cyl, ball: q.ball };
+        const ks = Object.keys(set).filter((k) => set[k] > 0);
+        put(ks.reduce((s, k) => s + set[k], 0), 'countAll');
+        ks.forEach((k) => { if (k !== q.which) put(set[k], 'countOther'); });
+        nearIfFree('countOff');
+        break;
+      }
+      case 'join': case 'storyAdd': case 'add9': put(Math.abs(a - b), 'addAsSub'); nearIfFree('countOn'); break;
+      case 'split': put(q.total, 'wholeAgain'); put(a, 'partAgain'); nearIfFree('countOn'); break;
+      case 'storySub': case 'sub9': put(a + b, 'subAsAdd'); put(a, 'keepNum'); put(b, 'takenAns'); nearIfFree('countOn'); break;
+      case 'same': (opts || []).forEach((o) => {
+        const x = o.split(/ [+−] /).map(Number);
+        if (x[0] === a || x[1] === b || (q.op === '+' && (x[0] === b || x[1] === a))) put(o, 'sameLook');
+      }); break;
+      case 'storyExpr': (opts || []).forEach((o) => put(o, o.indexOf(' ' + q.op + ' ') < 0 ? 'opRev' : 'exprNum')); break;
+      case 'cmpLength': case 'cmpWeight': case 'cmpArea': case 'cmpCap':
+        if (q.tri) { const z = q.sizes, L = ['가', '나', '다']; put(L[z.indexOf(q.top ? 1 : 3)], 'attrRev'); put(L[z.indexOf(2)], 'attrMid'); }
+        else if (!q.equal) others('attrRev');
+        break;
+      case 'make10': case 'make10back': case 'split10': put(a, 'partAgain'); nearIfFree('tenOff'); break;
+      case 'from10': put(b, 'takenAns'); nearIfFree('tenOff'); break;
+      case 'teen': put(q.ones, 'dropTen'); put(q.ones * 10 + 1, 'digitSwap'); break;
+      case 'tens': case 'tens100':
+        if (q.form === 'word') others('tensName'); else if (!q.read) put(q.tens, 'tensAsOnes');
+        break;
+      case 'tensCount': case 'coin': put(q.tens, 'tensAsOnes'); break;
+      case 'upto99': case 'tensRead': case 'tensAdd': put(q.tens + q.ones, 'tensAsOnes'); put(q.ones * 10 + q.tens, 'digitSwap'); break;
+      case 'tensSub': put(q.tens, 'tensAsOnes'); put(q.tens * 10 + q.ones, 'keepNum'); put(q.ones, 'takenAns'); break;
+      case 'parity': others('parityRev'); break;
+      case 'three': case 'threeAdd': case 'make10add': put(a + b, 'lastDrop'); if (a + b > c) put(a + b - c, 'lastFlip'); nearIfFree('countOn'); break;
+      case 'threeSub': put(a - b, 'lastDrop'); put(a - b + c, 'lastFlip'); nearIfFree('countOn'); break;
+      case 'clock': others('clockOff'); break;
+      case 'carryAdd': case 'multiWay': case 'carry': put(a + b - 10, 'dropTen'); put(Math.abs(a - b), 'addAsSub'); nearIfFree('countOn'); break;
+      case 'borrowSub': case 'borrow': if (b > a % 10) put(b - a % 10, 'swap1'); put(10 - b, 'dropRest'); put(a + b, 'subAsAdd'); put(b, 'takenAns'); nearIfFree('countOn'); break;
+      case 'pattern': (opts || []).forEach((o) => put(o, o === q.seq[q.seq.length - 1] ? 'patLast' : 'patOrder')); break;
+      case 'numrule': case 'makeRule': {
+        const up = n === 'makeRule' || !!q.up, d = q.d, last = up ? ans - d : ans + d;
+        put(last, 'keepNum'); put(up ? last - d : last + d, 'ruleRev'); if (d > 1) put(up ? last + 1 : last - 1, 'stepOne');
+        break;
+      }
+      case 'numgrid': near('gridOff'); put(ans - 10, 'gridRow'); put(ans + 10, 'gridRow'); break;
+      case 'add2_1': case 'add21': put(a + 10 * b, 'tensPlace'); put(a - b, 'addAsSub'); nearIfFree('countOn'); break;
+      case 'sub2_1': case 'sub21': put(a - 10 * b, 'tensPlace'); put(a + b, 'subAsAdd'); nearIfFree('countOn'); break;
+      case 'add2_2': case 'add22': if (b >= 10) put(a + b % 10, 'tensKept'); if (a >= b) put(a - b, 'addAsSub'); nearIfFree('countOn'); break;
+      case 'sub2_2': if (b >= 10) put(a - b % 10, 'tensKept'); put(a + b, 'subAsAdd'); nearIfFree('countOn'); break;
+      case 'blank': { const known = q.blank === 'a' ? b : a; put(a + b + known, 'blankAdd'); put(a + b, 'wholeAgain'); put(known, 'partAgain'); nearIfFree('countOn'); break; }
+      default: break;                                        // 식 쓰기·잇기는 아래 rulesFor 가 답 글을 보고 정한다
+    }
+    return m;
+  }
+  // 아이가 처음 쓴 답 → 실수 유형들(없으면 []). 식 쓰기·잇기는 칸이 여럿이라 표로 만들 수 없어 글을 읽는다
+  function rulesFor(p, first) {
+    const n = nameOf(p), s = String(first == null ? '' : first).trim();
+    if (!n || !s) return [];
+    if (n === 'expr') {
+      const v = (s.match(/\d+/g) || []).map(Number), q = p.params || {};
+      if (v.length !== 3 || s.indexOf('?') >= 0) return [];
+      if (v[0] !== q.a || v[1] !== q.b) return ['exprNum'];
+      if (v[2] === (q.op === '+' ? Math.abs(q.a - q.b) : q.a + q.b)) return ['opRev'];
+      return Math.abs(v[2] - q.sum) === 1 ? ['countOn'] : [];
+    }
+    if (n === 'dotOrder') return s.split('→').length === (p.answer || []).length ? ['dotSkip'] : [];
+    if (n === 'connectPair') {
+      const out = [];
+      Object.keys(p.answer || {}).forEach((k) => {
+        const hit = s.split(',').filter((x) => x.indexOf(k + '-') === 0)[0], v = hit ? Number(hit.slice(k.length + 1)) : NaN, x = k.match(/\d+/g).map(Number), add = k.indexOf('+') >= 0;
+        if (!num(v) || v === Number(p.answer[k])) return;
+        const r = v === (add ? Math.abs(x[0] - x[1]) : x[0] + x[1]) ? 'opRev' : Math.abs(v - Number(p.answer[k])) === 1 ? 'countOn' : null;
+        if (r && out.indexOf(r) < 0) out.push(r);
+      });
+      return out;
+    }
+    return mapOf(p)[s] || [];
+  }
+  const api = { RULES: RULES, DRILL_CID: DRILL_CID, cidOf: cidOf, mapOf: mapOf, rulesFor: rulesFor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Mis1 = api;
+  if (root.Course1 && root.Course1.MIS_RULES) Object.keys(RULES).forEach((k) => { if (!root.Course1.MIS_RULES[k]) root.Course1.MIS_RULES[k] = RULES[k]; });
+})(typeof self !== 'undefined' ? self : this);
+</script>
 <script data-from="js/c2frame.js">
 /* 2학년 도착 진단·단원 평가·오개념 겨냥 문제 고르기 (2026-12-11, Aside · Hub 명세 A~D)
    - 문제는 course1.js 의 GEN2(없으면 기존 개념 생성기)로 만든다. 화면은 Hub 몫.
@@ -21729,7 +21901,100 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const q = C1().GEN2[cid](r, 4);
     return q ? { rule: hit, cid: cid, q: q } : null;
   }
-  const api = { arrival: arrival, judgeArrival: judgeArrival, unitTest: unitTest, passed: passed, targetMis: targetMis, unitConcepts: unitConcepts };
+  // ⑤ 맞춤 연습 (2026-12-24) — 같은 실수가 7일 안 3번이면 하루 3문제씩 이틀 연습하고, 그 결과로 단계를 정한다.
+  //   store.fix[유형] = { st:'practice'|'parent'|'done', from, before, cids, days:[{day,n,m}], end }
+  //   6문제 중 5개 이상 → done · 4개 → 하루 더(마지막 이틀로 다시 판정) · 그 아래 → parent(부모에게 알림)
+  const FIX_N = 3;
+  function M1() {
+    if (root.Mis1) return root.Mis1;
+    if (typeof module !== 'undefined' && module.exports) return require('./mis1.js');
+    return null;
+  }
+  const misMap = (p) => (p && p.mis) || (M1() ? M1().mapOf(p) : {});
+  function rulesOf(p, first) {
+    if (first == null || String(first).trim() === '') return [];
+    if (p && p.mis) { const r = p.mis[String(first).trim()]; return Array.isArray(r) ? r : []; }
+    return M1() ? M1().rulesFor(p, first) : [];
+  }
+  function cidOf(p) {
+    const m = /^t_c2_(u\d+c\d+)$/.exec(String((p && p.kind) || ''));
+    return m ? m[1] : (M1() ? M1().cidOf(p) : null);
+  }
+  const hasRule = (p, rule) => { const m = misMap(p); return Object.keys(m).some((k) => m[k].indexOf(rule) >= 0); };
+  // 지금 연습할 유형. 연습 중인 것이 있으면 그것 하나만, 없으면 7일 안 3번 이상인 것을 많은 차례로
+  function fixRules(store, today) {
+    const fix = (store && store.fix) || {};
+    const on = Object.keys(fix).filter((k) => fix[k].st === 'practice');
+    if (on.length) {
+      const f = fix[on[0]], last = f.days[f.days.length - 1];
+      return last && last.day === today ? [] : [{ rule: on[0], n: f.before, cids: f.cids || [] }];
+    }
+    const by = {};
+    ((store && store.mis) || []).forEach((e) => {
+      if (!e || !e.rule) return;
+      const d = daysBetween(e.day, today), f = fix[e.rule];
+      if (d == null || d < 0 || d > 6) return;
+      if (f && f.end && !(daysBetween(f.end, e.day) > 0)) return;   // 연습을 끝낸 날까지의 실수는 다시 세지 않는다
+      const o = by[e.rule] || (by[e.rule] = { rule: e.rule, n: 0, cids: [] });
+      o.n++; if (e.cid && o.cids.indexOf(e.cid) < 0) o.cids.push(e.cid);
+    });
+    return Object.keys(by).map((k) => by[k]).filter((o) => o.n >= 3).sort((x, y) => y.n - x.n);
+  }
+  // 그 실수가 나올 수 있는 문제 3개. 실수한 개념을 먼저 쓰고, 없으면 이미 배운 다른 개념에서 찾는다.
+  //   그 실수가 한 문제에서만 나오는 유형(정사각형·점 잇기 등)은 실수한 개념의 다른 문제로 채운다. 못 채우면 null
+  const noItem = {};                                        // 다른 개념에도 없는 유형은 다시 찾지 않는다
+  function fixItems(rule, cids, taught, rnd) {
+    const C = C1(), r = rnd || Math.random, out = [], seen = {}, know = (id) => { const i = C.indexOf(id); return i >= 0 && i < taught; };
+    const from = (id, tries, any) => {
+      for (let t = 0; t < tries && out.length < FIX_N; t++) {
+        const q = makeOne(id, r, 1 + ((t + out.length) % 5));
+        if (!q || (!any && !hasRule(q, rule))) continue;
+        const k = q.text + '|' + JSON.stringify(q.answer) + '|' + JSON.stringify(q.pic || null);
+        if (seen[k]) continue;
+        seen[k] = 1; out.push(q); return true;
+      }
+      return false;
+    };
+    const run = (ids, any) => { let go = true; while (go && out.length < FIX_N) { go = false; ids.forEach((id) => { if (from(id, 40, any)) go = true; }); } };
+    run((cids || []).filter(know));
+    if (out.length < FIX_N && !noItem[rule + ':' + taught]) {
+      const more = C.CONCEPTS.slice(0, taught).map((c) => c.id).filter((id) => (cids || []).indexOf(id) < 0).reverse();
+      for (let i = 0; i < more.length && out.length < FIX_N; i++) run([more[i]]);
+    }
+    if (out.length < FIX_N) { noItem[rule + ':' + taught] = 1; run((cids || []).filter(know), true); }
+    return out.length === FIX_N ? out : null;
+  }
+  // 오늘 낼 맞춤 문제 [{q, rule}] (없으면 []). 저장은 하지 않는다
+  function fixToday(store, today, taught, rnd) {
+    const list = fixRules(store, today);
+    for (let i = 0; i < list.length; i++) {
+      const qs = fixItems(list[i].rule, list[i].cids, taught, rnd);
+      if (qs) return qs.map((q) => ({ rule: list[i].rule, q: q }));
+    }
+    return [];
+  }
+  function judgeFix(days) {
+    if (days.length < 2) return 'practice';
+    const two = days.slice(-2), n = two[0].n + two[1].n, m = two[0].m + two[1].m;
+    if (n >= m - 1) return 'done';
+    return days.length === 2 && n === m - 2 ? 'practice' : 'parent';
+  }
+  // 맞춤 문제를 푼 결과를 남긴다(하루 한 번). 돌려주는 값: 지금 단계
+  function recordFix(store, rule, today, n, m) {
+    if (!store.fix || typeof store.fix !== 'object') store.fix = {};
+    let f = store.fix[rule];
+    if (!f || f.st !== 'practice') {
+      const hit = fixRules(store, today).filter((x) => x.rule === rule)[0];
+      f = store.fix[rule] = { st: 'practice', from: today, before: hit ? hit.n : 0, cids: hit ? hit.cids : [], days: [] };
+    }
+    if (f.days.some((d) => d.day === today)) return f.st;
+    f.days.push({ day: today, n: n, m: m });
+    f.st = judgeFix(f.days);
+    if (f.st !== 'practice') f.end = today;
+    return f.st;
+  }
+  const api = { misMap: misMap, rulesOf: rulesOf, cidOf: cidOf, fixRules: fixRules, fixItems: fixItems, fixToday: fixToday, judgeFix: judgeFix, recordFix: recordFix, FIX_N: FIX_N,
+    arrival: arrival, judgeArrival: judgeArrival, unitTest: unitTest, passed: passed, targetMis: targetMis, unitConcepts: unitConcepts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.C2Frame = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -57509,9 +57774,8 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     const opt = { course1: Object.assign({}, c, { ci: taught, today: pl.cid || null }) };
     if (Course1.makeOpsDrill) {
       const list = Course1.makeOpsDrill(unit, Math.random, 15, opt) || [];
-      const tg = list.length ? c2TargetFor(taught) : null;
-      if (tg) { list.pop(); list.unshift(tg); }
-      return list;
+      const fx = list.length > 3 ? c2FixFor(taught) : [];   // 맞춤 연습 3문제는 맨 앞에(전체 문제 수는 그대로)
+      return fx.concat(list.slice(0, list.length - fx.length));
     }
     // today: 오늘 개념 id — 오늘의 연산은 오늘 개념과 같은 문제를 내지 않는다(course1.js 가 뺀다)
     return Course1.makeOps(unit, Math.random, 10, opt) || [];
@@ -57532,7 +57796,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
   }
   function c1StartReview() { sheet({ mode: 'flow', c1: 'review', items: Course1.makeReview(S, Math.random, 10) }); }
   // ---------- 2학년 공통 틀(2026-12-12): 도착 진단 → 지름길 별 · 별 지키기(단원 평가) + 기분 · 오개념 기록 ----------
-  //   문제 고르기는 c2frame.js(C2Frame), 화면·기록은 여기. 기록은 S.course1.c2 = {arrive, guard, mis}.
+  //   문제 고르기는 c2frame.js(C2Frame), 화면·기록은 여기. 기록은 S.course1.c2 = {arrive, guard, mis, wrong(틀린 문제와 아이 답), fix(맞춤 연습)}.
   const c2Has = (uid) => !!(window.C2Frame && Course1.GEN2 && C2Frame.unitConcepts(uid).length && C2Frame.unitConcepts(uid).every((id) => Course1.GEN2[id]));
   function c2Store() {
     const c = Logic.courseState(S);
@@ -57542,6 +57806,8 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     if (!o.arriveLater || typeof o.arriveLater !== 'object') o.arriveLater = {};
     if (!o.guard || typeof o.guard !== 'object') o.guard = {};
     if (!Array.isArray(o.mis)) o.mis = [];
+    if (!Array.isArray(o.wrong)) o.wrong = [];
+    if (!o.fix || typeof o.fix !== 'object') o.fix = {};
     return o;
   }
   const c2CidOf = (p) => { const m = /^t_c2_(u\d+c\d+)$/.exec(String((p && p.kind) || '')); return m ? m[1] : null; };
@@ -57670,26 +57936,38 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     return out.length ? `<div class="c2-cards">${out.join('')}</div>` : '';
   }
   // 오개념 기록: 처음 쓴 답이 그 문제의 오개념 값이면 규칙을 남긴다(최근 300개)
+  const c2AnsText = (p) => {                              // 아이 답(Inputs.answerText)과 같은 꼴로
+    const a = p.answer, k = (p.input || {}).type;
+    if (k === 'expr' && Array.isArray(a)) return a[0] + ' ' + p.input.op + ' ' + a[1] + ' = ' + a[2];
+    if (k === 'connect') return Array.isArray(a) ? a.join('→') : Object.keys(a).map((x) => x + '-' + a[x]).join(',');
+    return Problems.normAnswer(a);
+  };
+  //   틀린 문제는 유형을 몰라도 아이가 쓴 답과 함께 따로 남긴다(최근 200개)
   function c2LogMis(items, snap) {
-    if (S.settings.reviewMode) return;
+    if (S.settings.reviewMode || !window.C2Frame) return;
     const o = c2Store();
     let added = 0;
     items.forEach((it, i) => {
       const p = it.p, s = snap[i];
-      if (!p || !p.mis || !s || s.firstOk || s.first == null) return;
-      const rules = p.mis[String(s.first).trim()];
-      if (!Array.isArray(rules)) return;
-      rules.forEach((rule) => { o.mis.push({ day: today(), rule: rule, cid: c2CidOf(p) }); added++; });
+      if (!p || !s || s.firstOk || s.first == null || String(s.first).trim() === '') return;
+      const cid = C2Frame.cidOf(p), rules = C2Frame.rulesOf(p, s.first);
+      rules.forEach((rule) => { o.mis.push({ day: today(), rule: rule, cid: cid }); });
+      if (cid) { o.wrong.push({ day: today(), cid: cid, q: String(p.text || ''), a: String(s.first).trim(), ans: c2AnsText(p), rule: rules[0] || null }); added++; }
+      else if (rules.length) added++;
     });
-    if (added) { if (o.mis.length > 300) o.mis = o.mis.slice(o.mis.length - 300); save(); }
+    if (added) { if (o.mis.length > 300) o.mis = o.mis.slice(-300); if (o.wrong.length > 200) o.wrong = o.wrong.slice(-200); save(); }
   }
-  // 오늘의 연산 맨 앞에 오개념 겨냥 문제 하나(최근 7일 같은 실수 3번 이상, 그 개념을 이미 배웠을 때만)
-  function c2TargetFor(taught) {
-    if (!window.C2Frame || !Course1.GEN2) return null;
-    const tm = C2Frame.targetMis(c2Store().mis, today(), Math.random);
-    if (!tm) return null;
-    const idx = (Course1.CONCEPTS || []).findIndex((x) => x.id === tm.cid);
-    return idx >= 0 && idx < taught ? Object.assign({}, tm.q, { c2target: tm.rule }) : null;
+  // 오늘의 연산 맨 앞에 맞춤 연습 3문제(같은 실수가 7일 안 3번 이상, 이미 배운 개념만). 홈 화면도 부르므로 여기서는 저장하지 않는다
+  function c2FixFor(taught) {
+    if (!window.C2Frame || S.settings.reviewMode) return [];
+    return C2Frame.fixToday(c2Store(), today(), taught, Math.random).map((x) => Object.assign({}, x.q, { c2target: x.rule }));
+  }
+  function c2FixDone(items, snap) {
+    if (S.settings.reviewMode) return;
+    const idx = items.map((it, i) => i).filter((i) => items[i].p && items[i].p.c2target);
+    if (!idx.length) return;
+    C2Frame.recordFix(c2Store(), items[idx[0]].p.c2target, today(), idx.filter((i) => snap[i].firstOk).length, idx.length);
+    save();
   }
   // 부모 기록 화면: 도착 진단·별 지키기·자주 하는 실수
   function c2ParentHtml() {
@@ -59167,11 +59445,13 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     const opts = (L.options || []).map(String);
     const isCmp = opts.length === 3 && opts.every((o) => o === '<' || o === '>' || o === '=');
     if (isCmp) {
-      const txt = String(p.text || '');
+      let txt = String(p.text || '');
+      const en0 = /^([A-Za-z][^:□]*):\s*(.*?)\.?$/.exec(txt);      // 영어는 물음이 앞에 온다('Choose the sign: 75 □ 53.') — 한국어처럼 아래 줄로
+      if (en0) txt = en0[2];
       // (4c-17 0-2) 두 수만 ○ 양옆에 두고, 뒤에 붙은 물음('에 알맞은 부등호를 넣으세요')은 아래 줄로 내린다
       const m0 = /^(.*?)\s*□\s*([0-9][0-9.\/\s]*(?:억|만)?)\s*(.*)$/.exec(txt);
       const left = m0 ? m0[1] : '', right = m0 ? m0[2] : '';
-      const ask = m0 ? m0[3].replace(/^\s*에\s+/, '').trim() : '';
+      const ask = en0 ? en0[1] + '.' : m0 ? m0[3].replace(/^\s*에\s+/, '').trim() : '';
       const btns = opts.map((o) => `<button class="pickbtn" data-pick="${o}" data-role="pick">${o}</button>`).join('');
       // (4c-17 0-2) '만·억'은 작게 붙여 두 수가 390 폭에서도 한 줄에 들어오게 한다
       const cmpNum = (v) => {
@@ -61346,6 +61626,7 @@ window.U15IMG={"teacher":"data:image/webp;base64,UklGRqpcAABXRUJQVlA4WAoAAAAQAAA
     }
     // 1학년 코스 장 끝: 예제 → 개념 문제, 개념·연산·복습은 코스 진도에 기록
     function c1Finish(snap) {
+      c2FixDone(items, snap);                                // 오늘 실수를 남기기 전에 — '연습 전 횟수'에 오늘 것이 섞이지 않게
       c2LogMis(items, snap);
       if (opt.c1 === 'arrive') { c2ArriveDone(opt, items, snap); return; }
       if (opt.c1 === 'guard') { c2GuardDone(opt, items, snap); return; }
