@@ -40647,6 +40647,671 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   LP.closet = { CLOTHES: CLOTHES, count: count, SET: SET };
 })(typeof self !== 'undefined' ? self : this);
 </script>
+<script data-from="js/lesson_times.js">
+/* 손으로 하는 강의 도구 11 (2026-12-23) — 2학년 곱셈과 곱셈구구
+   hop(뛰어 세기) · plates(같은 수씩 담기) · bars(몇 배) · regroup(여러 방법으로 묶기)
+   dan(한 줄씩 늘리는 곱셈구구) · table(곱셈표)
+   몇씩(d) 몇 묶음(n)은 늘 d × n 차례로 쓴다. */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.calc) require('./lesson_calc.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, toned = k.toned, press = k.press, button = k.button, drag = k.drag, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, SOFT = '#5F6785';
+  const N = LP.ten, choices = N.choices, yeyo = (n) => (k.jong(n) ? '이에요' : '예요'), shake = N.shake, rounds = LP.calc.rounds, opts = LP.calc.opts, layerOf = LP.calc.layerOf;
+  const side = (s) => (s.wide ? 60 : 10);
+  const X = ' × ';
+
+  // ---------- 그림 (가운데가 (0,0), 너비 100 기준 · 높이는 90 안쪽) ----------
+  const p1 = (g, d, o) => g.appendChild(mk('path', Object.assign({ d: d, fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, o)));
+  const c1 = (g, x, y, r, o) => g.appendChild(mk('circle', Object.assign({ cx: x, cy: y, r: r }, o)));
+  function berry(w) {
+    const g = mk('g', { class: 'lp-it' }), e = g.appendChild(mk('g', { transform: 'scale(' + w / 100 + ')' }));
+    p1(e, 'M0 46C-30 28 -44 2 -36 -16C-28 -32 -10 -30 0 -22C10 -30 28 -32 36 -16C44 2 30 28 0 46z', { fill: '#FF7D8C', stroke: '#B53A4E' });
+    p1(e, 'M0 -22L-22 -36L-6 -36L0 -48L6 -36L22 -36z', { fill: '#7CC68D', stroke: '#2F7A47', 'stroke-width': 4 });
+    p1(e, 'M-16 -4v5M14 -6v5M0 8v5M-12 20v4M14 18v4', { stroke: '#FFE7A8', 'stroke-width': 5 }); return g;
+  }
+  const spots = (n, w) => { const cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : n === 9 ? 3 : 5, rows = Math.ceil(n / cols); return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols), c = Math.min(cols, n - r * cols); return [(i % cols - (c - 1) / 2) * w, (r - (rows - 1) / 2) * w]; }); };
+  function plate(n, w) {
+    const g = mk('g', { class: 'lp-it' }), z = n > 6 ? w * 0.2 : n > 4 ? w * 0.25 : n > 1 ? w * 0.3 : w * 0.36;
+    g.appendChild(mk('ellipse', { cx: 0, cy: w * 0.1, rx: w / 2 - 2, ry: w * 0.32, fill: '#fff', stroke: '#6D9CCB', 'stroke-width': 4 })); g.appendChild(mk('ellipse', { cx: 0, cy: w * 0.1, rx: w * 0.36, ry: w * 0.21, fill: '#EEF6FF' }));
+    spots(n, z).forEach((q) => g.appendChild(at(berry(z * 0.95), q[0], q[1] + w * 0.04))); return g;
+  }
+  const HOT = '#E07B1A', FILL = '#FFD9A8';
+  // 세는 것(바퀴·다리·손가락…)만 주황으로 칠한다
+  const DRAW = {
+    bike: (g) => { [-27, 27].forEach((x) => c1(g, x, 16, 19, { fill: FILL, stroke: HOT, 'stroke-width': 6 })); p1(g, 'M-27 16L-8 -12H18L27 16M-8 -12L4 16H-27M4 16L18 -12M18 -12L14 -26H26M-14 -20H-2'); },
+    trike: (g) => { c1(g, 28, 12, 22, { fill: FILL, stroke: HOT, 'stroke-width': 6 }); [-34, -10].forEach((x) => c1(g, x, 21, 13, { fill: FILL, stroke: HOT, 'stroke-width': 6 })); p1(g, 'M-34 6H-10L28 12L20 -24H34M-22 6V-14M-32 -14H-12'); },
+    chair: (g) => { p1(g, 'M-24 -40V-2M22 -40V-2M-24 -34H22M-24 -20H22', { stroke: '#8A5A2B', 'stroke-width': 6 }); p1(g, 'M-24 -2H22L32 12H-34z', { fill: '#E8B878', stroke: '#8A5A2B' }); p1(g, 'M-31 14V42M29 14V42M-16 14V30M14 14V30', { stroke: HOT, 'stroke-width': 8 }); },
+    ant: (g) => { p1(g, 'M-14 6L-30 38M0 8L0 40M14 6L30 38M-14 -8L-30 -34M0 -8L0 -38M14 -8L28 -34', { stroke: HOT, 'stroke-width': 6 }); [[-30, 15], [0, 11]].forEach((q) => c1(g, q[0], 0, q[1], { fill: '#8E6A54', stroke: '#4E3527', 'stroke-width': 4 })); c1(g, 27, 0, 14, { fill: '#8E6A54', stroke: '#4E3527', 'stroke-width': 4 }); c1(g, 31, -3, 3.5, { fill: '#fff' }); p1(g, 'M36 -11L46 -22M40 -4L50 -10', { stroke: '#4E3527', 'stroke-width': 3.5 }); },
+    octo: (g) => { [-34, -24, -14.5, -5, 5, 14.5, 24, 34].forEach((x) => p1(g, 'M' + x * 0.72 + ' 6Q' + x * 1.1 + ' 22 ' + x * 1.2 + ' 41', { stroke: HOT, 'stroke-width': 6.5 })); p1(g, 'M-30 10Q-36 -42 0 -42Q36 -42 30 10z', { fill: '#D9A7F0', stroke: '#7B4A9A' }); [-10, 10].forEach((x) => c1(g, x, -14, 4.5, { fill: INK })); p1(g, 'M-6 -3q6 6 12 0', { 'stroke-width': 3.5 }); },
+    rainbow: (g) => { ['#E5484D', '#F28C28', '#F2C81E', '#3FA66B', '#3E8FE0', '#3B4DA8', '#8B4FBF'].forEach((c, i) => { const r = 46 - i * 5.8; p1(g, 'M' + -r + ' 24A' + r + ' ' + r + ' 0 0 1 ' + r + ' 24', { stroke: c, 'stroke-width': 5.4, 'stroke-linecap': 'butt' }); }); },
+    choco: (g) => { g.appendChild(mk('rect', { x: -42, y: -42, width: 84, height: 84, rx: 10, fill: '#F6D9B0', stroke: '#8A5A2B', 'stroke-width': 4 })); for (let i = 0; i < 9; i++) g.appendChild(mk('rect', { x: -36 + (i % 3) * 25, y: -36 + Math.floor(i / 3) * 25, width: 22, height: 22, rx: 5, fill: '#9A5B34', stroke: '#5E3218', 'stroke-width': 2.5 })); },
+    hand: (g) => { p1(g, 'M-22 4Q-24 42 2 42Q26 42 24 4z', { fill: '#FFE3C2', stroke: '#B8752F' }); [[-17, -28], [-5, -36], [8, -36], [20, -27]].forEach((q) => g.appendChild(mk('rect', { x: q[0] - 5.5, y: q[1], width: 11, height: 40, rx: 5.5, fill: FILL, stroke: HOT, 'stroke-width': 4 }))); g.appendChild(mk('rect', { x: -41, y: 2, width: 27, height: 11, rx: 5.5, fill: FILL, stroke: HOT, 'stroke-width': 4, transform: 'rotate(28 -28 8)' })); }
+  };
+  function item(kind, w) {
+    if (kind[0] === 'p') return plate(+kind.slice(1), w * 0.98);
+    const g = mk('g', { class: 'lp-it' }); DRAW[kind](g.appendChild(mk('g', { transform: 'scale(' + w / 100 + ')' }))); return g;
+  }
+  // n 개를 상자(x, y, w, h) 안에 가장 크게 늘어놓을 자리
+  function fit(n, w, h, asp) {
+    let best = null; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), z = Math.min(w / c, h / r / (asp || 0.95)); if (!best || z > best.z + 0.5) best = { z: z, c: c, r: r }; }
+    const z = Math.min(best.z, 220), dy = Math.min(h / best.r, z * 1.06); return { z: z, at: (i) => { const r = Math.floor(i / best.c), m = Math.min(best.c, n - r * best.c); return [(i % best.c - (m - 1) / 2) * Math.min(w / best.c, z * 1.12), (r - (best.r - 1) / 2) * dy]; } };
+  }
+  const eq = (d, n, ans) => [[String(d), ORANGE], [X], [String(n), BLUE], [' = '], [String(ans == null ? d * n : ans), GREEN]];
+  const run = (d, n) => Array.from({ length: n }, (_, i) => d * (i + 1));
+  const plusRow = (d, n) => Array(n).fill(d).join(' + ');
+
+  // ===== 뛰어 세기 =====
+  TOOLS.hop = (s, p) => {
+    const w = s.wide;
+    const group = (layer, d, n, H, y0) => { const F = fit(n, s.W - side(s) * 2, H, 0.9), out = []; for (let i = 0; i < n; i++) { const q = F.at(i), g = s.add(at(mk('g'), s.W / 2 + q[0], y0 + H / 2 + q[1]), layer), z = F.z; g.appendChild(mk('rect', { x: -z * 0.48, y: -z * 0.42, width: z * 0.96, height: z * 0.84, rx: 22, class: 'lp-row-f' })); g.classList.add('lp-row'); const b = z / (d > 6 ? 5 : d > 4 ? 4 : d === 4 ? 3.2 : d + 0.7); spots(d, Math.min(b, z * 0.3)).forEach((o) => g.appendChild(at(berry(Math.min(b, z * 0.3) * 0.94), o[0], o[1] - z * 0.08))); out.push(g); } out.z = F.z; return out; };
+    if (p.mode === 'rule') {
+      const n = 12, b = Math.min(56, (s.W - side(s) * 2) / 12), y = s.H * 0.13; for (let i = 0; i < n; i++) s.add(at(berry(b * 0.95), s.W / 2 + (i - 5.5) * b, y));
+      p.by.forEach((d, i) => { const g = layerOf(s, 0.4 + i * 0.9), Y = s.H * (0.36 + i * 0.22), L = run(d, n / d), gap = Math.min(76, (s.W - 200 - side(s) * 2) / L.length), x0 = w ? s.W * 0.28 : 84; s.add(text(x0, Y, s.T(d + '씩', 'by ' + d), 36, ORANGE), g); L.forEach((v, j) => s.add(text(x0 + 96 + j * gap, Y, v, 38, j === L.length - 1 ? GREEN : INK), g)); }); return;
+    }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const d = v[0], n = v[1], ask = p.mode === 'play', H = s.H - 120, G = group(layer, d, n, H - 10, 0); let c = 0;
+      if (ask) {
+        const bs = choices(s, s.H - 54, opts(d * n, [d * (n - 1), d * (n + 1)]), d * n, () => { G.forEach((g, i) => { const t = layerOf(s, i * 0.15); g.appendChild(t); t.appendChild(mk('circle', { cx: 0, cy: G.z * 0.34, r: 29, fill: ORANGE, stroke: '#fff', 'stroke-width': 4 })); t.appendChild(text(0, G.z * 0.34 + 1, d * (i + 1), 31, '#fff')); }); s.say('맞아요! ' + run(d, n).join(', ') + '. 모두 ' + d * n + '개예요.', 'Yes! ' + run(d, n).join(', ') + '. That is ' + d * n + ' in all.'); next(); }, () => s.say(d + '씩 뛰어 세어 볼까요? ' + d + ', ' + d * 2 + '…', 'Try counting by ' + d + 's: ' + d + ', ' + d * 2 + '…'), layer);
+        s.hintFn = () => [[G[0]._x, G[0]._y], [G[n - 1]._x, G[n - 1]._y]]; return;
+      }
+      const num = s.add(text(s.W / 2, s.H - 60, s.T(d + '씩 세어요', 'Count by ' + d + 's'), 46, INK), layer);
+      G.forEach((g, i) => press(g, s.T((i + 1) + '째 묶음', 'group ' + (i + 1)), () => { g._off = true; c++; g.classList.add('lp-pick'); s.sound('star', c); g.appendChild(mk('circle', { cx: 0, cy: G.z * 0.34, r: 29, fill: ORANGE, stroke: '#fff', 'stroke-width': 4 })); g.appendChild(text(0, G.z * 0.34 + 1, d * c, 31, '#fff')); num.textContent = run(d, c).join('  '); num.setAttribute('fill', GREEN); num.setAttribute('font-size', Math.min(46, (s.W - 30) / (c * 1.7))); if (c < n) return; s.sound('ok'); s.say(d + '씩 ' + n + '번 뛰어 세니 모두 ' + d * n + '개예요!', 'Counting by ' + d + 's ' + n + ' times gives ' + d * n + '!'); next(); }));
+      s.hintFn = () => { const g = G.find((x) => !x._off); return g ? [[g._x, g._y]] : null; };
+    }, (v) => '이번에는 ' + v[0] + '씩 뛰어 세어 보세요!', (v) => 'Now count by ' + v[0] + 's!');
+  };
+
+  // ===== 같은 수씩 담기 =====
+  TOOLS.plates = (s, p) => {
+    const w = s.wide, m = p.mode, d = p.d, n = p.n;
+    if (m === 'story') { const q = d * n, b = Math.min(s.W / (w ? 13 : 7), s.H / 6); for (let i = 0; i < q; i++) { const c = w ? 6 : 4, r = Math.floor(i / c); s.add(at(berry(b), s.W / 2 + (i % c - (c - 1) / 2) * b * 1.45 + [14, -18, 8, -10, 20][i % 5], s.H * 0.1 + b / 2 + r * b * 1.3 + [0, 16, -10, 12][i % 4])); } s.add(at(pic('default', w ? 140 : 160), s.W / 2, s.H - (w ? 80 : 96))); return; }
+    const row = (layer, L, H, y0) => { const F = fit(L.length, s.W - side(s) * 2, H, 0.8); return L.map((v, i) => { const q = F.at(i), g = s.add(at(mk('g'), s.W / 2 + q[0], y0 + H / 2 + q[1]), layer); g._z = F.z * 0.94; g._v = v; g.appendChild(plate(v, g._z)); return g; }); };
+    const redo = (g, v) => { g._v = v; g.replaceChildren(plate(v, g._z)); };
+    if (m === 'rule') { row(null, Array(n).fill(d), s.H * 0.5, 0); s.add(text(s.W / 2, s.H * 0.62, s.T(d + '씩 ' + n + '묶음', n + ' groups of ' + d), 50, ORANGE), layerOf(s, 0.5)); s.add(text(s.W / 2, s.H * 0.76, run(d, n).join(',  '), 42, INK), layerOf(s, 1.2)); s.add(text(s.W / 2, s.H * 0.9, s.T('모두 ' + d * n + '개', d * n + ' in all'), 50, GREEN), layerOf(s, 2)); return; }
+    if (m === 'do') {
+      const G = row(null, Array(n).fill(0), s.H - 110, 0), num = s.add(text(s.W / 2, s.H - 54, s.T('딸기 ' + d * n + '개', d * n + ' strawberries'), 46, INK)); let c = 0;
+      G.forEach((g, i) => press(g, s.T('접시 ' + (i + 1), 'plate ' + (i + 1)), () => { g._off = true; c++; redo(g, d); s.sound('star', c); num.textContent = s.T(d + '씩 ' + c + '묶음', c + (c > 1 ? ' groups' : ' group') + ' of ' + d); num.setAttribute('fill', ORANGE); if (c < n) return; s.sound('ok'); s.say('접시마다 ' + d + '개씩, ' + n + '접시예요. ' + d + '씩 ' + n + '묶음!', d + ' on each plate, ' + n + ' plates. ' + n + ' groups of ' + d + '!'); s.done(); }));
+      s.hintFn = () => { const g = G.find((x) => !x._off); return g ? [[g._x, g._y]] : null; }; return;
+    }
+    if (m === 'fix') {   // 많은 접시에서 적은 접시로 한 개씩
+      const G = row(null, p.list, s.H - 110, 0), T = p.list.reduce((a, b) => a + b, 0) / p.list.length, num = s.add(text(s.W / 2, s.H - 54, p.list.join(',  '), 46, INK));
+      G.forEach((g, i) => press(g, s.T('접시 ' + (i + 1), 'plate ' + (i + 1)), () => { if (g._v <= T) { s.sound('tap'); shake(g); s.say('이 접시는 많지 않아요. 더 많은 접시를 눌러요.', 'This plate does not have extra. Tap one with more.'); return; } const t = G.find((x) => x._v < T); redo(g, g._v - 1); redo(t, t._v + 1); s.sound('star', 3); num.textContent = G.map((x) => x._v).join(',  '); if (G.some((x) => x._v !== T)) return; G.forEach((x) => { x._off = true; }); s.sound('ok'); num.textContent = s.T(T + '씩 ' + G.length + '묶음', G.length + ' groups of ' + T); num.setAttribute('fill', ORANGE); s.say('모두 ' + T + '개로 같아졌어요! 이제 ' + T + '씩 ' + G.length + '묶음이라고 말할 수 있어요.', 'Now every plate has ' + T + '! We can say ' + G.length + ' groups of ' + T + '.'); s.done(); }));
+      s.hintFn = () => { const g = G.find((x) => x._v > T); return g ? [[g._x, g._y]] : null; }; return;
+    }
+    rounds(s, p.rounds, (layer, v, next) => {   // [몇씩, 몇 묶음, 'say'|'all'|'expr']
+      const a = v[0], b = v[1], q = v[2], G = row(layer, Array(b).fill(a), s.H - 190, 66), T = (x, y) => (q === 'expr' ? x + X + y : s.T(x + '씩 ' + y + '묶음', y + ' groups of ' + x)), good = q === 'all' ? a * b : T(a, b), L = q === 'all' ? opts(a * b, [a * (b - 1), a * b + 1]) : a > b ? [T(b, a), good] : [good, T(b, a)]; void G;
+      if (q === 'expr') L.push(a + ' + ' + b);
+      s.add(text(s.W / 2, 34, q === 'all' ? s.T('모두 몇 개?', 'How many in all?') : q === 'expr' ? s.T('알맞은 식은?', 'Which one matches?') : s.T('몇씩 몇 묶음?', 'How many groups of how many?'), 34), layer);
+      const bs = choices(s, s.H - 54, L, good, () => { s.say(q === 'all' ? '맞아요! ' + run(a, b).join(', ') + '. 모두 ' + a * b + '개예요.' : q === 'expr' ? '맞아요! ' + a + '씩 ' + b + '묶음이니까 ' + a + X + b + yeyo(b) + '.' : '맞아요! ' + a + '씩 ' + b + '묶음이에요.', q === 'all' ? 'Yes! ' + run(a, b).join(', ') + '. That is ' + a * b + ' in all.' : q === 'expr' ? 'Yes! ' + b + ' groups of ' + a + ' is ' + a + X + b + '.' : 'Yes! ' + b + ' groups of ' + a + '.'); next(); }, () => s.say(q === 'all' ? a + '씩 뛰어 세어 볼까요?' : '한 접시에 몇 개인지, 접시가 몇 개인지 차례로 세어 볼까요?', q === 'all' ? 'Try counting by ' + a + 's.' : 'First count one plate, then count the plates.'), layer, q === 'all' ? 0 : q === 'expr' ? 170 : 260);
+      s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]];
+    }, () => '이번 접시도 살펴보세요!', () => 'Now look at these plates!');
+  };
+
+  // ===== 몇 배 =====
+  const cells = (g, n, c, h, col) => { for (let i = 0; i < n; i++) g.appendChild(mk('rect', { x: i * c + 1.5, y: 0, width: c - 3, height: h, rx: 7, fill: col[0], stroke: col[1], 'stroke-width': 3 })); return g; };
+  const RED = ['#FFB3BD', '#B8485E'], BLU = ['#A9D3F8', '#2F78C4'];
+  TOOLS.bars = (s, p) => {
+    const w = s.wide, m = p.mode, geo = (d, n) => { const c = Math.min(62, (s.W - side(s) * 2 - 10) / (d * n)); return { c: c, x0: s.W / 2 - c * d * n / 2, h: 74 }; };
+    if (m === 'rule') { const d = p.d, n = p.n, G = geo(d, n), y = s.H * 0.13; s.add(cells(at(mk('g'), G.x0, y), d * n, G.c, G.h, RED)); for (let i = 0; i < n; i++) { const g = layerOf(s, 0.3 + i * 0.4); s.add(cells(at(mk('g'), G.x0 + i * d * G.c, y + 88), d, G.c, G.h, BLU), g); } s.add(text(s.W / 2, s.H * 0.57, s.T(d + '의 ' + n + '배', n + ' times ' + d), 60, BLUE), layerOf(s, 2)); s.add(text(s.W / 2, s.H * 0.74, plusRow(d, n), 48, INK), layerOf(s, 2.7)); s.add(text(s.W / 2, s.H * 0.89, d * n, 60, GREEN), layerOf(s, 3.3)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const d = v[0], n = v[1], G = geo(d, n), y = s.H * (w ? 0.2 : 0.18); s.add(cells(at(mk('g'), G.x0, y), d * n, G.c, G.h, RED), layer); const Y = y + 90, HY = s.H * 0.68; let c = 0;
+      const lay = () => { s.add(cells(at(mk('g'), G.x0 + c * d * G.c, Y), d, G.c, G.h, BLU), layer); c++; };
+      if (m === 'play') {
+        s.add(cells(at(mk('g'), G.x0, Y), d, G.c, G.h, BLU), layer); s.add(text(s.W / 2, s.H * 0.66, s.T('빨간 막대는 파란 막대의 몇 배?', 'How many times as long?'), 34), layer); const f = (q) => s.T(q + '배', q + ' times');
+        const L = opts(n, [n + 1, n - 1]).map(f), bs = choices(s, s.H - 54, L, f(n), () => { while (c < n) lay(); s.say('맞아요! 파란 막대가 ' + n + '번 들어가니까 ' + n + '배예요.', 'Yes! The blue bar fits ' + n + ' times, so it is ' + n + ' times as long.'); next(); }, () => s.say('파란 막대를 옆으로 이어 놓는다고 생각해 봐요.', 'Imagine laying blue bars end to end.'), layer, 160); s.hintFn = () => [[bs[L.indexOf(f(n))]._x, bs[0]._y]]; return;
+      }
+      const num = s.add(text(s.W / 2, s.H - 44, '', 48, BLUE), layer), gw = d * G.c, src = s.add(cells(at(mk('g'), s.W / 2 - gw / 2, HY - 37), d, G.c, G.h, BLU), layer), ghost = s.add(mk('rect', { x: G.x0, y: Y, width: gw, height: G.h, rx: 12, class: 'lp-ghost' }), layer);
+      const put = () => { if (c >= n) return; lay(); s.sound('star', c); num.textContent = s.T(c + '번', c + (c > 1 ? ' times' : ' time')); layer.appendChild(src); if (c < n) { ghost.setAttribute('x', G.x0 + c * gw); return; } ghost.remove(); src._off = true; src.style.opacity = '.3'; s.sound('ok'); num.textContent = s.T(d + '의 ' + n + '배', n + ' times ' + d); s.say('파란 막대가 ' + n + '번 들어가요. 빨간 막대는 파란 막대의 ' + n + '배예요!', 'The blue bar fits ' + n + ' times. The red bar is ' + n + ' times as long!'); next(); };
+      drag(s, src, s.T('파란 막대', 'blue bar'), { move: (x, y2) => at(src, x - gw / 2, y2 - 37), drop: (x, y2) => { at(src, s.W / 2 - gw / 2, HY - 37); if (y2 < HY - 60) put(); }, tap: put });
+      s.hintFn = () => [[s.W / 2, HY], [G.x0 + (c + 0.5) * gw, Y + 37]];
+    }, () => '이번에는 몇 배일까요?', () => 'How many times as long is it now?');
+  };
+
+  // ===== 여러 방법으로 묶기 =====
+  TOOLS.regroup = (s, p) => {
+    const T = p.t, w = s.wide, S = p.sizes, foot = 104, good = S.filter((d) => T % d === 0);
+    if (p.mode === 'rule') { const h = s.H / good.length; good.forEach((d, i) => { const g = layerOf(s, i * 0.7), n = T / d, y = h * (i + 0.5), area = w ? s.W * 0.5 : s.W * 0.56, x0 = side(s) + 6, z = Math.min(area / n, 130, h * 1.1); for (let j = 0; j < n; j++) s.add(at(plate(d, z * 0.94), x0 + (w ? 40 : 0) + (j + 0.5) * z, y - z * 0.05), g); s.add(toned(w ? s.W * 0.77 : s.W * 0.8, y, eq(d, n), w ? 48 : 38), g); }); return; }
+    const box = s.add(mk('g')), num = s.add(text(s.W / 2, s.H - foot - 34, '', 42, GREEN)), tried = {};
+    const show = (d) => {
+      while (box.firstChild) box.removeChild(box.firstChild); const H = s.H - foot - 74;
+      if (!d) { const F = fit(T, s.W - side(s) * 2, H, 1); for (let i = 0; i < T; i++) { const q = F.at(i); box.appendChild(at(berry(Math.min(F.z * 0.8, 80)), s.W / 2 + q[0], H / 2 + q[1])); } return; }
+      const n = Math.floor(T / d), r = T % d, F = fit(n + (r ? 1 : 0), s.W - side(s) * 2, H, 0.8); for (let i = 0; i < n; i++) { const q = F.at(i); box.appendChild(at(plate(d, F.z * 0.94), s.W / 2 + q[0], H / 2 + q[1])); }
+      if (r) { const q = F.at(n); spots(r, 54).forEach((o) => box.appendChild(at(berry(50), s.W / 2 + q[0] + o[0], H / 2 + q[1] + o[1]))); }
+    }; show(0);
+    const bw = Math.min(150, (s.W - 20) / S.length - 10), B = S.map((d, i) => { const b = button(s, s.W / 2 + (i - (S.length - 1) / 2) * (bw + 10), s.H - 52, bw, 80, s.T(d + '씩', 'by ' + d), () => {
+      show(d); const n = Math.floor(T / d), r = T % d; b.classList.remove('lp-yes'); tried[d] = 1; if (!r) b.classList.add('lp-yes'); else dim(b); num.textContent = r ? '' : d + X + n + ' = ' + T; s.sound(r ? 'tap' : 'star', 3);
+      if (r) s.say(d + '개씩 담으면 ' + r + '개가 남아요. 딱 맞게 묶을 수 없어요.', 'With ' + d + ' on each plate, ' + r + ' are left over. It does not fit.'); else s.say(d + '씩 ' + n + '묶음이에요. 남는 것이 없어요!', n + ' groups of ' + d + '. Nothing is left over!');
+      if (S.every((x) => tried[x])) { B.forEach((x) => { x._off = true; }); s.later(2200, () => { s.sound('ok'); s.say('같은 ' + T + '개를 여러 가지 곱셈식으로 나타낼 수 있어요!', 'The same ' + T + ' can be written as different multiplications!'); s.done(); }); }
+    }, '', 30); return b; });
+    s.hintFn = () => { const i = S.findIndex((d) => !tried[d]); return i < 0 ? null : [[B[i]._x, B[i]._y]]; };
+  };
+
+  // ===== 곱셈구구 =====
+  //   kind: 그림 이름('p5' 는 5개 담은 접시) · d: 한 묶음의 수
+  const UNITK = { bike: ['대', ''], trike: ['대', ''], chair: ['개', ''], ant: ['마리', ''], octo: ['마리', ''], rainbow: ['개', ''], choco: ['상자', ''], hand: ['개', ''] };
+  const NAME = { bike: ['자전거', 'bicycle', 'bicycles'], trike: ['세발자전거', 'tricycle', 'tricycles'], chair: ['의자', 'chair', 'chairs'], ant: ['개미', 'ant', 'ants'], octo: ['문어', 'octopus', 'octopuses'], rainbow: ['무지개', 'rainbow', 'rainbows'], choco: ['초콜릿', 'chocolate box', 'chocolate boxes'], hand: ['손', 'hand', 'hands'] };
+  const nm = (q) => NAME[q] || ['접시', 'plate', 'plates'], many = (s, q, n) => s.T(nm(q)[0] + ' ' + n + (UNITK[q] || ['개'])[0], n + ' ' + nm(q)[n === 1 ? 1 : 2]);
+  // 점으로 그린 곱: 가로 d 개씩 n 줄. a 칸까지 파랑, 나머지 주황 (gone: 마지막 칸은 빈 동그라미)
+  function dots(parent, cx, y0, d, n, z, a, gone) { for (let r = 0; r < n; r++) for (let c = 0; c < d; c++) { const off = gone && c === d - 1; parent.appendChild(mk('circle', { cx: cx + (c - (d - 1) / 2) * z, cy: y0 + (r + 0.5) * z, r: z * 0.38, fill: off ? '#FFFDF8' : c < a ? '#8CC4F5' : '#FFB067', stroke: off ? '#8B7F6A' : c < a ? '#2F78C4' : '#B8671A', 'stroke-width': 3, 'stroke-dasharray': off ? '5 4' : '' })); } }
+  function chips(s, parent, y, d, n, shown, o) {   // 1~n 의 곱을 한 줄(폰에서는 필요하면 두 줄)로
+    const c = Math.min(96, (s.W - side(s) * 2) / n), out = []; for (let i = 0; i < n; i++) { const x = s.W / 2 + (i - (n - 1) / 2) * c, g = s.add(at(mk('g'), x, y), parent); g.appendChild(mk('rect', { x: -c / 2 + 3, y: -30, width: c - 6, height: 60, rx: 12, class: 'lp-row-f' })); g.classList.add('lp-row'); const v = d * (i + 1), t = g._t = g.appendChild(o && o.last ? toned(0, 1, v > 9 ? [[String(Math.floor(v / 10)), SOFT], [String(v % 10), ORANGE]] : [[String(v), ORANGE]], Math.min(36, c * 0.55)) : text(0, 1, v, Math.min(36, c * 0.55), INK)); if (i >= shown) t.style.visibility = 'hidden'; out.push(g); } out.c = c; return out;
+  }
+  TOOLS.dan = (s, p) => {
+    const w = s.wide, m = p.mode, d = p.d, kind = p.kind, W = s.W - side(s) * 2;
+    if (m === 'story') { const n = p.n, H = s.H * 0.62, F = fit(n, W, H); for (let i = 0; i < n; i++) { const q = F.at(i); s.add(at(item(kind, F.z * 0.92), s.W / 2 + q[0], H / 2 + q[1])); } s.add(at(pic('default', w ? 140 : 160), s.W * 0.34, s.H * 0.82)); s.add(text(s.W * 0.6, s.H * 0.82, '?', 110, ORANGE)); return; }
+    if (m === 'do') {   // 하나씩 늘린다
+      const n = p.n || 9, plus = p.plus, foot = plus ? 250 : 246, H = s.H - foot, box = s.add(mk('g')), E = s.add(mk('g')), C = plus ? null : chips(s, null, s.H - 206, d, n, 0); let c = 0;
+      const add = button(s, s.W / 2, s.H - 48, 300, 80, s.T('하나 더', 'One more'), () => {
+        c++; while (box.firstChild) box.removeChild(box.firstChild); const F = fit(Math.max(c, Math.min(n, 4)), W, H - 8); for (let i = 0; i < c; i++) { const q = F.at(i); box.appendChild(at(item(kind, F.z * 0.92), s.W / 2 + q[0], H / 2 + q[1])); }
+        while (E.firstChild) E.removeChild(E.firstChild); if (plus) { E.appendChild(text(s.W / 2, s.H - 212, plusRow(d, c), Math.min(46, W / (c * 1.9)), INK)); E.appendChild(toned(s.W / 2, s.H - 136, eq(d, c), 58)); } else { C[c - 1]._t.style.visibility = ''; C.forEach((g, i) => g.classList.toggle('lp-pick', i === c - 1)); E.appendChild(toned(s.W / 2, s.H - 132, eq(d, c), 58)); }
+        s.sound('star', Math.min(c, 8)); if (c < n) return; dim(add); s.sound('ok'); s.say(!d ? '접시를 늘려도 딸기는 그대로 0개예요!' : plus ? LP.ten.eul(d) + ' ' + n + '번 더한 것을 ' + d + X + n + ' 하나로 짧게 쓸 수 있어요!' : many(s, kind, n) + '까지 늘렸어요! 하나 늘 때마다 ' + d + '씩 커졌어요.', !d ? 'More plates, but still 0 strawberries!' : plus ? 'Adding ' + d + ' ' + n + ' times can be written in short as ' + d + X + n + '!' : 'You made it to ' + n + '! Each one added ' + d + ' more.'); s.done();
+      }, 'lp-go', 36);
+      s.hintFn = () => [[add._x, add._y]]; return;
+    }
+    if (m === 'mean') { const n = p.n, L = [[text(0, 0, plusRow(d, n) + ' = ' + d * n, 46, INK)], [toned(0, 0, eq(d, n), 76)], [text(0, 0, s.T(d + ' 곱하기 ' + LP.eun(n) + ' ' + d * n, d + ' times ' + n + ' equals ' + d * n), s.en ? 36 : 42, BLUE)]], F = fit(n, W, s.H * 0.42, 0.8); for (let i = 0; i < n; i++) { const q = F.at(i); s.add(at(item(kind, F.z * 0.92), s.W / 2 + q[0], s.H * 0.22 + q[1])); } [0.55, 0.72, 0.88].forEach((y, i) => { const g = layerOf(s, 0.3 + i); L[i][0].setAttribute('transform', 'translate(' + s.W / 2 + ' ' + s.H * y + ')'); g.appendChild(L[i][0]); }); return; }
+    if (m === 'strip') {   // 끝자리 또는 몇씩 커지는지
+      const cols = w ? 9 : 3, rows = 9 / cols, cw = W / cols, ch = Math.min(150, (s.H - 120) / rows), y0 = (s.H - 110 - ch * rows) / 2; for (let i = 0; i < 9; i++) { const g = layerOf(s, i * 0.18), x = side(s) + (i % cols + 0.5) * cw, y = y0 + (Math.floor(i / cols) + 0.5) * ch, v = d * (i + 1); g.appendChild(mk('rect', { x: x - cw / 2 + 6, y: y - ch / 2 + 6, width: cw - 12, height: ch - 12, rx: 20, class: 'lp-card' })); g.appendChild(text(x, y - ch * 0.2, d + X + (i + 1), 32, SOFT)); g.appendChild(p.last ? toned(x, y + ch * 0.14, v > 9 ? [[String(Math.floor(v / 10)), INK], [String(v % 10), ORANGE]] : [[String(v), ORANGE]], 52) : text(x, y + ch * 0.14, v, 52, INK)); }
+      s.add(text(s.W / 2, s.H - 48, p.last ? s.T('끝자리: ' + p.last, 'Last digits: ' + p.last) : s.T(d + '씩 커져요', 'Goes up by ' + d), 44, ORANGE), layerOf(s, 1.9)); return;
+    }
+    if (m === 'array') {   // 아는 단으로 나누어 보기: a단 + b단, 또는 10단에서 하나씩 빼기
+      const n = p.n, a = p.a, b = Math.abs(p.b), gone = p.b < 0, cols = a + (gone ? 0 : b), z = Math.min(W / cols, s.H * 0.5 / n, 62), y0 = 10, y1 = y0 + n * z + 40, xl = s.W / 2 - cols * z / 2;
+      const g0 = layerOf(s, 0.2); dots(g0, s.W / 2, y0, cols, n, z, gone ? cols - 1 : a, gone);
+      const g1 = layerOf(s, 1); if (gone) { g1.appendChild(text(s.W / 2, y1, a + X + n + ' = ' + a * n, 44, BLUE)); g1.appendChild(text(s.W / 2, y1 + 62, s.T(b * n + '개를 빼요', 'Take away ' + b * n), 40, ORANGE)); } else { const xs = w || a === b ? 1 : 0; void xs; g1.appendChild(text(Math.max(110, xl + a * z / 2), y1, a + X + n + ' = ' + a * n, 38, BLUE)); g1.appendChild(text(Math.min(s.W - 110, xl + (a + b / 2) * z), y1 + (b * z < 200 ? 54 : 0), b + X + n + ' = ' + b * n, 38, ORANGE)); }
+      const g2 = layerOf(s, 2); g2.appendChild(text(s.W / 2, s.H * 0.79, a * n + (gone ? ' − ' : ' + ') + b * n + ' = ' + d * n, 48, INK)); g2.appendChild(toned(s.W / 2, s.H * 0.92, eq(d, n), 60)); return;
+    }
+    if (m === 'zero') { p.rows.forEach((q, i) => { const h = s.H / p.rows.length, y = h * (i + 0.5), g = layerOf(s, i * 0.9), z = Math.min(118, W * 0.6 / q[1], h * 0.95); for (let j = 0; j < q[1]; j++) s.add(at(plate(q[0], z * 0.94), side(s) + (w ? 60 : 4) + (j + 0.5) * z, y), g); s.add(toned(s.W * 0.8, y, eq(q[0], q[1]), 46), g); }); return; }
+    // step: 하나 더하면 얼마나 커질까 · play: 답 고르기 · expr: 덧셈을 곱셈으로
+    rounds(s, p.rounds, (layer, v, next) => {
+      const dd = v.length > 2 ? v[2] : d, n = v[0], kd = v.length > 3 ? v[3] : kind, ans = m === 'step' ? dd : m === 'expr' ? dd + X + n : v[1] === 'gap' ? n : dd * n;
+      if (m === 'expr') s.add(text(s.W / 2, s.H * 0.36, plusRow(dd, n), Math.min(72, W / (n * 1.9)), INK), layer);
+      else if (m === 'step') { const H = s.H * 0.5, F = fit(n + 1, W, H); for (let i = 0; i <= n; i++) { const q = F.at(i), g = i === n ? layerOf(s, 0.6) : layer; if (i === n) layer.appendChild(g); s.add(at(item(kd, F.z * 0.92), s.W / 2 + q[0], H / 2 + q[1]), g); } s.add(text(s.W / 2, s.H * 0.59, dd + X + n + ' = ' + dd * n, 44, INK), layer); s.add(text(s.W / 2, s.H * 0.71, dd + X + (n + 1) + ' = ' + dd * n + ' + □', 44, BLUE), layer); }
+      else { const H = s.H * 0.55, F = fit(n, W, H); for (let i = 0; i < n; i++) { const q = F.at(i); s.add(at(item(kd, F.z * 0.92), s.W / 2 + q[0], H / 2 + q[1]), layer); } s.add(toned(s.W / 2, s.H * 0.68, v[1] === 'gap' ? [[String(dd), ORANGE], [X], ['□', BLUE], [' = '], [String(dd * n), GREEN]] : [[String(dd), ORANGE], [X], [String(n), BLUE], [' = '], ['□', GREEN]], 62), layer); }
+      const L = m === 'expr' ? [dd + X + n, dd + ' + ' + n, n + X + n] : m === 'step' ? opts(dd, [1, n]) : v[1] === 'gap' ? opts(n, [n + 1, n - 1]) : opts(ans, dd ? [dd * (n - 1), dd * (n + 1)] : [n, 1]), M = m === 'expr' && dd % 2 ? [L[1], L[0], L[2]] : L;
+      const bs = choices(s, s.H - 54, M, ans, () => { s.say(m === 'expr' ? '맞아요! ' + LP.ten.eul(dd) + ' ' + n + '번 더했으니까 ' + dd + X + n + yeyo(n) + '.' : m === 'step' ? '맞아요! 하나 늘면 ' + dd + '만큼 커져요.' : '맞아요! ' + dd + X + n + ' = ' + dd * n + yeyo(dd * n) + '.', m === 'expr' ? 'Yes! ' + dd + ' is added ' + n + ' times, so it is ' + dd + X + n + '.' : m === 'step' ? 'Yes! One more adds ' + dd + '.' : 'Yes! ' + dd + X + n + ' = ' + dd * n + '.'); next(); },
+        () => { if (m === 'expr') s.say('같은 수를 몇 번 더했는지 세어 볼까요?', 'Count how many times the same number is added.'); else if (m === 'step') s.say('새로 온 하나만 보세요. 주황색을 세어 볼까요?', 'Look at the new one only. Count the orange parts.'); else if (!dd) s.say('빈 접시만 있어요. 딸기가 있나요?', 'The plates are empty. Are there any strawberries?'); else if (v[1] === 'gap') s.say(nm(kd)[0] + '의 수를 세어 볼까요?', 'Count the ' + nm(kd)[2] + '.'); else s.say(dd + X + (n - 1) + ' = ' + dd * (n - 1) + yeyo(dd * (n - 1)) + '. 여기에 ' + LP.ten.eul(dd) + ' 더해 볼까요?', dd + X + (n - 1) + ' = ' + dd * (n - 1) + '. Now add ' + dd + '.'); }, layer, m === 'expr' ? 176 : 0);
+      s.hintFn = () => [[bs[M.indexOf(ans)]._x, bs[0]._y]];
+    }, (v) => (m === 'expr' ? '이 덧셈식도 바꿔 보세요!' : v[1] === 'gap' ? '이번에는 빈칸에 알맞은 수를 골라 보세요!' : '이번에는 얼마일까요?'), (v) => (m === 'expr' ? 'Change this one too!' : v[1] === 'gap' ? 'Now pick the missing number!' : 'How much is it now?'));
+  };
+
+  // ===== 곱셈표 =====
+  TOOLS.table = (s, p) => {
+    const w = s.wide, lo = p.lo || 2, hi = p.hi || 6, n = hi - lo + 1, c = Math.min((s.W - side(s) * 2) / (n + 1), (s.H - 84) / (n + 1), 98), x0 = s.W / 2 - c * (n + 1) / 2, y0 = 76 + (s.H - 80 - c * (n + 1)) / 2, P = (r, q) => [x0 + (q - lo + 1.5) * c, y0 + (r - lo + 1.5) * c];
+    const cell = (r, q, head) => { const g = s.add(at(mk('g'), ...(head ? (r == null ? [P(lo, q)[0], y0 + c / 2] : [x0 + c / 2, P(r, lo)[1]]) : P(r, q)))); g._r = g.appendChild(mk('rect', { x: -c / 2 + 2, y: -c / 2 + 2, width: c - 4, height: c - 4, rx: 12, fill: head ? '#FFE9A6' : '#FFFDF8', stroke: '#C9B98F', 'stroke-width': 3 })); g.appendChild(text(0, 1, head ? (r == null ? q : r) : r * q, c * 0.4, INK)); return g; };
+    s.add(text(x0 + c / 2, y0 + c / 2, '×', c * 0.44, INK)); for (let i = lo; i <= hi; i++) { cell(null, i, true); cell(i, null, true); }
+    const C = {}; for (let r = lo; r <= hi; r++) for (let q = lo; q <= hi; q++) { C[r + '-' + q] = cell(r, q); C[r + '-' + q]._k = [r, q]; } const all = Object.values(C), paint = (g, f, st) => { g._r.setAttribute('fill', f); g._r.setAttribute('stroke', st); }, head = s.add(text(s.W / 2, 38, '', 42, BLUE));
+    if (p.mode === 'rule') { const a = C[p.pair[0] + '-' + p.pair[1]], b = C[p.pair[1] + '-' + p.pair[0]]; paint(a, '#CDE7FF', BLUE); paint(b, '#FFD9A8', ORANGE); head.textContent = p.pair[0] + X + p.pair[1] + ' = ' + p.pair[1] + X + p.pair[0]; for (let i = lo; i <= hi; i++) C[i + '-' + i]._r.setAttribute('fill', '#EFECE2'); return; }
+    let r = 0; const go = () => {
+      const v = p.rounds[r], t = v[0] * v[1], base = C[v[0] + '-' + v[1]]; all.forEach((g) => { g._off = false; paint(g, '#FFFDF8', '#C9B98F'); }); paint(base, '#CDE7FF', BLUE); base._off = true; head.textContent = v[0] + X + v[1] + ' = ' + t;
+      s.hintFn = () => { const g = all.find((x) => x !== base && x._k[0] * x._k[1] === t); return [[g._x, g._y]]; };
+    };
+    all.forEach((g) => press(g, g._k[0] + X + g._k[1], () => {
+      const v = p.rounds[r], t = v[0] * v[1], q = g._k; if (q[0] * q[1] !== t) { s.sound('tap'); shake(g); s.say(q[0] + X + q[1] + ' = ' + q[0] * q[1] + yeyo(q[0] * q[1]) + '. ' + LP.ten.jj(t, '이', '가') + ' 있는 다른 칸을 찾아요.', q[0] + X + q[1] + ' = ' + q[0] * q[1] + '. Find another ' + t + '.'); return; }
+      all.forEach((x) => { x._off = true; }); paint(g, '#FFD9A8', ORANGE); s.sound('ok'); head.textContent = v[0] + X + v[1] + ' = ' + q[0] + X + q[1]; s.say('찾았어요! 둘 다 ' + t + yeyo(t) + '.', 'Found it! Both are ' + t + '.'); s.later(2100, () => { r++; if (r < p.rounds.length) { go(); s.say('이번에도 답이 같은 칸을 찾아보세요!', 'Find another match!'); } else s.done(); });
+    })); go(); void w;
+  };
+
+  Object.assign(LP.PASSIVE, { 'hop:rule': 1, 'plates:story': 1, 'plates:rule': 1, 'bars:rule': 1, 'regroup:rule': 1, 'dan:story': 1, 'dan:mean': 1, 'dan:strip': 1, 'dan:array': 1, 'dan:zero': 1, 'table:rule': 1 });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_big.js">
+/* 손으로 하는 강의 도구 12 (2026-12-23) — 2학년 2학기 네 자리 수와 길이 재기(m)
+   thousand(백 모형 10개 → 천) · chips(천·백·십·일 칸) · leap(뛰어 세기) · four(네 자리 수 견주기) · line(수직선)
+   rope(1m 알기·몇 m 몇 cm) · ropes2(길이의 합과 차) · units(cm 로 잴까 m 로 잴까) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.bank) require('./lesson_bank.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, toned = k.toned, press = k.press, button = k.button, drag = k.drag, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, SOFT = '#5F6785', PINK = '#B23A5B', PURPLE = '#6B46B8';
+  const choices = LP.ten.choices, shake = LP.ten.shake, eul = LP.ten.eul, iga = LP.ten.iga, eun = LP.eun, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf, block = LP.bank.block;
+  const ye = (n) => (k.jong(n) ? '이에요' : '예요'), side = (s) => (s.wide ? 60 : 8);
+  // 자리: [값, 이름, 영어, 글자색, 바탕, 테두리]
+  const U4 = [[1000, '천', 'thousands', PINK, '#FFE1E9', '#D9748F'], [100, '백', 'hundreds', PURPLE, '#EAE0FB', '#9B7BD6'], [10, '십', 'tens', BLUE, '#DCEEFD', '#6BA5DC'], [1, '일', 'ones', ORANGE, '#FFECD2', '#DC9A4C']];
+  const dig = (n) => [Math.floor(n / 1000), Math.floor(n / 100) % 10, Math.floor(n / 10) % 10, n % 10];
+  const KO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], TEEN = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TY = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const readKo = (n) => dig(n).map((d, i) => (d ? (d === 1 && i < 3 ? '' : KO[d]) + ['천', '백', '십', ''][i] : '')).join('');
+  const readEn = (n) => { const d = dig(n), o = []; if (d[0]) o.push(EN[d[0]] + ' thousand'); if (d[1]) o.push(EN[d[1]] + ' hundred'); const r = n % 100; if (r) o.push(r < 10 ? EN[r] : r < 20 ? TEEN[r - 10] : TY[d[2]] + (d[3] ? '-' + EN[d[3]] : '')); return o.join(' '); };
+  const read = (s, n) => s.T(readKo(n), readEn(n));
+
+  // 천 모형: 백 모형 10장이 쌓인 정육면체. 가운데가 (0,0), 앞면 한 변 z
+  function cube(z) {
+    const g = mk('g', { class: 'lp-it' }), d = z * 0.36, x = -(z + d) / 2, y = -(z - d) / 2, P = (l) => 'M' + l.map((q) => q.join(' ')).join('L') + 'z', o = { stroke: '#A83A58', 'stroke-width': 3, 'stroke-linejoin': 'round' };
+    g.appendChild(mk('path', Object.assign({ d: P([[x, y], [x + d, y - d], [x + d + z, y - d], [x + z, y]]), fill: '#FFE3EA' }, o))); g.appendChild(mk('path', Object.assign({ d: P([[x + z, y], [x + z + d, y - d], [x + z + d, y - d + z], [x + z, y + z]]), fill: '#F08CA6' }, o))); g.appendChild(mk('path', Object.assign({ d: P([[x, y], [x + z, y], [x + z, y + z], [x, y + z]]), fill: '#FFBECD' }, o)));
+    let l = ''; for (let i = 1; i < 10; i++) { const q = z * i / 10, e = d * i / 10; l += 'M' + x + ' ' + (y + q) + 'h' + z + 'l' + d + ' ' + -d + 'M' + (x + q) + ' ' + (y + z) + 'v' + -z + 'l' + d + ' ' + -d + 'M' + (x + e) + ' ' + (y - e) + 'h' + z + 'v' + z; } g.appendChild(mk('path', { d: l, fill: 'none', stroke: '#A83A58', 'stroke-width': Math.max(0.7, z * 0.007), opacity: 0.6 })); return g;
+  }
+  const grid = (n, W, H, asp, cap) => { let b = null; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), z = Math.min(W / c, H / r * asp); if (!b || z > b.z + 0.5) b = { z: z, c: c, r: r }; } const z = Math.min(b.z, cap || 999); return { z: z, at: (i) => { const r = Math.floor(i / b.c), m = Math.min(b.c, n - r * b.c); return [(i % b.c - (m - 1) / 2) * z, (r - (b.r - 1) / 2) * z / asp]; } }; };
+
+  // ===== 천 =====
+  TOOLS.thousand = (s, p) => {
+    const m = p.mode, w = s.wide, W = s.W - side(s) * 2;
+    if (m === 'story' || m === 'do') {
+      const H = s.H * (w ? 0.7 : 0.62), F = grid(10, W, H, 1, 170), u = F.z / 10.8, it = [], big = s.add(text(s.W / 2, H + (s.H - H) * 0.5, m === 'story' ? '900' : '', 68, PURPLE)); let c = 0;
+      for (let i = 0; i < 10; i++) { const q = F.at(i), g = s.add(at(block(100, u), s.W / 2 + q[0], H / 2 + 6 + q[1])); it.push(g); if (m === 'story') { if (i === 9) { g.style.opacity = 0.28; } continue; } g.style.opacity = 0.28;
+        press(g, s.T('백 모형 ' + (i + 1), 'hundred block ' + (i + 1)), () => { const h = it[c]; if (!h || h._off) return; h._off = true; h.style.opacity = 1; c++; shake(h); s.sound('star', Math.min(c, 8)); big.textContent = c * 100; if (c < 10) return; big.textContent = s.T('100이 10개', '10 hundreds'); s.later(900, () => { it.forEach((x) => { at(x, s.W / 2, H / 2 + 6); x.style.opacity = 0; }); s.add(at(cube(Math.min(H * 0.62, 240)), s.W / 2, H / 2 + 6), layerOf(s, 0.4)); big.textContent = '1000'; big.setAttribute('fill', PINK); s.sound('ok'); s.say('백 모형 10개가 천 모형 1개가 되었어요. 1000이에요!', '10 hundred blocks became one thousand block. That is 1000!'); s.done(); }); }); }
+      s.hintFn = () => (c < 10 && it[c] ? [[it[c]._x, it[c]._y]] : null); return;
+    }
+    if (m === 'rule') { [[s.T('100이 10개', '10 hundreds')], [s.T('999보다 1 큰 수', '1 more than 999')]].forEach((q, i) => { const g = layerOf(s, i), h = s.H / 2, y = h * (i + 0.5); s.add(mk('rect', { x: side(s), y: y - h / 2 + 6, width: W, height: h - 12, rx: 26, class: 'lp-card' }), g); if (i) g.appendChild(text(s.W * 0.28, y, '999', w ? 84 : 76, PURPLE)); else g.appendChild(at(cube(Math.min(h * 0.5, 130)), s.W * 0.28, y)); g.appendChild(text(s.W * 0.7, y - 36, q[0], s.en ? 30 : 34, INK)); g.appendChild(text(s.W * 0.7, y + 32, '1000', 76, PINK)); }); return; }
+    if (m === 'next') {   // 999 다음 수
+      const y = s.H * 0.34; s.add(text(s.W / 2, y - 60, '999 + 1', 84, INK)); const e = s.add(text(s.W / 2, y + 60, '= □', 84, PINK)), L = [100, 1000, 9991], b = choices(s, s.H - 60, L, 1000, () => { e.textContent = '= 1000'; s.say('맞아요! 일도 십도 백도 꽉 차서 천이 되었어요.', 'Yes! The ones, tens and hundreds were all full, so it became a thousand.'); s.done(); }, (v) => s.say(v === 100 ? '100은 999보다 작아요. 하나 더 큰 수를 찾아 볼까요?' : '9991은 너무 커요. 999에 하나만 더했어요.', v === 100 ? '100 is less than 999. Find the number that is 1 more.' : '9991 is too big. We added only 1.')); s.hintFn = () => [[b[1]._x, b[1]._y]]; return;
+    }
+    rounds(s, p.rounds, (layer, n, next) => {
+      const H = s.H - 130, F = grid(n, W, H, 1, 200); for (let i = 0; i < n; i++) { const q = F.at(i); s.add(at(cube(F.z * 0.66), s.W / 2 + q[0], H / 2 + q[1]), layer); }
+      const L = [n * 1000, n * 100, (n + 1) * 1000].sort((a, b) => a - b), bs = choices(s, s.H - 54, L, n * 1000, () => { s.say('맞아요! 1000이 ' + n + '개면 ' + n * 1000 + ', ' + readKo(n * 1000) + '이라고 읽어요.', 'Yes! ' + n + ' thousands make ' + n * 1000 + ', ' + readEn(n * 1000) + '.'); next(); }, () => s.say('천 모형이 몇 개인지 세어 볼까요?', 'Count the thousand blocks.'), layer, 160); s.hintFn = () => [[bs[L.indexOf(n * 1000)]._x, bs[0]._y]];
+    }, () => '이번에는 얼마일까요?', () => 'How much is it now?');
+  };
+
+  // ===== 천·백·십·일 칸 =====
+  const chip = (i, r) => { const g = mk('g', { class: 'lp-it' }), q = U4[i]; g.appendChild(mk('circle', { r: r, fill: q[4], stroke: q[5], 'stroke-width': 3.5 })); g.appendChild(text(0, 1, q[0], r * [0.72, 0.86, 1, 1.1][i], q[3])); return g; };
+  function board(s, parent, x, y, w, h) {
+    const cw = w / 4; return U4.map((q, i) => { const cx = x + cw * (i + 0.5); const c = { x: cx, w: cw - 8 }; c.box = s.add(mk('rect', { x: cx - cw / 2 + 4, y: y, width: cw - 8, height: h, rx: 20, fill: '#FFFDF8', stroke: q[5], 'stroke-width': 4 }), parent); s.add(text(cx, y + 28, s.T(q[1], q[2]), s.en ? 24 : 32, q[3]), parent); const r = Math.min((cw - 24) / 4.2, (h - 64) / 10.6, 32); c.r = r; c.y = y; c.h = h;
+      c.fill = (n, p2) => { const cols = n > 5 ? 2 : 1, out = []; for (let j = 0; j < n; j++) { const cc = Math.floor(j / 5), m = Math.min(5, n - cc * 5); out.push(s.add(at(chip(i, r), cx + (cols > 1 ? (cc - 0.5) * r * 2.16 : 0), y + 60 + r + (j % 5) * Math.min(r * 2.1, (h - 76 - r * 2) / 4)), p2)); void m; } return out; }; return c; });
+  }
+  const num4 = (s, parent, y, z, n, o) => dig(n).map((d, i) => s.add(text(s.W / 2 + (i - 1.5) * z * 0.72, y, d, z, o && o.dim && o.dim !== true && o.dim.indexOf(i) < 0 ? '#8A8FA6' : U4[i][3]), parent));
+  TOOLS.chips = (s, p) => {
+    const m = p.mode, X = side(s), W = s.W - X * 2, w = s.wide;
+    if (m === 'rule') { const n = p.n, h = s.H * 0.56, C = board(s, null, X, 4, W, h); C.forEach((c, i) => c.fill(dig(n)[i], layerOf(s, i * 0.5))); num4(s, layerOf(s, 2.1), h + (s.H - h) * 0.3, 92, n); if (p.sum) s.add(toned(s.W / 2, h + (s.H - h) * 0.76, dig(n).reduce((a, d, i) => a.concat(i ? [[' + ']] : [], [[String(d * U4[i][0]), U4[i][3]]]), []), w ? 50 : 42), layerOf(s, 2.9)); else s.add(text(s.W / 2, h + (s.H - h) * 0.76, read(s, n), s.en ? 30 : 46, INK), layerOf(s, 2.9)); return; }
+    if (m === 'value') {   // 같은 숫자를 눌러 값 견주기
+      const n = p.n, h = s.H * 0.5, C = board(s, null, X, s.H - h - 4, W, h), y = (s.H - h) * 0.34; let left = 4; const val = s.add(text(s.W / 2, (s.H - h) * 0.8, '', 54, INK)), seen = [];
+      const B = dig(n).map((d, i) => { const b = button(s, C[i].x, y, Math.min(120, C[i].w), 112, String(d), () => { b._off = true; b.classList.add('lp-yes'); C[i].fill(d, layerOf(s)); left--; seen[i] = 1; val.textContent = d * U4[i][0]; val.setAttribute('fill', U4[i][3]); s.sound('star', 4 - left); s.say(U4[i][1] + '의 자리 숫자 ' + eun(d) + ' ' + eul(d * U4[i][0]) + ' 나타내요.', 'The ' + d + ' in the ' + U4[i][2] + ' place means ' + d * U4[i][0] + '.'); if (!left) { s.sound('ok'); s.later(1800, () => { s.say('같은 숫자 ' + d + LP.ten.jj(d, '이라도', '라도').slice(String(d).length) + ' 자리에 따라 나타내는 값이 달라요!', 'The same digit means a different value in each place!'); s.done(); }); } }, '', 60); return b; });
+      s.hintFn = () => { const b = B.find((x) => !x._off); return b ? [[b._x, b._y]] : null; }; return;
+    }
+    if (m === 'pick') {   // [수, 자리]
+      rounds(s, p.rounds, (layer, v, next) => { const n = v[0], i = v[1], d = dig(n)[i], z = Math.min(150, s.W * 0.24), y = s.H * 0.2, N4 = num4(s, layer, y, z, n, { dim: [i] }); void N4; s.add(mk('path', { d: 'M' + (s.W / 2 + (i - 1.5) * z * 0.72 - z * 0.28) + ' ' + (y + z * 0.5) + 'h' + z * 0.56, stroke: U4[i][3], 'stroke-width': 9, 'stroke-linecap': 'round' }), layer); let help = null; const good = d * U4[i][0], tip = () => { if (help) return; help = layerOf(s); layer.appendChild(help); const t = y + z * 0.72, C = board(s, help, X, t, W, s.H - t - 112); dig(n).forEach((q, j) => { const g = s.add(mk('g'), help); C[j].fill(q, g); if (j !== i) g.style.opacity = 0.25; }); };
+        const L = [d * 1000, d * 100, d * 10, d].filter((x, j) => x === good || Math.abs(j - i) === 1 || (i === 0 && j === 2) || (i === 3 && j === 1)), bs = choices(s, s.H - 54, L, good, () => { tip(); s.say('맞아요! ' + U4[i][1] + '의 자리 숫자라서 ' + eul(good) + ' 나타내요.', 'Yes! It is in the ' + U4[i][2] + ' place, so it means ' + good + '.'); next(); }, () => { tip(); s.say('이 숫자는 어느 자리에 있나요?', 'Which place is this digit in?'); }, layer, 160); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; }, () => '이번에는 색칠한 숫자가 얼마를 나타낼까요?', () => 'What does the colored digit mean now?'); return;
+    }
+    rounds(s, p.rounds, (layer, n, next) => {   // 주문한 수만큼 칸 채우기
+      const goal = dig(n), d = [0, 0, 0, 0], top = 92, bot = w ? 150 : 226, h = s.H - top - bot, C = board(s, layer, X, top, W, h), show = [null, null, null, null], NY = s.H - bot + 34; s.add(mk('rect', { x: X + 4, y: 6, width: W - 8, height: 76, rx: 22, class: 'lp-ticket' }), layer); s.add(text(s.W / 2, 46, p.words ? read(s, n) : n, p.words && s.en ? 28 : 46), layer); const N4 = C.map((c, i) => s.add(text(c.x, NY, '', 54, U4[i][3]), layer));
+      const draw = (i) => { if (show[i]) show[i].remove(); show[i] = s.add(mk('g'), layer); show[i].setAttribute('pointer-events', 'none'); C[i].fill(d[i], show[i]); N4.forEach((t, j) => { t.textContent = d[j]; }); }; [0, 1, 2, 3].forEach(draw);
+      const bw = Math.min(100, C[0].w / 2 - 2), add = C.map((c, i) => [-1, 1].map((f) => { const b = button(s, c.x + f * (bw / 2 + 2), NY + 66, bw, 68, f > 0 ? '+' : '−', () => { const x = d[i] + f; if (x < 0 || x > 9) return; d[i] = x; s.sound(f > 0 ? 'star' : 'tap', x); draw(i); }, '', 40); b.setAttribute('aria-label', U4[i][1] + (f > 0 ? ' +' : ' −')); layer.appendChild(b); return b; }));
+      const go = button(s, w ? s.W - X - 120 : s.W / 2, w ? 44 : s.H - 42, 220, 70, s.T('다 됐어요', 'Done'), () => { const i = [0, 1, 2, 3].find((j) => d[j] !== goal[j]); if (i != null) { s.sound('tap'); shake(show[i]); s.say(goal[i] ? U4[i][1] + '의 자리를 다시 볼까요? 지금은 ' + d[i] + '개예요.' : U4[i][1] + '의 자리는 비어 있어야 해요. 읽을 때 없었지요?', goal[i] ? 'Check the ' + U4[i][2] + ' again. There are ' + d[i] + ' now.' : 'The ' + U4[i][2] + ' place should be empty. You did not hear it, right?'); return; } dim(go); go._off = true; add.forEach((q) => q.forEach((b) => { b._off = true; })); s.sound('ok'); s.say(goal.indexOf(0) >= 0 ? '맞아요! 비어 있는 자리에는 0을 써서 ' + n + ye(n) + '.' : '맞아요! ' + readKo(n) + ((readKo(n).charCodeAt(readKo(n).length - 1) - 44032) % 28 ? '은 ' : '는 ') + n + '이라고 써요.', goal.indexOf(0) >= 0 ? 'Yes! We write 0 in the empty place: ' + n + '.' : 'Yes! We write it as ' + n + '.'); next(); }, 'lp-go', 32); layer.appendChild(go);
+      s.hintFn = () => { for (let i = 0; i < 4; i++) if (d[i] !== goal[i]) { const b = add[i][d[i] < goal[i] ? 1 : 0]; return [[b._x, b._y]]; } return [[go._x, go._y]]; };
+    }, () => '하나 더! 이번 수도 만들어 보세요.', () => 'One more! Make this number too.');
+  };
+
+  // ===== 뛰어 세기 =====
+  TOOLS.leap = (s, p) => {
+    const m = p.mode, w = s.wide, card = (parent, x, y, z, n, i, on) => { const g = s.add(at(mk('g'), x, y), parent), cw = z * 2.9; g.appendChild(mk('rect', { x: -cw / 2, y: -z * 0.72, width: cw, height: z * 1.44, rx: 20, class: 'lp-row-f' })); g.classList.add('lp-row'); if (on) g.classList.add('lp-pick'); if (n == null) g.appendChild(text(0, 2, '?', z, SOFT)); else dig(n).forEach((d, j) => g.appendChild(text((j - 1.5) * z * 0.62, 2, d, z, j === i ? U4[j][3] : INK))); return g; }, pos = (st) => U4.findIndex((q) => q[0] === st);
+    if (m === 'rule') { p.rows.forEach((r, i) => { const h = s.H / p.rows.length, y = h * (i + 0.5), g = layerOf(s, i * 0.9), j = pos(r[1]), z = w ? 58 : 50, x0 = s.W / 2 + (w ? 70 : 0); s.add(text(w ? s.W * 0.14 : s.W / 2, w ? y : y - h * 0.27, s.T(r[1] + '씩', 'by ' + r[1]), 38, U4[j][3]), g); for (let c = 0; c < 3; c++) card(g, x0 + (c - 1) * z * 3.05 * (w ? 1.15 : 1.06) + (w ? 40 : 0), w ? y : y + h * 0.1, z, r[0] + r[1] * c, j); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const n0 = v[0], st = v[1], i = pos(st), rows = 5, H = s.H - 110, z = w ? Math.min(56, s.W / 17) : Math.min(62, H / rows / 1.62), P = (c) => (w ? [s.W / 2 + (c - 2) * z * 3.15, H * 0.5 + (c % 2 ? -1 : 1) * 40] : [s.W / 2, H * (c + 0.5) / rows + 4]);
+      if (m === 'play') { const q = v[2]; for (let c = 0; c < rows; c++) { const e = card(layer, P(c)[0], P(c)[1], z, c === q ? null : n0 + st * c, i, c === q); if (c === q) e._q = 1; } const good = n0 + st * q, o = st === 1000 ? 100 : st * 10, L = [good, good - st + (st === 1 ? 10 : st / 10), good + o].sort((a, b) => a - b), bs = choices(s, s.H - 54, L, good, () => { s.add(card(layer, P(q)[0], P(q)[1], z, good, i, true), layer); s.say('맞아요! ' + U4[i][1] + '의 자리 숫자가 1씩 커져요.', 'Yes! The ' + U4[i][2] + ' digit goes up by 1 each time.'); next(); }, () => s.say('어느 자리 숫자가 바뀌고 있나요? 색칠한 숫자를 보세요.', 'Which digit is changing? Look at the colored one.'), layer, 170); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; return; }
+      let c = 0; card(layer, P(0)[0], P(0)[1], z, n0, i, true); const b = button(s, s.W / 2, s.H - 48, 260, 80, '+ ' + st, () => { c++; card(layer, P(c)[0], P(c)[1], z, n0 + st * c, i, true); s.sound('star', c + 1); if (c < rows - 1) return; dim(b); b._off = true; s.sound('ok'); s.say(st + '씩 뛰어 세니 ' + U4[i][1] + '의 자리 숫자만 1씩 커졌어요!', 'Counting by ' + st + 's, only the ' + U4[i][2] + ' digit went up by 1!'); next(); }, 'lp-go', 40); layer.appendChild(b); s.hintFn = () => [[b._x, b._y]];
+    }, (v) => (m === 'play' ? '이번에는 물음표에 어떤 수가 올까요?' : '이번에는 ' + v[1] + '씩 뛰어 세어 보세요!'), (v) => (m === 'play' ? 'What goes in place of the question mark now?' : 'Now count by ' + v[1] + 's!'));
+  };
+
+  // ===== 네 자리 수 견주기 =====
+  TOOLS.four = (s, p) => {
+    const w = s.wide; if (p.mode === 'rule') { p.rows.forEach((v, r) => { const h = s.H / p.rows.length, y = h * (r + 0.5), g = layerOf(s, r * 1.1), z = Math.min(76, s.W / 9.4), i = [0, 1, 2, 3].find((j) => dig(v[0])[j] !== dig(v[1])[j]); s.add(mk('rect', { x: side(s), y: y - h / 2 + 6, width: s.W - side(s) * 2, height: h - 12, rx: 26, class: 'lp-card' }), g); [0, 1].forEach((a) => dig(v[a]).forEach((d, j) => { const x = s.W / 2 + (a ? 1 : -1) * z * 2.05 + (j - 1.5) * z * 0.66; if (j === i) g.appendChild(mk('rect', { x: x - z * 0.34, y: y - z * 0.58, width: z * 0.68, height: z * 1.12, rx: 10, fill: U4[j][4] })); g.appendChild(text(x, y, d, z, j === i ? U4[j][3] : j < i ? '#767C96' : INK)); })); g.appendChild(text(s.W / 2, y, v[0] > v[1] ? '>' : '<', z, GREEN)); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [별냥이 수, 카드 넷]
+      const cat = v[0], cards = v[1], z = Math.min(112, (s.W - 20) / 5.6), X = (i) => s.W / 2 + (i - 1.5) * z * 1.12 + (w ? 0 : 42), Y = w ? [s.H * 0.13, s.H * 0.48, s.H * 0.8] : [s.H * 0.15, s.H * 0.45, s.H * 0.78], slot = [null, null, null, null]; s.add(at(pic('default', z * 0.95), X(-1), Y[0]), layer); s.add(text(X(-1), Y[1], s.T('나', 'Me'), 40, BLUE), layer);
+      const box = (x, y, t, f, c) => { const g = s.add(at(mk('g', { class: 'lp-it' }), x, y), layer); g.appendChild(mk('rect', { x: -z / 2, y: -z * 0.56, width: z, height: z * 1.12, rx: 18, fill: f, stroke: c, 'stroke-width': 4 })); if (t !== '') g.appendChild(text(0, 2, t, z * 0.6, INK)); return g; };
+      dig(cat).forEach((d, i) => { box(X(i), Y[0], d, '#FFF3CF', '#DDA63A'); box(X(i), Y[1], '', '#FFFDF8', U4[i][5]); s.add(text(X(i), Y[1] - z * 0.78, s.T(U4[i][1], ''), 26, U4[i][3]), layer); });
+      const nodes = cards.map((d, i) => { const g = box(X(i), Y[2], d, '#DCEEFD', '#2F78C4'); press(g, String(d), () => { const j = slot.indexOf(i); if (j >= 0) slot[j] = null; else slot[slot.indexOf(null)] = i; s.sound('tap'); lay(); if (slot.indexOf(null) < 0) s.later(450, check); }); return g; }), lay = () => nodes.forEach((g, i) => { const j = slot.indexOf(i); at(g, X(j < 0 ? i : j), Y[j < 0 ? 2 : 1]); });
+      const check = () => { if (slot.indexOf(null) >= 0) return; const n = +slot.map((i) => cards[i]).join(''); if (n > cat) { nodes.forEach((g) => { g._off = true; }); s.sound('ok'); s.say(iga(n) + ' ' + cat + '보다 커요. 이겼어요!', n + ' is greater than ' + cat + '. You win!'); next(); } else { s.sound('tap'); s.say(eun(n) + ' ' + cat + '보다 작아요. 카드를 다시 누르면 내려와요. 천의 자리에 무엇을 놓을까요?', n + ' is less than ' + cat + '. Tap a card to take it back. What should go in the thousands place?'); } };
+      const best = cards.map((d, i) => [d, i]).sort((a, b) => b[0] - a[0]).map((q) => q[1]); s.hintFn = () => { const bad = [0, 1, 2, 3].find((j) => slot[j] != null && slot[j] !== best[j]), i = bad != null ? slot[bad] : best[slot.indexOf(null)]; return i == null ? null : [[nodes[i]._x, nodes[i]._y]]; };
+    }, (v) => '한 판 더! ' + v[0] + '보다 큰 수를 만들어 주세요.', (v) => 'One more round! Make a number greater than ' + v[0] + '.');
+  };
+
+  // ===== 수직선 =====
+  TOOLS.line = (s, p) => {
+    const m = p.mode, w = s.wide, x0 = w ? 110 : 52, L = s.W - x0 * 2, y = s.H * (w ? 0.5 : 0.44), c = L / 10, axis = (parent, a, st, all) => { s.add(mk('path', { d: 'M' + (x0 - 22) + ' ' + y + 'h' + (L + 44), stroke: INK, 'stroke-width': 6, 'stroke-linecap': 'round' }), parent); for (let i = 0; i <= 10; i++) { const big = i % 5 === 0; s.add(mk('path', { d: 'M' + (x0 + i * c) + ' ' + (y - (big ? 26 : 17)) + 'v' + (big ? 52 : 34), stroke: INK, 'stroke-width': big ? 6 : 4, 'stroke-linecap': 'round' }), parent); if (a + i * st < 10000 && (all ? w || i % 2 === 0 : big)) s.add(text(x0 + i * c, y + 58, a + i * st, 34, INK), parent); } }, star = () => { const g = mk('g', { class: 'lp-it' }); g.appendChild(mk('rect', { x: -34, y: -70, width: 68, height: 78, fill: 'transparent' })); let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 14 : 29; d += (i ? 'L' : 'M') + r * Math.cos(a) + ' ' + (r * Math.sin(a) - 40); } g.appendChild(mk('path', { d: d + 'z', fill: '#FFD75E', stroke: '#B87A08', 'stroke-width': 4, 'stroke-linejoin': 'round' })); g.appendChild(mk('path', { d: 'M0 -8v8', stroke: '#B87A08', 'stroke-width': 5, 'stroke-linecap': 'round' })); return g; };
+    if (m === 'rule') { const a = p.from, st = p.step; axis(null, a, st, true); s.add(mk('rect', { x: x0, y: y - 40, width: c, height: 40, rx: 8, fill: '#FFD9A8', stroke: ORANGE, 'stroke-width': 3 }), layerOf(s, 0.5)); s.add(text(s.W / 2, s.H * 0.14, s.T(a + '부터 ' + (a + st * 10) + '까지 10칸', '10 spaces from ' + a + ' to ' + (a + st * 10)), s.en ? 34 : 38, INK), layerOf(s, 0.9)); s.add(text(s.W / 2, s.H * 0.8, s.T('한 칸은 ' + st, 'One space is ' + st), 60, ORANGE), layerOf(s, 1.7)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [시작, 한 칸, 몇째 눈금]
+      const a = v[0], st = v[1], i = v[2], n = a + st * i; axis(layer, a, st);
+      if (m === 'play') { const g = s.add(at(star(), x0 + i * c, y - 22), layer); g.classList.add('lp-beat'); const O = [n, a + i, n + st].filter((x, j, q) => q.indexOf(x) === j).sort((q, r) => q - r), bs = choices(s, s.H - 54, O, n, () => { s.say('맞아요! 한 칸이 ' + st + '이니까 ' + n + ye(n) + '.', 'Yes! Each space is ' + st + ', so it is ' + n + '.'); next(); }, () => s.say('가운데 눈금을 보고 한 칸이 얼마인지 알아볼까요?', 'Look at the middle mark. How much is one space?'), layer, 160); s.hintFn = () => [[bs[O.indexOf(n)]._x, bs[0]._y]]; return; }
+      const hx = s.W / 2, hy = s.H * (w ? 0.88 : 0.76), g = s.add(at(star(), hx, hy), layer); s.add(text(s.W / 2, s.H * 0.14, n, 72, ORANGE), layer); const put = (j) => { if (j !== i) { at(g, hx, hy); s.sound('tap'); const x = a + st * j; s.say('거기는 ' + x + ye(x) + '. 한 칸은 ' + st + '이에요.', 'That is ' + x + '. One space is ' + st + '.'); return; } at(g, x0 + i * c, y - 22); g._off = true; s.sound('ok'); s.say('딱 맞아요! ' + a + '에서 ' + st + '씩 ' + i + '번 뛰면 ' + n + ye(n) + '.', 'Just right! ' + i + ' jumps of ' + st + ' from ' + a + ' is ' + n + '.'); next(); };
+      drag(s, g, s.T('별', 'star'), { move: (x, yy) => at(g, x, yy + 40), drop: (x, yy) => { if (Math.abs(yy - y) > s.H * 0.24) at(g, hx, hy); else put(Math.max(0, Math.min(10, Math.round((x - x0) / c)))); }, tap: () => put(i) }); s.hintFn = () => [[hx, hy - 40], [x0 + i * c, y - 60]];
+    }, () => (m === 'play' ? '이번 별은 어떤 수에 있을까요?' : '하나 더! 별을 제자리에 놓아 주세요.'), () => (m === 'play' ? 'Where is this star?' : 'One more! Put the star in its place.'));
+  };
+
+  // ===== 1m =====
+  const say2 = (s, n) => { const a = Math.floor(n / 100), b = n % 100; return a && b ? a + 'm ' + b + 'cm' : b ? b + 'cm' : a + 'm'; };
+  // 띠: 1m 는 파랑, 남은 cm 는 주황. u = 1cm 의 길이
+  function tape(parent, x, y, n, u, h) { const M = Math.floor(n / 100), c = n % 100; for (let i = 0; i < M; i++) { parent.appendChild(mk('rect', { x: x + i * 100 * u, y: y - h / 2, width: 100 * u, height: h, rx: 6, fill: '#A9D3F8', stroke: '#2F78C4', 'stroke-width': 3.5 })); if (100 * u > 70) parent.appendChild(text(x + (i + 0.5) * 100 * u, y + 1, '1m', Math.min(32, h * 0.62), BLUE)); } if (c) { parent.appendChild(mk('rect', { x: x + M * 100 * u, y: y - h / 2, width: c * u, height: h, rx: 6, fill: '#FFD3A0', stroke: '#B8671A', 'stroke-width': 3.5 })); for (let i = 1; i * 10 < c; i++) parent.appendChild(mk('path', { d: 'M' + (x + (M * 100 + i * 10) * u) + ' ' + (y - h / 2 + 4) + 'v' + h * 0.3, stroke: '#B8671A', 'stroke-width': 2 })); } }
+  TOOLS.rope = (s, p) => {
+    const m = p.mode, w = s.wide, X = side(s) + 10, W = s.W - X * 2, y = s.H * 0.28, line = (y0, x1, parent) => s.add(mk('path', { d: 'M' + X + ' ' + y0 + 'H' + x1, stroke: '#C46A8C', 'stroke-width': 16, 'stroke-linecap': 'round' }), parent);
+    if (m === 'story') { line(y, X + W); s.add(mk('rect', { x: X - 4, y: y + 26, width: W / 100, height: 34, fill: '#FFD3A0', stroke: '#B8671A', 'stroke-width': 3 })); s.add(text(X + 54, y + 44, '1cm', 32, ORANGE)); s.add(at(pic('sleepy', w ? 170 : 180), s.W / 2, s.H * 0.72)); return; }
+    if (m === 'do') {   // 10cm 씩 열 번
+      const c = W / 10, box = s.add(mk('g')), num = s.add(text(s.W / 2, s.H * 0.56, '0cm', 72, ORANGE)); line(y, X + W); let n = 0; const b = button(s, s.W / 2, s.H - 50, 260, 80, '+ 10cm', () => { box.appendChild(mk('rect', { x: X + n * c + 1.5, y: y + 24, width: c - 3, height: 48, rx: 8, fill: '#FFD3A0', stroke: '#B8671A', 'stroke-width': 3 })); n++; num.textContent = n * 10 + 'cm'; s.sound('star', Math.min(8, n)); if (n < 10) return; dim(b); b._off = true; s.later(700, () => { box.replaceChildren(); const g = layerOf(s); tape(g, X, y + 48, 100, W / 100, 52); num.textContent = '100cm = 1m'; num.setAttribute('fill', BLUE); s.sound('ok'); s.say('100cm가 되었어요! 100cm를 1m라고 해요.', 'That makes 100 cm! We call 100 cm 1 m.'); s.done(); }); }, 'lp-go', 38); s.hintFn = () => [[b._x, b._y]]; return;
+    }
+    if (m === 'huh') { tape(s.add(mk('g')), X, y, 100, W / 100, 60); const q = s.add(text(s.W / 2, s.H * 0.55, s.T('1m는 1cm가 □번', '1 m is □ times 1 cm'), s.en ? 44 : 54, INK)), L = [10, 100, 1000], bs = choices(s, s.H - 60, L, 100, () => { q.textContent = s.T('1m는 1cm가 100번', '1 m is 100 times 1 cm'); s.say('맞아요! 1cm를 100번 이으면 1m예요.', 'Yes! 100 pieces of 1 cm make 1 m.'); s.done(); }, () => s.say('10cm를 몇 번 이었는지 떠올려 볼까요? 열 번이었어요.', 'Remember how many 10 cm pieces we laid? It was ten.')); s.hintFn = () => [[bs[1]._x, bs[1]._y]]; return; }
+    if (m === 'rule') { const n = p.n, u = W / Math.max(n, 100); tape(layerOf(s, 0.2), X, s.H * 0.22, n, u, 66); const M = Math.floor(n / 100), c = n % 100; if (!c) { s.add(text(s.W / 2, s.H * 0.52, '100cm = 1m', 72, BLUE), layerOf(s, 0.9)); s.add(text(s.W / 2, s.H * 0.76, s.T('1 미터', '1 meter'), 52, INK), layerOf(s, 1.6)); return; } s.add(text(s.W / 2, s.H * 0.44, n + 'cm', 60, INK), layerOf(s, 0.8)); s.add(toned(s.W / 2, s.H * 0.6, [[M * 100 + 'cm', BLUE], [' + '], [c + 'cm', ORANGE]], 48), layerOf(s, 1.5)); s.add(toned(s.W / 2, s.H * 0.78, [[M + 'm ', BLUE], [c + 'cm', ORANGE]], 72), layerOf(s, 2.2)); return; }
+    if (m === 'make') {   // 1m 막대와 10cm 막대를 이어 리본 길이만큼
+      rounds(s, p.rounds, (layer, n, next) => { const u = W / (Math.ceil(n / 100) * 100), box = s.add(mk('g'), layer); line(y, X + n * u, layer); let a = 0; const num = s.add(text(s.W / 2, s.H * 0.56, '', 60, INK), layer), hist = []; const add = (v) => { if (a + v > n) { s.sound('tap'); shake(box); s.say('리본보다 길어져요. 더 짧은 막대를 이어 볼까요?', 'That is longer than the ribbon. Try the shorter one.'); return; } a += v; hist.push(v); box.replaceChildren(); tape(box, X, y + 52, a, u, 54); num.textContent = say2(s, a); s.sound('star', Math.min(8, hist.length)); if (a < n) return; B.forEach((b) => { dim(b); b._off = true; }); s.sound('ok'); num.textContent = say2(s, n) + ' = ' + n + 'cm'; num.setAttribute('fill', GREEN); s.say('딱 맞아요! ' + say2(s, n) + '는 ' + n + 'cm와 같아요.', 'Just right! ' + say2(s, n) + ' is the same as ' + n + ' cm.'); next(); };
+        const B = [[100, '+ 1m'], [10, '+ 10cm']].map((q, i) => { const b = button(s, s.W / 2 + (i ? 1 : -1) * 130, s.H - 50, 230, 80, q[1], () => add(q[0]), '', 36); layer.appendChild(b); return b; }); s.hintFn = () => { const b = B[n - a >= 100 ? 0 : 1]; return [[b._x, b._y]]; }; }, () => '하나 더! 이 리본도 재 보세요.', () => 'One more! Measure this ribbon too.'); return;
+    }
+    rounds(s, p.rounds, (layer, v, next) => {   // [cm 값, 'cm'|'m']
+      const n = v[0], cmQ = v[1] === 'cm', u = W / (Math.ceil(n / 100) * 100); tape(s.add(mk('g'), layer), X, s.H * 0.24, n, u, 62); s.add(text(s.W / 2, s.H * 0.5, (cmQ ? say2(s, n) : n + 'cm') + ' = □', 60, INK), layer); const M = Math.floor(n / 100), c = n % 100, L = cmQ ? [n, M * 10 + c, n + 100].filter((x, i, a) => a.indexOf(x) === i) : [n, (M + 1) * 100 + c, M * 100 + (c >= 90 ? c - 10 : c + 10)], f = (x) => (cmQ ? x + 'cm' : say2(s, x)), T = L.sort((a, b) => a - b).map(f), bs = choices(s, s.H - 54, T, f(n), () => { s.say('맞아요! ' + say2(s, n) + '는 ' + n + 'cm예요.', 'Yes! ' + say2(s, n) + ' is ' + n + ' cm.'); next(); }, () => s.say('1m는 100cm예요. 파란 띠부터 세어 볼까요?', '1 m is 100 cm. Start with the blue part.'), layer, 182); s.hintFn = () => [[bs[T.indexOf(f(n))]._x, bs[0]._y]];
+    }, () => '이번 길이도 바꿔 보세요!', () => 'Change this one too!');
+  };
+
+  // ===== 길이의 합과 차: m 는 m끼리, cm 는 cm끼리 =====
+  TOOLS.ropes2 = (s, p) => {
+    const sub = p.op === '-', w = s.wide, X = side(s) + 8, W = s.W - X * 2, f = (a, b) => (sub ? a - b : a + b), sg = sub ? '−' : '+';
+    const sheet = (parent, a, b, cx, y, z) => { const gap = z * 2.5, col = [cx - gap / 2 + z * 0.3, cx + gap / 2 + z * 0.4], row = (n, yy) => { [[Math.floor(n / 100), 'm', BLUE], [n % 100, 'cm', ORANGE]].forEach((q, i) => { parent.appendChild(toned(col[i], yy, [[String(q[0]), INK], [q[1], q[2]]], z)); }); }; row(a, y); row(b, y + z * 1.25); parent.appendChild(text(cx - gap * 0.98, y + z * 1.25, sg, z, INK)); parent.appendChild(mk('path', { d: 'M' + (cx - gap * 1.12) + ' ' + (y + z * 2) + 'h' + gap * 2.3, stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' })); return { y: y + z * 2.75, col: col }; };
+    if (p.mode === 'rule') { const z = w ? 74 : 62, h = sheet(layerOf(s, 0.2), p.a, p.b, s.W / 2, s.H * 0.16, z), r = f(p.a, p.b); s.add(toned(h.col[0], h.y, [[Math.floor(r / 100) + 'm', BLUE]], z), layerOf(s, 1)); s.add(toned(h.col[1], h.y, [[r % 100 + 'cm', ORANGE]], z), layerOf(s, 1.7)); s.add(text(s.W / 2, s.H * 0.88, s.T('m는 m끼리, cm는 cm끼리', 'm with m, cm with cm'), 40, GREEN), layerOf(s, 2.4)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const a = v[0], b = v[1], r = f(a, b);
+      if (p.mode === 'play') { const z = w ? 72 : 60, h = sheet(layer, a, b, s.W / 2, s.H * 0.14, z); s.add(text(s.W / 2, h.y, '?', z, GREEN), layer); const M = Math.floor(r / 100), c = r % 100, L = [r, (M + 1) * 100 + c, M * 100 + (c >= 90 ? c - 10 : c + 10)].sort((x, y) => x - y).map((x) => say2(s, x)), bs = choices(s, s.H - 54, L, say2(s, r), () => { s.say('맞아요! m는 m끼리, cm는 cm끼리 ' + (sub ? '빼서 ' : '더해서 ') + say2(s, r) + '예요.', 'Yes! ' + (sub ? 'Subtract' : 'Add') + ' m with m and cm with cm: ' + say2(s, r) + '.'); next(); }, () => s.say('m끼리 먼저 보고, 그다음 cm끼리 볼까요?', 'Look at the m first, then the cm.'), layer, 182); s.hintFn = () => [[bs[L.indexOf(say2(s, r))]._x, bs[0]._y]]; return; }
+      const u = W / ((sub ? Math.ceil(a / 100) : Math.floor(a / 100) + Math.floor(b / 100) + 1) * 100), Y = [s.H * 0.13, s.H * 0.31, s.H * 0.52], hh = 54, A = [Math.floor(a / 100), a % 100], Bb = [Math.floor(b / 100), b % 100], num = s.add(text(s.W / 2, s.H * 0.68, '', 58, GREEN), layer), seen = [0, 0];
+      tape(s.add(mk('g'), layer), X, Y[0], a, u, hh); if (!sub) tape(s.add(mk('g'), layer), X, Y[1], b, u, hh); if (sub) s.add(text(s.W / 2, Y[1], s.T(say2(s, b) + '를 잘라 내요', 'Cut off ' + say2(s, b)), 40, PINK), layer);
+      const res = s.add(mk('g'), layer), draw = () => { res.replaceChildren(); const M = seen[0] ? f(A[0], Bb[0]) : 0, c = seen[1] ? f(A[1], Bb[1]) : 0; if (M + c) tape(res, X, Y[2], M * 100 + c, u, hh); num.textContent = M + c ? say2(s, M * 100 + c) : ''; };
+      const L = [['m', s.T('m끼리 ' + (sub ? '빼기' : '더하기'), (sub ? 'Subtract' : 'Add') + ' m')], ['cm', s.T('cm끼리 ' + (sub ? '빼기' : '더하기'), (sub ? 'Subtract' : 'Add') + ' cm')]], B = L.map((q, i) => { const e = button(s, s.W / 2 + (i ? 1 : -1) * 143, s.H - 50, 272, 80, q[1], () => { seen[i] = 1; dim(e); e._off = true; draw(); s.sound('star', 4); s.say(A[i] + q[0] + (sub ? '에서 ' + Bb[i] + q[0] + '를 빼면 ' : ' 더하기 ' + Bb[i] + q[0] + '는 ') + f(A[i], Bb[i]) + q[0] + '예요.', A[i] + ' ' + q[0] + (sub ? ' minus ' : ' plus ') + Bb[i] + ' ' + q[0] + ' is ' + f(A[i], Bb[i]) + ' ' + q[0] + '.'); if (seen[0] && seen[1]) s.later(1800, () => { s.sound('ok'); s.say((sub ? '' : '모두 ') + say2(s, r) + (sub ? '가 남았어요!' : '가 되었어요!'), (sub ? 'What is left is ' : 'Altogether that is ') + say2(s, r) + '!'); next(); }); }, '', 32); layer.appendChild(e); return e; });
+      s.hintFn = () => { const e = B.find((x) => !x._off); return e ? [[e._x, e._y]] : null; };
+    }, () => '하나 더! 이번에도 끼리끼리 계산해 보세요.', () => 'One more! Match the units again.');
+  };
+
+  // ===== cm 로 잴까, m 로 잴까 =====
+  const OBJ = {
+    pencil: ['연필', 'pencil', (g) => { g.appendChild(mk('path', { d: 'M-44 -8H26L44 0L26 8H-44z', fill: '#FFD15C', stroke: '#A8742A', 'stroke-width': 4, 'stroke-linejoin': 'round' })); g.appendChild(mk('path', { d: 'M36 -4L44 0L36 4z', fill: INK })); }],
+    bus: ['버스', 'bus', (g) => { g.appendChild(mk('rect', { x: -46, y: -26, width: 92, height: 42, rx: 9, fill: '#8CC4F5', stroke: '#2F78C4', 'stroke-width': 4 })); [-36, -14, 8, 28].forEach((x) => g.appendChild(mk('rect', { x: x, y: -18, width: 15, height: 15, rx: 3, fill: '#fff' }))); [-26, 26].forEach((x) => g.appendChild(mk('circle', { cx: x, cy: 18, r: 9, fill: INK, stroke: '#fff', 'stroke-width': 3 }))); }],
+    eraser: ['지우개', 'eraser', (g) => { g.appendChild(mk('rect', { x: -34, y: -18, width: 68, height: 36, rx: 7, fill: '#fff', stroke: '#6B7390', 'stroke-width': 4 })); g.appendChild(mk('rect', { x: -34, y: -18, width: 34, height: 36, rx: 7, fill: '#9BD0F5', stroke: '#6B7390', 'stroke-width': 4 })); }],
+    door: ['교실 문', 'classroom door', (g) => { g.appendChild(mk('rect', { x: -24, y: -44, width: 48, height: 88, rx: 5, fill: '#E8B878', stroke: '#8A5A2B', 'stroke-width': 4 })); g.appendChild(mk('rect', { x: -14, y: -34, width: 28, height: 28, rx: 3, fill: '#E3F2FD', stroke: '#8A5A2B', 'stroke-width': 3 })); g.appendChild(mk('circle', { cx: 14, cy: 8, r: 4, fill: INK })); }],
+    spoon: ['숟가락', 'spoon', (g) => { g.appendChild(mk('path', { d: 'M-6 0H44', stroke: '#7E88A6', 'stroke-width': 9, 'stroke-linecap': 'round' })); g.appendChild(mk('ellipse', { cx: -24, cy: 0, rx: 21, ry: 14, fill: '#DDE3F0', stroke: '#7E88A6', 'stroke-width': 4 })); }],
+    tree: ['큰 나무', 'tall tree', (g) => { g.appendChild(mk('rect', { x: -7, y: 6, width: 14, height: 38, fill: '#B98652', stroke: '#7A5230', 'stroke-width': 4 })); g.appendChild(mk('path', { d: 'M0 -46C34 -46 42 -8 20 12H-20C-42 -8 -34 -46 0 -46z', fill: '#8FD19E', stroke: '#2F7A47', 'stroke-width': 4 })); }]
+  };
+  TOOLS.units = (s, p) => {
+    const w = s.wide, obj = (q, z) => { const g = mk('g', { class: 'lp-it' }); OBJ[q][2](g.appendChild(mk('g', { transform: 'scale(' + z / 100 + ')' }))); return g; };
+    if (p.mode === 'rule') { [[s.T('양팔 벌린 길이', 'Arms wide open'), s.T('약 1m', 'about 1 m'), BLUE], [s.T('한 뼘', 'One hand span'), s.T('약 15cm', 'about 15 cm'), ORANGE]].forEach((q, i) => { const h = s.H / 2, y = h * (i + 0.5), g = layerOf(s, i); s.add(mk('rect', { x: side(s), y: y - h / 2 + 6, width: s.W - side(s) * 2, height: h - 12, rx: 26, class: 'lp-card' }), g); const cx = s.W * 0.27; if (i) g.appendChild(at(pic('pawCat', 150), cx, y)); else { g.appendChild(at(pic('default', Math.min(150, h * 0.5)), cx, y - 14)); g.appendChild(mk('path', { d: 'M' + (cx - 105) + ' ' + (y + h * 0.33) + 'h210m-16 -11l16 11l-16 11m-178 0l-16 -11l16 -11', fill: 'none', stroke: BLUE, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); } g.appendChild(text(s.W * 0.7, y - 30, q[0], s.en ? 30 : 34, INK)); g.appendChild(text(s.W * 0.7, y + 34, q[1], 56, q[2])); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [물건, [보기], 정답 번호]
+      const o = OBJ[v[0]], z = Math.min(s.H * 0.46, s.W * 0.6, 270); s.add(at(obj(v[0], z), s.W / 2, s.H * 0.34), layer); s.add(text(s.W / 2, s.H * 0.7, s.T(o[0], 'the ' + o[1]), 46), layer); const good = v[1][v[2]], M = !/cm/.test(good), bs = choices(s, s.H - 54, v[1], good, () => { s.say('맞아요! ' + o[0] + (k.jong && /[가-힣]/.test(o[0]) && (o[0].charCodeAt(o[0].length - 1) - 44032) % 28 ? '은' : '는') + ' 약 ' + good + '예요. ' + (M ? '긴 것은 m로 재면 편해요.' : '짧은 것은 cm로 재면 편해요.'), 'Yes! The ' + o[1] + ' is about ' + good + '. ' + (M ? 'Long things are easier to measure in m.' : 'Short things are easier to measure in cm.')); next(); }, () => s.say('양팔을 벌린 길이가 약 1m예요. 그보다 길까요, 짧을까요?', 'Your arms wide open are about 1 m. Is it longer or shorter than that?'), layer, 160); s.hintFn = () => [[bs[v[2]]._x, bs[0]._y]];
+    }, () => '이번 물건은 얼마쯤일까요?', () => 'About how long is this one?');
+  };
+
+  Object.assign(LP.PASSIVE, { 'thousand:story': 1, 'thousand:rule': 1, 'chips:rule': 1, 'leap:rule': 1, 'four:rule': 1, 'line:rule': 1, 'rope:story': 1, 'rope:rule': 1, 'ropes2:rule': 1, 'units:rule': 1 });
+  LP.big = { readKo: readKo, readEn: readEn };
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_watch.js">
+/* 손으로 하는 강의 도구 13 (2026-12-23) — 2학년 2학기 시각과 시간
+   turn(긴바늘을 돌려 몇 분 만들기·읽기·몇 분 전) · elapse(걸린 시간 띠) · day24(하루 24시간 띠) · cal(달력)
+   시각은 0시부터 잰 분이다. 시계 판은 lesson_day.js 의 LP.day.face 를 쓴다. */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.day) require('./lesson_day.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, toned = k.toned, press = k.press, button = k.button, drag = k.drag, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, SOFT = '#5F6785', PURPLE = '#6B46B8';
+  const choices = LP.ten.choices, shake = LP.ten.shake, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf, face = LP.day.face, hm = LP.day.hm, tip = LP.day.tip;
+  const side = (s) => (s.wide ? 60 : 8), mod = (a, b) => ((a % b) + b) % b;
+  const say = (s, t) => { const q = hm(t); return s.en ? (q[1] ? q[0] + ':' + String(q[1]).padStart(2, '0') : q[0] + " o'clock") : q[0] + '시' + (q[1] ? ' ' + q[1] + '분' : ''); };
+  const ye = (t) => (hm(t)[1] ? '이에요' : '예요');   // 분 / 시
+  const before = (s, t, n) => (s.en ? n + ' min to ' + hm(t + n)[0] : say(s, t + n) + ' ' + n + '분 전');
+  const span = (s, n) => { const h = Math.floor(n / 60), m = n % 60; return s.en ? (h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min') : (h ? h + '시간' + (m ? ' ' + m + '분' : '') : m + '분'); };
+
+  // 시계 둘레의 5분 숫자. upto 까지만 보인다
+  function ring(c) { const T = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6, n = text(c.r * 1.17 * Math.sin(a), -c.r * 1.17 * Math.cos(a), (i + 1) * 5, Math.max(24, c.r * 0.16), BLUE); c.g.appendChild(n); return n; }); return (m) => T.forEach((n, i) => { n.style.display = (i + 1) * 5 <= m ? '' : 'none'; }); }
+  // 긴바늘 돌리기. o: get·set·step·rest·off
+  function dial(s, c, o) {
+    let on = null; const ang = (e) => { const q = s.pt(e); return Math.atan2(q.x - c.cx, c.cy - q.y) * 180 / Math.PI; };
+    const down = (e) => { const q = s.pt(e); if (o.off() || s.over || Math.hypot(q.x - c.cx, q.y - c.cy) > c.r * 1.25) return; e.preventDefault(); on = { a: ang(e), sum: 0 }; try { s.svg.setPointerCapture(e.pointerId); } catch (x) { /* 없음 */ } };
+    const move = (e) => { if (!on) return; const a = ang(e); let d = a - on.a; if (d > 180) d -= 360; if (d < -180) d += 360; on.a = a; on.sum += Math.abs(d); o.set(o.get() + d / 6); };
+    const up = (e) => { if (!on) return; const q = on; on = null; if (q.sum < 4 && e.type === 'pointerup') { o.set((Math.floor(o.get() / o.step + 0.01) + 1) * o.step); s.sound('tap'); } o.set(Math.round(o.get() / o.step) * o.step); o.rest(); };
+    const E = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up]]; E.forEach((q) => s.svg.addEventListener(q[0], q[1])); return () => { E.forEach((q) => s.svg.removeEventListener(q[0], q[1])); on = null; };
+  }
+  const aim = (c, t, goal) => { const a = (t % 60) * 6, d = Math.max(-80, Math.min(80, (goal - t) * 6)); return [tip(c, a, 0.6), tip(c, a + d, 0.6)]; };
+  const ticket = (s, layer, x, y, w, t, z) => { s.add(mk('rect', { x: x - w / 2, y: y - 42, width: w, height: 84, rx: 24, class: 'lp-ticket' }), layer); s.add(text(x, y + 2, t, z || 44), layer); };
+
+  // ===== 긴바늘 돌리기 =====
+  TOOLS.turn = (s, p) => {
+    const m = p.mode, w = s.wide, big = p.ring ? 1.3 : 1, RX = w ? s.W * 0.77 : s.W / 2, step = p.step || 5, R = (top, bot) => Math.min(w ? s.H * 0.47 / big : (s.H - top - bot) / 2 / big, (w ? s.W * 0.24 : s.W * 0.46) / (p.ring ? 1.22 : 1)), CX = w ? s.W * 0.32 : s.W / 2;
+    if (m === 'story' || m === 'rule') {
+      const bot = m === 'rule' ? 200 : 150, r = R(4, bot), c = face(s, null, CX, w ? s.H / 2 : 4 + r * big, r); c.set(p.t); if (p.ring) ring(c)(60);
+      if (m === 'story') { s.add(at(pic(p.cat || 'default', w ? 200 : 130), w ? RX : s.W * 0.28, w ? s.H * 0.4 : s.H - 74)); s.add(text(w ? RX : s.W * 0.64, w ? s.H * 0.76 : s.H - 74, p.q[s.en ? 1 : 0], w ? 46 : 50, PURPLE)); return; }
+      const y0 = w ? s.H * 0.28 : s.H - 168, g = w ? 78 : 56; p.lines.forEach((q, i) => s.add(text(RX, y0 + i * g, s.T(q[0], q[1]), w ? 32 : 36, [ORANGE, BLUE, INK][i]), layerOf(s, 0.6 + i * 0.8))); s.add(text(RX, y0 + p.lines.length * g + 12, p.end ? s.T(p.end[0], p.end[1]) : say(s, p.t), w ? 44 : 54, GREEN), layerOf(s, 0.6 + p.lines.length * 0.8)); return;
+    }
+    if (m === 'ask' || m === 'play') {
+      rounds(s, p.rounds, (layer, v, next) => {   // [시각, [보기 시각], 몇 분 전?]
+        const r = R(4, 130), c = face(s, layer, CX, w ? s.H / 2 : 4 + r * big, r), t = v[0], f = (x) => (Array.isArray(x) ? before(s, x[0] - x[1], x[1]) : say(s, x)), L = v[1].map(f), good = v[2] ? before(s, t, v[2]) : say(s, t), rg = p.ring ? ring(c) : null; if (rg) rg(0); c.set(t);
+        const yes = () => { if (rg) rg(t % 60); s.say(v[2] ? '맞아요! ' + say(s, t) + (hm(t)[1] ? '은 ' : '는 ') + good + '이에요.' : '맞아요! ' + good + ye(t) + '.', v[2] ? 'Yes! ' + say(s, t) + ' is ' + good + '.' : 'Yes! It is ' + good + '.'); if (m === 'ask' && p.rounds.length === 1) s.done(); else next(); };
+        const no = () => { if (rg) rg(t % 60); s.say(v[2] ? '다음 시까지 긴바늘이 몇 분 더 가야 할까요?' : step === 1 ? '작은 눈금 한 칸은 1분이에요. 가까운 숫자부터 세어 볼까요?' : '긴바늘은 숫자 한 칸이 5분이에요. 5씩 뛰어 세어 볼까요?', v[2] ? 'How many more minutes until the next hour?' : step === 1 ? 'Each small mark is 1 minute. Count from the nearest number.' : 'Each number is 5 minutes for the long hand. Count by 5s.'); };
+        if (w) { const B = L.map((q, i) => { const b = button(s, RX, s.H * (0.24 + i * 0.25), Math.min(330, s.W * 0.36), 88, q, () => { if (q !== good) { dim(b); s.sound('tap'); no(); return; } B.forEach((x) => { x._off = true; }); b.classList.add('lp-yes'); s.sound('ok'); yes(); }, '', 34); layer.appendChild(b); return b; }); s.hintFn = () => { const b = B[L.indexOf(good)]; return [[b._x, b._y]]; }; }
+        else { const B = choices(s, s.H - 52, L, good, yes, no, layer, 184); B.forEach((b) => { const e = b.querySelector('text'); if (e) e.setAttribute('font-size', Math.min(+e.getAttribute('font-size'), v[2] ? 26 : 32)); }); s.hintFn = () => { const b = B[L.indexOf(good)]; return [[b._x, b._y]]; }; }
+      }, () => '이번 시계는 몇 시 몇 분일까요?', () => 'What time is it on this clock?'); return;
+    }
+    // do: [처음, 맞출 시각, 몇 분 전?]
+    let undo = null;
+    rounds(s, p.rounds, (layer, v, next) => {
+      const fine = step === 1, bot = fine ? 178 : 74, r = R(104, bot), c = face(s, layer, CX, w ? s.H / 2 : 104 + r * big, r), rg = p.ring ? ring(c) : null, goal = v[1]; let t = v[0], lock = false; if (undo) undo();
+      if (!p.count) ticket(s, layer, RX, w ? s.H * 0.16 : 48, w ? Math.min(330, s.W * 0.36) : 400, v[2] ? before(s, goal, v[2]) : say(s, goal), v[2] ? 38 : 44); else ticket(s, layer, RX, w ? s.H * 0.16 : 48, w ? Math.min(330, s.W * 0.36) : 400, s.T('긴바늘 한 바퀴', 'One full turn'), 38);
+      const now = s.add(text(RX, w ? s.H * 0.46 : s.H - bot + 40, '', w ? 36 : 42, SOFT), layer);
+      const set = (x) => { if (p.count) x = Math.max(v[0], Math.min(goal, x)); const a = Math.floor(t / 5 + 0.001); t = x; const n = Math.round(t); c.set(p.count ? t : mod(t, 720)); if (Math.floor(t / 5 + 0.001) !== a) s.sound('star', 2 + mod(Math.floor(t / 5), 7)); const z = Math.round(t / step) * step; if (rg) rg(p.count ? z - v[0] : z % 60 || 0); now.textContent = p.count ? s.T('지나간 시간 ' + (z - v[0]) + '분', z - v[0] + ' min passed') : (step === 5 && !v[2] && !s.en ? '긴바늘 ' + (z % 60 / 5 || 12) + ' → ' : '') + say(s, mod(z, 720)); void n; };
+      const same = () => (p.count ? t === goal : hm(t).join() === hm(goal).join()), rest = () => { if (lock || !same()) return; lock = true; now.setAttribute('fill', GREEN); s.sound('ok'); const g = say(s, goal), n = hm(goal)[1];
+        if (p.count) s.say('긴바늘이 한 바퀴 돌면 60분이에요. 짧은바늘은 숫자 한 칸을 갔어요!', 'One full turn of the long hand is 60 minutes. The short hand moved one number!'); else if (v[2]) s.say('맞아요! ' + g + '을 ' + before(s, goal, v[2]) + '이라고도 해요.', 'Yes! ' + g + ' is also ' + before(s, goal, v[2]) + '.'); else s.say(step === 5 ? '맞아요! 긴바늘이 ' + n / 5 + LP.ten.eul(n / 5).slice(String(n / 5).length) + ' 가리키면 ' + n + '분이에요.' : '맞아요! ' + Math.floor(n / 5) * 5 + '분에서 작은 눈금 ' + n % 5 + '칸을 더 가서 ' + n + '분이에요.', step === 5 ? 'Yes! When the long hand is on ' + n / 5 + ', it is ' + n + ' minutes.' : 'Yes! ' + Math.floor(n / 5) * 5 + ' minutes and ' + n % 5 + ' more small marks make ' + n + ' minutes.'); next(); };
+      set(t); undo = dial(s, c, { get: () => t, set: set, step: step, rest: rest, off: () => lock });
+      if (fine) [-1, 1].forEach((d) => { const b = button(s, RX + d * (w ? 82 : 120), w ? s.H * 0.72 : s.H - 46, w ? 150 : 220, 78, s.T((d > 0 ? '+' : '−') + '1분', (d > 0 ? '+' : '−') + '1 min'), () => { if (lock) return; set(Math.round(t) + d); s.sound('tap'); rest(); }, '', w ? 32 : 36); layer.appendChild(b); });
+      s.hintFn = () => (lock ? null : aim(c, t, p.count ? goal : t + mod(goal - t + 360, 720) - 360));
+    }, (v) => (v[2] ? '이번에는 ' + before({}, v[1], v[2]) + '이에요. 어디로 돌릴까요?' : '이번에는 ' + say({}, v[1]) + '으로 맞춰 주세요!'), (v) => (v[2] ? 'Now make ' + before({ en: 1 }, v[1], v[2]) + '. Which way?' : 'Now set it to ' + say({ en: 1 }, v[1]) + '!'));
+  };
+
+  // ===== 걸린 시간 띠: 한 칸 10분 =====
+  function strip(s, parent, x, y, W, max, h, n) {   // n 분까지 칠한다. 60분마다 색을 바꾼다
+    const u = W / max, g = s.add(mk('g'), parent); for (let i = 0; i < max / 10; i++) { const f = Math.max(0, Math.min(1, (n - i * 10) / 10)), a = i < 6 || max > 120 ? (Math.floor(i / 6) < Math.floor(n / 60) ? 0 : 1) : 1; g.appendChild(mk('rect', { x: x + i * 10 * u, y: y - h / 2, width: 10 * u, height: h, fill: '#FFFDF8', stroke: '#B9A070', 'stroke-width': 2 })); if (f > 0) g.appendChild(mk('rect', { x: x + i * 10 * u, y: y - h / 2, width: 10 * u * f, height: h, fill: a ? '#FFD3A0' : '#A9D3F8', stroke: a ? '#B8671A' : '#2F78C4', 'stroke-width': 2 })); }
+    for (let i = 0; i <= max / 60; i++) { g.appendChild(mk('path', { d: 'M' + (x + i * 60 * u) + ' ' + (y - h / 2 - 8) + 'v' + (h + 16), stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' })); } return g;
+  }
+  TOOLS.elapse = (s, p) => {
+    const m = p.mode, w = s.wide, X = side(s) + 8, W = s.W - X * 2;
+    if (m === 'rule') { const n = p.n, h = Math.floor(n / 60), r = n % 60, y = s.H * 0.26, M = n > 60 ? 120 : 60; strip(s, layerOf(s, 0.2), X, y, W, M, 72, n); const a = layerOf(s, 0.9); s.add(text(X + W * 30 / M, y - 66, s.T('60분', '60 min'), 40, BLUE), a); if (r) s.add(text(X + W * (60 + r / 2) / M, y - 66, r + s.T('분', ' min'), 40, ORANGE), a); s.add(text(s.W / 2, s.H * 0.55, r ? 60 * h + ' + ' + r + ' = ' + n : s.T('긴바늘 한 바퀴', 'One full turn of the long hand'), r ? 56 : 38, INK), layerOf(s, 1.7)); s.add(text(s.W / 2, s.H * 0.76, (s.en ? n + ' min = ' : n + '분 = ') + span(s, n), s.en ? 50 : 60, GREEN), layerOf(s, 2.4)); return; }
+    if (m === 'conv' || m === 'play') {
+      rounds(s, p.rounds, (layer, v, next) => {   // conv: 분, play: [출발, 도착]
+        const n = m === 'conv' ? v : v[1] - v[0], M = Math.ceil(n / 60) * 60, y = s.H * 0.4; strip(s, layer, X, y, W, M, 72, n);
+        if (m === 'play') { const q = [[X, v[0], 'start'], [X + W * n / M, v[1], 'end']]; q.forEach((e, i) => { const t = text(Math.min(s.W - X, e[0]), y + 74 + i * 0, say(s, e[1]), s.en ? 32 : 34, i ? ORANGE : BLUE); t.setAttribute('text-anchor', i ? 'end' : 'start'); s.add(t, layer); }); s.add(text(s.W / 2, s.H * 0.14, s.T('걸린 시간 = □분', 'Time taken = □ min'), 48, INK), layer); } else s.add(text(s.W / 2, s.H * 0.14, span(s, n) + ' = □' + s.T('분', ' min'), 54, INK), layer);
+        const wrong = m === 'conv' ? Math.floor(n / 60) * 100 + n % 60 : n + 10, L = [n, wrong, n > 30 ? n - 10 : n + 20].sort((a, b) => a - b).map((x) => x + s.T('분', ' min')), good = n + s.T('분', ' min'), bs = choices(s, s.H - 54, L, good, () => { s.say('맞아요! ' + (n >= 60 ? span(s, n) + (n % 60 ? '은 ' : '은 ') + n + '분이에요.' : '모두 ' + n + '분 걸렸어요.'), 'Yes! ' + (n >= 60 ? span(s, n) + ' is ' + n + ' minutes.' : 'It took ' + n + ' minutes.')); next(); }, () => s.say(n >= 60 ? '1시간은 60분이에요. 60분에 남은 칸을 더해 볼까요?' : '한 칸은 10분이에요. 칠한 칸을 세어 볼까요?', n >= 60 ? '1 hour is 60 minutes. Add the rest to 60.' : 'Each box is 10 minutes. Count the colored boxes.'), layer, 170);
+        s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]];
+      }, () => '이번에는 몇 분일까요?', () => 'How many minutes this time?'); return;
+    }
+    let undo = null;
+    rounds(s, p.rounds, (layer, v, next) => {   // 출발 → 도착까지 돌리며 띠를 채운다
+      const st = v[0], goal = v[1], M = goal - st > 60 ? 120 : 60, RX = w ? s.W * 0.75 : s.W / 2, r = Math.min(w ? s.H * 0.34 : (s.H - 290) / 2, s.W * 0.42), c = face(s, layer, w ? s.W * 0.3 : s.W / 2, w ? s.H * 0.36 : 104 + r, r), y = s.H - (w ? 60 : 62); let t = st, lock = false, bar = null; if (undo) undo();
+      ticket(s, layer, RX, w ? s.H * 0.18 : 48, w ? Math.min(400, s.W * 0.44) : 500, say(s, st) + ' → ' + say(s, goal), s.en ? 34 : 36); const num = s.add(text(RX, w ? s.H * 0.46 : y - 70, '', 48, ORANGE), layer);
+      const set = (x) => { const a = Math.floor(t / 10); t = Math.max(st, Math.min(goal, x)); if (Math.floor(t / 10) !== a) s.sound('star', 1 + Math.min(7, Math.floor((t - st) / 10))); c.set(t); if (bar) bar.remove(); bar = strip(s, layer, X, y, W, M, 60, t - st); num.textContent = Math.round((t - st) / 10) * 10 + s.T('분', ' min'); };
+      const rest = () => { if (lock || t !== goal) return; lock = true; const n = goal - st; num.textContent = n >= 60 ? n + s.T('분 = ', ' min = ') + span(s, n) : span(s, n); num.setAttribute('fill', GREEN); s.sound('ok'); s.say('도착! ' + n + '분 걸렸어요.' + (n > 60 ? ' 1시간 하고 ' + n % 60 + '분이에요.' : ''), 'Arrived! It took ' + n + ' minutes.' + (n > 60 ? ' That is ' + span(s, n) + '.' : '')); next(); };
+      set(t); undo = dial(s, c, { get: () => t, set: set, step: 10, rest: rest, off: () => lock }); s.hintFn = () => (lock ? null : aim(c, t, goal));
+    }, () => '이번 기차는 얼마나 걸릴까요? 도착 시각까지 돌려 보세요.', () => 'How long does this train take? Turn to the arrival time.');
+  };
+
+  // ===== 하루 24시간 =====
+  TOOLS.day24 = (s, p) => {
+    const m = p.mode, w = s.wide, X = side(s) + (w ? 0 : 6), W = s.W - X * 2, u = W / 12, rowY = m === 'do' ? [s.H * 0.18, s.H * 0.5] : [s.H * 0.24, s.H * 0.54], h = Math.min(64, u * 1.3), C = [['#FFF0C2', '#D39A1E', '#8A5A00'], ['#D9D3F7', '#7A66C9', PURPLE]];
+    const rows = (parent, a, b, dl) => [0, 1].map((r) => { const g = dl ? layerOf(s, 0.2 + r * 0.9) : s.add(mk('g'), parent); g.appendChild(text(m === 'do' ? X + W - 40 : X + (s.en ? 50 : 40), rowY[r] - h / 2 - 28, s.T(r ? '오후' : '오전', r ? 'p.m.' : 'a.m.'), 36, C[r][2])); for (let i = 0; i < 12; i++) { const on = a != null && r * 12 + i >= a && r * 12 + i < b; g.appendChild(mk('rect', { x: X + i * u, y: rowY[r] - h / 2, width: u, height: h, fill: on ? '#8FD9B0' : C[r][0], stroke: C[r][1], 'stroke-width': 2.5 })); } for (let i = 0; i <= 12; i++) g.appendChild(text(X + i * u + (i === 0 ? 8 : i === 12 ? -12 : 0), rowY[r] + h / 2 + 22, i || (r ? 12 : 0), 26, INK)); return g; });
+    if (m === 'rule') { rows(null, null, null, 1); s.add(toned(s.W / 2, s.H * 0.74, [['12', '#8A5A00'], [' + '], ['12', PURPLE], [' = 24']], 56), layerOf(s, 2)); s.add(text(s.W / 2, s.H * 0.9, s.T('하루 = 24시간', '1 day = 24 hours'), 56, GREEN), layerOf(s, 2.7)); return; }
+    const nm = (x) => s.T((x < 12 ? '오전 ' : '오후 ') + (x % 12 || 12) + '시', (x % 12 || 12) + (x < 12 ? ' a.m.' : ' p.m.'));
+    if (m === 'play') { rounds(s, p.rounds, (layer, v, next) => { rows(layer, v[0], v[1]); s.add(text(s.W / 2, s.H * (w ? 0.765 : 0.72), nm(v[0]) + s.T('부터 ', ' to ') + nm(v[1]) + s.T('까지', ''), 40, INK), layer); const n = v[1] - v[0], good = n + s.T('시간', ' h'), bad = Math.abs(v[1] - 12 - v[0]) || n + 2, L = [n, bad, n + 1].filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b).map((x) => x + s.T('시간', ' h')), bs = choices(s, s.H - 54, L, good, () => { s.say('맞아요! 낮 12시까지 ' + (12 - v[0]) + '시간, 그 뒤로 ' + (v[1] - 12) + '시간이니까 ' + n + '시간이에요.', 'Yes! ' + (12 - v[0]) + ' hours to noon and ' + (v[1] - 12) + ' more make ' + n + ' hours.'); next(); }, () => s.say('초록색 칸을 오전부터 세어 볼까요? 한 칸이 1시간이에요.', 'Count the green boxes from the morning. Each box is 1 hour.'), layer, 160); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; }, () => '이번에는 몇 시간일까요?', () => 'How many hours this time?'); return; }
+    // do: 하루 일을 제시간에 놓는다 [시, 한글, 영어]
+    rows(null); const hx = s.W / 2, hy = s.H * 0.84, L = p.items; let c = 0;
+    const deal = () => { const v = L[c], good = v[0], g = s.add(at(mk('g', { class: 'lp-it' }), hx, hy)), cw = 330; g.appendChild(mk('rect', { x: -cw / 2, y: -44, width: cw, height: 88, rx: 24, fill: '#FFFFFF', stroke: GREEN, 'stroke-width': 5 })); g.appendChild(text(0, -16, s.T(v[1], v[2]), 32, INK)); g.appendChild(text(0, 20, nm(good), 34, C[good < 12 ? 0 : 1][2])); const px = X + (good % 12 + 0.5) * u, py = rowY[good < 12 ? 0 : 1];
+      const put = (q) => { if (q !== good) { at(g, hx, hy); s.sound('tap'); s.say('거기는 ' + nm(q) + '예요. ' + (good < 12 === q < 12 ? '몇 시인지 다시 볼까요?' : (good < 12 ? '오전은 위쪽 띠예요.' : '오후는 아래쪽 띠예요.')), 'That is ' + nm(q) + '. ' + (good < 12 === q < 12 ? 'Check the hour again.' : good < 12 ? 'Morning is the top band.' : 'Afternoon is the bottom band.')); return; } g.remove(); s.add(mk('rect', { x: X + (good % 12) * u, y: py - h / 2, width: u, height: h, fill: '#8FD9B0', stroke: GREEN, 'stroke-width': 4 })); const e = text(Math.max(X + 46, Math.min(s.W - X - 50, px)), py - h / 2 - 22, s.T(v[1], v[2]), 26, GREEN); s.add(e); c++; s.sound('star', c + 1); if (c < L.length) { s.say('좋아요! 다음 일은 언제 할까요?', 'Good! When is the next one?'); deal(); } else { s.sound('ok'); s.say('하루가 다 찼어요! 낮 12시 앞은 오전, 뒤는 오후예요.', 'The day is set! Before noon is a.m., after noon is p.m.'); s.done(); } };
+      drag(s, g, s.T(v[1], v[2]), { move: (x, y) => at(g, x, y), drop: (x, y, q) => { const r = Math.abs(q.y - rowY[0]) < h * 1.1 ? 0 : Math.abs(q.y - rowY[1]) < h * 1.1 ? 1 : -1, i = Math.floor((q.x - X) / u); if (r < 0 || i < 0 || i > 11) at(g, hx, hy); else put(r * 12 + i); }, tap: () => put(good) }); s.hintFn = () => [[hx, hy], [px, py]]; };
+    deal();
+  };
+
+  // ===== 달력 =====
+  const WD = [['일', '월', '화', '수', '목', '금', '토'], ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']], DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  // 3월, 1일은 수요일. off = 1일 앞의 빈 칸
+  function month(s, parent, y0, H, days, off, W0) {
+    const rows = Math.ceil((days + off) / 7), W = W0 || Math.min(s.W - side(s) * 2, H * 1.25), u = W / 7, v = (H - 44) / rows, X = s.W / 2 - W / 2, P = (d) => [X + ((d - 1 + off) % 7 + 0.5) * u, y0 + 44 + (Math.floor((d - 1 + off) / 7) + 0.5) * v], g = s.add(mk('g'), parent);
+    WD[s.en ? 1 : 0].forEach((t, i) => g.appendChild(text(X + (i + 0.5) * u, y0 + 20, t, 30, i === 0 ? '#B23A5B' : i === 6 ? BLUE : INK)));
+    const cell = {}; for (let d = 1; d <= days; d++) { const q = P(d), e = at(mk('g'), q[0], q[1]), r = mk('rect', { x: -u / 2 + 3, y: -v / 2 + 3, width: u - 6, height: v - 6, rx: 12, class: 'lp-row-f' }); e.classList.add('lp-row'); e.appendChild(r); e.appendChild(text(0, 1, d, Math.min(34, v * 0.6), INK)); g.appendChild(e); cell[d] = e; } return { cell: cell, P: P, u: u, v: v };
+  }
+  TOOLS.cal = (s, p) => {
+    const m = p.mode, off = 3, days = 31, w = s.wide;
+    if (m === 'rule') { const C = month(s, null, 4, s.H * (w ? 0.72 : 0.62), days, off), q = [p.d, p.d + 7, p.d + 14]; q.forEach((d, i) => s.later(700 + i * 700, () => { C.cell[d].classList.add('lp-pick'); s.sound('star', i + 2); })); s.add(text(s.W / 2, s.H * (w ? 0.86 : 0.76), s.T('1주일 = 7일', '1 week = 7 days'), 60, GREEN), layerOf(s, 2.6)); return; }
+    if (m === 'year') { const cols = w ? 6 : 4, R = 12 / cols, cw = (s.W - side(s) * 2) / cols, ch = Math.min(150, s.H * 0.74 / R); DAYS.forEach((d, i) => { const x = side(s) + (i % cols + 0.5) * cw, y = 6 + (Math.floor(i / cols) + 0.5) * ch, g = layerOf(s, 0.1 + i * 0.12), c = d === 31 ? ['#FFE1E9', '#D9748F', '#B23A5B'] : d === 30 ? ['#DCEEFD', '#6BA5DC', BLUE] : ['#FFF0C2', '#D39A1E', '#8A5A00']; g.appendChild(mk('rect', { x: x - cw / 2 + 4, y: y - ch / 2 + 4, width: cw - 8, height: ch - 8, rx: 18, fill: c[0], stroke: c[1], 'stroke-width': 3 })); g.appendChild(text(x, y - ch * 0.18, s.T(i + 1 + '월', 'Month ' + (i + 1)), s.en ? 24 : 32, INK)); g.appendChild(text(x, y + ch * 0.2, d + s.T('일', ''), 36, c[2])); }); s.add(text(s.W / 2, s.H * 0.88, s.T('1년 = 12개월', '1 year = 12 months'), 56, GREEN), layerOf(s, 1.9)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [며칠, 며칠 뒤]
+      const d0 = v[0], n = v[1], goal = d0 + n, C = month(s, layer, 100, s.H - 106, days, off); ticket(s, layer, s.W / 2, 46, 470, s.T('3월 ' + d0 + '일에서 ' + n + '일 뒤', n + ' days after March ' + d0), 38); C.cell[d0].classList.add('lp-pick'); let c = d0, done = false;
+      for (let d = 1; d <= days; d++) press(C.cell[d], s.T(d + '일', 'March ' + d), () => {
+        if (done) return; if (m === 'do') { if (d !== c + 1) { s.sound('tap'); s.say('하루씩 걸어요. ' + c + '일 다음 날을 눌러 주세요.', 'Walk one day at a time. Tap the day after March ' + c + '.'); return; } c = d; C.cell[d].classList.add('lp-pick'); s.sound('star', Math.min(8, d - d0)); const b = s.add(text(C.P(d)[0] + C.u * 0.3, C.P(d)[1] - C.v * 0.26, d - d0, 20, GREEN), layer); b.setAttribute('pointer-events', 'none'); if (d < goal) return; } else if (d !== goal) { s.sound('tap'); shake(C.cell[d]); s.say(d === d0 ? '오늘은 빼고 다음 날부터 세어요.' : '거기는 ' + Math.abs(d - d0) + '일 ' + (d > d0 ? '뒤예요.' : '전이에요.') + ' 7일 뒤는 바로 아래 칸이에요.', d === d0 ? 'Start counting from the next day.' : 'That is ' + Math.abs(d - d0) + ' days ' + (d > d0 ? 'after' : 'before') + '. 7 days later is the box right below.'); return; }
+        done = true; C.cell[d].classList.add('lp-pick'); s.sound('ok'); s.say(n === 7 ? '7일 뒤는 바로 아래 칸이에요. 요일이 같아요!' : '맞아요! ' + n + '일 뒤는 3월 ' + goal + '일이에요.', n === 7 ? '7 days later is right below. It is the same weekday!' : 'Yes! ' + n + ' days later is March ' + goal + '.'); next();
+      }); s.hintFn = () => { const q = C.P(m === 'do' ? c + 1 : goal); return [q]; };
+    }, () => '이번에는 며칠이 될까요?', () => 'What date will it be this time?');
+  };
+
+  Object.assign(LP.PASSIVE, { 'turn:story': 1, 'turn:rule': 1, 'elapse:rule': 1, 'day24:rule': 1, 'cal:rule': 1, 'cal:year': 1 });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_poll.js">
+/* 손으로 하는 강의 도구 14 (2026-12-23) — 2학년 2학기 표와 그래프, 규칙 찾기
+   poll(투표 종이로 표 만들기) · stack(○ 그래프 쌓기·읽기) · order(그래프 보고 주문서)
+   wall(벽지 무늬) · grow(쌓기나무 다음 모양) · grid(덧셈표·곱셈표) · life(생활 속 규칙) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.calc) require('./lesson_calc.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, toned = k.toned, press = k.press, button = k.button, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, SOFT = '#5F6785', PINK = '#B23A5B';
+  const choices = LP.ten.choices, shake = LP.ten.shake, eun = LP.eun, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf;
+  const side = (s) => (s.wide ? 60 : 8), sum = (a) => a.reduce((x, y) => x + y, 0), ye = (n) => (k.jong(n) ? '이에요' : '예요');
+  const P = (g, d, f, c, w) => g.appendChild(mk('path', { d: d, fill: f || 'none', stroke: c, 'stroke-width': w || 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+
+  // 간식 넷: [한글, 영어, 그림(너비 100), 받침]
+  const FOOD = [
+    ['딸기', 'strawberry', (g) => { P(g, 'M0 46C-30 28 -44 2 -36 -16C-28 -32 -10 -30 0 -22C10 -30 28 -32 36 -16C44 2 30 28 0 46z', '#FF7D8C', '#B53A4E'); P(g, 'M0 -22L-22 -36L-6 -36L0 -48L6 -36L22 -36z', '#7CC68D', '#2F7A47', 4); P(g, 'M-16 -4v5M14 -6v5M0 8v5M-12 20v4M14 18v4', null, '#FFE7A8'); }, '는', '가'],
+    ['과자', 'cookie', (g) => { g.appendChild(mk('circle', { r: 42, fill: '#E8B878', stroke: '#A8702A', 'stroke-width': 5 })); [[-18, -14], [14, -20], [22, 12], [-6, 8], [-18, 22], [8, 28]].forEach((q) => g.appendChild(mk('circle', { cx: q[0], cy: q[1], r: 6, fill: '#6B3F1C' }))); }, '는', '가'],
+    ['우유', 'milk', (g) => { P(g, 'M-26 -20L-14 -40H14L26 -20V44H-26z', '#FFFFFF', '#5C86B8'); P(g, 'M-26 -20H26V6H-26z', '#A9D3F8', '#5C86B8', 4); P(g, 'M-14 -40V-48H14V-40', '#FFFFFF', '#5C86B8', 4); }, '는', '가'],
+    ['귤', 'tangerine', (g) => { g.appendChild(mk('ellipse', { cy: 4, rx: 42, ry: 37, fill: '#FFB04D', stroke: '#C9762B', 'stroke-width': 5 })); P(g, 'M0 -32C6 -46 20 -46 26 -42C22 -32 10 -28 0 -32z', '#7CC68D', '#2F7A47', 4); }, '은', '이']
+  ];
+  const food = (i, w) => { const g = mk('g', { class: 'lp-it' }); FOOD[i][2](g.appendChild(mk('g', { transform: 'scale(' + w / 100 + ')' }))); return g; };
+  const nm = (s, i) => FOOD[i][s.en ? 1 : 0];
+
+  // 표: 간식 줄과 수 줄, 마지막 칸은 합계
+  function table(s, parent, y, D, o) {
+    const n = 5, X = side(s), W = s.W - X * 2, w = W / n, h = (o && o.h) || 76, N = [], H = [];
+    for (let i = 0; i < n; i++) { const x = X + w * (i + 0.5); [0, 1].forEach((r) => s.add(mk('rect', { x: X + w * i, y: y + r * h, width: w, height: h, fill: r ? '#FFFDF8' : '#FFF0C8', stroke: '#C99A3E', 'stroke-width': 3 }), parent)); if (i < 4) s.add(at(food(i, Math.min(w * 0.6, h * 0.76)), x, y + h / 2), parent); else s.add(text(x, y + h / 2, s.T('합계', 'Total'), s.en ? 28 : 32, INK), parent); N.push(s.add(text(x, y + h * 1.5, D == null ? '' : i < 4 ? D[i] : o && o.noTotal ? '' : sum(D), 42, i < 4 ? INK : GREEN), parent)); H.push(x); }
+    return { N: N, x: H, w: w, h: h, bottom: y + h * 2 };
+  }
+  TOOLS.poll = (s, p) => {
+    const m = p.mode, D = p.data || [3, 5, 2, 4], w = s.wide;
+    if (m === 'rule') { const h = Math.min(100, s.H * 0.17); table(s, layerOf(s, 0.2), s.H * 0.14, D, { h: h, noTotal: true }); s.add(text(s.W / 2, s.H * 0.64, D.join(' + ') + ' = ' + sum(D), 52, INK), layerOf(s, 1.2)); s.add(text(s.W / 2, s.H * 0.8, s.T('합계 ' + sum(D) + '명', 'Total ' + sum(D)), 64, GREEN), layerOf(s, 2)); return; }
+    if (m === 'play') { rounds(s, p.rounds, (layer, v, next) => { const T = table(s, layer, s.H * 0.24, D, { h: Math.min(92, s.H * 0.16), noTotal: v === 'total' }), good = v === 'total' ? sum(D) : D[v], L = [good, good + 1, good + (good > 2 ? -2 : 3)].sort((a, b) => a - b); if (v === 'total') T.N[4].textContent = '□'; else { s.add(mk('rect', { x: T.x[v] - T.w / 2, y: s.H * 0.24, width: T.w, height: T.h, fill: 'none', stroke: PINK, 'stroke-width': 7, rx: 6 }), layer); T.N[v].textContent = p.hide ? '□' : D[v]; }
+      s.add(text(s.W / 2, s.H * 0.12, v === 'total' ? s.T('모두 몇 명일까요?', 'How many in all?') : s.T(nm(s, v) + FOOD[v][3] + ' 몇 명일까요?', 'How many chose ' + nm(s, v) + '?'), s.en ? 36 : 44, INK), layer); const bs = choices(s, s.H - 54, L, good, () => { if (v === 'total') T.N[4].textContent = good; s.say(v === 'total' ? '맞아요! 모두 더하면 ' + good + '명이에요.' : '맞아요! ' + nm(s, v) + FOOD[v][3] + ' ' + good + '명이에요.', v === 'total' ? 'Yes! They add up to ' + good + '.' : 'Yes! ' + good + ' chose ' + nm(s, v) + '.'); next(); }, () => s.say(v === 'total' ? '네 칸의 수를 모두 더해 볼까요?' : '분홍색 칸 바로 아래를 보세요.', v === 'total' ? 'Add all four numbers.' : 'Look right below the pink box.'), layer, 130); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; }, () => '이번에는 다른 칸을 볼까요?', () => 'Look at another box!'); return; }
+    // do: 투표 종이를 알맞은 칸에
+    const V = p.votes, y = s.H * (w ? 0.5 : 0.5), T = table(s, null, y, null, { h: Math.min(92, s.H * 0.17) }), c = [0, 0, 0, 0], cy = s.H * 0.24; T.N.forEach((t, i) => { if (i < 4) t.textContent = 0; }); let n = 0, card = null; const left = s.add(text(s.W / 2, s.H * 0.93, '', 34, SOFT));
+    const paper = () => { card = s.add(at(mk('g', { class: 'lp-it' }), s.W / 2, cy)); card.setAttribute('pointer-events', 'none'); card.appendChild(mk('rect', { x: -74, y: -78, width: 148, height: 156, rx: 14, fill: '#FFFFFF', stroke: '#C99A3E', 'stroke-width': 4 })); card.appendChild(at(food(V[n], 100), 0, 0)); left.textContent = s.T('투표 종이 ' + (V.length - n) + '장', V.length - n + ' votes left'); };
+    for (let i = 2; i > 0; i--) s.add(at(mk('g'), s.W / 2 + i * 9, cy + i * 7)).appendChild(mk('rect', { x: -74, y: -78, width: 148, height: 156, rx: 14, fill: '#FFF8E6', stroke: '#C99A3E', 'stroke-width': 3 }));
+    const Z = [0, 1, 2, 3].map((i) => { const g = s.add(at(mk('g'), T.x[i], y + T.h)); g.appendChild(mk('rect', { x: -T.w / 2, y: -T.h, width: T.w, height: T.h * 2, fill: 'transparent' })); press(g, nm(s, i), () => { if (!card) return; if (V[n] !== i) { s.sound('tap'); shake(card); s.say('이 종이에는 ' + nm(s, V[n]) + FOOD[V[n]][4] + ' 그려져 있어요. 어느 칸일까요?', 'This vote shows a ' + nm(s, V[n]) + '. Which box is it?'); return; } c[i]++; T.N[i].textContent = c[i]; s.sound('star', Math.min(8, c[i] + 1)); card.remove(); card = null; n++; if (n < V.length) { paper(); return; } left.textContent = ''; Z.forEach((x) => { x._off = true; }); T.N[4].textContent = V.length; s.sound('ok'); s.say('표가 완성됐어요! 모두 ' + V.length + '명이 투표했어요.', 'The table is done! ' + V.length + ' friends voted.'); s.done(); }); return g; });
+    paper(); s.hintFn = () => (card ? [[T.x[V[n]], y + T.h * 0.5]] : null);
+  };
+
+  // ○ 그래프. y0 부터 높이 H, 줄 수 R. floats 는 띄워 쌓은 그림
+  function graph(s, parent, x0, W, y0, H, R, o) {
+    const nw = 34, cw = (W - nw) / 4, fh = Math.min(66, cw * 0.62), v = (H - fh) / R, X = (i) => x0 + nw + cw * (i + 0.5), Y = (r) => y0 + H - fh - v * (r + 0.5), g = s.add(mk('g'), parent), z = Math.min(v, cw) * 0.36;
+    for (let r = 0; r < R; r++) { g.appendChild(text(x0 + nw / 2, Y(r), r + 1, Math.min(28, v * 0.7), SOFT)); for (let i = 0; i < 4; i++) g.appendChild(mk('rect', { x: X(i) - cw / 2, y: Y(r) - v / 2, width: cw, height: v, fill: '#FFFDF8', stroke: '#D9BE86', 'stroke-width': 2.5 })); }
+    for (let i = 0; i < 4; i++) g.appendChild(at(food(i, Math.min(fh * 0.9, cw * 0.6)), X(i), y0 + H - fh / 2 + 3));
+    const dot = (i, r, c) => { const e = s.add(mk('circle', { cx: X(i), cy: Y(r), r: z, fill: '#fff', stroke: c || BLUE, 'stroke-width': Math.max(4, z * 0.28) }), parent); e.setAttribute('pointer-events', 'none'); return e; };
+    const fill = (D, col) => D.map((n, i) => Array.from({ length: n }, (_, r) => dot(i, ((o && o.lift) || [0, 0, 0, 0])[i] + r, col))); return { X: X, Y: Y, cw: cw, v: v, H: H, fh: fh, dot: dot, fill: fill, y0: y0 };
+  }
+  const hit = (s, layer, G, i, label, fn) => { const g = s.add(at(mk('g'), G.X(i), G.y0 + G.H / 2), layer); g.appendChild(mk('rect', { x: -G.cw / 2 + 2, y: -G.H / 2, width: G.cw - 4, height: G.H, rx: 12, fill: 'transparent' })); return press(g, label, fn); };
+  TOOLS.stack = (s, p) => {
+    const m = p.mode, D = p.data || [3, 5, 2, 4], w = s.wide, X = side(s) + (w ? 60 : 0), W = s.W - X * 2;
+    if (m === 'story') { const T = table(s, null, s.H * 0.08, D, { h: Math.min(92, s.H * 0.16) }); s.add(at(pic('default', w ? 180 : 190), s.W / 2, T.bottom + (s.H - T.bottom) * 0.52)); return; }
+    if (m === 'huh') {   // 두 그래프 가운데 견주기 쉬운 것
+      const gw = w ? W / 2 - 16 : s.W - 40, gh = w ? s.H - 110 : (s.H - 130) / 2, pos = w ? [[X, 6], [X + W / 2 + 16, 6]] : [[20, 4], [20, 20 + gh]]; pos.forEach((q, i) => { const G = graph(s, null, q[0] + 60, gw - 60, q[1], gh, 6, i ? { lift: [3, 0, 4, 1] } : null); G.fill(D, i ? ORANGE : BLUE); s.add(text(w ? q[0] + 26 : 40, q[1] + gh / 2, i ? '②' : '①', 48, i ? ORANGE : BLUE)); });
+      const bs = choices(s, s.H - 46, ['①', '②'], '①', () => { s.say('맞아요! 아래부터 빈칸 없이 쌓아야 높이만 보고 견줄 수 있어요.', 'Yes! Stack from the bottom with no gaps, and you can compare by height.'); s.done(); }, () => s.say('②는 중간부터 쌓아서 우유가 과자보다 높아 보여요. 정말 더 많을까요?', 'In ②, milk starts higher and looks taller than cookies. Is it really more?'), null, 130); s.hintFn = () => [[bs[0]._x, bs[0]._y]]; return;
+    }
+    if (m === 'rule') { if (p.both) { const T = table(s, layerOf(s, 0.2), 6, D, { h: w ? 62 : 74 }); s.add(text(s.W / 2, T.bottom + 34, s.T('표: 수와 합계를 알기 쉬워요', 'Table: easy to see numbers and the total'), s.en ? 27 : 34, GREEN), layerOf(s, 0.8)); const y = T.bottom + 66, g = layerOf(s, 1.6), G = graph(s, g, X, W, y, s.H - y - 62, 5); G.fill(D); s.add(text(s.W / 2, s.H - 28, s.T('그래프: 많고 적음이 한눈에 보여요', 'Graph: easy to see more and less'), s.en ? 27 : 34, BLUE), layerOf(s, 2.3)); return; } const G = graph(s, null, X, W, 4, s.H - 90, 5); D.forEach((n, i) => { for (let r = 0; r < n; r++) s.later(300 + r * 420, () => G.dot(i, r)); }); s.add(text(s.W / 2, s.H - 40, s.T('아래에서 위로 하나씩', 'One by one, bottom to top'), 40, GREEN), layerOf(s, 2.4)); return; }
+    if (m === 'read') {
+      rounds(s, p.rounds, (layer, v, next) => {   // 'max' | 'min' | [i, j]
+        const diff = Array.isArray(v), d = p.data || D, H = s.H - (diff ? 200 : 90), G = graph(s, layer, X, W, 84, H, 5); G.fill(d); s.add(text(s.W / 2, 40, diff ? s.T(nm(s, v[0]) + FOOD[v[0]][3] + ' ' + nm(s, v[1]) + '보다 몇 명 더 많을까요?', 'How many more chose ' + nm(s, v[0]) + ' than ' + nm(s, v[1]) + '?') : v === 'max' ? s.T('가장 많은 간식은?', 'Which has the most?') : s.T('가장 적은 간식은?', 'Which has the fewest?'), s.en && diff ? 24 : diff ? 34 : 46, INK), layer);
+        if (diff) { const a = v[0], b = v[1], n = d[a] - d[b], L = [n, d[a], n + 1].filter((x, i, q) => q.indexOf(x) === i).sort((x, y) => x - y), glow = () => { for (let r = d[b]; r < d[a]; r++) { const e = G.dot(a, r, ORANGE); e.setAttribute('fill', '#FFE0B3'); } }, bs = choices(s, s.H - 50, L, n, () => { glow(); s.say('맞아요! ○가 ' + n + '개 더 올라가 있어요.', 'Yes! It is ' + n + ' circles taller.'); next(); }, () => { glow(); s.say('주황색 ○만 세어 볼까요? 더 많은 만큼이에요.', 'Count just the orange circles. That is how many more.'); }, layer, 130); s.hintFn = () => [[bs[L.indexOf(n)]._x, bs[0]._y]]; return; }
+        const good = d.indexOf(Math[v].apply(null, d)); [0, 1, 2, 3].forEach((i) => { const h = hit(s, layer, G, i, nm(s, i), () => { if (i !== good) { s.sound('tap'); shake(h); s.say(nm(s, i) + '보다 ' + (v === 'max' ? '더 높은' : '더 낮은') + ' 칸이 있어요.', 'There is a ' + (v === 'max' ? 'taller' : 'shorter') + ' column than ' + nm(s, i) + '.'); return; } h._off = true; h.firstChild.setAttribute('stroke', GREEN); h.firstChild.setAttribute('stroke-width', 7); s.sound('ok'); s.say('맞아요! ' + nm(s, i) + FOOD[i][4] + ' 가장 ' + (v === 'max' ? '많아요' : '적어요') + '. 세지 않아도 높이로 알 수 있어요.', 'Yes! ' + nm(s, i) + ' has the ' + (v === 'max' ? 'most' : 'fewest') + '. You can tell by height without counting.'); next(); }); }); s.hintFn = () => [[G.X(good), G.y0 + G.H / 2]];
+      }, (v) => (Array.isArray(v) ? '이번에는 두 간식을 견주어 볼까요?' : v === 'max' ? '이번에는 가장 많은 간식을 눌러 주세요!' : '이번에는 가장 적은 간식을 눌러 주세요!'), (v) => (Array.isArray(v) ? 'Now compare two snacks!' : v === 'max' ? 'Now tap the snack with the most!' : 'Now tap the snack with the fewest!')); return;
+    }
+    rounds(s, p.rounds || [D], (layer, d, next) => {   // 표를 보고 ○ 쌓기: 칸을 누르면 아래부터 하나씩
+      const T = table(s, layer, 4, d, { h: w ? 56 : 68, noTotal: true }), y = T.bottom + 14, G = graph(s, layer, X, W, y, s.H - y - 6, 6), c = [0, 0, 0, 0]; T.N[4].textContent = sum(d); const Z = d.map((n, i) => hit(s, layer, G, i, nm(s, i), () => { if (c[i] >= n) { s.sound('tap'); shake(T.N[i]); s.say(nm(s, i) + FOOD[i][3] + ' ' + n + '명이라서 다 쌓았어요. 다른 간식을 쌓아 볼까요?', nm(s, i) + ' has ' + n + ', so it is done. Stack another one.'); return; } G.dot(i, c[i]); c[i]++; s.sound('star', c[i] + 1); if (c[i] === n) T.N[i].setAttribute('fill', GREEN); if (c.join() !== d.join()) return; Z.forEach((x) => { x._off = true; }); s.sound('ok'); s.say('그래프가 완성됐어요! 어느 간식이 가장 많은지 한눈에 보여요.', 'The graph is done! You can see the most at a glance.'); next(); })); s.hintFn = () => { const i = c.findIndex((x, j) => x < d[j]); return i < 0 ? null : [[G.X(i), G.y0 + G.H / 2]]; };
+    }, () => '다른 반 투표예요. 이번에도 그래프로 바꿔 주세요!', () => 'Here are the votes from another class. Make a graph again!');
+  };
+  // 그래프를 보고 주문서 채우기
+  TOOLS.order = (s, p) => {
+    const w = s.wide; if (p.mode === 'rule') { const D = [3, 5, 2, 4], X = side(s), G = graph(s, null, X, s.W - X * 2, 4, s.H * 0.68, 5); G.fill(D); s.add(text(s.W / 2, s.H * 0.79, s.T('과자가 가장 많아요 → 과자를 많이!', 'Cookies have the most → get more cookies!'), s.en ? 28 : 38, ORANGE), layerOf(s, 1)); s.add(text(s.W / 2, s.H * 0.91, s.T('모두 14명 → 간식 14개', '14 friends → 14 snacks'), s.en ? 34 : 40, GREEN), layerOf(s, 2)); return; }
+    rounds(s, p.rounds, (layer, D, next) => {
+      const X = side(s), gw = w ? s.W * 0.46 : s.W - 16, gh = w ? s.H - 10 : s.H * 0.4, G = graph(s, layer, X, gw - (w ? 20 : 0), 4, gh, 6), ox = w ? s.W * 0.55 : X, ow = s.W - X - ox, y0 = w ? 4 : gh + 14, bh = s.H - y0 - 86, rh = bh / 4, c = [0, 0, 0, 0]; G.fill(D); s.add(mk('rect', { x: ox, y: y0, width: ow, height: bh, rx: 22, class: 'lp-card' }), layer);
+      const N = [], B = []; D.forEach((_, i) => { const y = y0 + rh * (i + 0.5); s.add(at(food(i, Math.min(rh * 0.78, 70)), ox + ow * 0.13, y), layer); s.add(text(ox + ow * 0.32, y, nm(s, i), s.en ? 24 : 32, INK), layer); N.push(s.add(text(ox + ow * 0.69, y, '0', 40, BLUE), layer)); B.push([-1, 1].map((f) => { const b = button(s, ox + ow * (0.69 + f * 0.19), y, 76, Math.min(70, rh - 6), f > 0 ? '+' : '−', () => { if (c[i] + f < 0 || c[i] + f > 9) return; c[i] += f; N[i].textContent = c[i]; s.sound(f > 0 ? 'star' : 'tap', c[i]); }, '', 36); b.setAttribute('aria-label', nm(s, i) + (f > 0 ? ' +' : ' −')); layer.appendChild(b); return b; })); });
+      const go = button(s, ox + ow / 2, s.H - 42, 260, 74, s.T('주문하기', 'Order'), () => { const i = [0, 1, 2, 3].find((j) => c[j] !== D[j]); if (i != null) { s.sound('tap'); shake(N[i]); s.say(nm(s, i) + (i === 3 ? '을 ' : '를 ') + '고른 친구는 몇 명일까요? 그래프의 ○를 세어 보세요.', 'How many chose ' + nm(s, i) + '? Count the circles on the graph.'); return; } dim(go); B.forEach((q) => q.forEach((b) => { b._off = true; })); s.sound('ok'); s.say('주문 완료! 간식은 모두 ' + sum(D) + '개예요.', 'Order sent! That is ' + sum(D) + ' snacks in all.'); next(); }, 'lp-go', 34); layer.appendChild(go);
+      s.hintFn = () => { const i = [0, 1, 2, 3].find((j) => c[j] !== D[j]); if (i == null) return [[go._x, go._y]]; const b = B[i][c[i] < D[i] ? 1 : 0]; return [[b._x, b._y]]; };
+    }, () => '옆 반 간식도 주문해 주세요!', () => 'Order snacks for the class next door too!');
+  };
+
+  // ===== 벽지 무늬 =====
+  // 한 칸 무늬: 'o0' ○ 빨강, 't1' △ 노랑, 'q2' □ 파랑, 'r0~3' 돌아가는 칸, 'n1~9' 늘어나는 점
+  const COL = [['#FF9DAA', '#B53A4E', '빨강', 'red'], ['#FFD75E', '#A87400', '노랑', 'yellow'], ['#8CC4FA', '#2F78C4', '파랑', 'blue']], SH = { o: ['동그라미', 'circle'], t: ['세모', 'triangle'], q: ['네모', 'square'] };
+  function tile(q, w) {
+    const g = mk('g', { class: 'lp-it' }), a = q[0], i = +q.slice(1), e = g.appendChild(mk('g', { transform: 'scale(' + w / 100 + ')' }));
+    if (a === 'r') { e.appendChild(mk('rect', { x: -40, y: -40, width: 80, height: 80, rx: 6, fill: '#fff', stroke: '#2F78C4', 'stroke-width': 5 })); const c = [[-40, -40], [0, -40], [0, 0], [-40, 0]][i]; e.appendChild(mk('rect', { x: c[0], y: c[1], width: 40, height: 40, fill: '#5FA3E0' })); P(e, 'M0 -40V40M-40 0H40', null, '#2F78C4', 3); return g; }
+    if (a === 'n') { const c = Math.min(i, 3); for (let j = 0; j < i; j++) { const r = Math.floor(j / 3), m = Math.min(3, i - r * 3); e.appendChild(mk('circle', { cx: (j % 3 - (m - 1) / 2) * 29, cy: (r - (Math.ceil(i / 3) - 1) / 2) * 29, r: 12, fill: '#FFC36B', stroke: '#B8671A', 'stroke-width': 4 })); } void c; return g; }
+    const c = COL[i]; if (a === 'o') e.appendChild(mk('circle', { r: 37, fill: c[0], stroke: c[1], 'stroke-width': 5 })); else if (a === 't') P(e, 'M0 -38L42 34H-42z', c[0], c[1]); else e.appendChild(mk('rect', { x: -35, y: -35, width: 70, height: 70, rx: 5, fill: c[0], stroke: c[1], 'stroke-width': 5 })); return g;
+  }
+  const tName = (s, q) => { const i = +q.slice(1); return q[0] === 'r' ? s.T(['왼쪽 위', '오른쪽 위', '오른쪽 아래', '왼쪽 아래'][i] + ' 칠한 칸', ['top left', 'top right', 'bottom right', 'bottom left'][i]) : q[0] === 'n' ? s.T('점 ' + i + '개', i + ' dots') : s.T(COL[i][2] + ' ' + SH[q[0]][0], COL[i][3] + ' ' + SH[q[0]][1]); };
+  const cellBox = (z, hot) => mk('rect', { x: -z / 2 + 2, y: -z / 2 + 2, width: z - 4, height: z - 4, rx: 10, fill: '#FFFDF8', stroke: hot ? PINK : '#D9BE86', 'stroke-width': hot ? 6 : 3 });
+  TOOLS.wall = (s, p) => {
+    const w = s.wide, put = (parent, L, cy, H, per, blanks) => { const rows = Math.ceil(L.length / per), z = Math.min((s.W - side(s) * 2) / per, H / rows, 124), C = L.map((q, i) => { const r = Math.floor(i / per), n = Math.min(per, L.length - r * per), g = s.add(at(mk('g'), s.W / 2 + (i % per - (n - 1) / 2) * z, cy + (r - (rows - 1) / 2) * z), parent), b = blanks.indexOf(i) >= 0; g.appendChild(cellBox(z, b)); if (!b) g.appendChild(tile(q, z * 0.8)); return g; }); return { C: C, z: z }; };
+    if (p.mode === 'rule') { p.rows.forEach((r, i) => { const h = s.H / p.rows.length, g = layerOf(s, i * 0.9); s.add(text(s.W / 2, h * i + 26, s.T(r[1], r[2]), 34, [PINK, BLUE, ORANGE][i]), g); put(g, r[0], h * i + 26 + (h - 26) / 2, h - 62, r[0].length, []); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [무늬, 빈칸 번호들, 보기, 설명, 영어]
+      const L = v[0], K = v[1], per = v[5] || (w ? 9 : 6), top = s.H - 136, G = put(layer, L, top / 2, top - 8, per, K); let j = 0; const O = v[2], bw = Math.min(120, (s.W - 20) / O.length - 14), mark = () => K.forEach((q, i) => G.C[q].classList.toggle('lp-beat', i === j)); mark();
+      const B = O.map((q, i) => { const b = button(s, s.W / 2 + (i - (O.length - 1) / 2) * (bw + 14), s.H - 62, bw, 108, '', () => { if (q !== L[K[j]]) { s.sound('tap'); shake(b); s.say(v[3][0], v[4][0]); return; } G.C[K[j]].appendChild(tile(q, G.z * 0.8)); G.C[K[j]].firstChild.setAttribute('stroke', GREEN); j++; mark(); s.sound('star', j + 2); if (j < K.length) return; B.forEach((x) => { x._off = true; }); s.sound('ok'); s.say(v[3][1], v[4][1]); next(); }); b.setAttribute('aria-label', tName(s, q)); const t = tile(q, 84); t.setAttribute('pointer-events', 'none'); b.appendChild(t); layer.appendChild(b); return b; });
+      s.hintFn = () => (j < K.length ? [[B[O.indexOf(L[K[j]])]._x, s.H - 62]] : null);
+    }, () => '이번 벽지는 규칙이 달라요. 잘 살펴보세요!', () => 'This wallpaper has a different rule. Look closely!');
+  };
+
+  // ===== 쌓기나무 다음 모양 =====
+  // n번째 모양의 칸 [x, y] (y 는 아래에서 위로)
+  const SHAPE = {
+    L: (n) => { const o = []; for (let y = 0; y < n; y++) o.push([0, y]); for (let x = 1; x < n; x++) o.push([x, 0]); return o; },
+    two: (n) => { const o = []; for (let x = 0; x < n; x++) o.push([x, 0], [x, 1]); return o; },
+    T: (n) => { const o = [[0, 0]]; for (let i = 1; i < n; i++) o.push([-i, 0], [i, 0], [0, i]); return o; }
+  };
+  const block = (z) => { const g = mk('g', { class: 'lp-it' }); g.appendChild(mk('rect', { x: -z / 2, y: -z / 2, width: z, height: z, rx: z * 0.08, fill: '#F7C95C', stroke: '#7C5210', 'stroke-width': Math.max(2.5, z * 0.06) })); g.appendChild(mk('path', { d: 'M' + -z * 0.32 + ' ' + -z * 0.3 + 'h' + z * 0.64, stroke: '#FFEDB3', 'stroke-width': z * 0.12, 'stroke-linecap': 'round' })); return g; };
+  function shapeAt(s, parent, cx, base, z, L, fresh) { const xs = L.map((q) => q[0]), mid = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2; L.forEach((q) => { const b = s.add(at(block(z), cx + (q[0] - mid) * z, base - (q[1] + 0.5) * z), parent); if (fresh && !fresh(q)) b.firstChild.setAttribute('fill', '#8FD0F5'); }); return mid; }
+  TOOLS.grow = (s, p) => {
+    const w = s.wide, has = (L, q) => L.some((e) => e[0] === q[0] && e[1] === q[1]);
+    const trio = (parent, f, y, H, delay) => { const F = SHAPE[f], c = (s.W - side(s) * 2) / 3, z = Math.min((H - 50) / 3, c / (f === 'T' ? 5.5 : 3.6), 60); [1, 2, 3].forEach((n) => { const g = delay ? layerOf(s, n * 0.7) : parent, x = side(s) + c * (n - 0.5), old = n > 1 ? F(n - 1) : []; shapeAt(s, g, x, y + H - 44, z, F(n), (q) => has(old, q) || n === 1); s.add(text(x, y + H - 18, F(n).length + s.T('개', ''), 36, INK), g); }); };
+    if (p.mode === 'rule') { trio(null, p.f, s.H * 0.06, s.H * 0.52, true); const d = SHAPE[p.f](2).length - SHAPE[p.f](1).length; s.add(text(s.W / 2, s.H * 0.74, s.T('한 번에 ' + d + '개씩 늘어나요', d + ' more each time'), 46, BLUE), layerOf(s, 3)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const F = SHAPE[v], goal = F(4), old = F(3), d = goal.length - old.length;
+      if (p.mode === 'play') { trio(layer, v, 6, s.H * 0.56); s.add(text(s.W / 2, s.H * 0.7, [1, 2, 3].map((n) => F(n).length).join(', ') + ', □', 56, INK), layer); const L = [goal.length, goal.length - d + 1 === goal.length ? goal.length + 2 : goal.length - d + 1, goal.length + d].filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b), bs = choices(s, s.H - 54, L, goal.length, () => { s.say('맞아요! ' + d + '개씩 늘어나니까 다음은 ' + goal.length + '개예요.', 'Yes! It grows by ' + d + ', so the next one has ' + goal.length + '.'); next(); }, () => s.say('파란 쌓기나무가 새로 늘어난 거예요. 몇 개씩 늘었나요?', 'Blue blocks are the new ones. How many are added each time?'), layer, 130); s.hintFn = () => [[bs[L.indexOf(goal.length)]._x, bs[0]._y]]; return; }
+      // do: 세 번째 모양에서 새로 놓을 자리를 누른다
+      const top = w ? s.H * 0.36 : s.H * 0.3; trio(layer, v, 0, top); const xs = goal.map((q) => q[0]), a = Math.min.apply(null, xs), b = Math.max.apply(null, xs), cols = b - a + 1, rows = 4, H = s.H - top - 20, z = Math.min(H / rows, (s.W - side(s) * 2) / cols, 104), base = s.H - 10, X = (x) => s.W / 2 + (x - (a + b) / 2) * z, Y = (y) => base - (y + 0.5) * z; let left = d; const C = [];
+      for (let y = 0; y < rows; y++) for (let x = a; x <= b; x++) { const q = [x, y], g = s.add(at(mk('g'), X(x), Y(y)), layer); g.appendChild(mk('rect', { x: -z / 2 + 2, y: -z / 2 + 2, width: z - 4, height: z - 4, rx: 10, fill: '#FFFDF8', stroke: '#E3C58A', 'stroke-width': 2.5, 'stroke-dasharray': '9 7' })); if (has(old, q)) { g.appendChild(block(z * 0.96)); continue; } g._q = q; C.push(g); press(g, s.T('빈칸 ', 'space ') + (x - a + 1) + ',' + (y + 1), () => { if (!has(goal, q)) { s.sound('tap'); shake(g); s.say('앞의 모양에서 파란 쌓기나무가 어디에 늘었는지 볼까요?', 'See where the blue blocks were added before.'); return; } g._off = true; const e = block(z * 0.96); e.firstChild.setAttribute('fill', '#8FD0F5'); g.appendChild(e); left--; s.sound('star', d - left + 2); if (left) return; C.forEach((c) => { c._off = true; }); s.sound('ok'); s.say('다음 모양 완성! ' + d + '개가 늘어 모두 ' + goal.length + '개예요.', 'The next shape is done! ' + d + ' more make ' + goal.length + '.'); next(); }); }
+      s.hintFn = () => { const g = C.find((c) => !c._off && has(goal, c._q)); return g ? [[g._x, g._y]] : null; };
+    }, () => (p.mode === 'play' ? '이번 모양은 다음에 몇 개일까요?' : '이번 모양도 다음을 쌓아 보세요!'), () => (p.mode === 'play' ? 'How many blocks come next here?' : 'Build the next one for this shape too!'));
+  };
+
+  // ===== 덧셈표와 곱셈표 =====
+  TOOLS.grid = (s, p) => {
+    const mul = p.op === '×', w = s.wide, f = (r, c) => (mul ? r * c : r + c), M = p.nums || [1, 2, 3, 4, 5], n = M.length, sg = mul ? '×' : '+';
+    const draw = (parent, top, H, show) => { const z = Math.min((s.W - side(s) * 2) / (n + 1), H / (n + 1), 96), X = (c) => s.W / 2 + (c - (n - 1) / 2 + 0.5) * z, Y = (r) => top + (H - z * (n + 1)) / 2 + (r + 1.5) * z, cell = []; const put = (r, c, t, head) => { const g = s.add(at(mk('g'), X(c), Y(r)), parent), e = mk('rect', { x: -z / 2 + 2, y: -z / 2 + 2, width: z - 4, height: z - 4, rx: 9, fill: head ? '#FFE9A8' : '#FFFDF8', stroke: head ? '#D9A93A' : '#E3C58A', 'stroke-width': 2.5 }); g.appendChild(e); const x = text(0, 1, t, Math.min(38, z * 0.46), INK); g.appendChild(x); g._r = e; g._t = x; return g; }; put(-1, -1, sg, true); M.forEach((v, i) => { put(-1, i, v, true); put(i, -1, v, true); }); M.forEach((r, i) => { cell[i] = M.map((c, j) => put(i, j, show(i, j) ? f(r, c) : '')); }); return { cell: cell, X: X, Y: Y, z: z }; };
+    const hot = (g, c) => { g._r.setAttribute('fill', c[0]); g._r.setAttribute('stroke', c[1]); g._r.setAttribute('stroke-width', 4.5); }, C3 = [['#CBE6FD', '#2F78C4'], ['#FFD9A8', '#B8671A'], ['#CDEFD9', '#15835B']];
+    if (p.mode === 'rule') { const h = p.lines.length * 52 + 6, G = draw(null, 0, s.H - h, () => true); p.lines.forEach((l, i) => { l[0].forEach((q, j) => s.later(500 + i * 1100 + j * 150, () => hot(G.cell[q[0]][q[1]], C3[i]))); s.add(text(s.W / 2, s.H - h + 30 + i * 52, s.T(l[1], l[2]), s.en ? 32 : 36, [BLUE, ORANGE, GREEN][i]), layerOf(s, 0.5 + i * 1.1)); }); return; }
+    if (p.mode === 'even') {   // 짝수 칸에 불 켜기
+      const G = draw(null, 0, s.H - 60, () => true), tot = [], num = s.add(text(s.W / 2, s.H - 28, '', 40, GREEN)); M.forEach((r, i) => M.forEach((c, j) => { if (f(r, c) % 2 === 0) tot.push(G.cell[i][j]); })); let left = tot.length; const lab = () => { num.textContent = s.T('남은 짝수 칸 ', 'Even boxes left ') + left; }; lab();
+      M.forEach((r, i) => M.forEach((c, j) => { const g = G.cell[i][j]; press(g, String(f(r, c)) + ' (' + r + sg + c + ')', () => { if (tot.indexOf(g) < 0) { s.sound('tap'); shake(g); s.say(eun(f(r, c)) + ' 둘씩 짝을 지으면 하나가 남는 홀수예요.', f(r, c) + ' is odd. One is left without a partner.'); return; } g._off = true; hot(g, ['#FFE27A', '#B87A08']); left--; lab(); s.sound('star', Math.min(8, tot.length - left)); if (left) return; G.cell.forEach((q) => q.forEach((e) => { e._off = true; })); s.sound('ok'); s.say('2단과 4단은 전부 짝수예요! 홀수끼리 곱할 때만 홀수가 나와요.', 'The 2s and 4s are all even! Only odd times odd is odd.'); s.done(); }); })); s.hintFn = () => { const g = tot.find((e) => !e._off); return g ? [[g._x, g._y]] : null; }; return;
+    }
+    if (p.mode === 'walk') {   // [시작 r, c, dr, dc, 몇씩]
+      rounds(s, p.rounds, (layer, v, next) => { const path = []; for (let r = v[0], c = v[1]; r < n && c < n; r += v[2], c += v[3]) path.push([r, c]); const on = (i, j) => path.findIndex((q) => q[0] === i && q[1] === j), G = draw(layer, 0, s.H - 60, (i, j) => on(i, j) <= 0), num = s.add(text(s.W / 2, s.H - 28, '', 40, ORANGE), layer); let c = 1; hot(G.cell[v[0]][v[1]], C3[1]);
+        path.slice(1).forEach((q, i) => { const g = G.cell[q[0]][q[1]]; g._r.setAttribute('stroke', PINK); g._r.setAttribute('stroke-width', 4.5); press(g, s.T('빈칸 ', 'space ') + (i + 1), () => { if (i + 1 !== c) { s.sound('tap'); s.say('한 칸씩 차례로 걸어 볼까요?', 'Walk one box at a time.'); return; } g._off = true; hot(g, C3[1]); g._t.textContent = f(M[q[0]], M[q[1]]); c++; s.sound('star', c); num.textContent = path.slice(0, c).map((e) => f(M[e[0]], M[e[1]])).join(' → '); if (c < path.length) return; s.sound('ok'); const way = v[2] && v[3] ? ['비스듬히 내려갈', 'going diagonally'] : v[2] ? ['아래로 갈', 'going down'] : ['오른쪽으로 갈', 'going right']; s.say(way[0] + ' 때마다 ' + v[4] + '씩 커져요!', 'It grows by ' + v[4] + ' each time ' + way[1] + '!'); next(); }); }); s.hintFn = () => { const q = path[c]; return q ? [[G.X(q[1]), G.Y(q[0])]] : null; }; }, () => '이번에는 다른 쪽으로 걸어 볼까요?', () => 'Now walk another way!'); return;
+    }
+    rounds(s, p.rounds, (layer, v, next) => { const G = draw(layer, 0, s.H - 108, (i, j) => i !== v[0] || j !== v[1]), g = G.cell[v[0]][v[1]], r = M[v[0]], c = M[v[1]], n0 = f(r, c), st = mul ? r : 1, L = [n0, n0 + st, n0 - st].map((x) => (x === n0 - st && x < 1 ? n0 + 2 * st : x)).sort((a, b) => a - b); hot(g, ['#FFE1E9', PINK]); g._t.textContent = '?'; const bs = choices(s, s.H - 50, L, n0, () => { g._t.textContent = n0; hot(g, C3[2]); s.say('맞아요! ' + r + ' ' + sg + ' ' + c + ' = ' + n0 + ye(n0) + '.', 'Yes! ' + r + ' ' + sg + ' ' + c + ' = ' + n0 + '.'); next(); }, () => { M.forEach((_, j) => { if (j !== v[1]) hot(G.cell[v[0]][j], C3[0]); }); s.say('파란 줄은 몇씩 커지고 있나요?', 'How much does the blue row grow each time?'); }, layer, 130); s.hintFn = () => [[bs[L.indexOf(n0)]._x, bs[0]._y]]; }, () => '이번에는 어떤 수가 들어갈까요?', () => 'What number goes here?');
+  };
+
+  // ===== 생활 속 규칙 =====
+  TOOLS.life = (s, p) => {
+    const w = s.wide, X = side(s);
+    const cal = (parent, top, H, hot, blank) => { const W = Math.min(s.W - X * 2, H * 1.3), u = W / 7, v = H / 5, x0 = s.W / 2 - W / 2; for (let d = 1; d <= 30; d++) { const c = (d - 1) % 7, r = Math.floor((d - 1) / 7), on = hot.indexOf(d) >= 0, x = x0 + (c + 0.5) * u, y = top + (r + 0.5) * v; s.add(mk('rect', { x: x - u / 2 + 2, y: y - v / 2 + 2, width: u - 4, height: v - 4, rx: 10, fill: d === blank ? '#FFE1E9' : on ? '#CBE6FD' : '#FFFDF8', stroke: d === blank ? PINK : on ? '#2F78C4' : '#E3C58A', 'stroke-width': on || d === blank ? 5 : 2.5 }), parent); s.add(text(x, y, d === blank ? '?' : d, Math.min(34, v * 0.5), INK), parent); } };
+    if (p.mode === 'rule') { cal(null, 4, s.H * 0.66, [3, 10, 17, 24], 0); s.add(text(s.W / 2, s.H * 0.77, '3 → 10 → 17 → 24', 50, BLUE), layerOf(s, 0.8)); s.add(text(s.W / 2, s.H * 0.91, s.T('아래로 7씩 커져요', '7 more each row down'), 42, GREEN), layerOf(s, 1.6)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [어디, 정답, 오답, 오답]
+      const K = v[0], H = s.H - 116, good = v[1];
+      if (K === 'cal') cal(layer, 6, H - 6, [2, 9, 23], 16);
+      if (K === 'bus') { const L = ['9:00', '9:15', '?', '9:45'], bw = Math.min(440, s.W - 60), rh = Math.min(92, (H - 90) / 4), y0 = (H - rh * 4 - 84) / 2; s.add(mk('rect', { x: s.W / 2 - bw / 2, y: y0, width: bw, height: 78, rx: 18, fill: '#2F78C4' }), layer); s.add(text(s.W / 2, y0 + 40, s.T('버스 시간표', 'Bus timetable'), 40, '#fff'), layer); L.forEach((t, i) => { const y = y0 + 84 + rh * (i + 0.5), q = t === '?'; s.add(mk('rect', { x: s.W / 2 - bw / 2, y: y - rh / 2 + 3, width: bw, height: rh - 6, rx: 14, fill: q ? '#FFE1E9' : '#FFFDF8', stroke: q ? PINK : '#6BA5DC', 'stroke-width': q ? 5 : 3 }), layer); s.add(text(s.W / 2, y, t, 44, INK), layer); }); }
+      if (K === 'stairs') { const L = [10, 20, 30, '?'], c = Math.min(140, (s.W - X * 2) / 4), h = Math.min(c * 0.8, H / 5), x0 = s.W / 2 - c * 2, y0 = H - (H - h * 4.6) / 2; L.forEach((t, i) => { const q = t === '?'; s.add(mk('rect', { x: x0 + c * i, y: y0 - h * (i + 1), width: c, height: h * (i + 1), fill: q ? '#FFE1E9' : '#FFE0B3', stroke: q ? PINK : '#A8702A', 'stroke-width': 4 }), layer); s.add(text(x0 + c * (i + 0.5), y0 - h * (i + 1) + h * 0.5, t, 42, INK), layer); }); s.add(at(pic('default', h * 0.9), x0 + c / 2, y0 - h * 1.45), layer); }
+      const O = v.slice(1).sort((a, b) => (parseInt(String(a).replace(':', ''), 10) - parseInt(String(b).replace(':', ''), 10))), T = { cal: ['맞아요! 달력은 아래로 7씩 커져서 16일이에요.', 'Yes! Going down adds 7, so it is 16.', '바로 위 칸은 9예요. 7을 더하면 얼마일까요?', 'The box above is 9. What is 7 more?'], bus: ['맞아요! 버스는 15분마다 와서 9시 30분이에요.', 'Yes! A bus comes every 15 minutes, so 9:30.', '9시에서 9시 15분까지 몇 분 지났나요? 그만큼 또 가 볼까요?', 'How many minutes from 9:00 to 9:15? Go that much more.'], stairs: ['맞아요! 한 층에 10칸씩 늘어서 40칸이에요.', 'Yes! Each floor adds 10 steps, so 40.', '한 층 올라갈 때마다 몇씩 커지나요?', 'How much more on each floor?'] }[K];
+      const bs = choices(s, s.H - 52, O, good, () => { s.say(T[0], T[1]); next(); }, () => s.say(T[2], T[3]), layer, 150); s.hintFn = () => [[bs[O.indexOf(good)]._x, bs[0]._y]];
+    }, (v) => (v[0] === 'bus' ? '버스 시간표예요. 물음표에는 몇 시 몇 분이 올까요?' : v[0] === 'stairs' ? '계단이에요. 다음 층까지는 모두 몇 칸일까요?' : '달력이에요. 물음표는 며칠일까요?'), (v) => (v[0] === 'bus' ? 'A bus timetable! What time goes in the question mark?' : v[0] === 'stairs' ? 'Stairs! How many steps to the next floor in all?' : 'A calendar! What date is the question mark?'));
+  };
+
+  Object.assign(LP.PASSIVE, { 'poll:rule': 1, 'stack:story': 1, 'stack:rule': 1, 'order:rule': 1, 'wall:rule': 1, 'grow:rule': 1, 'grid:rule': 1, 'life:rule': 1 });
+  LP.poll = { FOOD: FOOD, SHAPE: SHAPE };
+})(typeof self !== 'undefined' ? self : this);
+</script>
 <script data-from="js/lessons.js">
 /* ① 강의 플레이어 + 1~29단원 강의 데이터
    - 장면은 데이터(LESSONS)다. 그림은 Scene 부품, 움직임은 act.
@@ -42314,6 +42979,232 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       H('do', '분류한 옷을 보세요. 가장 많은 색깔을 눌러 보세요.', 'Look at the sorted clothes. Tap the color with the most.', { tool: 'tally', mode: 'do', rounds: [['color', 'most']] }),
       H('rule', '분류해서 세면 어느 것이 많고 적은지 한눈에 알 수 있어요.', 'Sorting and counting shows at a glance which has more and which has fewer.', { tool: 'tally', mode: 'rule', by: 'kind' }, 'clap'),
       H('play', '별냥이가 옷을 더 사려고 해요. 가장 적은 색깔은 무엇일까요?', 'Star Cat wants to buy more clothes. Which color has the fewest?', { tool: 'tally', mode: 'play', rounds: [['color', 'buy'], ['kind', 'most']] }, 'wow')
+    ],
+    // ---------- 17단원(2-1) 곱셈: 딸기 접시 ----------
+    u17c1: [
+      H('do', '딸기를 2씩 뛰어 세어 보세요. 묶음을 하나씩 눌러요.', 'Count the strawberries by 2s. Tap each group.', { tool: 'hop', mode: 'do', rounds: [[2, 6], [5, 4]] }),
+      H('rule', '하나씩 세지 않고 2씩, 3씩, 4씩 뛰어 세어도 답은 같아요. 더 빨리 셀 수 있어요.', 'Count by 2s, 3s or 4s and you get the same answer, only faster.', { tool: 'hop', mode: 'rule', by: [2, 3, 4] }, 'clap'),
+      H('play', '모두 몇 개인지 뛰어 세어서 골라 주세요!', 'Skip count and pick how many in all!', { tool: 'hop', mode: 'play', rounds: [[2, 5], [5, 3], [3, 6]] }, 'wow')
+    ],
+    u17c2: [
+      H('story', '딸기가 여기저기 흩어져 있어요. 어떻게 하면 쉽게 셀 수 있을까요?', 'Strawberries are everywhere. How can we count them easily?', { tool: 'plates', mode: 'story', d: 3, n: 4 }, 'think'),
+      H('do', '접시를 하나씩 눌러 딸기를 3개씩 담아 보세요.', 'Tap each plate to put 3 strawberries on it.', { tool: 'plates', mode: 'do', d: 3, n: 4 }),
+      H('huh', '어? 접시마다 딸기 수가 달라요! 많은 접시를 눌러 똑같게 만들어 보세요.', 'Huh? The plates have different numbers! Tap a plate with extra to make them equal.', { tool: 'plates', mode: 'fix', list: [5, 3, 1] }, 'wow'),
+      H('rule', '같은 수씩 담으면 몇씩 몇 묶음이라고 말할 수 있어요. 3씩 4묶음은 12예요.', 'When every group is equal, we can say how many groups of how many. 4 groups of 3 is 12.', { tool: 'plates', mode: 'rule', d: 3, n: 4 }, 'clap'),
+      H('play', '몇씩 몇 묶음인지 골라 주세요!', 'Pick how many groups of how many!', { tool: 'plates', mode: 'play', rounds: [[4, 3, 'say'], [2, 5, 'say'], [5, 4, 'all']] }, 'wow')
+    ],
+    u17c3: [
+      H('do', '파란 막대를 빨간 막대 밑에 이어 놓아 보세요. 몇 번 들어갈까요?', 'Lay the blue bar under the red bar again and again. How many times does it fit?', { tool: 'bars', mode: 'do', rounds: [[3, 4]] }),
+      H('rule', '3씩 4묶음은 3의 4배예요. 3을 4번 더한 것과 같아요.', '4 groups of 3 is 4 times 3. It is the same as adding 3 four times.', { tool: 'bars', mode: 'rule', d: 3, n: 4 }, 'clap'),
+      H('play', '빨간 막대는 파란 막대의 몇 배일까요?', 'How many times as long as the blue bar is the red bar?', { tool: 'bars', mode: 'play', rounds: [[2, 3], [4, 2], [2, 5]] }, 'wow')
+    ],
+    u17c4: [
+      H('do', '접시를 하나씩 늘려 보세요. 덧셈식은 길어지는데, 곱셈식은 어떻게 될까요?', 'Add plates one at a time. The addition gets longer. What happens to the multiplication?', { tool: 'dan', mode: 'do', d: 5, n: 5, kind: 'p5', plus: true }, 'think'),
+      H('rule', '같은 수를 여러 번 더할 때는 곱셈식으로 짧게 써요. 곱하기 기호는 ×예요.', 'When you add the same number many times, write it short as a multiplication. The sign is ×.', { tool: 'dan', mode: 'mean', d: 5, n: 4, kind: 'p5' }, 'clap'),
+      H('play', '덧셈식을 곱셈식으로 바꿔 주세요!', 'Change the addition into a multiplication!', { tool: 'dan', mode: 'expr', d: 2, kind: 'p2', rounds: [[4, 0, 2], [3, 0, 6], [5, 0, 3]] }, 'wow')
+    ],
+    u17c5: [
+      H('do', '딸기 12개를 몇 개씩 담을까요? 단추를 모두 눌러 보세요.', 'How should we group 12 strawberries? Try every button.', { tool: 'regroup', mode: 'do', t: 12, sizes: [2, 3, 4, 5, 6] }),
+      H('rule', '같은 12개도 묶는 방법에 따라 여러 가지 곱셈식이 돼요.', 'The same 12 can be different multiplications, depending on how you group.', { tool: 'regroup', mode: 'rule', t: 12, sizes: [2, 3, 4, 6] }, 'clap'),
+      H('play', '그림에 알맞은 곱셈식을 골라 주세요!', 'Pick the multiplication that matches the picture!', { tool: 'plates', mode: 'play', rounds: [[3, 5, 'expr'], [6, 2, 'expr'], [4, 3, 'expr']] }, 'wow')
+    ],
+    // ---------- 19단원(2-2) 곱셈구구: 별나라 행진 ----------
+    u19c1: [
+      H('story', '자전거 6대가 지나가요. 바퀴는 모두 몇 개일까요? 하나씩 세려니 오래 걸려요.', '6 bicycles go by. How many wheels? Counting one by one takes too long.', { tool: 'dan', mode: 'story', d: 2, kind: 'bike', n: 6 }, 'think'),
+      H('do', '자전거를 한 대씩 늘려 보세요. 바퀴는 모두 몇 개가 될까요?', 'Add bicycles one at a time. How many wheels are there?', { tool: 'dan', mode: 'do', d: 2, kind: 'bike' }),
+      H('huh', '어? 자전거가 한 대 더 왔어요! 바퀴는 몇 개 더 늘었을까요?', 'Huh? One more bicycle came! How many more wheels are there?', { tool: 'dan', mode: 'step', d: 2, kind: 'bike', rounds: [[3], [6]] }, 'wow'),
+      H('rule', '하나 늘 때마다 2씩 커져요. 이렇게 곱을 차례로 모은 것이 2단 곱셈구구예요.', 'Each one adds 2 more. All these products in order make the 2 times table.', { tool: 'dan', d: 2, kind: 'bike', mode: 'strip', last: '2, 4, 6, 8, 0' }, 'clap'),
+      H('play', '바퀴가 모두 몇 개인지 골라 주세요!', 'Pick how many wheels in all!', { tool: 'dan', mode: 'play', d: 2, kind: 'bike', rounds: [[4], [7], [5, 'gap']] }, 'wow')
+    ],
+    u19c2: [
+      H('do', '손을 하나씩 펴 보세요. 손가락은 모두 몇 개일까요?', 'Open one hand at a time. How many fingers are there?', { tool: 'dan', mode: 'do', d: 5, kind: 'hand' }),
+      H('rule', '5단은 5씩 커져요. 끝자리에 5와 0이 번갈아 나와요.', 'The 5 times table goes up by 5. The last digit is 5, then 0, over and over.', { tool: 'dan', d: 5, kind: 'hand', mode: 'strip', last: '5, 0' }, 'clap'),
+      H('play', '손가락이 모두 몇 개인지 골라 주세요!', 'Pick how many fingers in all!', { tool: 'dan', mode: 'play', d: 5, kind: 'hand', rounds: [[3], [6], [8]] }, 'wow')
+    ],
+    u19c3: [
+      H('do', '세발자전거를 한 대씩 늘려 보세요.', 'Add tricycles one at a time.', { tool: 'dan', mode: 'do', d: 3, kind: 'trike' }),
+      H('rule', '3단은 앞의 곱에 3을 더하면 다음 곱이 돼요.', 'In the 3 times table, add 3 to get the next product.', { tool: 'dan', d: 3, kind: 'trike', mode: 'strip' }, 'clap'),
+      H('play', '바퀴가 모두 몇 개인지 골라 주세요!', 'Pick how many wheels in all!', { tool: 'dan', mode: 'play', d: 3, kind: 'trike', rounds: [[4], [6], [7, 'gap']] }, 'wow')
+    ],
+    u19c4: [
+      H('do', '개미를 한 마리씩 늘려 보세요. 다리는 모두 몇 개일까요?', 'Add ants one at a time. How many legs are there?', { tool: 'dan', mode: 'do', d: 6, kind: 'ant' }),
+      H('rule', '6은 3과 3이에요. 그래서 6단은 3단을 두 번 더한 것과 같아요.', '6 is 3 and 3. So the 6 times table is the 3 times table twice.', { tool: 'dan', d: 6, kind: 'ant', mode: 'array', a: 3, b: 3, n: 4 }, 'clap'),
+      H('play', '다리가 모두 몇 개인지 골라 주세요!', 'Pick how many legs in all!', { tool: 'dan', mode: 'play', d: 6, kind: 'ant', rounds: [[3], [5], [7]] }, 'wow')
+    ],
+    u19c5: [
+      H('do', '의자를 하나씩 늘려 보세요. 다리는 모두 몇 개일까요?', 'Add chairs one at a time. How many legs are there?', { tool: 'dan', mode: 'do', d: 4, kind: 'chair' }),
+      H('rule', '4는 2와 2예요. 그래서 4단은 2단을 두 번 더한 것과 같아요.', '4 is 2 and 2. So the 4 times table is the 2 times table twice.', { tool: 'dan', d: 4, kind: 'chair', mode: 'array', a: 2, b: 2, n: 6 }, 'clap'),
+      H('play', '다리가 모두 몇 개인지 골라 주세요!', 'Pick how many legs in all!', { tool: 'dan', mode: 'play', d: 4, kind: 'chair', rounds: [[3], [6], [8, 'gap']] }, 'wow')
+    ],
+    u19c6: [
+      H('do', '문어를 한 마리씩 늘려 보세요. 다리는 모두 몇 개일까요?', 'Add octopuses one at a time. How many legs are there?', { tool: 'dan', mode: 'do', d: 8, kind: 'octo' }),
+      H('rule', '8은 4와 4예요. 그래서 8단은 4단을 두 번 더한 것과 같아요.', '8 is 4 and 4. So the 8 times table is the 4 times table twice.', { tool: 'dan', d: 8, kind: 'octo', mode: 'array', a: 4, b: 4, n: 6 }, 'clap'),
+      H('play', '다리가 모두 몇 개인지 골라 주세요!', 'Pick how many legs in all!', { tool: 'dan', mode: 'play', d: 8, kind: 'octo', rounds: [[3], [5], [7]] }, 'wow')
+    ],
+    u19c7: [
+      H('do', '일곱 색 무지개를 하나씩 늘려 보세요.', 'Add rainbows with 7 colors one at a time.', { tool: 'dan', mode: 'do', d: 7, kind: 'rainbow' }),
+      H('rule', '7단이 어려우면 아는 단으로 나눠 봐요. 7은 5와 2니까 5단과 2단을 더해요.', 'If the 7 times table is hard, split it. 7 is 5 and 2, so add the 5s and the 2s.', { tool: 'dan', d: 7, kind: 'rainbow', mode: 'array', a: 5, b: 2, n: 6 }, 'clap'),
+      H('play', '색 띠가 모두 몇 줄인지 골라 주세요!', 'Pick how many color stripes in all!', { tool: 'dan', mode: 'play', d: 7, kind: 'rainbow', rounds: [[3], [6], [8]] }, 'wow')
+    ],
+    u19c8: [
+      H('do', '9칸 초콜릿을 한 상자씩 늘려 보세요.', 'Add chocolate boxes with 9 pieces one at a time.', { tool: 'dan', mode: 'do', d: 9, kind: 'choco' }),
+      H('rule', '9는 10보다 1 작아요. 10씩 묶은 다음 한 개씩 빼면 9단이 돼요.', '9 is one less than 10. Count by 10s, then take away one for each group.', { tool: 'dan', d: 9, kind: 'choco', mode: 'array', a: 10, b: -1, n: 6 }, 'clap'),
+      H('play', '초콜릿이 모두 몇 칸인지 골라 주세요!', 'Pick how many pieces in all!', { tool: 'dan', mode: 'play', d: 9, kind: 'choco', rounds: [[3], [5], [8]] }, 'wow')
+    ],
+    u19c9: [
+      H('do', '딸기가 1개씩 놓인 접시를 늘려 보세요.', 'Add plates with 1 strawberry each.', { tool: 'dan', mode: 'do', d: 1, n: 5, kind: 'p1' }),
+      H('do', '이번에는 빈 접시예요. 접시를 늘리면 딸기도 늘어날까요?', 'These plates are empty. Will more plates give more strawberries?', { tool: 'dan', mode: 'do', d: 0, n: 5, kind: 'p0' }, 'think'),
+      H('rule', '1과 어떤 수의 곱은 항상 그 수이고, 0과 어떤 수의 곱은 항상 0이에요.', '1 times any number is that number. 0 times any number is 0.', { tool: 'dan', mode: 'zero', rows: [[1, 4], [0, 4]] }, 'clap'),
+      H('play', '딸기가 모두 몇 개인지 골라 주세요!', 'Pick how many strawberries in all!', { tool: 'dan', mode: 'play', d: 1, kind: 'p1', rounds: [[6, 'ask', 1, 'p1'], [3, 'ask', 0, 'p0'], [8, 'ask', 1, 'p1']] }, 'wow')
+    ],
+    u19c10: [
+      H('rule', '곱셈표에서 두 수의 자리를 바꾸어 곱해도 답은 같아요.', 'In the times table, you can swap the two numbers and the answer stays the same.', { tool: 'table', mode: 'rule', pair: [3, 5] }, 'clap'),
+      H('play', '파란 칸과 답이 같은 다른 칸을 찾아 주세요!', 'Find another square with the same answer as the blue one!', { tool: 'table', mode: 'play', rounds: [[2, 5], [4, 6], [3, 4]] }, 'wow')
+    ],
+    // ---------- 18단원(2-2) 네 자리 수: 별 은행 본점 ----------
+    u18c1: [
+      H('story', '백 모형이 9개 있어요. 하나를 더 놓으면 어떻게 될까요?', 'There are 9 hundred blocks. What happens if we add one more?', { tool: 'thousand', mode: 'story' }, 'think'),
+      H('do', '백 모형을 하나씩 눌러 10개를 모아 보세요.', 'Tap the hundred blocks one at a time and collect 10.', { tool: 'thousand', mode: 'do' }),
+      H('huh', '어? 999에 1을 더하면 얼마가 될까요?', 'Huh? What do you get when you add 1 to 999?', { tool: 'thousand', mode: 'next' }, 'wow'),
+      H('rule', '100이 10개인 수를 1000이라 쓰고 천이라고 읽어요. 999보다 1만큼 더 큰 수이기도 해요.', '10 hundreds make 1000, one thousand. It is also 1 more than 999.', { tool: 'thousand', mode: 'rule' }, 'clap'),
+      H('play', '천 모형이 나타내는 수를 골라 주세요!', 'Pick the number the thousand blocks show!', { tool: 'thousand', mode: 'play', rounds: [3, 5, 8] }, 'wow')
+    ],
+    u18c2: [
+      H('do', '은행 주문서를 보고 칸마다 동전을 놓아 보세요.', 'Look at the bank order and put coins in each place.', { tool: 'chips', mode: 'make', rounds: [2345] }),
+      H('rule', '천, 백, 십, 일의 자리 숫자를 차례로 써요. 읽을 때도 천의 자리부터 읽어요.', 'Write the thousands, hundreds, tens and ones in order. Read from the thousands too.', { tool: 'chips', mode: 'rule', n: 2345 }, 'clap'),
+      H('play', '글자로 쓴 주문서예요. 빈 자리에는 아무것도 놓지 않아요!', 'This order is in words. Leave the empty places empty!', { tool: 'chips', mode: 'make', words: true, rounds: [3052, 4600] }, 'wow')
+    ],
+    u18c3: [
+      H('do', '2222예요. 숫자를 하나씩 눌러 값을 견주어 보세요.', 'This is 2222. Tap each digit and compare the values.', { tool: 'chips', mode: 'value', n: 2222 }, 'think'),
+      H('rule', '네 자리 수는 천, 백, 십, 일의 자리 값을 더한 수예요.', 'A four-digit number is the sum of its thousands, hundreds, tens and ones.', { tool: 'chips', mode: 'rule', n: 3527, sum: true }, 'clap'),
+      H('play', '밑줄 친 숫자가 나타내는 값을 골라 주세요!', 'Pick the value of the underlined digit!', { tool: 'chips', mode: 'pick', rounds: [[4725, 0], [6381, 1], [5943, 2]] }, 'wow')
+    ],
+    u18c4: [
+      H('do', '단추를 눌러 1000씩 뛰어 세어 보세요. 어느 자리가 바뀔까요?', 'Press the button to count by 1000s. Which digit changes?', { tool: 'leap', mode: 'do', rounds: [[2350, 1000], [2350, 100], [2350, 10]] }, 'think'),
+      H('rule', '1000씩 뛰면 천의 자리, 100씩 뛰면 백의 자리, 10씩 뛰면 십의 자리 숫자가 1씩 커져요.', 'Count by 1000s and the thousands digit goes up by 1. By 100s, the hundreds. By 10s, the tens.', { tool: 'leap', mode: 'rule', rows: [[2350, 1000], [2350, 100], [2350, 10]] }, 'clap'),
+      H('play', '물음표에 알맞은 수를 골라 주세요!', 'Pick the number for the question mark!', { tool: 'leap', mode: 'play', rounds: [[3140, 1000, 3], [5230, 100, 2], [4612, 10, 4]] }, 'wow')
+    ],
+    u18c5: [
+      H('rule', '천의 자리부터 차례로 견주어요. 처음으로 숫자가 다른 자리에서 큰 쪽이 더 큰 수예요.', 'Compare from the thousands place. At the first place where the digits differ, the bigger digit wins.', { tool: 'four', mode: 'rule', rows: [[4215, 3998], [5376, 5391]] }, 'clap'),
+      H('play', '카드 4장으로 별냥이보다 큰 수를 만들어 주세요!', 'Use the 4 cards to make a number greater than the one Star Cat has!', { tool: 'four', mode: 'play', rounds: [[6421, [3, 7, 1, 5]], [8539, [2, 8, 6, 4]]] }, 'wow')
+    ],
+    u18c6: [
+      H('do', '별을 끌어서 5300 자리에 놓아 보세요. 한 칸은 얼마일까요?', 'Drag the star to 5300. How much is one space?', { tool: 'line', mode: 'do', rounds: [[5000, 100, 3], [0, 1000, 6]] }, 'think'),
+      H('rule', '양 끝의 수와 칸의 수를 보면 한 칸이 얼마인지 알 수 있어요.', 'Look at the two ends and count the spaces to find how much one space is.', { tool: 'line', mode: 'rule', from: 0, step: 100 }, 'clap'),
+      H('play', '별이 있는 자리의 수를 골라 주세요!', 'Pick the number where the star is!', { tool: 'line', mode: 'play', rounds: [[6000, 100, 4], [3400, 10, 7], [0, 1000, 8]] }, 'wow')
+    ],
+    // ---------- 20단원(2-2) 길이 재기: 긴 줄 소동 ----------
+    u20c1: [
+      H('story', '별냥이가 긴 줄을 1cm씩 재다가 지쳤어요. 더 쉬운 방법이 없을까요?', 'Star Cat got tired measuring a long rope 1 cm at a time. Is there an easier way?', { tool: 'rope', mode: 'story' }, 'think'),
+      H('do', '10cm씩 이어 붙여 보세요. 몇 cm가 될까요?', 'Lay 10 cm pieces end to end. How many cm does it make?', { tool: 'rope', mode: 'do' }),
+      H('huh', '어? 1cm로만 재면 몇 번이나 재야 했을까요?', 'Huh? How many times would we need if we used only 1 cm?', { tool: 'rope', mode: 'huh' }, 'wow'),
+      H('rule', '100cm를 1m라 쓰고 1 미터라고 읽어요.', '100 cm is written as 1 m. We read it as one meter.', { tool: 'rope', mode: 'rule', n: 100 }, 'clap'),
+      H('play', '몇 m인지 보고 cm로 바꿔 주세요!', 'Look at how many meters and change it to cm!', { tool: 'rope', mode: 'play', rounds: [[200, 'cm'], [400, 'cm'], [300, 'cm']] }, 'wow')
+    ],
+    u20c2: [
+      H('do', '1m 막대와 10cm 막대를 이어서 리본 길이를 재 보세요.', 'Use 1 m and 10 cm sticks to measure the ribbon.', { tool: 'rope', mode: 'make', rounds: [130, 250] }),
+      H('rule', '130cm는 1m보다 30cm 더 길어요. 1m 30cm라고 써요.', '130 cm is 30 cm longer than 1 m. We write 1 m 30 cm.', { tool: 'rope', mode: 'rule', n: 130 }, 'clap'),
+      H('play', '같은 길이를 골라 주세요!', 'Pick the same length!', { tool: 'rope', mode: 'play', rounds: [[140, 'm'], [260, 'cm'], [305, 'cm']] }, 'wow')
+    ],
+    u20c3: [
+      H('do', '두 줄을 이어요. 단추를 눌러 끼리끼리 더해 보세요.', 'Join the two ropes. Press the buttons to add matching units.', { tool: 'ropes2', mode: 'do', op: '+', rounds: [[120, 150], [230, 140]] }),
+      H('rule', '길이의 합은 m는 m끼리, cm는 cm끼리 더해서 구해요.', 'To add lengths, add m with m and cm with cm.', { tool: 'ropes2', mode: 'rule', op: '+', a: 120, b: 150 }, 'clap'),
+      H('play', '두 길이를 더하면 얼마일까요?', 'What is the total length?', { tool: 'ropes2', mode: 'play', op: '+', rounds: [[210, 330], [145, 220], [326, 251]] }, 'wow')
+    ],
+    u20c4: [
+      H('do', '긴 줄을 잘라 내요. 단추를 눌러 끼리끼리 빼 보세요.', 'Cut the long rope. Press the buttons to subtract matching units.', { tool: 'ropes2', mode: 'do', op: '-', rounds: [[370, 150], [280, 130]] }),
+      H('rule', '길이의 차도 m는 m끼리, cm는 cm끼리 빼서 구해요.', 'To subtract lengths, subtract m from m and cm from cm.', { tool: 'ropes2', mode: 'rule', op: '-', a: 370, b: 150 }, 'clap'),
+      H('play', '남은 길이는 얼마일까요?', 'How much is left?', { tool: 'ropes2', mode: 'play', op: '-', rounds: [[450, 120], [365, 240], [587, 325]] }, 'wow')
+    ],
+    u20c5: [
+      H('rule', '몸으로 어림할 수 있어요. 양팔을 벌린 길이는 약 1m, 한 뼘은 약 15cm예요.', 'You can estimate with your body. Arms wide open is about 1 m, and a hand span is about 15 cm.', { tool: 'units', mode: 'rule' }, 'clap'),
+      H('play', '진짜 길이가 얼마쯤일지 골라 주세요!', 'Pick about how long the real thing is!', { tool: 'units', mode: 'play', rounds: [['pencil', ['15cm', '15m', '1cm'], 0], ['bus', ['10cm', '1m', '10m'], 2], ['door', ['2cm', '2m', '20m'], 1], ['eraser', ['4cm', '4m', '40m'], 0]] }, 'wow')
+    ],
+    // ---------- 21단원(2-2) 시각과 시간: 별 기차역 ----------
+    u21c1: [
+      H('story', '긴바늘이 3을 가리켜요. 그러면 3분일까요?', 'The long hand points to 3. Is that 3 minutes?', { tool: 'turn', mode: 'story', t: 135, cat: 'default', q: ['3분?', '3 min?'] }, 'think'),
+      H('do', '긴바늘을 돌려 보세요. 숫자 한 칸에 몇 분씩 갈까요?', 'Turn the long hand. How many minutes is each number?', { tool: 'turn', mode: 'do', step: 5, ring: 1, rounds: [[120, 135], [360, 405]] }),
+      H('huh', '긴바늘이 4를 가리키면 몇 분일까요?', 'How many minutes is it when the long hand is on 4?', { tool: 'turn', mode: 'ask', ring: 1, rounds: [[500, [484, 500, 520]]] }, 'wow'),
+      H('rule', '긴바늘이 숫자 한 칸을 가면 5분이에요. 1은 5분, 2는 10분, 3은 15분이에요.', 'Each number is 5 minutes for the long hand. 1 is 5, 2 is 10, 3 is 15 minutes.', { tool: 'turn', mode: 'rule', ring: 1, t: 195, lines: [['짧은바늘은 3과 4 사이', 'Short hand: between 3 and 4'], ['긴바늘은 3 → 15분', 'Long hand: 3 → 15 min']] }, 'clap'),
+      H('play', '시계를 보고 시각을 골라 주세요!', 'Look at the clock and pick the time!', { tool: 'turn', mode: 'play', ring: 1, rounds: [[265, [245, 265, 325]], [590, [590, 602, 650]], [55, [11, 55, 115]]] }, 'wow')
+    ],
+    u21c2: [
+      H('do', '기차 시각에 딱 맞춰 주세요. 작은 눈금 한 칸은 1분이에요.', 'Set the exact train time. Each small mark is 1 minute.', { tool: 'turn', mode: 'do', step: 1, rounds: [[430, 432], [195, 198]] }),
+      H('rule', '긴바늘이 작은 눈금 한 칸을 가면 1분이에요. 가까운 숫자에서부터 세면 쉬워요.', 'Each small mark is 1 minute for the long hand. Count from the nearest number.', { tool: 'turn', mode: 'rule', t: 492, lines: [['2까지 10분', '10 min up to 2'], ['눈금 2칸 더 → 12분', '2 more marks → 12 min']] }, 'clap'),
+      H('play', '기차가 떠나는 시각을 골라 주세요!', 'Pick the time the train leaves!', { tool: 'turn', mode: 'play', step: 1, rounds: [[383, [383, 388, 443]], [637, [632, 637, 697]], [166, [161, 166, 170]]] }, 'wow')
+    ],
+    u21c3: [
+      H('do', '기차가 9시 5분 전에 떠나요. 긴바늘을 거꾸로 돌려 보세요.', 'The train leaves 5 minutes before 9. Turn the long hand back.', { tool: 'turn', mode: 'do', step: 5, rounds: [[540, 535, 5], [180, 170, 10]] }),
+      H('rule', '8시 55분에서 9시까지 5분이 남았어요. 그래서 9시 5분 전이라고도 해요.', 'From 8:55 there are 5 minutes left until 9. So it is also 5 minutes before 9.', { tool: 'turn', mode: 'rule', t: 535, lines: [['8시 55분', '8:55'], ['9시까지 5분', '5 min until 9']], end: ['9시 5분 전', '5 min before 9'] }, 'clap'),
+      H('play', '이 시각을 다르게 말한 것을 골라 주세요!', 'Pick another way to say this time!', { tool: 'turn', mode: 'play', rounds: [[235, [[240, 5], [180, 5], [240, 10]], 5], [410, [[420, 5], [420, 10], [360, 10]], 10], [715, [[720, 5], [660, 5], [720, 10]], 5]] }, 'wow')
+    ],
+    u21c4: [
+      H('do', '긴바늘을 한 바퀴 돌려 보세요. 짧은바늘은 얼마나 갈까요?', 'Turn the long hand all the way around. How far does the short hand go?', { tool: 'turn', mode: 'do', step: 5, ring: 1, count: 1, rounds: [[120, 180]] }, 'think'),
+      H('rule', '긴바늘이 한 바퀴 도는 데 60분이 걸려요. 60분은 1시간이에요.', 'One full turn of the long hand takes 60 minutes. 60 minutes is 1 hour.', { tool: 'elapse', mode: 'rule', n: 60 }, 'clap'),
+      H('play', '몇 분인지 골라 주세요!', 'Pick how many minutes!', { tool: 'elapse', mode: 'conv', rounds: [80, 130, 105] }, 'wow')
+    ],
+    u21c5: [
+      H('do', '기차가 떠나서 도착할 때까지 긴바늘을 돌려 보세요.', 'Turn the long hand from departure to arrival.', { tool: 'elapse', mode: 'do', rounds: [[180, 220], [250, 330]] }),
+      H('rule', '시간 띠 한 칸은 10분이에요. 80분은 60분과 20분이니까 1시간 20분이에요.', 'Each box is 10 minutes. 80 minutes is 60 and 20, so 1 hour 20 minutes.', { tool: 'elapse', mode: 'rule', n: 80 }, 'clap'),
+      H('play', '시간 띠를 보고 걸린 시간을 골라 주세요!', 'Look at the band and pick the time taken!', { tool: 'elapse', mode: 'play', rounds: [[120, 150], [400, 450], [540, 610]] }, 'wow')
+    ],
+    u21c6: [
+      H('do', '하루 일을 알맞은 칸에 놓아 보세요. 위는 오전, 아래는 오후예요.', 'Put each thing in its place. The top is a.m., the bottom is p.m.', { tool: 'day24', mode: 'do', items: [[8, '학교 가기', 'Go to school'], [12, '점심밥', 'Lunch'], [16, '놀이터', 'Playground'], [21, '잠자기', 'Bed']] }),
+      H('rule', '하루는 24시간이에요. 밤 12시부터 낮 12시까지는 오전, 그 뒤는 오후예요.', 'A day is 24 hours. Midnight to noon is a.m., and after noon is p.m.', { tool: 'day24', mode: 'rule' }, 'clap'),
+      H('play', '초록색으로 칠한 시간은 몇 시간일까요?', 'How many hours are colored green?', { tool: 'day24', mode: 'play', rounds: [[9, 14], [10, 13], [8, 15]] }, 'wow')
+    ],
+    u21c7: [
+      H('do', '3월 6일에서 7일 뒤까지 하루씩 걸어 보세요.', 'Walk one day at a time to 7 days after March 6.', { tool: 'cal', mode: 'do', rounds: [[6, 7]] }),
+      H('rule', '1주일은 7일이에요. 같은 요일은 7일마다 돌아와요.', 'One week is 7 days. The same weekday comes back every 7 days.', { tool: 'cal', mode: 'rule', d: 6 }, 'clap'),
+      H('rule', '1년은 12개월이에요. 달마다 날수가 조금씩 달라요. 2월은 28일이거나 29일이에요.', 'One year is 12 months. The number of days is different. February has 28 or 29.', { tool: 'cal', mode: 'year' }),
+      H('play', '달력에서 알맞은 날을 눌러 주세요!', 'Tap the right day on the calendar!', { tool: 'cal', mode: 'play', rounds: [[11, 7], [18, 3], [5, 14]] }, 'wow')
+    ],
+    // ---------- 22단원(2-2) 표와 그래프: 간식 투표 ----------
+    u22c1: [
+      H('do', '친구들의 간식 투표예요. 종이를 보고 알맞은 칸을 눌러 주세요.', 'Friends voted for snacks. Look at each vote and tap its box.', { tool: 'poll', mode: 'do', votes: [1, 0, 3, 1, 2, 1, 3, 0, 1, 3, 2, 0, 3, 1] }),
+      H('rule', '조사한 것을 표로 나타내면 종류마다 몇 명인지, 모두 몇 명인지 쉽게 알 수 있어요.', 'A table shows how many chose each one and how many there are in all.', { tool: 'poll', mode: 'rule' }, 'clap'),
+      H('play', '표를 보고 답해 주세요!', 'Use the table to answer!', { tool: 'poll', mode: 'play', rounds: [3, 0, 'total'] }, 'wow')
+    ],
+    u22c2: [
+      H('story', '표를 만들었어요. 무엇이 가장 많은지 더 빨리 볼 수는 없을까요?', 'We made a table. Is there a faster way to see which has the most?', { tool: 'stack', mode: 'story' }, 'think'),
+      H('do', '간식 칸을 눌러 ○를 하나씩 쌓아 보세요. 표의 수만큼 쌓아요.', 'Tap a snack column to stack circles. Match the number in the table.', { tool: 'stack', mode: 'do' }),
+      H('huh', '어? ②는 중간부터 쌓았어요. 어느 쪽이 견주기 쉬울까요?', 'Huh? ② starts in the middle. Which one is easier to compare?', { tool: 'stack', mode: 'huh' }, 'wow'),
+      H('rule', '그래프는 ○를 아래에서 위로 한 칸에 하나씩, 빈칸 없이 채워요.', 'Fill a graph from bottom to top, one circle in each box, with no gaps.', { tool: 'stack', mode: 'rule' }, 'clap'),
+      H('play', '다른 반의 표도 그래프로 바꿔 주세요!', 'Turn another class’s table into a graph!', { tool: 'stack', mode: 'play', rounds: [[2, 3, 5, 1], [4, 1, 3, 6]] }, 'wow')
+    ],
+    u22c3: [
+      H('do', '그래프에서 가장 많은 간식을 눌러 보세요. 세지 않고 알 수 있을까요?', 'Tap the snack with the most. Can you tell without counting?', { tool: 'stack', mode: 'read', rounds: ['max', 'min'] }, 'think'),
+      H('rule', '표는 수와 합계를 알기 쉽고, 그래프는 많고 적음을 한눈에 보기 쉬워요.', 'A table is good for numbers and totals. A graph is good for seeing more and less.', { tool: 'stack', mode: 'rule', both: 1 }, 'clap'),
+      H('play', '그래프를 보고 얼마나 더 많은지 골라 주세요!', 'Use the graph to pick how many more!', { tool: 'stack', mode: 'read', rounds: [[1, 0], [3, 2], [1, 2]] }, 'wow')
+    ],
+    u22c4: [
+      H('rule', '그래프를 보면 무엇을 얼마나 준비할지 정할 수 있어요.', 'A graph helps you decide what to get and how many.', { tool: 'order', mode: 'rule' }, 'clap'),
+      H('play', '그래프를 보고 간식 주문서를 채워 주세요!', 'Use the graph to fill in the snack order!', { tool: 'order', mode: 'play', rounds: [[3, 5, 2, 4], [2, 1, 6, 3]] }, 'wow')
+    ],
+    // ---------- 23단원(2-2) 규칙 찾기: 새 집 꾸미기 ----------
+    u23c1: [
+      H('do', '벽지에 빈칸이 있어요. 알맞은 무늬를 골라 붙여 보세요.', 'The wallpaper has gaps. Pick the right pattern for each one.', { tool: 'wall', mode: 'do', rounds: [[['o0', 't1', 'q2', 'o0', 't1', 'q2', 'o0', 't1', 'q2', 'o0', 't1', 'q2', 'o0', 't1', 'q2', 'o0', 't1', 'q2'], [7, 12, 17], ['o0', 't1', 'q2'], ['동그라미, 세모, 네모가 되풀이돼요. 바로 앞에는 무엇이 있나요?', '동그라미, 세모, 네모가 되풀이되는 벽지예요!'], ['Circle, triangle, square repeats. What comes just before?', 'Circle, triangle, square repeats on this wallpaper!']]] }),
+      H('rule', '무늬는 되풀이되기도 하고, 돌아가기도 하고, 늘어나기도 해요.', 'Patterns can repeat, turn, or grow.', { tool: 'wall', mode: 'rule', rows: [[['o0', 'q2', 'o0', 'q2', 'o0', 'q2'], '되풀이돼요', 'It repeats'], [['r0', 'r1', 'r2', 'r3', 'r0', 'r1'], '시계 방향으로 돌아가요', 'It turns clockwise'], [['n1', 'n2', 'n3', 'n4', 'n5'], '하나씩 늘어나요', 'It grows by one']] }, 'clap'),
+      H('play', '이번에는 돌아가는 무늬예요. 빈칸을 채워 주세요!', 'This one turns. Fill in the gaps!', { tool: 'wall', mode: 'play', rounds: [[['r0', 'r1', 'r2', 'r3', 'r0', 'r1', 'r2', 'r3'], [3, 6], ['r1', 'r2', 'r3'], ['파란 칸이 시계 방향으로 한 칸씩 돌아가요.', '맞아요! 파란 칸이 시계 방향으로 돌아가요.'], ['The blue part moves one step clockwise each time.', 'Yes! The blue part turns clockwise.'], 4], [['n1', 'n3', 'n5', 'n7'], [3], ['n6', 'n7', 'n8'], ['점이 몇 개씩 늘어나는지 세어 볼까요?', '맞아요! 점이 2개씩 늘어나요.'], ['Count how many dots are added each time.', 'Yes! It grows by 2 dots.'], 4]] }, 'wow')
+    ],
+    u23c2: [
+      H('do', '쌓기나무가 늘어나요. 다음 모양이 되게 빈칸을 눌러 쌓아 보세요.', 'The blocks are growing. Tap the spaces to build the next shape.', { tool: 'grow', mode: 'do', rounds: ['L', 'two'] }),
+      H('rule', '앞 모양과 견주어 어디에 몇 개가 늘었는지 보면 규칙을 찾을 수 있어요.', 'Compare with the shape before. See where and how many blocks were added.', { tool: 'grow', mode: 'rule', f: 'L' }, 'clap'),
+      H('play', '네 번째 모양은 쌓기나무가 몇 개일까요?', 'How many blocks are in the fourth shape?', { tool: 'grow', mode: 'play', rounds: ['two', 'T', 'L'] }, 'wow')
+    ],
+    u23c3: [
+      H('do', '덧셈표를 걸어 보세요. 분홍 칸을 차례로 눌러요.', 'Walk on the addition table. Tap the pink boxes in order.', { tool: 'grid', mode: 'walk', op: '+', rounds: [[1, 0, 0, 1, 1], [0, 2, 1, 0, 1], [0, 0, 1, 1, 2]] }),
+      H('rule', '덧셈표는 오른쪽으로도 아래로도 1씩 커지고, 비스듬히 내려가면 2씩 커져요.', 'An addition table grows by 1 going right or down, and by 2 going diagonally.', { tool: 'grid', mode: 'rule', op: '+', lines: [[[[1, 0], [1, 1], [1, 2], [1, 3], [1, 4]], '오른쪽으로 1씩', 'Right: 1 more'], [[[0, 4], [2, 4], [3, 4], [4, 4]], '아래로 1씩', 'Down: 1 more'], [[[0, 0], [2, 2], [3, 3]], '비스듬히 2씩', 'Diagonal: 2 more']] }, 'clap'),
+      H('play', '물음표에 알맞은 수를 골라 주세요!', 'Pick the number for the question mark!', { tool: 'grid', mode: 'play', op: '+', rounds: [[2, 3], [4, 1], [3, 4]] }, 'wow')
+    ],
+    u23c4: [
+      H('do', '곱셈표에서 짝수 칸을 모두 눌러 불을 켜 보세요.', 'Tap all the even boxes in the multiplication table to light them up.', { tool: 'grid', mode: 'even', op: '×', nums: [1, 2, 3, 4] }),
+      H('rule', '곱셈표에서 각 단은 오른쪽으로 갈수록 그 단의 수만큼 커져요.', 'In a multiplication table, each row grows by its own number.', { tool: 'grid', mode: 'rule', op: '×', nums: [2, 3, 4, 5, 6], lines: [[[[1, 0], [1, 1], [1, 2], [1, 3], [1, 4]], '3단은 3씩 커져요', 'The 3s grow by 3'], [[[3, 0], [3, 1], [3, 2], [3, 3], [3, 4]], '5단은 5씩 커져요', 'The 5s grow by 5']] }, 'clap'),
+      H('play', '물음표에 알맞은 수를 골라 주세요!', 'Pick the number for the question mark!', { tool: 'grid', mode: 'play', op: '×', nums: [2, 3, 4, 5, 6], rounds: [[1, 3], [2, 4], [4, 2]] }, 'wow')
+    ],
+    u23c5: [
+      H('rule', '우리 주변에도 규칙이 있어요. 달력은 아래로 한 칸 갈 때마다 7씩 커져요.', 'There are patterns all around us. A calendar grows by 7 each row down.', { tool: 'life', mode: 'rule' }, 'clap'),
+      H('play', '달력이에요. 물음표는 며칠일까요?', 'A calendar! What date is the question mark?', { tool: 'life', mode: 'play', rounds: [['cal', 16, 10, 15], ['bus', '9:30', '9:20', '9:16'], ['stairs', 40, 31, 50]] }, 'wow')
     ]
   };
   const api = { H: H, HANDS: HANDS };
