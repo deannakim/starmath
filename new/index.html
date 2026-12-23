@@ -12978,7 +12978,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const TENS_EN = { '열': 'ten', '스물': 'twenty', '서른': 'thirty', '마흔': 'forty', '쉰': 'fifty',
     '예순': 'sixty', '일흔': 'seventy', '여든': 'eighty', '아흔': 'ninety' };
   const OPT_EN = {
-    '가': 'A', '나': 'B', '짝수': 'even', '홀수': 'odd',
+    '가': 'A', '나': 'B', '다': 'C', '짝수': 'even', '홀수': 'odd',
     '가가 더 넓어요': 'A is wider', '나가 더 넓어요': 'B is wider', '넓이가 같아요': 'They are the same',
     '가에 더 많이 담겨요': 'A holds more', '나에 더 많이 담겨요': 'B holds more', '똑같이 담겨요': 'They hold the same'
   };
@@ -13032,10 +13032,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_same: (q) => 'Which number sentence has the same answer as ' + q.a + ' ' + q.op + ' ' + q.b + '?',
     t_c1_expr: (q) => q.full ? 'Write the whole number sentence for the picture.' : (q.op === '+' ? 'Write an addition sentence for the picture.' : 'Write a subtraction sentence for the picture.'),
     t_c1_connectPair: (q) => 'Match each number sentence to its answer.',
-    t_c1_cmpLength: (q) => 'Choose the ' + (q.longer ? 'longer' : 'shorter') + ' one.',
-    t_c1_cmpWeight: (q) => 'The balance is tipped. Choose the ' + (q.heavy ? 'heavier' : 'lighter') + ' one.',
-    t_c1_cmpArea: (q) => q.side == null ? 'Which is wider, A or B?' : 'Choose the ' + (q.wide ? 'wider' : 'narrower') + ' one.',
-    t_c1_cmpCap: (q) => q.side == null ? 'Which holds more, A or B?' : 'Choose the one that holds ' + (q.more ? 'more' : 'less') + '.',
+    t_c1_cmpLength: (q) => q.tri ? 'Choose the ' + (q.top ? 'longest' : 'shortest') + ' one.' : 'Choose the ' + (q.longer ? 'longer' : 'shorter') + ' one.',
+    t_c1_cmpWeight: (q) => q.tri ? 'We weighed two at a time. Choose the ' + (q.top ? 'heaviest' : 'lightest') + ' one.' : 'The balance is tipped. Choose the ' + (q.heavy ? 'heavier' : 'lighter') + ' one.',
+    t_c1_cmpArea: (q) => q.tri ? 'Choose the ' + (q.top ? 'widest' : 'narrowest') + ' one.' : q.side == null ? 'Which is wider, A or B?' : 'Choose the ' + (q.wide ? 'wider' : 'narrower') + ' one.',
+    t_c1_cmpCap: (q) => q.tri ? 'Choose the one that holds the ' + (q.top ? 'most' : 'least') + '.' : q.side == null ? 'Which holds more, A or B?' : 'Choose the one that holds ' + (q.more ? 'more' : 'less') + '.',
     t_c1_make10: (q) => q.form === 'back' ? q.a + ' + ? = 10' : '? + ' + q.a + ' = 10',
     t_c1_split10: (q) => 'Split 10 into ' + q.a + ' and ?',
     t_c1_teen: (q) => '10 and ' + q.ones + ' make how many?',
@@ -13395,16 +13395,27 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
 
   // 4. 비교하기
+  // 셋 비교(2026-12-23): 강의에서 '가장'을 배우므로 문제도 셋 가운데 고르기를 넣는다. top = 가장 큰 쪽을 묻는가
+  const TRI = { cmpLength: ['rope', '긴', '짧은'], cmpWeight: ['weight', '무거운', '가벼운'], cmpArea: ['paper', '넓은', '좁은'], cmpCap: ['cup', '많이', '적게'] };
+  function triAsk(rnd, g, v) {
+    const top = v === 'most', T = TRI[g], z = pickOne(rnd, [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]).slice();
+    const txt = g === 'cmpCap' ? '가장 ' + (top ? T[1] : T[2]) + ' 담을 수 있는 것을 고르세요.' : (g === 'cmpWeight' ? '저울에 두 개씩 올렸어요. ' : '') + '가장 ' + (top ? T[1] : T[2]) + ' 것을 고르세요.';
+    return mk(4, 't_c1_' + g, txt, ['가', '나', '다'][z.indexOf(top ? 3 : 1)], fixedPickInput(['가', '나', '다']), { tri: g, top: top, sizes: z },
+      { variant: v, pic: { model: 'triCompare', kind: T[0], sizes: z, flip: ri(rnd, 0, 3) } });
+  }
+  const isTri = (v) => v === 'most' || v === 'least';
   GEN.cmpLength = (rnd, v) => {
-    const longer = v !== 'short';
-    const a = ri(rnd, 4, 9), b = ri(rnd, 2, a - 2);
+    if (isTri(v)) return triAsk(rnd, 'cmpLength', v);
+    const longer = v !== 'short', big = ri(rnd, 4, 9), small = ri(rnd, 2, big - 2), first = rnd() < 0.5;   // 긴 쪽이 늘 '가'가 되지 않게
+    const a = first ? big : small, b = first ? small : big;
     const item = pickOne(rnd, ['연필', '끈', '막대']);
-    return mk(4, 't_c1_cmpLength', (longer ? '더 긴 ' : '더 짧은 ') + '것을 고르세요.', longer ? '가' : '나',
+    return mk(4, 't_c1_cmpLength', (longer ? '더 긴 ' : '더 짧은 ') + '것을 고르세요.', longer === first ? '가' : '나',
       fixedPickInput(['가', '나']), { a: a, b: b, longer: longer, item: item },
       { variant: longer ? 'long' : 'short', pic: { model: 'barCompare', a: a, b: b, item: item } });
   };
   // 비교는 '그림의 사실(side)'과 '묻는 말'을 따로 둔다 — 그래야 '더 가벼운 것'의 답이 그림과 어긋나지 않는다(21차)
   GEN.cmpWeight = (rnd, v) => {
+    if (isTri(v)) return triAsk(rnd, 'cmpWeight', v);
     const askHeavy = v !== 'light';
     const heavySide = rnd() < 0.5 ? 'a' : 'b';                       // 그림: 어느 쪽이 무거운가
     const hi = pickOne(rnd, ['사과', '블록', '사탕']), li = pickOne(rnd, ['풍선', '꽃', '연필']);
@@ -13427,6 +13438,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     t_c1_cmpCap: () => (picHas('capEqual') ? ['equal'] : [])
   };
   GEN.cmpArea = (rnd, v) => {
+    if (isTri(v)) return triAsk(rnd, 'cmpArea', v);
     if (v === 'equal') {
       return mk(4, 't_c1_cmpArea', '가와 나 중 어느 쪽이 더 넓을까요?', '넓이가 같아요',
         fixedPickInput(['가가 더 넓어요', '나가 더 넓어요', '넓이가 같아요']), { equal: true },
@@ -13440,6 +13452,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       { variant: askWide ? 'wide' : 'narrow', pic: { model: 'areaCompare', wide: wideSide } });
   };
   GEN.cmpCap = (rnd, v) => {
+    if (isTri(v)) return triAsk(rnd, 'cmpCap', v);
     if (v === 'equal') {
       return mk(4, 't_c1_cmpCap', '가와 나 중 어느 쪽에 더 많이 담을 수 있을까요?', '똑같이 담겨요',
         fixedPickInput(['가에 더 많이 담겨요', '나에 더 많이 담겨요', '똑같이 담겨요']), { equal: true },
@@ -15636,7 +15649,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return putMisS(g2q(26, 'u26c5', 4, '별이는 ' + d4.h1 + '시간 ' + d4.m1 + '분 − ' + d4.h2 + '시간 ' + d4.m2 + '분을 ' + sw4 + ragoOf(sw4) + ' 했어요. 바른 답은 몇 시간 몇 분일까요?', c4,
         pickInput([c4, sw4, bh4], rnd), { h1: d4.h1, m1: d4.m1, h2: d4.h2, m2: d4.m2, diff: d4.diff }, {}), [[sw4, 'swap'], [bh4, 'borrowHundred']]);
     }
-    return g2q(26, 'u26c5', 5, '영화가 ' + d.h1 + '시간 ' + d.m1 + '분에 시작해 ' + d.h2 + '시간 ' + d.m2 + '분에 끝났어요. 모두 몇 분 걸렸을까요?', d.diff, digitsInput(3), { h1: d.h1, m1: d.m1, h2: d.h2, m2: d.m2 }, {});
+    return g2q(26, 'u26c5', 5, '영화가 ' + d.h2 + '시 ' + d.m2 + '분에 시작해 ' + d.h1 + '시 ' + d.m1 + '분에 끝났어요. 몇 분 동안 했을까요?', d.diff, digitsInput(3), { h1: d.h1, m1: d.m1, h2: d.h2, m2: d.m2 }, {});
   };
   // ===== 27 나눗셈 =====
   function divPair(rnd, kMin, kMax) {
@@ -15837,7 +15850,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     u26c2: { 1: () => 'How many m is 1 km?', 2: (p) => 'How many m is ' + p.a + ' km ' + p.b + ' m?', 3: (p) => 'How many km and m is ' + p.m + ' m?', 4: () => 'StarCat said 1 km is 100 m. How many m is 1 km?', 5: (p) => 'It is ' + p.a + ' km ' + p.b + ' m from home to school. How many m is it?' },
     u26c3: { 1: () => 'How many seconds is 1 minute?', 2: (p) => 'How many seconds is ' + p.a + ' min ' + p.b + ' s?', 3: (p) => 'How many minutes and seconds is ' + p.s + ' s?', 4: () => 'StarCat said 1 minute is 100 seconds. How many seconds is 1 minute?', 5: (p) => 'You jumped rope for ' + p.a + ' min ' + p.b + ' s. How many seconds is that?' },
     u26c4: { 1: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min + ' + p.h2 + ' hr ' + p.m2 + ' min?', 2: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min + ' + p.h2 + ' hr ' + p.m2 + ' min?', 3: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min + ' + p.h2 + ' hr ' + p.m2 + ' min?', 4: (p) => 'StarCat said ' + (p.h1 + p.h2) + ' hr ' + (p.m1 + p.m2) + ' min. What is right?', 5: (p) => 'You played ' + p.h1 + ' hr ' + p.m1 + ' min, then ' + p.h2 + ' hr ' + p.m2 + ' min more. How many minutes in all?' },
-    u26c5: { 1: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min − ' + p.h2 + ' hr ' + p.m2 + ' min?', 2: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min − ' + p.h2 + ' hr ' + p.m2 + ' min?', 3: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min − ' + p.h2 + ' hr ' + p.m2 + ' min?', 4: (p) => 'StarCat said ' + (p.h1 - p.h2) + ' hr ' + (p.m2 - p.m1) + ' min. What is right?', 5: (p) => 'A movie started then and ended then. How many minutes did it take?' },
+    u26c5: { 1: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min − ' + p.h2 + ' hr ' + p.m2 + ' min?', 2: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min − ' + p.h2 + ' hr ' + p.m2 + ' min?', 3: (p) => 'How many minutes is ' + p.h1 + ' hr ' + p.m1 + ' min − ' + p.h2 + ' hr ' + p.m2 + ' min?', 4: (p) => 'StarCat said ' + (p.h1 - p.h2) + ' hr ' + (p.m2 - p.m1) + ' min. What is right?', 5: (p) => 'A movie started at ' + p.h2 + ':' + String(p.m2).padStart(2, '0') + ' and ended at ' + p.h1 + ':' + String(p.m1).padStart(2, '0') + '. How many minutes long was it?' },
     u27c1: { 1: (p) => 'If you share ' + p.t + ' into ' + p.k + ' equal groups, how many in each group?', 2: (p) => p.t + ' ÷ ' + p.k + ' = ?', 3: (p) => 'Put ' + p.t + ' on ' + p.k + ' plates equally. How many on each plate?', 4: (p) => 'StarCat put them all in one group and said ' + p.t + '. What is right?', 5: (p) => 'Share ' + p.t + ' candies equally among ' + p.k + ' friends. How many does each friend get?' },
     u27c2: { 1: (p) => 'How many groups of ' + p.k + ' make ' + p.t + '?', 2: (p) => p.t + ' ÷ ' + p.k + ' = ?', 3: (p) => 'Put ' + p.t + ' in boxes of ' + p.k + '. How many boxes?', 4: (p) => 'StarCat counted one group too many and said ' + p.w + ' groups. What is right?', 5: (p) => 'Put ' + p.t + ' marbles in bags of ' + p.k + '. How many bags?' },
     u27c3: { 1: (p) => 'Which sentence shows sharing ' + p.t + ' into ' + p.k + ' groups?', 2: (p) => p.t + ' ÷ ' + p.k + ' = ?', 3: (p) => p.t + ' ÷ □ = ' + p.c, 4: (p) => 'StarCat wrote ' + p.t + ' ÷ ' + p.c + ' for ' + p.t + ' ÷ ' + p.k + '. Which sentence is right?', 5: (p) => 'Which sentence shows sharing ' + p.t + ' equally into ' + p.k + ' groups?' },
@@ -15921,10 +15934,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       C('u3c9', 3, '식을 답과 이어 보기', 't_c1_connectPair', ['add', 'sub', 'mix'], (r, v) => GEN.connectPair(r, v))
     ], 3),
     U(4, '1-1', '비교하기', [
-      C('u4c1', 4, '길이를 비교해요', 't_c1_cmpLength', ['long', 'short'], (r, v) => GEN.cmpLength(r, v)),
-      C('u4c2', 4, '무게를 비교해요', 't_c1_cmpWeight', ['heavy', 'light'], (r, v) => GEN.cmpWeight(r, v)),
-      C('u4c3', 4, '넓이를 비교해요', 't_c1_cmpArea', ['wide', 'narrow'], (r, v) => GEN.cmpArea(r, v)),
-      C('u4c4', 4, '담을 수 있는 양', 't_c1_cmpCap', ['more', 'less'], (r, v) => GEN.cmpCap(r, v))
+      C('u4c1', 4, '길이를 비교해요', 't_c1_cmpLength', ['long', 'short', 'most', 'least'], (r, v) => GEN.cmpLength(r, v)),
+      C('u4c2', 4, '무게를 비교해요', 't_c1_cmpWeight', ['heavy', 'light', 'most', 'least'], (r, v) => GEN.cmpWeight(r, v)),
+      C('u4c3', 4, '넓이를 비교해요', 't_c1_cmpArea', ['wide', 'narrow', 'most', 'least'], (r, v) => GEN.cmpArea(r, v)),
+      C('u4c4', 4, '담을 수 있는 양', 't_c1_cmpCap', ['more', 'less', 'most', 'least'], (r, v) => GEN.cmpCap(r, v))
     ], 4),
     U(5, '1-1', '50까지의 수', [
       C('u5c1', 5, '10을 모아요', 't_c1_make10', ['make10'], (r, v) => GEN.make10(r, v)),
@@ -29374,6 +29387,22 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     return s;
   }
+  // 셋 비교: 끈·종이·컵·무게(양팔저울 두 번). sizes 는 가·나·다의 크기 1~3
+  function triCompare(p) {
+    const kind = p.kind, z = p.sizes || [2, 3, 1], NM = ['가', '나', '다'], COL = ['#7FB8F0', '#FFC861', '#8FD9A8'], LN = ['#2F78C4', '#A8742A', '#2F7A47'];
+    if (kind === 'rope') {
+      const s = svg(398, 176); s.appendChild(mk('path', { d: 'M54 10V166', stroke: '#8089A5', 'stroke-width': 2.5, 'stroke-dasharray': '7 6', fill: 'none' }));
+      z.forEach((v, i) => { const y = 32 + i * 56; s.appendChild(mk('rect', { x: 54, y: y - 14, width: 90 + v * 74, height: 28, rx: 14, fill: COL[i], stroke: LN[i], 'stroke-width': 3 })); s.appendChild(label(28, y, NM[i], 22, 'c1-mark')); }); return s;
+    }
+    if (kind === 'paper') {
+      const s = svg(420, 190); let x = 14; z.forEach((v, i) => { const w = 58 + v * 26, h = 46 + v * 30; s.appendChild(mk('rect', { x: x, y: 150 - h, width: w, height: h, rx: 6, fill: COL[i], stroke: LN[i], 'stroke-width': 3 })); s.appendChild(label(x + w / 2, 173, NM[i], 22, 'c1-mark')); x += w + 22; }); return s;
+    }
+    if (kind === 'cup') {
+      const s = svg(400, 190); let x = 16; z.forEach((v, i) => { const w = 44 + v * 24, h = 46 + v * 30, im = mk('image', { x: x, y: 152 - h, width: w, height: h, preserveAspectRatio: 'xMidYMax meet' }); im.setAttribute('href', CUP_IMG); im.setAttributeNS('http://www.w3.org/1999/xlink', 'href', CUP_IMG); s.appendChild(im); s.appendChild(label(x + w / 2, 175, NM[i], 22, 'c1-mark')); x += w + 34; }); return s;
+    }
+    const s = svg(410, 176), ord = [0, 1, 2].sort((a, b) => z[b] - z[a]), box = (cx, y, i) => { s.appendChild(mk('rect', { x: cx - 23, y: y - 46, width: 46, height: 44, rx: 9, fill: COL[i], stroke: LN[i], 'stroke-width': 3 })); s.appendChild(label(cx, y - 24, NM[i], 22, 'c1-mark')); };
+    [[ord[0], ord[1]], [ord[1], ord[2]]].forEach((q, j) => { const cx = 104 + j * 202, flip = (p.flip || 0) >> j & 1, L = flip ? q[1] : q[0], R = flip ? q[0] : q[1], yl = z[L] > z[R] ? 108 : 74, yr = z[L] > z[R] ? 74 : 108; s.appendChild(mk('path', { d: 'M' + cx + ' 90L' + (cx - 24) + ' 152H' + (cx + 24) + 'z', fill: '#E3E8F4', stroke: '#6B7390', 'stroke-width': 3, 'stroke-linejoin': 'round' })); s.appendChild(mk('path', { d: 'M' + (cx - 84) + ' ' + yl + 'L' + (cx + 84) + ' ' + yr, stroke: '#6B7390', 'stroke-width': 7, 'stroke-linecap': 'round', fill: 'none' })); box(cx - 58, yl + (yr - yl) * 0.155 - 3, L); box(cx + 58, yr - (yr - yl) * 0.155 - 3, R); }); return s;
+  }
   function areaCompare(p) {
     const wide = p.wide === 'b' ? 'b' : 'a';
     const big = { w: 150, h: 110 }, small = { w: 86, h: 70 };
@@ -34276,7 +34305,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
 
-  const DRAW = { cubeStack: cubeStack, circleMeasure: circleMeasure, roundSolid: roundSolid, fracDivBar: fracDivBar, prismPyr: prismPyr, ratioBar: ratioBar, bandPieGraph: bandPieGraph, cuboidVol: cuboidVol, rangeLine: rangeLine, fracMulGrid: fracMulGrid, symShape: symShape, cuboidNet: cuboidNet, avgBlocks: avgBlocks, chanceScale: chanceScale, exprOrder: exprOrder, factorRect: factorRect, correspTable: correspTable, areaPoly: areaPoly, triClassify: triClassify, quadView: quadView, grid100: grid100, decimalVert: decimalVert, polygonView: polygonView, lineGraph: lineGraph, protractorAngle: protractorAngle, bigPlaceChart: bigPlaceChart, shapeMove: shapeMove, longDiv: longDiv, patternTable: patternTable, barGraph: barGraph, verticalMul: verticalMul, circleParts: circleParts, beakerCup: beakerCup, scaleKg: scaleKg, dotGroup: dotGroup, pictoGraph: pictoGraph, dotboard: dotboard, angleView: angleView, shapePick: shapePick, place3: place3, mulGrid: mulGrid, fracBar: fracBar, fracLine: fracLine, decimalBar: decimalBar, groupPic: groupPic, place4: place4, numLine4: numLine4, mulTable: mulTable, metre: metre, timeBand: timeBand, calendar: calendar, dataTable: dataTable, stickGraph: stickGraph, patternRow: patternRow, stackShape: stackShape, addTable: addTable, place2: place2, vertical2: vertical2, bar: bar, ruler: ruler, unitRepeat: unitRepeat, twoStrips: twoStrips, sortSet: sortSet, sortTable: sortTable, groups: groups, dotArray: dotArray, times: times, items: items, row: row, tenFrame: tenFrame, joinBeads: joinBeads, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeJudge: shapeJudge, shapeSeq: shapeSeq, tenRods: tenRods, place: place, hundredsCount: hundredsCount, polyParts: polyParts, shapeMark: shapeMark, cubes: cubes, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
+  const DRAW = { cubeStack: cubeStack, circleMeasure: circleMeasure, roundSolid: roundSolid, fracDivBar: fracDivBar, prismPyr: prismPyr, ratioBar: ratioBar, bandPieGraph: bandPieGraph, cuboidVol: cuboidVol, rangeLine: rangeLine, fracMulGrid: fracMulGrid, symShape: symShape, cuboidNet: cuboidNet, avgBlocks: avgBlocks, chanceScale: chanceScale, exprOrder: exprOrder, factorRect: factorRect, correspTable: correspTable, areaPoly: areaPoly, triClassify: triClassify, quadView: quadView, grid100: grid100, decimalVert: decimalVert, polygonView: polygonView, lineGraph: lineGraph, protractorAngle: protractorAngle, bigPlaceChart: bigPlaceChart, shapeMove: shapeMove, longDiv: longDiv, patternTable: patternTable, barGraph: barGraph, verticalMul: verticalMul, circleParts: circleParts, beakerCup: beakerCup, scaleKg: scaleKg, dotGroup: dotGroup, pictoGraph: pictoGraph, dotboard: dotboard, angleView: angleView, shapePick: shapePick, place3: place3, mulGrid: mulGrid, fracBar: fracBar, fracLine: fracLine, decimalBar: decimalBar, groupPic: groupPic, place4: place4, numLine4: numLine4, mulTable: mulTable, metre: metre, timeBand: timeBand, calendar: calendar, dataTable: dataTable, stickGraph: stickGraph, patternRow: patternRow, stackShape: stackShape, addTable: addTable, place2: place2, vertical2: vertical2, bar: bar, ruler: ruler, unitRepeat: unitRepeat, twoStrips: twoStrips, sortSet: sortSet, sortTable: sortTable, groups: groups, dotArray: dotArray, times: times, items: items, row: row, tenFrame: tenFrame, joinBeads: joinBeads, splitTree: splitTree, blocks: blocks, coins: coins, numberLine: numberLine, numPair: numPair, pairs: pairs, solidPick: solidPick, solidCount: solidCount, shapeCount: shapeCount, shapeJudge: shapeJudge, shapeSeq: shapeSeq, tenRods: tenRods, place: place, hundredsCount: hundredsCount, polyParts: polyParts, shapeMark: shapeMark, cubes: cubes, barCompare: barCompare, balance: balance, areaCompare: areaCompare, areaEqual: areaEqual, triCompare: triCompare, capCompare: capCompare, capEqual: capEqual, tensTable: tensTable, numGrid: numGrid };
   // 강의 그림 아래에 '지금 무엇이 몇 개인지'를 글자로 붙인다(문제 화면에는 안 붙는다 — 답이 보이면 안 되므로)
   function capText(p) {
     if (p.model === 'items') {
@@ -41312,6 +41341,190 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   LP.poll = { FOOD: FOOD, SHAPE: SHAPE };
 })(typeof self !== 'undefined' ? self : this);
 </script>
+<script data-from="js/lesson_plane.js">
+/* 손으로 하는 강의 도구 15 (2026-12-23) — 3학년 1학기 평면도형
+   plane 하나에 장면이 여럿: lines(선분·반직선·직선 긋기) · name(이름 고르기) · parts(각의 꼭짓점과 변) · fit(삼각자 대 보기)
+   slide(꼭짓점을 끌어 직각삼각형) · corners(직사각형의 직각과 변) · square(정사각형 만들기) · pick(셋 가운데 고르기) · rule
+   도형 점은 가운데가 (0,0), 너비 100 기준이다. */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.calc) require('./lesson_calc.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, text = k.text, press = k.press, button = k.button, drag = k.drag, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, PINK = '#B23A5B';
+  const choices = LP.ten.choices, shake = LP.ten.shake, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf;
+  const side = (s) => (s.wide ? 60 : 8), rad = (d) => d * Math.PI / 180, V = (d, r) => [Math.cos(rad(d)) * r, -Math.sin(rad(d)) * r];
+  const P = (g, d, c, w, f) => g.appendChild(mk('path', { d: d, stroke: c || INK, 'stroke-width': w || 5, fill: f || 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  const dot = (g, x, y, c, r) => g.appendChild(mk('circle', { cx: x, cy: y, r: r || 9, fill: c || INK }));
+  // 직각 표시. 꼭짓점 p 에서 두 방향(점 a·b 쪽)
+  const mark = (g, p, a, b, z) => { const u = (q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l * z, (q[1] - p[1]) / l * z]; }, m = u(a), n = u(b); return P(g, 'M' + (p[0] + m[0]) + ' ' + (p[1] + m[1]) + 'L' + (p[0] + m[0] + n[0]) + ' ' + (p[1] + m[1] + n[1]) + 'L' + (p[0] + n[0]) + ' ' + (p[1] + n[1]), PINK, Math.max(3.5, z * 0.24)); };
+
+  const KIND = { seg: ['선분', 'segment'], ray: ['반직선', 'ray'], line: ['직선', 'line'] };
+  // 두 점을 지나는 선. 끝없이 가는 쪽에는 화살촉을 단다
+  function stroke(g, kind, a, b, ext, c) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p = kind === 'line' ? [a[0] - u[0] * ext, a[1] - u[1] * ext] : a, q = kind === 'seg' ? b : [b[0] + u[0] * ext, b[1] + u[1] * ext], head = (e, d) => P(g, 'M' + (e[0] - d[0] * 20 - d[1] * 13) + ' ' + (e[1] - d[1] * 20 + d[0] * 13) + 'L' + e[0] + ' ' + e[1] + 'L' + (e[0] - d[0] * 20 + d[1] * 13) + ' ' + (e[1] - d[1] * 20 - d[0] * 13), c, 7); P(g, 'M' + p.join(' ') + 'L' + q.join(' '), c, 7); if (kind !== 'seg') head(q, u); if (kind === 'line') head(p, [-u[0], -u[1]]); dot(g, a[0], a[1], INK, 11); dot(g, b[0], b[1], INK, 11); }
+
+  // 도형: ang = [처음 방향, 벌어진 정도], 나머지는 다각형 점
+  const FIG = {
+    right: { ang: [0, 90] }, right2: { ang: [35, 90] }, right3: { ang: [90, 90] }, acute: { ang: [0, 48] }, acute2: { ang: [20, 60] }, wide: { ang: [0, 132] }, wide2: { ang: [15, 118] }, gap: { gap: 1 }, curve: { curve: 1 },
+    triR: { p: [[-42, 34], [42, 34], [-42, -34]] }, triR2: { p: [[-48, -3], [14, 31], [48, -31]] }, triA: { p: [[-40, 34], [40, 34], [4, -38]] }, triO: { p: [[-48, 26], [24, 26], [48, -26]] },
+    rect: { p: [[-46, -26], [46, -26], [46, 26], [-46, 26]] }, rect2: { p: [[-24, -44], [24, -44], [24, 44], [-24, 44]] }, sq: { p: [[-34, -34], [34, -34], [34, 34], [-34, 34]] }, sqT: { p: [[0, -46], [46, 0], [0, 46], [-46, 0]] }, rhom: { p: [[0, -30], [48, 0], [0, 30], [-48, 0]] }, trap: { p: [[-22, -30], [22, -30], [46, 30], [-46, 30]] }, para: { p: [[-24, -28], [48, -28], [24, 28], [-48, 28]] }, trapR: { p: [[-40, -30], [12, -30], [44, 30], [-40, 30]] }
+  };
+  const cornersOf = (L) => L.map((p, i) => [p, L[(i + L.length - 1) % L.length], L[(i + 1) % L.length]]);
+  // 각이 정확히 직각인지: 내적이 두 변 길이의 곱에 비해 아주 작은가
+  const right = (c) => { const p = c[0], a = [c[1][0] - p[0], c[1][1] - p[1]], b = [c[2][0] - p[0], c[2][1] - p[1]]; return Math.abs(a[0] * b[0] + a[1] * b[1]) / (Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) < 0.03; };
+  function draw(n, z, marks) {   // z: 너비
+    const F = FIG[n], g = mk('g', { class: 'lp-it' }), q = z / 100;
+    if (F.ang) { const o = angleAt(F.ang), l = arm(F.ang), a = V(F.ang[0], l), b = V(F.ang[0] + F.ang[1], l); P(g, 'M' + (o[0] + a[0]) * q + ' ' + (o[1] + a[1]) * q + 'L' + o[0] * q + ' ' + o[1] * q + 'L' + (o[0] + b[0]) * q + ' ' + (o[1] + b[1]) * q, BLUE, 8); dot(g, o[0] * q, o[1] * q, INK, 9); if (marks && F.ang[1] === 90) mark(g, [o[0] * q, o[1] * q], [(o[0] + a[0]) * q, (o[1] + a[1]) * q], [(o[0] + b[0]) * q, (o[1] + b[1]) * q], 17 * q); return g; }
+    if (F.gap) { P(g, 'M' + -42 * q + ' ' + -34 * q + 'L' + -18 * q + ' ' + 22 * q + 'M' + 2 * q + ' ' + 34 * q + 'H' + 46 * q, BLUE, 8); return g; }
+    if (F.curve) { P(g, 'M' + -40 * q + ' ' + -38 * q + 'Q' + -44 * q + ' ' + 34 * q + ' ' + 44 * q + ' ' + 34 * q, BLUE, 8); return g; }
+    const L = F.p.map((e) => [e[0] * q, e[1] * q]); P(g, 'M' + L.map((e) => e.join(' ')).join('L') + 'z', '#2F78C4', 6, '#D8ECFD'); if (marks) cornersOf(L).filter(right).forEach((c) => mark(g, c[0], c[1], c[2], 13 * q)); return g;
+  }
+  // 넓게 벌어진 각도 그림 칸 밖으로 나가지 않게 변 길이를 맞춘다
+  function arm(A) { const a = V(A[0], 1), b = V(A[0] + A[1], 1), w = Math.max(0, a[0], b[0]) - Math.min(0, a[0], b[0]), h = Math.max(0, a[1], b[1]) - Math.min(0, a[1], b[1]); return Math.min(78, 94 / Math.max(w, h)); }
+  function angleAt(A) { const r = arm(A), a = V(A[0], r), b = V(A[0] + A[1], r), xs = [0, a[0], b[0]], ys = [0, a[1], b[1]]; return [-(Math.min(...xs) + Math.max(...xs)) / 2, -(Math.min(...ys) + Math.max(...ys)) / 2]; }
+  // 삼각자: 직각 꼭짓점이 (0,0), 변은 오른쪽과 위쪽
+  const setSquare = (z) => { const g = mk('g', { class: 'lp-it' }); g.appendChild(mk('path', { d: 'M0 0H' + z + 'L0 ' + -z + 'zM' + z * 0.2 + ' ' + -z * 0.2 + 'V' + -z * 0.52 + 'L' + z * 0.52 + ' ' + -z * 0.2 + 'z', 'fill-rule': 'evenodd', fill: '#FFD75E', 'fill-opacity': 0.72, stroke: '#A87400', 'stroke-width': 4, 'stroke-linejoin': 'round' })); return g; };
+  const card = (s, layer, i, n, y, h, stack) => { const cw = (s.W - side(s) * 2) / (stack ? 1 : n), g = s.add(at(mk('g', { class: 'lp-row lp-choice' }), side(s) + cw * (stack ? 0.5 : i + 0.5), stack ? y + (h + 10) * i : y), layer); g.appendChild(mk('rect', { x: -cw / 2 + 5, y: -h / 2, width: cw - 10, height: h, rx: 24, class: 'lp-row-f' })); g._z = Math.min(cw - 34, h - 34); return g; };
+
+  TOOLS.plane = (s, p) => {
+    const m = p.mode, w = s.wide;
+    if (m === 'story') {   // 곧은 선과 굽은 선
+      const A = [s.W * 0.2, s.H * 0.62], B = [s.W * 0.8, s.H * 0.3]; const g = s.add(mk('g')); P(g, 'M' + A.join(' ') + 'C' + s.W * 0.2 + ' ' + s.H * 0.1 + ' ' + s.W * 0.66 + ' ' + s.H * 0.86 + ' ' + B.join(' '), ORANGE, 7); const h = layerOf(s, 1.1); P(h, 'M' + A.join(' ') + 'L' + B.join(' '), BLUE, 7); [A, B].forEach((q) => { dot(s.svg, q[0], q[1], INK, 13); }); return;
+    }
+    if (m === 'rule') {
+      if (p.what === 'lines') { ['seg', 'ray', 'line'].forEach((q, i) => { const h = s.H / 3, y = h * (i + 0.5), g = layerOf(s, i * 0.9); s.add(mk('rect', { x: side(s), y: y - h / 2 + 6, width: s.W - side(s) * 2, height: h - 12, rx: 24, class: 'lp-card' }), g); stroke(g, q, [s.W * 0.2, y], [s.W * 0.46, y], w ? 80 : 66, BLUE); g.appendChild(text(s.W * 0.78, y - (h > 120 ? 20 : 16), KIND[q][s.en ? 1 : 0], 42, INK)); g.appendChild(text(s.W * 0.78, y + (h > 120 ? 28 : 24), s.T(['끝이 2개', '한쪽만 끝없이', '양쪽 다 끝없이'][i], ['2 ends', 'endless one way', 'endless both ways'][i]), s.en ? 24 : 28, GREEN)); }); return; }
+      if (p.what === 'angle') { const z = Math.min(s.W * 0.62, s.H * 0.7), g = s.add(at(mk('g'), s.W * 0.44, s.H * 0.5)); g.appendChild(draw('acute2', z)); const o = angleAt(FIG.acute2.ang), q = z / 100, a = V(20, 48), b = V(80, 48); [[o[0] - 7, o[1] + 11, '꼭짓점', 'vertex', PINK, 0.3], [o[0] + a[0] + 8, o[1] + a[1] + 12, '변', 'side', BLUE, 1.1], [o[0] + b[0] - (s.en ? 16 : 11), o[1] + b[1] - 2, '변', 'side', BLUE, 1.6]].forEach((e) => g.appendChild(at(mk('g'), 0, 0)).appendChild(layerIn(s, text(e[0] * q, e[1] * q, s.T(e[2], e[3]), 40, e[4]), e[5]))); return; }
+      const G = { right: ['right', '직각', 'right angle', '삼각자가 꼭 맞아요', 'The set square fits'], tri: ['triR', '직각삼각형', 'right triangle', '한 각이 직각이에요', 'One angle is a right angle'], rect: ['rect', '직사각형', 'rectangle', '네 각이 모두 직각이에요', 'All four angles are right'], sq: ['sq', '정사각형', 'square', '네 각이 직각, 네 변이 같아요', 'Four right angles, four equal sides'] }[p.what];
+      const z = Math.min(s.W * 0.5, s.H * (p.also ? 0.46 : 0.56)), y = s.H * (p.also ? 0.28 : 0.34), g = s.add(at(mk('g'), s.W / 2, y)); g.appendChild(draw(G[0], z)); const h = layerOf(s, 0.7), e = at(draw(G[0], z, true), s.W / 2, y); h.appendChild(e); s.add(text(s.W / 2, s.H * (p.also ? 0.62 : 0.72), s.T(G[1], G[2]), 58, BLUE), layerOf(s, 1.3)); s.add(text(s.W / 2, s.H * (p.also ? 0.75 : 0.87), s.T(G[3], G[4]), s.en ? 32 : 38, GREEN), layerOf(s, 1.9)); if (p.also) s.add(text(s.W / 2, s.H * 0.9, s.T('그래서 직사각형이기도 해요', 'So it is also a rectangle'), s.en ? 32 : 38, ORANGE), layerOf(s, 2.6)); return;
+    }
+    if (m === 'lines') {   // 두 점을 눌러 선분, 화살표를 눌러 반직선·직선
+      const a = [s.W * 0.34, s.H * 0.5], b = [s.W * 0.66, s.H * 0.34], u = (() => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; })(), ext = Math.min(150, s.W * 0.24), nm = s.add(text(s.W / 2, s.H * 0.84, '', 64, GREEN)); let st = 0, ln = null; const D = [];
+      const show = (q) => { if (ln) ln.remove(); ln = s.add(mk('g')); ln.setAttribute('pointer-events', 'none'); stroke(ln, q, a, b, ext, BLUE); nm.textContent = KIND[q][s.en ? 1 : 0]; };
+      [a, b].forEach((q, i) => { const g = s.add(at(mk('g', { class: 'lp-it' }), q[0], q[1])); g.appendChild(mk('circle', { r: 36, fill: '#FFF3CF', stroke: '#E0A93A', 'stroke-width': 4 })); dot(g, 0, 0, INK, 12); press(g, s.T(i ? '점 ㄴ' : '점 ㄱ', i ? 'point B' : 'point A'), () => { if (st !== i) { s.sound('tap'); return; } g._off = true; g.classList.add('lp-gone'); st++; s.sound('star', i + 2); if (st < 2) { s.say('이제 다른 점을 눌러 곧게 이어 보세요.', 'Now tap the other point to join them with a straight line.'); return; } D.forEach((x) => { x.style.display = 'none'; }); show('seg'); s.say('두 점을 곧게 이은 선이 선분이에요. 이제 화살표를 눌러 한쪽으로 늘여 보세요.', 'A straight line between two points is a segment. Now tap the arrow to stretch it one way.'); arrow(0); }); D.push(g); });
+      let AR = null; const arrow = (i) => { const q = i ? [a[0] - u[0] * 84, a[1] - u[1] * 84] : [b[0] + u[0] * 84, b[1] + u[1] * 84], g = AR = s.add(at(mk('g', { class: 'lp-it lp-beat' }), q[0], q[1])); g.appendChild(mk('circle', { r: 37, fill: '#FFD75E', stroke: '#D9900A', 'stroke-width': 4 })); const d = i ? -1 : 1; P(g, 'M' + -15 * u[0] * d + ' ' + -15 * u[1] * d + 'L' + 15 * u[0] * d + ' ' + 15 * u[1] * d, INK, 6); P(g, 'M' + (2 * u[0] * d - 12 * u[1]) + ' ' + (2 * u[1] * d + 12 * u[0]) + 'L' + 16 * u[0] * d + ' ' + 16 * u[1] * d + 'L' + (2 * u[0] * d + 12 * u[1]) + ' ' + (2 * u[1] * d - 12 * u[0]), INK, 6); press(g, s.T('늘이기', 'stretch'), () => { g.remove(); AR = null; show(i ? 'line' : 'ray'); s.sound('star', 5 + i); if (!i) { s.say('한쪽으로 끝없이 늘인 선은 반직선이에요. 반대쪽도 늘여 볼까요?', 'Stretched endlessly one way, it is a ray. Now stretch the other way.'); s.later(700, () => arrow(1)); return; } s.sound('ok'); s.say('양쪽으로 끝없이 늘인 곧은 선은 직선이에요!', 'Stretched endlessly both ways, it is a line!'); s.done(); }); };
+      s.hintFn = () => (st < 2 ? [[D[st]._x, D[st]._y]] : AR ? [[AR._x, AR._y]] : null); return;
+    }
+    if (m === 'name') {
+      const N = ['seg', 'ray', 'line']; rounds(s, p.rounds, (layer, v, next) => { const c = [s.W / 2, s.H * 0.38], d = v[1] || 0, l = Math.min(s.W, s.H) * 0.17, u = V(d, l); stroke(layer, v[0], [c[0] - u[0], c[1] - u[1]], [c[0] + u[0], c[1] + u[1]], l * 0.9, BLUE); const L = N.map((q) => KIND[q][s.en ? 1 : 0]), good = KIND[v[0]][s.en ? 1 : 0], bs = choices(s, s.H - 56, L, good, () => { s.say({ seg: '맞아요! 양쪽에 끝이 있으니 선분이에요.', ray: '맞아요! 한쪽으로만 끝없이 가니 반직선이에요.', line: '맞아요! 양쪽으로 끝없이 가니 직선이에요.' }[v[0]], 'Yes! It is a ' + good + '.'); next(); }, () => s.say('화살촉이 있는 쪽은 끝없이 가요. 화살촉이 몇 개인가요?', 'An arrow means it never ends that way. How many arrows are there?'), layer, 170); s.hintFn = () => [[bs[N.indexOf(v[0])]._x, bs[0]._y]]; }, () => '이번 선은 이름이 무엇일까요?', () => 'What is this one called?'); return;
+    }
+    if (m === 'parts') {   // 꼭짓점과 변 짚기
+      const z = Math.min(s.W * 0.66, s.H * 0.74), cx = s.W / 2, cy = s.H * 0.48, q = z / 100, A = FIG.acute2.ang, o = angleAt(A).map((e) => e * q), a = V(A[0], 78 * q), b = V(A[0] + A[1], 78 * q), g = s.add(at(draw('acute2', z), cx, cy)); g.setAttribute('pointer-events', 'none'); let st = 0;
+      const ask = [['두 선이 만나는 점을 눌러 보세요.', 'Tap the point where the two lines meet.'], ['이 점이 꼭짓점이에요. 이제 두 변을 눌러 보세요.', 'That point is the vertex. Now tap the two sides.']], O = [[o, '꼭짓점', 'vertex'], [[o[0] + a[0] * 0.6, o[1] + a[1] * 0.6], '변', 'side'], [[o[0] + b[0] * 0.6, o[1] + b[1] * 0.6], '변', 'side']]; const B = O.map((e, i) => { const h = s.add(at(mk('g', { class: 'lp-it' }), cx + e[0][0], cy + e[0][1])); h.appendChild(mk('circle', { r: 40, fill: '#FFF3CF', 'fill-opacity': 0.75, stroke: '#E0A93A', 'stroke-width': 4, 'stroke-dasharray': '9 7' })); press(h, s.T(e[1], e[2]) + (i || ''), () => { if (!st && i) { s.sound('tap'); s.say('거기는 변이에요. 두 변이 만나는 점부터 찾아 볼까요?', 'That is a side. First find the point where the sides meet.'); return; } h._off = true; h.firstChild.setAttribute('stroke-dasharray', 'none'); h.firstChild.setAttribute('stroke', GREEN); const off = i === 0 ? [-10, 66] : i === 1 ? [30, 62] : [s.en ? -88 : -70, -26]; s.add(text(h._x + off[0], h._y + off[1], s.T(e[1], e[2]), 38, i ? BLUE : PINK)); st++; s.sound('star', st + 2); if (st === 1) s.say(ask[1][0], ask[1][1]); if (st < 3) return; s.sound('ok'); s.say('각에는 꼭짓점이 1개, 변이 2개 있어요!', 'An angle has 1 vertex and 2 sides!'); s.done(); }); return h; });
+      s.hintFn = () => { const h = B.find((x) => !x._off); return h ? [[h._x, h._y]] : null; }; return;
+    }
+    if (m === 'fit') {   // 각을 누르면 삼각자가 날아가 대어 본다
+      const L = p.figs, h = Math.min(s.H * 0.5, 330), y = h / 2 + 10, hx = s.W / 2 - 50, hy = s.H - 24, z = Math.min(130, (s.H - h) * 0.5), R = s.add(at(mk('g', { class: 'lp-it lp-slow' }), hx, hy)); const I = R.appendChild(mk('g')); I.appendChild(setSquare(z)); R.setAttribute('pointer-events', 'none'); let n = 0, busy = false; const C = L.map((f, i) => { const c = card(s, null, i, L.length, y, h), q = c._z / 100, F = FIG[f], o = angleAt(F.ang).map((e) => e * q); c.appendChild(draw(f, c._z)); press(c, s.T('각 ' + (i + 1), 'angle ' + (i + 1)), () => { if (busy) return; busy = true; c._off = true; s.svg.appendChild(R); at(R, c._x + o[0], c._y + o[1]); I.setAttribute('transform', 'rotate(' + -F.ang[0] + ') scale(' + Math.min(1, c._z * 0.62 / z) + ')'); s.sound('tap'); s.later(900, () => { n++; const d = F.ang[1]; if (d === 90) { c.classList.add('lp-pick'); mark(c, o, [o[0] + V(F.ang[0], 9)[0], o[1] + V(F.ang[0], 9)[1]], [o[0] + V(F.ang[0] + 90, 9)[0], o[1] + V(F.ang[0] + 90, 9)[1]], 20 * q); s.sound('star', 6); } else s.sound('star', 2); s.say(d === 90 ? '딱 맞아요! 삼각자의 이 각과 같은 각이 직각이에요.' : d < 90 ? '삼각자보다 좁게 벌어졌어요.' : '삼각자보다 넓게 벌어졌어요.', d === 90 ? 'It fits! An angle like this corner is a right angle.' : d < 90 ? 'It is narrower than the set square.' : 'It is wider than the set square.'); s.later(1700, () => { busy = false; if (n < L.length) { at(R, hx, hy); I.setAttribute('transform', ''); return; } s.sound('ok'); s.done(); }); }); }); return c; });
+      s.hintFn = () => { const c = busy ? null : C.find((x) => !x._off); return c ? [[c._x, c._y + h * 0.3]] : null; }; return;
+    }
+    if (m === 'slide') {   // 위 꼭짓점을 끌어 직각삼각형 만들기
+      const c = Math.min((s.W - side(s) * 2) / 5, s.H / 4.6, 150), X = (i) => s.W / 2 + (i - 2) * c, yT = s.H * 0.5 - c * 1.3, yB = s.H * 0.5 + c * 1.1; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) dot(s.svg, X(i), yT + (yB - yT) * j / 2, '#B9BFD4', 6);
+      const poly = s.add(mk('g')); poly.setAttribute('pointer-events', 'none'); let col = 2; const found = {}, H = s.add(at(mk('g', { class: 'lp-it' }), X(2), yT)); const paint = (x) => { poly.replaceChildren(); const L = [[X(1), yB], [X(3), yB], [x, yT]]; P(poly, 'M' + L.map((e) => e.join(' ')).join('L') + 'z', '#2F78C4', 6, '#D8ECFD'); cornersOf(L).filter(right).forEach((e) => mark(poly, e[0], e[1], e[2], 26)); }; H.appendChild(mk('circle', { r: 34, fill: '#FFD75E', stroke: '#D9900A', 'stroke-width': 5 })); P(H, 'M-17 0H17M-9 -8L-17 0L-9 8M9 -8L17 0L9 8', INK, 4.5); paint(X(2));
+      const land = (i) => { col = Math.max(0, Math.min(4, i)); at(H, X(col), yT); paint(X(col)); if ((col === 1 || col === 3) && !found[col]) { found[col] = 1; s.sound('star', 5); if (Object.keys(found).length < 2) { s.say('직각이 생겼어요! 직각삼각형이에요. 다른 자리에도 있을까요?', 'A right angle! This is a right triangle. Is there another spot?'); return; } H._off = true; s.sound('ok'); s.say('찾았어요! 한 각이 직각이면 직각삼각형이에요.', 'Found it! If one angle is right, it is a right triangle.'); s.done(); return; } s.sound('tap'); if (col !== 1 && col !== 3) s.say('직각이 없어요. 꼭짓점을 더 끌어 볼까요?', 'No right angle here. Keep moving the corner.'); };
+      drag(s, H, s.T('꼭짓점', 'corner'), { move: (x) => { const q = Math.max(X(0), Math.min(X(4), x)); at(H, q, yT); paint(q); }, drop: (x) => land(Math.round((x - X(0)) / c)), tap: () => land((col + 1) % 5) }); s.hintFn = () => [[H._x, yT], [X(found[1] ? 3 : 1), yT]]; return;
+    }
+    if (m === 'corners') {   // 직각 네 개, 마주 보는 변
+      const c = Math.min((s.W - side(s) * 2 - 90) / 5, (s.H - 150) / 3, 110), x0 = s.W / 2 - c * 2.5, y0 = s.H * 0.46 - c * 1.5, L = [[x0, y0], [x0 + c * 5, y0], [x0 + c * 5, y0 + c * 3], [x0, y0 + c * 3]]; const g = s.add(mk('g')); P(g, 'M' + L.map((e) => e.join(' ')).join('L') + 'z', '#2F78C4', 6, '#D8ECFD'); for (let i = 1; i < 5; i++) P(g, 'M' + (x0 + i * c) + ' ' + y0 + 'v' + c * 3, '#A9CDEE', 2); for (let j = 1; j < 3; j++) P(g, 'M' + x0 + ' ' + (y0 + j * c) + 'h' + c * 5, '#A9CDEE', 2); let n = 0; const B = [];
+      L.forEach((q, i) => { const e = s.add(at(mk('g', { class: 'lp-it' }), q[0], q[1])); e.appendChild(mk('circle', { r: 36, fill: '#FFF3CF', 'fill-opacity': 0.8, stroke: '#E0A93A', 'stroke-width': 4, 'stroke-dasharray': '9 7' })); press(e, s.T('꼭짓점 ', 'corner ') + (i + 1), () => { e.remove(); e._off = true; mark(g, q, L[(i + 3) % 4], L[(i + 1) % 4], 28); n++; s.sound('star', n + 1); if (n === 4) { s.say('네 각이 모두 직각이에요! 이제 변을 눌러 길이를 재 보세요.', 'All four angles are right! Now tap the sides to measure them.'); sides(); } else s.say('여기도 직각이에요!', 'A right angle here too!'); }); B.push(e); });
+      const sides = () => [[0, 5, [[s.W / 2, y0], [s.W / 2, y0 + c * 3]]], [1, 3, [[x0, y0 + c * 1.5], [x0 + c * 5, y0 + c * 1.5]]]].forEach((q) => { const E = []; q[2].forEach((r, j) => { const e = s.add(at(mk('g', { class: 'lp-it' }), r[0], r[1])); e.appendChild(mk('circle', { r: 32, fill: '#FFF3CF', stroke: '#E0A93A', 'stroke-width': 4 })); e.appendChild(text(0, 1, '?', 34, INK)); press(e, s.T('변 ', 'side ') + (q[0] * 2 + j + 1), () => { E.forEach((x) => { x._off = true; x.lastChild.textContent = q[1]; x.firstChild.setAttribute('fill', q[0] ? '#FFE3C2' : '#D8F3E2'); }); n++; s.sound('star', n); if (n < 6) { s.say('마주 보는 두 변이 ' + q[1] + '칸으로 같아요! 나머지 변도 눌러 보세요.', 'The two facing sides are both ' + q[1] + ' long! Tap another side.'); return; } s.sound('ok'); s.say('직사각형은 네 각이 직각이고, 마주 보는 두 변의 길이가 같아요!', 'A rectangle has four right angles, and facing sides are equal!'); s.done(); }); E.push(e); B.push(e); }); });
+      s.hintFn = () => { const e = B.find((x) => !x._off); return e ? [[e._x, e._y]] : null; }; return;
+    }
+    if (m === 'square') {   // 오른쪽 변을 끌어 네 변을 같게
+      const c = Math.min((s.W - side(s) * 2 - 110) / 6, (s.H - 170) / 3, 100), x0 = s.W / 2 - c * 3, y0 = s.H * 0.44 - c * 1.5; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 3; j++) dot(s.svg, x0 + i * c, y0 + j * c, '#B9BFD4', 6); const g = s.add(mk('g')); g.setAttribute('pointer-events', 'none'); let n = 6; const H = s.add(at(mk('g', { class: 'lp-it' }), x0 + n * c, y0 + c * 1.5)), nm = s.add(text(s.W / 2, s.H * 0.9, '', 54, GREEN)); H.appendChild(mk('circle', { r: 34, fill: '#FFD75E', stroke: '#D9900A', 'stroke-width': 5 })); P(H, 'M-17 0H17M-9 -8L-17 0L-9 8M9 -8L17 0L9 8', INK, 4.5);
+      const paint = (x) => { g.replaceChildren(); const L = [[x0, y0], [x, y0], [x, y0 + c * 3], [x0, y0 + c * 3]]; P(g, 'M' + L.map((e) => e.join(' ')).join('L') + 'z', '#2F78C4', 6, '#D8ECFD'); cornersOf(L).forEach((e) => mark(g, e[0], e[1], e[2], 22)); const v = Math.round((x - x0) / c); g.appendChild(text((x0 + x) / 2, y0 - 30, v, 38, v === 3 ? GREEN : ORANGE)); g.appendChild(text(x0 - 30, y0 + c * 1.5, 3, 38, GREEN)); }; paint(x0 + 6 * c); const lab = () => { nm.textContent = n === 3 ? s.T('정사각형', 'square') : s.T('직사각형', 'rectangle'); }; lab();
+      const land = (i) => { n = Math.max(1, Math.min(6, i)); at(H, x0 + n * c, y0 + c * 1.5); paint(x0 + n * c); lab(); if (n !== 3) { s.sound('tap'); s.say('가로 ' + n + '칸, 세로 3칸이에요. 네 변을 모두 같게 해 볼까요?', n + ' across and 3 down. Can you make all four sides equal?'); return; } H._off = true; H.style.display = 'none'; s.sound('ok'); s.say('네 변이 모두 3칸! 네 각이 직각이고 네 변이 같으면 정사각형이에요.', 'All four sides are 3! Four right angles and four equal sides make a square.'); s.done(); };
+      drag(s, H, s.T('변 끌기', 'move side'), { move: (x) => { const q = Math.max(x0 + c, Math.min(x0 + 6 * c, x)); at(H, q, y0 + c * 1.5); paint(q); }, drop: (x) => land(Math.round((x - x0) / c)), tap: () => land(n - 1 || 6) }); s.hintFn = () => [[H._x, H._y], [x0 + 3 * c, H._y]]; return;
+    }
+    // pick: [도형 셋, 정답 번호, 도움말 ko, en]
+    rounds(s, p.rounds, (layer, v, next) => { const h = w ? Math.min(s.H * 0.62, 380) : Math.min(230, (s.H - 30) / 3), y = w ? s.H * 0.46 : s.H / 2 - h - 10, C = v[0].map((f, i) => { const c = card(s, layer, i, 3, y, h, !w); c.appendChild(draw(f, c._z)); press(c, s.T('그림 ' + (i + 1), 'picture ' + (i + 1)), () => { if (i !== v[1]) { c._off = true; c.classList.add('lp-gone'); s.sound('tap'); s.say(v[2], v[3]); return; } C.forEach((x) => { x._off = true; }); c.classList.add('lp-pick'); c.appendChild(draw(f, c._z, true)); s.sound('ok'); s.say(p.yes[0], p.yes[1]); next(); }); return c; }); s.hintFn = () => [[C[v[1]]._x, C[v[1]]._y]]; }, () => p.again[0], () => p.again[1]);
+  };
+  function layerIn(s, node, d) { const g = mk('g', { class: 'lp-in' }); g.style.setProperty('--d', d + 's'); g.appendChild(node); return g; }
+
+  Object.assign(LP.PASSIVE, { 'plane:story': 1, 'plane:rule': 1 });
+  LP.plane = { FIG: FIG, right: right, cornersOf: cornersOf };
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_share.js">
+/* 손으로 하는 강의 도구 16 (2026-12-23) — 3학년 1학기 나눗셈
+   deal(접시에 똑같이 나누기) · bundle(같은 수씩 묶어 덜기) · divexpr(나눗셈식 만들기) · array(같은 배열을 두 방향으로 묶기) · quot(곱셈구구로 몫 찾기) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.calc) require('./lesson_calc.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, pic = k.pic, text = k.text, toned = k.toned, press = k.press, button = k.button, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, SOFT = '#5F6785', PINK = '#B23A5B';
+  const choices = LP.ten.choices, shake = LP.ten.shake, eul = LP.ten.eul, eun = LP.eun, rounds = LP.calc.rounds, opts = LP.calc.opts, layerOf = LP.calc.layerOf;
+  const side = (s) => (s.wide ? 60 : 8), ye = (n) => (k.jong(n) ? '이에요' : '예요'), ro = (n) => (k.jong(n) && n % 10 !== 1 && n % 10 !== 7 && n % 10 !== 8 ? '으로' : '로');
+  const cookie = (w) => { const g = mk('g', { class: 'lp-it' }), q = w / 100; g.appendChild(mk('circle', { r: 42 * q, fill: '#E8B878', stroke: '#A8702A', 'stroke-width': Math.max(2.5, 5 * q) })); [[-18, -14], [14, -20], [22, 12], [-6, 8], [-18, 22], [8, 28]].forEach((e) => g.appendChild(mk('circle', { cx: e[0] * q, cy: e[1] * q, r: 6 * q, fill: '#6B3F1C' }))); return g; };
+  const arrow = (g, x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / l, b = (y1 - y0) / l; g.appendChild(mk('path', { d: 'M' + x0 + ' ' + y0 + 'L' + x1 + ' ' + y1 + 'M' + (x1 - a * 16 - b * 11) + ' ' + (y1 - b * 16 + a * 11) + 'L' + x1 + ' ' + y1 + 'L' + (x1 - a * 16 + b * 11) + ' ' + (y1 - b * 16 - a * 11), stroke: PINK, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); };
+  const expr = (x, y, t, d, c, z) => toned(x, y, [[String(t), INK], [' ÷ '], [String(d), ORANGE], [' = '], [String(c), GREEN]], z);
+  // n개를 W×H 안에 가지런히
+  const grid = (n, W, H, cap) => { let b = null; for (let c = 1; c <= n; c++) { const z = Math.min(W / c, H / Math.ceil(n / c)); if (!b || z > b.z + 0.5) b = { z: z, c: c, r: Math.ceil(n / c) }; } const z = Math.min(b.z, cap || 999); return { z: z, at: (i) => { const r = Math.floor(i / b.c), m = Math.min(b.c, n - r * b.c); return [(i % b.c - (m - 1) / 2) * z, (r - (b.r - 1) / 2) * z]; } }; };
+  // 접시 n개 자리
+  function plates(s, parent, n, y, H, X, W) { const G = grid(n, W, H * 1.35, 260), z = G.z, L = []; for (let i = 0; i < n; i++) { const q = G.at(i), x = X + W / 2 + q[0], yy = y + H / 2 + q[1] / 1.35, g = s.add(at(mk('g'), x, yy), parent); g.appendChild(mk('ellipse', { rx: z * 0.46, ry: z / 1.35 * 0.44, fill: '#EAF4FF', stroke: '#6BA5DC', 'stroke-width': 5 })); g.appendChild(mk('ellipse', { rx: z * 0.36, ry: z / 1.35 * 0.32, fill: '#FFFFFF', stroke: '#BBD8F2', 'stroke-width': 3 })); L.push({ g: g, x: x, y: yy, n: 0 }); } L.z = z; return L; }
+  const onPlate = (P, i, c, max) => { const G = grid(max, P.z * 0.66, P.z * 0.46), q = G.at(c); return [P[i].x + q[0], P[i].y + q[1], G.z]; };
+
+  TOOLS.deal = (s, p) => {
+    const m = p.mode, w = s.wide, X = side(s), W = s.W - X * 2;
+    if (m === 'story') { const P = plates(s, null, 3, s.H * 0.02, s.H * 0.42, X, W), D = p.uneven || [8, 3, 1]; D.forEach((n, i) => { for (let j = 0; j < n; j++) { const q = onPlate(P, i, j, Math.max(n, 4)); s.add(at(cookie(Math.min(q[2], P.z * 0.2) * 1.05), q[0], q[1])); } }); s.add(at(pic('default', w ? 170 : 180), s.W / 2, s.H * 0.72)); return; }
+    if (m === 'rule') { const t = p.t, n = p.k, c = t / n, P = plates(s, layerOf(s, 0.1), n, 4, s.H * 0.5, X, W); for (let i = 0; i < n; i++) { const g = layerOf(s, 0.6 + i * 0.4); for (let j = 0; j < c; j++) { const q = onPlate(P, i, j, c); s.add(at(cookie(Math.min(q[2] * 0.96, P.z * 0.24)), q[0], q[1]), g); } } s.add(expr(s.W / 2, s.H * 0.67, t, n, c, 76), layerOf(s, 2)); s.add(text(s.W / 2, s.H * 0.86, s.T(t + ' 나누기 ' + eun(n) + ' ' + c + (k.jong(c) ? '과' : '와') + ' 같습니다', t + ' divided by ' + n + ' is ' + c), s.en ? 32 : 34, SOFT), layerOf(s, 2.8)); return; }
+    if (m === 'huh') { const D = [[[4, 4, 4], BLUE], [[6, 4, 2], ORANGE]], h = (s.H - 110) / 2; D.forEach((d, r) => { const P = plates(s, null, 3, h * r + 4, h - 8, X + 70, W - 70); s.add(text(X + 34, h * (r + 0.5), r ? '②' : '①', 50, d[1])); d[0].forEach((n, i) => { for (let j = 0; j < n; j++) { const q = onPlate(P, i, j, 6); s.add(at(cookie(q[2] * 0.94), q[0], q[1])); } }); }); const bs = choices(s, s.H - 46, ['①', '②'], '①', () => { s.say('맞아요! 모든 접시에 4개씩, 똑같이 나누었어요.', 'Yes! Every plate has 4. That is sharing equally.'); s.done(); }, () => s.say('②는 접시마다 개수가 달라요. 똑같이 나눈 것일까요?', 'In ② each plate has a different number. Is that equal?'), null, 130); s.hintFn = () => [[bs[0]._x, bs[0]._y]]; return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [모두, 접시 수]
+      const t = v[0], n = v[1], c = t / n, topH = s.H * 0.3, Gt = grid(t, W, topH, 84), py = topH + 20, pH = s.H - py - (m === 'play' ? 190 : 70), P = plates(s, layer, n, py, pH, X, W), pile = Array.from({ length: t }, (_, i) => { const q = Gt.at(i), g = s.add(at(cookie(Gt.z * 0.94), s.W / 2 + q[0], topH / 2 + 6 + q[1]), layer); g.setAttribute('pointer-events', 'none'); return g; });
+      let used = 0; const give = (i) => { const old = pile[t - 1 - used], q = onPlate(P, i, P[i].n, c), g = s.add(at(cookie(Math.min(q[2] * 0.96, P.z * 0.24)), old._x, old._y), layer); g.setAttribute('pointer-events', 'none'); old.remove(); s.later(20, () => at(g, q[0], q[1])); P[i].n++; used++; };
+      if (m === 'play') { const e = s.add(text(s.W / 2, s.H - 136, t + ' ÷ ' + n + ' = □', 54, INK), layer), L = opts(c, [c + 1, n === c ? c - 1 : n]), bs = choices(s, s.H - 50, L, c, () => { for (let j = 0; j < c; j++) for (let i = 0; i < n; i++) s.later((j * n + i) * 45, () => give(i)); s.say('맞아요! ' + eul(t) + ' ' + n + '곳에 똑같이 나누면 ' + c + '개씩이에요.', 'Yes! ' + t + ' shared into ' + n + ' is ' + c + ' each.'); s.later(t * 45 + 300, () => { e.textContent = t + ' ÷ ' + n + ' = ' + c; e.setAttribute('fill', GREEN); next(); }); }, () => s.say('한 접시에 하나씩 차례로 놓는다고 생각해 볼까요?', 'Imagine putting one on each plate in turn.'), layer, 130); s.hintFn = () => [[bs[L.indexOf(c)]._x, bs[0]._y]]; return; }
+      const num = s.add(text(s.W / 2, s.H - 34, s.T('남은 과자 ' + t + '개', t + ' cookies left'), 38, SOFT), layer); P.forEach((q, i) => press(q.g, s.T('접시 ' + (i + 1), 'plate ' + (i + 1)), () => { if (used >= t) return; const lo = Math.min(...P.map((x) => x.n)); if (q.n > lo) { s.sound('tap'); shake(q.g); s.say('다른 접시가 더 적어요. 똑같이 나누려면 어느 접시에 놓을까요?', 'Another plate has fewer. Which plate should get this one?'); return; } give(i); s.sound('star', 1 + q.n); num.textContent = s.T('남은 과자 ' + (t - used) + '개', t - used + ' cookies left'); if (used < t) return; P.forEach((x) => { x.g._off = true; }); num.remove(); s.add(expr(s.W / 2, s.H - 34, t, n, c, 52), layer); s.sound('ok'); s.say('한 접시에 ' + c + '개씩! 똑같이 나누었어요.', c + ' on each plate! You shared them equally.'); next(); })); s.hintFn = () => { const lo = Math.min(...P.map((x) => x.n)), q = P.find((x) => x.n === lo); return used < t ? [[q.x, q.y]] : null; };
+    }, (v) => (m === 'play' ? '이번에는 과자 ' + v[0] + '개를 ' + v[1] + '접시에 나눠요!' : '이번에는 접시가 ' + v[1] + '개예요!'), (v) => (m === 'play' ? 'Now share ' + v[0] + ' cookies onto ' + v[1] + ' plates!' : 'Now there are ' + v[1] + ' plates!'));
+  };
+
+  // ===== 같은 수씩 묶어 덜기 =====
+  TOOLS.bundle = (s, p) => {
+    const m = p.mode, w = s.wide, X = side(s), W = s.W - X * 2, COLS = ['#2F78C4', '#C9762B', '#15835B', '#B23A5B', '#6B46B8', '#A87400', '#2F78C4', '#C9762B', '#15835B'];
+    // 묶음 하나가 한 줄 토막이 되게 놓는다
+    const lay = (parent, t, d, y, H) => { const n = t / d, G = grid(n, W, H * (d > 5 ? 2.4 : d * 0.9), 999), per = d > 5 ? Math.ceil(d / 2) : d; let best = null; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), z = Math.min(W / (c * (per + 0.5)), H / (r * (Math.ceil(d / per) + 0.35)), 92); if (!best || z > best.z + 0.5) best = { z: z, c: c, r: r }; } void G; const z = best.z, rows = Math.ceil(d / per); return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / best.c), mm = Math.min(best.c, n - r * best.c), cx = X + W / 2 + (i % best.c - (mm - 1) / 2) * z * (per + 0.5), cy = y + H / 2 + (r - (best.r - 1) / 2) * z * (rows + 0.35), it = []; for (let j = 0; j < d; j++) it.push(s.add(at(cookie(z * 0.92), cx + (j % per - (Math.min(per, d - Math.floor(j / per) * per) - 1) / 2) * z, cy + (Math.floor(j / per) - (rows - 1) / 2) * z), parent)); return { it: it, x: cx, y: cy, w: z * (per + 0.22), h: z * (rows + 0.14) }; }); };
+    const ringOf = (parent, b, i) => s.add(mk('rect', { x: b.x - b.w / 2, y: b.y - b.h / 2, width: b.w, height: b.h, rx: 24, fill: 'none', stroke: COLS[i], 'stroke-width': 6 }), parent);
+    if (m === 'rule') { const t = p.t, d = p.k, n = t / d, B = lay(null, t, d, 0, s.H * 0.46); B.forEach((b, i) => ringOf(layerOf(s, 0.3 + i * 0.45), b, i)); s.add(text(s.W / 2, s.H * 0.57, t + Array(n + 1).join(' − ' + d) + ' = 0', n > 4 ? 40 : 48, INK), layerOf(s, 2.3)); s.add(expr(s.W / 2, s.H * 0.74, t, d, n, 72), layerOf(s, 3)); s.add(text(s.W / 2, s.H * 0.9, s.T(d + '개씩 ' + n + '묶음', n + ' groups of ' + d), 38, GREEN), layerOf(s, 3.5)); return; }
+    rounds(s, p.rounds, (layer, v, next) => { const t = v[0], d = v[1], n = t / d;
+      if (m === 'play') { const B = lay(layer, t, d, 0, s.H - 210); s.add(text(s.W / 2, s.H - 142, s.T(t + '개를 ' + d + '개씩 묶으면?', t + ' in groups of ' + d + '?'), 44, INK), layer); const L = opts(n, [n + 1, d === n ? n + 2 : d]), bs = choices(s, s.H - 50, L, n, () => { B.forEach((b, i) => s.later(i * 160, () => ringOf(layer, b, i))); s.say('맞아요! ' + d + '개씩 ' + n + '묶음, ' + t + ' ÷ ' + d + ' = ' + n + ye(n) + '.', 'Yes! ' + n + ' groups of ' + d + ': ' + t + ' ÷ ' + d + ' = ' + n + '.'); next(); }, () => { ringOf(layer, B[0], 0); s.say('한 묶음에 표시했어요. 이런 묶음이 몇 개일까요?', 'I circled one group. How many groups like this are there?'); }, layer, 130); s.hintFn = () => [[bs[L.indexOf(n)]._x, bs[0]._y]]; return; }
+      const B = lay(layer, t, d, 0, s.H - 220), num = s.add(text(s.W / 2, s.H - 150, String(t), 56, INK), layer); let c = 0; const b = button(s, s.W / 2, s.H - 48, 300, 80, s.T(d + '개 덜어 내기', 'Take away ' + d), () => { ringOf(layer, B[c], c); B[c].it.forEach((g) => { g.style.opacity = 0.32; }); c++; num.textContent = t - d * (c - 1) + ' − ' + d + ' = ' + (t - d * c); s.sound('star', c + 1); if (c < n) return; dim(b); b._off = true; s.later(900, () => { num.remove(); s.add(expr(s.W / 2, s.H - 150, t, d, n, 60), layer); }); s.sound('ok'); s.say(eul(d) + ' ' + n + '번 덜어 내니 0이 되었어요. ' + d + '개씩 ' + n + '묶음이에요!', 'Taking ' + d + ' away ' + n + ' times leaves 0. That is ' + n + ' groups of ' + d + '!'); next(); }, 'lp-go', 36); layer.appendChild(b); s.hintFn = () => [[b._x, b._y]];
+    }, (v) => (m === 'play' ? '이번에는 ' + v[1] + '개씩 묶어요!' : '이번에는 ' + v[1] + '개씩 덜어 내 보세요!'), (v) => (m === 'play' ? 'Now make groups of ' + v[1] + '!' : 'Now take away ' + v[1] + ' at a time!'));
+  };
+
+  // ===== 나눗셈식 =====
+  TOOLS.divexpr = (s, p) => {
+    const w = s.wide;
+    if (p.mode === 'rule') { const z = Math.min(110, s.W / 6.4), X0 = [-2.4, -1.25, 0, 1.2, 2.3].map((e) => s.W / 2 + e * z), y = s.H * 0.34, V = [p.t, '÷', p.k, '=', p.t / p.k], C = [INK, INK, ORANGE, INK, GREEN]; V.forEach((t, i) => s.add(text(X0[i], y, t, z, C[i]))); [[0, '나누어지는 수', 'number being divided', 0.6, 0.38], [2, '나누는 수', 'number we divide by', 1.4, 0.24], [4, '몫', 'quotient', 2.2, 0.24]].forEach((q) => { const g = layerOf(s, q[3]), yy = y + s.H * q[4]; s.add(mk('path', { d: 'M' + X0[q[0]] + ' ' + (yy - 32) + 'V' + (y + z * 0.62) + 'm-11 14l11 -14l11 14', stroke: PINK, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), g); s.add(text(Math.max(q[0] ? 0 : s.en ? 175 : 120, Math.min(s.W - 90, X0[q[0]])), yy, s.T(q[1], q[2]), s.en ? 27 : 36, C[q[0]]), g); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => {   // [모두, 나누는 수, 'p'(접시)|'g'(묶음)]
+      const t = v[0], d = v[1], n = t / d, story = v[2] === 'p' ? s.T('과자 ' + t + '개를 ' + d + '명이 똑같이 나누면\n한 명이 ' + n + '개씩', t + ' cookies shared by ' + d + ' friends:\n' + n + ' each') : s.T('과자 ' + t + '개를 ' + d + '개씩 담으면\n' + n + '봉지', t + ' cookies in bags of ' + d + ':\n' + n + ' bags');
+      s.add(mk('rect', { x: side(s), y: 6, width: s.W - side(s) * 2, height: 130, rx: 24, class: 'lp-ticket' }), layer); story.split('\n').forEach((l, i) => s.add(text(s.W / 2, 46 + i * 50, l, s.en ? 31 : 36), layer));
+      if (p.mode === 'play') { const f = (a, b, c) => a + ' ÷ ' + b + ' = ' + c, good = f(t, d, n), L = [good, f(t, n, d), f(t + d, d, n + 1)], Y = (i) => 136 + (s.H - 136) * (i + 0.5) / 3, bw = Math.min(460, s.W - 40), order = [L[v[3] % 3], L[(v[3] + 1) % 3], L[(v[3] + 2) % 3]], B = order.map((e, i) => { const b = button(s, s.W / 2, Y(i), bw, Math.min(96, (s.H - 136) / 3 - 16), e, () => { if (e !== good) { dim(b); s.sound('tap'); s.say(e === L[1] ? '나누는 수를 다시 볼까요? ' + (v[2] === 'p' ? d + '명이 나누어요.' : d + '개씩 담아요.') : '과자는 모두 ' + t + '개예요.', e === L[1] ? 'Check the number we divide by. ' + (v[2] === 'p' ? d + ' friends share.' : 'Each bag holds ' + d + '.') : 'There are ' + t + ' cookies.'); return; } B.forEach((x) => { x._off = true; }); b.classList.add('lp-yes'); s.sound('ok'); s.say('맞아요! ' + eul(t) + ' ' + d + ro(d) + ' 나눈 몫은 ' + n + ye(n) + '.', 'Yes! ' + t + ' divided by ' + d + ' is ' + n + '.'); next(); }, '', 46); layer.appendChild(b); return b; }); s.hintFn = () => { const b = B[order.indexOf(good)]; return [[b._x, b._y]]; }; return; }
+      const z = Math.min(104, s.W / 6.4), X = [-2, 0, 2].map((e) => s.W / 2 + e * z * 0.96), y = 136 + (s.H - 136) * 0.3, hy = 136 + (s.H - 136) * 0.76, V = [t, d, n], ord = [n, t, d], slot = [null, null, null]; X.forEach((x) => s.add(mk('rect', { x: x - z * 0.62, y: y - z * 0.56, width: z * 1.24, height: z * 1.12, rx: 18, class: 'lp-ghost' }), layer)); s.add(text((X[0] + X[1]) / 2, y, '÷', z * 0.7), layer); s.add(text((X[1] + X[2]) / 2, y, '=', z * 0.7), layer);
+      const G = ord.map((e, i) => { const g = s.add(at(mk('g', { class: 'lp-it' }), X[i], hy), layer); g.appendChild(mk('rect', { x: -z * 0.6, y: -z * 0.54, width: z * 1.2, height: z * 1.08, rx: 16, fill: '#E3F2FD', stroke: '#2F78C4', 'stroke-width': 4 })); g.appendChild(text(0, 2, e, z * 0.62, BLUE)); press(g, String(e), () => { const j = slot.indexOf(i); if (j >= 0) slot[j] = null; else slot[slot.indexOf(null)] = i; s.sound('tap'); G.forEach((x, a) => { const b = slot.indexOf(a); at(x, b < 0 ? X[a] : X[b], b < 0 ? hy : y); }); if (slot.indexOf(null) >= 0) return; const q = slot.map((a) => ord[a]); if (q[0] === t && q[1] === d) { G.forEach((x) => { x._off = true; }); s.sound('ok'); s.say('식 완성! ' + eul(t) + ' ' + d + ro(d) + ' 나누면 ' + n + ye(n) + '.', 'Done! ' + t + ' divided by ' + d + ' is ' + n + '.'); next(); return; } G.forEach((x) => shake(x)); s.say(q[0] !== t ? '맨 앞에는 처음에 있던 과자 수가 와요. 카드를 누르면 내려와요.' : '÷ 뒤에는 나누는 수가 와요. 카드를 누르면 내려와요.', q[0] !== t ? 'Start with how many cookies there were. Tap a card to take it back.' : 'After ÷ comes the number we divide by. Tap a card to take it back.'); }); return g; });
+      s.hintFn = () => { const bad = [0, 1, 2].find((j) => slot[j] != null && ord[slot[j]] !== V[j]); if (bad != null) return [[G[slot[bad]]._x, G[slot[bad]]._y]]; const j = slot.indexOf(null); if (j < 0) return null; const g = G[ord.findIndex((e, i) => e === V[j] && slot.indexOf(i) < 0)]; return [[g._x, g._y]]; };
+    }, () => (p.mode === 'play' ? '이번 이야기에 맞는 식은 어느 것일까요?' : '이번 이야기도 식으로 써 보세요!'), () => (p.mode === 'play' ? 'Which sentence fits this story?' : 'Write a sentence for this story too!'));
+  };
+
+  // ===== 같은 배열을 두 방향으로 =====
+  TOOLS.array = (s, p) => {
+    const w = s.wide, X = side(s), arr = (parent, r, c, cx, cy, W, H) => { const z = Math.min(W / c, H / r, 92), g = s.add(mk('g'), parent), q = (i, j) => [cx + (j - (c - 1) / 2) * z, cy + (i - (r - 1) / 2) * z]; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) g.appendChild(at(cookie(z * 0.88), q(i, j)[0], q(i, j)[1])); return { z: z, q: q, wrap: (par, row) => { const n = row ? r : c; for (let i = 0; i < n; i++) { const a = row ? q(i, 0) : q(0, i), b = row ? q(i, c - 1) : q(r - 1, i); s.add(mk('rect', { x: a[0] - z * 0.48, y: a[1] - z * 0.48, width: b[0] - a[0] + z * 0.96, height: b[1] - a[1] + z * 0.96, rx: z * 0.3, fill: 'none', stroke: row ? BLUE : ORANGE, 'stroke-width': 6 }), par); } } }; };
+    if (p.mode === 'rule') { const r = p.r, c = p.c, t = r * c, z = Math.min(64, s.W / 9.4), A = arr(null, r, c, s.W / 2, s.H * 0.24, s.W * 0.7, s.H * 0.42); void A; s.add(toned(s.W / 2, s.H * 0.56, [[String(r), BLUE], [' × '], [String(c), ORANGE], [' = ' + t]], z), layerOf(s, 0.6)); [[-1, r, c, BLUE, ORANGE], [1, c, r, ORANGE, BLUE]].forEach((q, i) => { const g = layerOf(s, 1.4 + i * 0.9), x = s.W / 2 + q[0] * s.W * 0.24; arrow(g, s.W / 2 + q[0] * 50, s.H * 0.56 + z * 0.6, x, s.H * 0.84 - z * 0.62); s.add(toned(x, s.H * 0.84, [[t + ' ÷ '], [String(q[1]), q[3]], [' = '], [String(q[2]), q[4]]], z * 0.86), g); }); return; }
+    if (p.mode === 'play') { rounds(s, p.rounds, (layer, v, next) => { const r = v[0], c = v[1], t = r * c; s.add(text(s.W / 2, s.H * 0.24, r + ' × ' + c + ' = ' + t, 72, INK), layer); const e = s.add(text(s.W / 2, s.H * 0.5, t + ' ÷ ' + v[2] + ' = □', 72, BLUE), layer), good = t / v[2], L = opts(good, [v[2] === good ? good + 2 : v[2], good + 1]), bs = choices(s, s.H - 54, L, good, () => { e.textContent = t + ' ÷ ' + v[2] + ' = ' + good; e.setAttribute('fill', GREEN); s.say('맞아요! 곱셈식을 알면 나눗셈의 몫도 바로 알 수 있어요.', 'Yes! If you know the multiplication, you know the quotient.'); next(); }, () => s.say('위의 곱셈식에서 ' + eul(v[2]) + ' 가리면 무엇이 남을까요?', 'Cover ' + v[2] + ' in the multiplication. What is left?'), layer, 130); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]]; }, () => '이번 곱셈식으로는 어떤 몫을 알 수 있을까요?', () => 'What quotient does this multiplication give you?'); return; }
+    const r = p.r, c = p.c, t = r * c, h = w ? s.H - 120 : s.H * 0.46, EX = w ? s.W * 0.73 : s.W / 2, A = arr(null, r, c, w ? s.W * 0.3 : s.W / 2, h / 2 + 4, w ? s.W * 0.42 : s.W - X * 2, h), Y = w ? [h * 0.32, h * 0.7] : [h + (s.H - h - 96) * 0.3, h + (s.H - h - 96) * 0.74], used = [0, 0]; let ring = null; const B = [[true, s.T('가로로 묶기', 'Group across')], [false, s.T('세로로 묶기', 'Group down')]].map((q, i) => { const b = button(s, s.W / 2 + (i ? 1 : -1) * 140, s.H - 48, 262, 80, q[1], () => { if (ring) ring.remove(); ring = s.add(mk('g')); A.wrap(ring, q[0]); used[i] = 1; dim(b); b._off = true; const per = q[0] ? c : r, n = t / per; s.add(expr(EX, Y[i], t, per, n, 58), layerOf(s)); s.sound('star', 3 + i * 2); s.say(per + '개씩 묶으니 ' + n + '묶음이에요. ' + t + ' ÷ ' + per + ' = ' + n + ye(n) + '.', 'Groups of ' + per + ' make ' + n + ': ' + t + ' ÷ ' + per + ' = ' + n + '.'); if (used[0] && used[1]) s.later(2000, () => { s.sound('ok'); s.say('같은 과자 ' + t + '개로 나눗셈식이 두 개 나왔어요!', 'The same ' + t + ' cookies gave two division sentences!'); s.done(); }); }, '', 34); return b; }); s.hintFn = () => { const b = B.find((x) => !x._off); return b ? [[b._x, b._y]] : null; };
+  };
+
+  // ===== 곱셈구구로 몫 찾기 =====
+  TOOLS.quot = (s, p) => {
+    const w = s.wide;
+    if (p.mode === 'rule') { const t = p.t, d = p.k, n = t / d, L = [[[[t + ' ÷ '], [String(d), ORANGE], [' = □']], INK], [[[String(d), ORANGE], [' × □ = ' + t]], INK], [[[String(d), ORANGE], [' × '], [String(n), GREEN], [' = ' + t]], INK], [[[t + ' ÷ '], [String(d), ORANGE], [' = '], [String(n), GREEN]], INK]]; L.forEach((q, i) => { const y = s.H * (i + 0.5) / 4; s.add(toned(s.W / 2, y, q[0], 68), layerOf(s, 0.2 + i * 0.9)); if (i < 3) s.add(mk('path', { d: 'M' + s.W / 2 + ' ' + (y + 46) + 'v' + Math.max(10, s.H / 4 - 96) + 'm-10 -10l10 10l10 -10', stroke: PINK, 'stroke-width': 4.5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), layerOf(s, 0.8 + i * 0.9)); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => { const t = v[0], d = v[1], n = t / d;
+      if (p.mode === 'play') { s.add(text(s.W / 2, s.H * 0.26, t + ' ÷ ' + d, 100, INK), layer); const h = s.add(text(s.W / 2, s.H * 0.55, '', 56, BLUE), layer), L = opts(n, [n + 1, n - 1]), bs = choices(s, s.H - 54, L, n, () => { h.textContent = d + ' × ' + n + ' = ' + t; h.setAttribute('fill', GREEN); s.say('맞아요! ' + d + ' × ' + n + ' = ' + t + '니까 몫은 ' + n + ye(n) + '.', 'Yes! ' + d + ' × ' + n + ' = ' + t + ', so the quotient is ' + n + '.'); next(); }, (x) => { h.textContent = d + ' × ' + x + ' = ' + d * x; s.say(d + '단에서 ' + eul(t) + ' 찾아 볼까요?', 'Find ' + t + ' in the ' + d + ' times table.'); }, layer, 130); s.hintFn = () => [[bs[L.indexOf(n)]._x, bs[0]._y]]; return; }
+      s.add(text(s.W / 2, 44, t + ' ÷ ' + d + ' = □', 60, INK), layer); const top = 92, H = s.H - top - 106, cols = w ? 3 : n > 6 ? 2 : 1, rows = Math.ceil(n / cols), cw = Math.min(300, (s.W - side(s) * 2) / cols), ch = Math.min(74, H / rows); let c = 0; const b = button(s, s.W / 2, s.H - 48, 280, 80, d + ' × 1', () => { c++; const i = c - 1, x = s.W / 2 + (Math.floor(i / rows) - (cols - 1) / 2) * cw, y = top + (H - ch * rows) / 2 + (i % rows + 0.5) * ch, hit = c === n; s.add(mk('rect', { x: x - cw / 2 + 5, y: y - ch / 2 + 3, width: cw - 10, height: ch - 6, rx: 16, fill: hit ? '#DDF5E8' : '#FFFDF8', stroke: hit ? GREEN : '#E3C58A', 'stroke-width': hit ? 5 : 2.5 }), layer); s.add(text(x, y, d + ' × ' + c + ' = ' + d * c, Math.min(40, ch * 0.56), hit ? GREEN : INK), layer); s.sound('star', c); if (!hit) { b.querySelector('text').textContent = d + ' × ' + (c + 1); return; } dim(b); b._off = true; s.sound('ok'); s.say(eul(t) + ' 찾았어요! ' + d + ' × ' + n + ' = ' + t + ', 그래서 몫은 ' + n + ye(n) + '.', 'Found ' + t + '! ' + d + ' × ' + n + ' = ' + t + ', so the quotient is ' + n + '.'); next(); }, 'lp-go', 40); layer.appendChild(b); s.hintFn = () => [[b._x, b._y]];
+    }, (v) => (p.mode === 'play' ? '이번 몫은 얼마일까요?' : '이번에는 ' + v[1] + '단에서 ' + eul(v[0]) + ' 찾아요!'), (v) => (p.mode === 'play' ? 'What is this quotient?' : 'Now find ' + v[0] + ' in the ' + v[1] + ' times table!'));
+  };
+
+  Object.assign(LP.PASSIVE, { 'deal:story': 1, 'deal:rule': 1, 'bundle:rule': 1, 'divexpr:rule': 1, 'array:rule': 1, 'quot:rule': 1 });
+  LP.cookie = cookie;
+})(typeof self !== 'undefined' ? self : this);
+</script>
 <script data-from="js/lessons.js">
 /* ① 강의 플레이어 + 1~29단원 강의 데이터
    - 장면은 데이터(LESSONS)다. 그림은 Scene 부품, 움직임은 act.
@@ -43205,6 +43418,67 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     u23c5: [
       H('rule', '우리 주변에도 규칙이 있어요. 달력은 아래로 한 칸 갈 때마다 7씩 커져요.', 'There are patterns all around us. A calendar grows by 7 each row down.', { tool: 'life', mode: 'rule' }, 'clap'),
       H('play', '달력이에요. 물음표는 며칠일까요?', 'A calendar! What date is the question mark?', { tool: 'life', mode: 'play', rounds: [['cal', 16, 10, 15], ['bus', '9:30', '9:20', '9:16'], ['stairs', 40, 31, 50]] }, 'wow')
+    ],
+    // ---------- 24단원 평면도형 ----------
+    u24c1: [
+      H('story', '점 두 개를 이었어요. 주황 선은 굽었고, 파란 선은 곧아요.', 'We joined two points. The orange line bends, and the blue line is straight.', { tool: 'plane', mode: 'story' }, 'wow'),
+      H('do', '두 점을 차례로 눌러 곧게 이어 보세요.', 'Tap the two points to join them with a straight line.', { tool: 'plane', mode: 'lines' }),
+      H('huh', '어? 이 선은 한쪽에만 화살촉이 있어요. 이름이 무엇일까요?', 'Huh? This one has an arrow on one side only. What is it called?', { tool: 'plane', mode: 'name', rounds: [['ray', 0]] }, 'think'),
+      H('rule', '두 점을 곧게 이은 선은 선분, 한쪽으로 끝없이 늘이면 반직선, 양쪽으로 늘이면 직선이에요.', 'A segment joins two points. Stretch it endlessly one way for a ray, both ways for a line.', { tool: 'plane', mode: 'rule', what: 'lines' }, 'clap'),
+      H('play', '이 선의 이름을 골라 주세요!', 'Pick the name of this line!', { tool: 'plane', mode: 'name', rounds: [['seg', 25], ['line', -20], ['ray', 40]] }, 'wow')
+    ],
+    u24c2: [
+      H('do', '한 점에서 곧은 선 두 개가 나왔어요. 두 선이 만나는 점을 눌러 보세요.', 'Two straight lines start from one point. Tap the point where they meet.', { tool: 'plane', mode: 'parts' }),
+      H('rule', '한 점에서 그은 두 반직선으로 이루어진 도형을 각이라고 해요.', 'An angle is a shape made by two rays that start from one point.', { tool: 'plane', mode: 'rule', what: 'angle' }, 'clap'),
+      H('play', '셋 가운데 각을 찾아 주세요!', 'Find the angle!', { tool: 'plane', mode: 'pick', rounds: [[['gap', 'acute', 'curve'], 1, '각은 곧은 선 두 개가 한 점에서 만나야 해요.', 'An angle needs two straight lines that meet at a point.'], [['curve', 'gap', 'wide2'], 2, '굽은 선이나 떨어진 선은 각이 아니에요.', 'Bent lines or lines that do not meet are not an angle.']], yes: ['맞아요! 곧은 선 두 개가 한 점에서 만났어요.', 'Yes! Two straight lines meet at one point.'], again: ['하나 더! 이번에도 각을 찾아 주세요.', 'One more! Find the angle.'] }, 'wow')
+    ],
+    u24c3: [
+      H('do', '각을 하나씩 눌러 삼각자를 대어 보세요. 꼭 맞는 각은 어느 것일까요?', 'Tap each angle to try the set square on it. Which one fits exactly?', { tool: 'plane', mode: 'fit', figs: ['acute', 'right', 'wide'] }),
+      H('rule', '삼각자의 이 각과 꼭 맞는 각을 직각이라고 해요. 직각에는 네모 표시를 해요.', 'An angle that fits this corner of the set square is a right angle. We mark it with a small square.', { tool: 'plane', mode: 'rule', what: 'right' }, 'clap'),
+      H('play', '셋 가운데 직각을 찾아 주세요!', 'Find the right angle!', { tool: 'plane', mode: 'pick', rounds: [[['wide2', 'acute2', 'right2'], 2, '삼각자를 댄다고 생각해 보세요. 꼭 맞을까요?', 'Imagine the set square on it. Would it fit?'], [['right3', 'wide', 'acute'], 0, '너무 좁거나 너무 넓지 않은 각을 찾아 보세요.', 'Look for one that is not too narrow and not too wide.']], yes: ['맞아요! 방향이 달라도 직각은 직각이에요.', 'Yes! A right angle can face any way.'], again: ['하나 더! 이번에도 직각을 찾아 주세요.', 'One more! Find the right angle.'] }, 'wow')
+    ],
+    u24c4: [
+      H('do', '노란 꼭짓점을 좌우로 끌어서 직각이 있는 삼각형을 만들어 보세요.', 'Drag the yellow corner left or right to make a triangle with a right angle.', { tool: 'plane', mode: 'slide' }),
+      H('rule', '한 각이 직각인 삼각형을 직각삼각형이라고 해요.', 'A triangle with one right angle is a right triangle.', { tool: 'plane', mode: 'rule', what: 'tri' }, 'clap'),
+      H('play', '셋 가운데 직각삼각형을 찾아 주세요!', 'Find the right triangle!', { tool: 'plane', mode: 'pick', rounds: [[['triA', 'triR', 'triO'], 1, '세 각 가운데 직각이 있는지 살펴볼까요?', 'Check whether one of its angles is a right angle.'], [['triO', 'triA', 'triR2'], 2, '기울어진 삼각형에도 직각이 있을 수 있어요.', 'A tilted triangle can have a right angle too.']], yes: ['맞아요! 한 각이 직각이에요.', 'Yes! One of its angles is right.'], again: ['하나 더! 이번에도 직각삼각형을 찾아 주세요.', 'One more! Find the right triangle.'] }, 'wow')
+    ],
+    u24c5: [
+      H('do', '네 꼭짓점을 하나씩 눌러 직각인지 확인해 보세요.', 'Tap each corner to check whether it is a right angle.', { tool: 'plane', mode: 'corners' }),
+      H('rule', '네 각이 모두 직각인 사각형을 직사각형이라고 해요. 마주 보는 두 변의 길이가 같아요.', 'A shape with four sides and four right angles is a rectangle. Facing sides are equal.', { tool: 'plane', mode: 'rule', what: 'rect' }, 'clap'),
+      H('play', '셋 가운데 직사각형을 찾아 주세요!', 'Find the rectangle!', { tool: 'plane', mode: 'pick', rounds: [[['para', 'trap', 'rect'], 2, '네 각이 모두 직각인지 살펴볼까요?', 'Check whether all four angles are right.'], [['rect2', 'trapR', 'rhom'], 0, '직각이 두 개만 있으면 직사각형이 아니에요.', 'Two right angles are not enough for a rectangle.']], yes: ['맞아요! 네 각이 모두 직각이에요.', 'Yes! All four angles are right.'], again: ['하나 더! 이번에도 직사각형을 찾아 주세요.', 'One more! Find the rectangle.'] }, 'wow')
+    ],
+    u24c6: [
+      H('do', '노란 손잡이를 끌어서 네 변의 길이를 모두 같게 만들어 보세요.', 'Drag the yellow handle to make all four sides equal.', { tool: 'plane', mode: 'square' }),
+      H('rule', '네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형을 정사각형이라고 해요.', 'A square has four right angles and four equal sides.', { tool: 'plane', mode: 'rule', what: 'sq', also: true }, 'clap'),
+      H('play', '셋 가운데 정사각형을 찾아 주세요!', 'Find the square!', { tool: 'plane', mode: 'pick', rounds: [[['rect', 'sq', 'rhom'], 1, '네 각이 직각이고 네 변도 모두 같아야 해요.', 'It needs four right angles and four equal sides.'], [['rhom', 'rect2', 'sqT'], 2, '돌려 놓은 모양도 잘 살펴보세요.', 'Look closely at the turned shape too.']], yes: ['맞아요! 네 각이 직각이고 네 변이 같아요.', 'Yes! Four right angles and four equal sides.'], again: ['하나 더! 이번에도 정사각형을 찾아 주세요.', 'One more! Find the square.'] }, 'wow')
+    ],
+    // ---------- 27단원 나눗셈 ----------
+    u27c1: [
+      H('story', '과자 12개를 세 친구가 나누었어요. 모두 기분이 좋을까요?', 'Three friends split 12 cookies. Is everyone happy?', { tool: 'deal', mode: 'story' }, 'think'),
+      H('do', '접시를 눌러 과자를 하나씩 놓아 보세요. 세 접시에 똑같이 나누어요.', 'Tap a plate to put a cookie on it. Share them equally onto three plates.', { tool: 'deal', mode: 'do', rounds: [[12, 3]] }),
+      H('huh', '어? 둘 다 12개를 나누었어요. 똑같이 나눈 것은 어느 것일까요?', 'Huh? Both split 12 cookies. Which one is shared equally?', { tool: 'deal', mode: 'huh' }, 'think'),
+      H('rule', '12개를 3곳에 똑같이 나누면 한 곳에 4개씩이에요. 식으로 12 ÷ 3 = 4라고 써요.', 'Share 12 equally into 3 and each gets 4. We write 12 ÷ 3 = 4.', { tool: 'deal', mode: 'rule', t: 12, k: 3 }, 'clap'),
+      H('play', '과자 10개를 2접시에 똑같이 나누면 한 접시에 몇 개일까요?', 'Share 10 cookies equally onto 2 plates. How many on each?', { tool: 'deal', mode: 'play', rounds: [[10, 2], [12, 4]] }, 'wow')
+    ],
+    u27c2: [
+      H('do', '과자 15개를 5개씩 덜어 내요. 몇 번 덜면 0이 될까요? 버튼을 눌러 보세요.', 'Take away 5 at a time from 15 cookies. How many times until 0? Tap the button.', { tool: 'bundle', mode: 'do', rounds: [[15, 5]] }),
+      H('rule', '15개를 5개씩 묶으면 3묶음이에요. 이것도 15 ÷ 5 = 3이라고 써요.', '15 in groups of 5 makes 3 groups. We also write 15 ÷ 5 = 3.', { tool: 'bundle', mode: 'rule', t: 15, k: 5 }, 'clap'),
+      H('play', '과자를 묶으면 몇 묶음일까요?', 'How many groups can you make?', { tool: 'bundle', mode: 'play', rounds: [[12, 2], [18, 6], [20, 4]] }, 'wow')
+    ],
+    u27c3: [
+      H('do', '이야기를 읽고 카드를 눌러 나눗셈식을 완성해 보세요.', 'Read the story, then tap the cards to finish the division sentence.', { tool: 'divexpr', mode: 'do', rounds: [[8, 2, 'p'], [18, 3, 'g']] }),
+      H('rule', '나누어지는 수를 앞에, 나누는 수를 ÷ 뒤에 써요. 나눈 결과는 몫이라고 해요.', 'First the number being divided, then the number we divide by. The answer is the quotient.', { tool: 'divexpr', mode: 'rule', t: 8, k: 2 }, 'clap'),
+      H('play', '이야기에 맞는 식을 골라 주세요!', 'Pick the sentence that fits the story!', { tool: 'divexpr', mode: 'play', rounds: [[10, 5, 'p', 1], [21, 3, 'g', 2]] }, 'wow')
+    ],
+    u27c4: [
+      H('do', '과자 12개를 가로로도 묶고 세로로도 묶어 보세요. 식이 어떻게 달라질까요?', 'Group the 12 cookies across, then down. How does the sentence change?', { tool: 'array', mode: 'do', r: 3, c: 4 }),
+      H('rule', '곱셈식 하나로 나눗셈식 두 개를 만들 수 있어요.', 'One multiplication gives you two divisions.', { tool: 'array', mode: 'rule', r: 3, c: 4 }, 'clap'),
+      H('play', '곱셈식을 보고 몫을 골라 주세요!', 'Use the multiplication to pick the quotient!', { tool: 'array', mode: 'play', rounds: [[2, 7, 2], [5, 6, 6], [4, 8, 4]] }, 'wow')
+    ],
+    u27c5: [
+      H('do', '24 ÷ 6의 몫을 찾아요. 버튼을 눌러 6단에서 24를 찾아보세요.', 'Find 24 ÷ 6. Tap the button until you see 24 in the 6 times table.', { tool: 'quot', mode: 'do', rounds: [[24, 6], [35, 7]] }),
+      H('rule', '나누는 수의 단 곱셈구구에서 나누어지는 수를 찾으면 몫을 알 수 있어요.', 'To find 24 ÷ 6, ask: 6 times what is 24? Your times tables give the quotient.', { tool: 'quot', mode: 'rule', t: 24, k: 6 }, 'clap'),
+      H('play', '곱셈구구를 떠올려 몫을 골라 주세요!', 'Use your times tables to pick the quotient!', { tool: 'quot', mode: 'play', rounds: [[36, 4], [56, 8], [27, 3]] }, 'wow')
     ]
   };
   const api = { H: H, HANDS: HANDS };
@@ -43538,28 +43812,36 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     intro: [sc('어느 쪽이 더 긴지 볼 때는 한쪽 끝을 똑같이 맞춰요.', { model: 'barCompare', a: 7, b: 4, item: '연필', phase: 'align' })],
     v: {
       long: [sc('끝을 맞추었더니 가가 더 많이 나왔어요. 가가 더 길어요.', { model: 'barCompare', a: 7, b: 4, item: '연필', focus: 'long' }, null, 'clap')],
-      short: [sc('나는 가보다 덜 나왔어요. 나가 더 짧아요.', { model: 'barCompare', a: 7, b: 4, item: '연필', focus: 'short' }, null, 'think')]
+      short: [sc('나는 가보다 덜 나왔어요. 나가 더 짧아요.', { model: 'barCompare', a: 7, b: 4, item: '연필', focus: 'short' }, null, 'think')],
+      most: [sc('끝을 맞추고 셋을 견주어요. 가가 가장 길어요.', { model: 'triCompare', kind: 'rope', sizes: [3, 2, 1] }, null, 'clap')],
+      least: [sc('끝을 맞추고 셋을 견주어요. 다가 가장 짧아요.', { model: 'triCompare', kind: 'rope', sizes: [3, 2, 1] }, null, 'think')]
     }
   };
   K.t_c1_cmpWeight = {
     intro: [sc('저울에 두 물건을 올려 봐요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기' })],
     v: {
       heavy: [sc('아래로 내려간 쪽이 더 무거워요. 가가 더 무거워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기', focus: 'heavy' }, null, 'clap')],
-      light: [sc('위로 올라간 쪽이 더 가벼워요. 나가 더 가벼워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기', focus: 'light' }, null, 'think')]
+      light: [sc('위로 올라간 쪽이 더 가벼워요. 나가 더 가벼워요.', { model: 'balance', heavy: 'a', a: '사과', b: '딸기', focus: 'light' }, null, 'think')],
+      most: [sc('가는 나보다, 나는 다보다 무거워요. 가가 가장 무거워요.', { model: 'triCompare', kind: 'weight', sizes: [3, 2, 1] }, null, 'clap')],
+      least: [sc('가는 나보다, 나는 다보다 무거워요. 다가 가장 가벼워요.', { model: 'triCompare', kind: 'weight', sizes: [3, 2, 1] }, null, 'think')]
     }
   };
   K.t_c1_cmpArea = {
     intro: [sc('두 종이를 겹쳐 보면 어느 쪽이 넓은지 알 수 있어요.', { model: 'areaCompare', wide: 'a' })],
     v: {
       wide: [sc('겹쳤을 때 남는 쪽이 더 넓어요. 가가 더 넓어요.', { model: 'areaCompare', wide: 'a' }, null, 'clap')],
-      narrow: [sc('가려지는 쪽이 더 좁아요. 나가 더 좁아요.', { model: 'areaCompare', wide: 'a' }, null, 'think')]
+      narrow: [sc('가려지는 쪽이 더 좁아요. 나가 더 좁아요.', { model: 'areaCompare', wide: 'a' }, null, 'think')],
+      most: [sc('셋을 겹쳐 본다고 생각해요. 가가 가장 넓어요.', { model: 'triCompare', kind: 'paper', sizes: [3, 2, 1] }, null, 'clap')],
+      least: [sc('셋을 겹쳐 본다고 생각해요. 다가 가장 좁아요.', { model: 'triCompare', kind: 'paper', sizes: [3, 2, 1] }, null, 'think')]
     }
   };
   K.t_c1_cmpCap = {
     intro: [sc('그릇마다 담을 수 있는 물의 양이 달라요.', { model: 'capCompare', more: 'a' })],
     v: {
       more: [sc('그릇이 클수록 물을 더 많이 담을 수 있어요. 가에 더 많이 담아요.', { model: 'capCompare', more: 'a' }, null, 'clap')],
-      less: [sc('작은 그릇은 더 적게 담아요. 나에 더 적게 담아요.', { model: 'capCompare', more: 'a' }, null, 'think')]
+      less: [sc('작은 그릇은 더 적게 담아요. 나에 더 적게 담아요.', { model: 'capCompare', more: 'a' }, null, 'think')],
+      most: [sc('셋의 크기를 차례로 견주어요. 가에 가장 많이 담아요.', { model: 'triCompare', kind: 'cup', sizes: [3, 2, 1] }, null, 'clap')],
+      least: [sc('셋의 크기를 차례로 견주어요. 다에 가장 적게 담아요.', { model: 'triCompare', kind: 'cup', sizes: [3, 2, 1] }, null, 'think')]
     }
   };
   K.t_c1_make10 = {
