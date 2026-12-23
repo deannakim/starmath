@@ -14086,13 +14086,18 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       5: (p) => 'There are ' + p.n + ' plates with ' + p.s + ' strawberries on each. Which sentence shows how many in all?'
     }
   };
+  // 영어 줄 틀(course_en.js): 한국어 문제에 나온 수를 차례대로 꺼내 {0} {1} … 에 넣는다. '1과 2/3' 은 하나로 세고 '1 and 2/3' 으로 적는다.
+  const EN_T = {};
+  const numsOf = (t) => (String(t).match(/\d+[와과] \d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?/g) || []).map((x) => x.replace(/[와과] /, ' and '));
   // 문제 하나 (kind = t_c2_개념id, variant = s1~s5) — 영어 문제 글·보기 이름도 함께 붙인다
   function g2q(unit, cid, slot, text, answer, input, params, extra) {
     const pp = params || {};
     const q = mk(unit, 't_c2_' + cid, text, answer, input, Object.assign({ slot: slot }, pp),
       Object.assign({ variant: 's' + slot }, extra || {}));
     const f = EN2[cid] && EN2[cid][slot];
-    if (f) q.en = f(pp);
+    const tp = EN_T[cid] && EN_T[cid][slot];
+    if (tp) { const N = numsOf(text); q.en = typeof tp === 'function' ? tp(N, text) : tp.replace(/\{(\d+)\}/g, (_, i) => N[i]); }
+    else if (f) q.en = f(pp);
     if (q.input && q.input.type === 'pick' && Array.isArray(q.input.options)) q.optEn = q.input.options.map(optEn2);
     if (q.input && q.input.type === 'sort' && Array.isArray(q.input.bins)) q.input.binsEn = q.input.bins.map(optEn2);
     q.mis = {};
@@ -14743,7 +14748,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // u18c3 자릿값
   GEN2.u18c3 = (rnd, slot) => {
     const n = pickOne(rnd, [3540, 4720, 5060, 6310, 2700, 8500, 1230, 4060]);
-    const places = [2, 1];                                   // 백·십 자리만(일의 자리는 값=숫자라 뺀다)
+    const places = slot === 4 ? [2, 1].filter((q) => dg(n, q) > 0) : [2, 1];   // 4번은 0이 아닌 숫자만('0이 0이라고'는 틀린 말이 아니다).  백·십 자리만(일의 자리는 값=숫자라 뺀다)
     const k = pickOne(rnd, places), d = dg(n, k), val = d * Math.pow(10, k);
     const pname = ['일', '십', '백', '천'][k];
     if (slot === 1) return g2q(18, 'u18c3', 1, '수 모형이 나타내는 수에서 ' + pname + '의 자리 숫자는 무엇일까요?', d, digitsInput(1), { n: n, k: k, d: d }, { pic: pic4(n, ['o', 't', 'h', 'th'][k]) });
@@ -15145,7 +15150,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       return g2q(22, 'u22c3', 3, d.names[i] + josa(d.names[i], 'eun') + ' ' + d.names[j] + '보다 몇 개 더 많을까요?', d.counts[i] - d.counts[j], digitsInput(2), { names: d.names, counts: d.counts, i: i, j: j }, { pic: picGraph(d.names, d.counts) });
     }
     if (slot === 4) {
-      const w = maxI + 1, ans = maxN;
+      const ans = maxN, w = maxI + 1 === ans ? maxI + 2 : maxI + 1;
       return putMis(g2q(22, 'u22c3', 4, '별냥이는 ' + d.names[maxI] + josa(d.names[maxI], 'i') + ' ' + w + '개라고 했어요. 바른 개수는 몇 개일까요?', ans, digitsInput(2), { names: d.names, counts: d.counts, maxI: maxI, w: w }, {}), [[w, 'count']]);
     }
     const ans = d.names[maxI];
@@ -15548,7 +15553,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     }
     let a = ri(rnd, 101, 899), b = ri(rnd, 101, 899), t = a + b, e = round100(a) + round100(b), g = 0;
     while (g++ < 300 && t === e) { a = ri(rnd, 101, 899); b = ri(rnd, 101, 899); t = a + b; e = round100(a) + round100(b); }
-    return g2q(25, 'u25c7', 5, '어림값은 ' + e + ', 참값은 ' + t + sayEyeyo(t) + ' 차이는 얼마일까요?', Math.abs(t - e), digitsInput(3), { e: e, t: t }, {});
+    return g2q(25, 'u25c7', 5, '어림값은 ' + e + ', 참값은 ' + t + sayEyeyo(t) + '. 차이는 얼마일까요?', Math.abs(t - e), digitsInput(3), { e: e, t: t }, {});
   };
   // ===== 26 길이와 시간 =====
   GEN2.u26c1 = (rnd, slot) => {
@@ -15783,12 +15788,12 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   GEN2.u29c4 = (rnd, slot) => {
     const n = ri(rnd, 1, 9), ans = fp1(n), db = { pic: { model: 'decimalBar', tenths: n } };
-    if (slot === 1) return putMisS(g2q(29, 'u29c4', 1, '0.1이 ' + n + '개면 얼마일까요?', ans, pickInput([ans, String(n), fp1(n) + '0'], rnd), { n: n }, db),
-      [[String(n), 'oneIsTen'], [fp1(n) + '0', 'tenthAsHundredth']]);
+    if (slot === 1) return putMisS(g2q(29, 'u29c4', 1, '0.1이 ' + n + '개면 얼마일까요?', ans, pickInput([ans, String(n), '0.0' + n], rnd), { n: n }, db),
+      [[String(n), 'oneIsTen'], ['0.0' + n, 'tenthAsHundredth']]);
     if (slot === 2) return putMisS(g2q(29, 'u29c4', 2, '1/10은 소수로 얼마일까요?', '0.1', pickInput(['0.1', '1', '0.01'], rnd), { n: 1 }, {}), [['0.01', 'tenthAsHundredth'], ['1', 'oneIsTen']]);
     if (slot === 3) return g2q(29, 'u29c4', 3, ans + josa(n, 'eun') + ' 0.1이 몇 개일까요?', n, digitsInput(1), { n: n }, db);
     if (slot === 4) return putMisS(g2q(29, 'u29c4', 4, '별냥이는 0.1을 1이라고 했어요. 0.1이 ' + n + '개면 얼마일까요?', ans, pickInput([ans, String(n), fp1(n === 9 ? 1 : n + 1)], rnd), { n: n }, {}), [[String(n), 'oneIsTen']]);
-    return g2q(29, 'u29c4', 5, '우유를 0.1씩 ' + n + '번 마셨어요. 모두 얼마를 마셨을까요?', ans, pickInput([ans, String(n), fp1(n) + '0'], rnd), { n: n }, db);
+    return g2q(29, 'u29c4', 5, '우유를 0.1씩 ' + n + '번 마셨어요. 모두 얼마를 마셨을까요?', ans, pickInput([ans, String(n), '0.0' + n], rnd), { n: n }, db);
   };
   GEN2.u29c5 = (rnd, slot) => {
     // xs[2] 는 늘 가장 작게 — 보기 세 개에 정답(가장 큰 수)이 반드시 들어가게
@@ -16696,6 +16701,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (spec.misRules) Object.assign(MIS_RULES, spec.misRules);
     if (spec.prereq) Object.assign(PREREQ, spec.prereq);
     if (spec.en2) Object.assign(EN2, spec.en2);
+    if (spec.enT) Object.assign(EN_T, spec.enT);
     if (spec.enU) Object.assign(EN_U, spec.enU);
     if (spec.enC) Object.assign(EN_C, spec.enC);
     if (spec.enOpt2) Object.assign(EN_OPT2, spec.enOpt2);
@@ -18013,7 +18019,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const sum = fr(a + b, n), wrong = fr(a + b, n + n), s1 = fr(a, n), s2 = fr(b, n);
     if (slot === 1) return putMisS(g2q(43, 'u43c1', 1, s1 + ' + ' + s2 + ' = □', sum, pickInput([sum, wrong, fr(a + b, n - 1)], rnd), { n: n, a: a, b: b }, { pic: { model: 'fracBar', n: n, m: a } }), [[wrong, 'addDens']]);
     if (slot === 2) return putMisS(g2q(43, 'u43c1', 2, s1 + ' + ' + s2 + ' = □', sum, pickInput([sum, wrong, fr(a + b, n - 1)], rnd), { n: n, a: a, b: b }, {}), [[wrong, 'addDens']]);
-    if (slot === 3) return putMisS(g2q(43, 'u43c1', 3, s1 + ' + □ = ' + sum + '에서 □는 얼마일까요?', s2, pickInput([s2, wrong, fr(b, n + n)], rnd), { n: n, a: a, b: b }, {}), []);
+    if (slot === 3) return putMisS(g2q(43, 'u43c1', 3, s1 + ' + □ = ' + sum + '에서 □는 얼마일까요?', s2, pickInput([s2, a === b ? sum : wrong, fr(b, n + n)], rnd), { n: n, a: a, b: b }, {}), []);
     if (slot === 4) return putMisS(g2q(43, 'u43c1', 4, '별냥이는 ' + s1 + ' + ' + s2 + frEul(b) + ' ' + wrong + fracRago(a + b) + ' 했어요. 바른 답은 얼마일까요?', sum, pickInput([sum, wrong, fr(a + b, n - 1)], rnd), { n: n, a: a, b: b, w: wrong }, {}), [[wrong, 'addDens']]);
     return putMisS(g2q(43, 'u43c1', 5, '주스 ' + s1 + ' L와 ' + s2 + ' L를 합치면 모두 몇 L일까요?', sum, pickInput([sum, wrong, fr(a + b, n - 1)], rnd), { n: n, a: a, b: b }, {}), [[wrong, 'addDens']]);
   };
@@ -18022,21 +18028,21 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const draw = (carry) => {
       for (let g = 0; g < 400; g++) {
         const n = ri(rnd, 3, 9), a = ri(rnd, 1, n - 1), b = ri(rnd, 1, n - 1), A = ri(rnd, 1, 4), B = ri(rnd, 1, 4);
-        if (carry ? a + b >= n : a + b < n) return { n: n, a: a, b: b, A: A, B: B };
+        if (carry ? a + b > n : a + b < n) return { n: n, a: a, b: b, A: A, B: B };
       }
       return carry ? { n: 5, a: 4, b: 3, A: 1, B: 2 } : { n: 5, a: 1, b: 2, A: 1, B: 2 };
     };
     const mk = (d) => {
       const sum = d.a + d.b, carry = sum >= d.n;
       const ans = mix(d.A + d.B + (carry ? 1 : 0), sum - (carry ? d.n : 0), d.n);
-      const nc = mix(d.A + d.B, sum, d.n);                    // 받아올림을 안 한 오답
+      const nc = mix(d.A + d.B, sum - (carry ? d.n : 0), d.n);   // 받아올림을 잊은 오답(2와 9/7 은 값이 같아 오답이 아니다)
       const ad = mix(d.A + d.B, sum, d.n * 2);                // 분모끼리 더한 오답
       return { ans: ans, nc: nc, ad: ad, carry: carry, d: d };
     };
     if (slot === 1) { const t = mk(draw(false)); const opts = uniq3(t.ans, t.ad, t.nc) ? [t.ans, t.ad, t.nc] : [t.ans, t.ad, mix(t.d.A + t.d.B + 2, (t.d.a + t.d.b) % t.d.n, t.d.n)]; return putMisS(g2q(43, 'u43c2', 1, mix(t.d.A, t.d.a, t.d.n) + ' + ' + mix(t.d.B, t.d.b, t.d.n) + ' = □', t.ans, pickInput(opts, rnd), { A: t.d.A, B: t.d.B, a: t.d.a, b: t.d.b, n: t.d.n }, { pic: { model: 'fracBar', n: t.d.n, m: t.d.a } }), [[t.ad, 'addDens']]); }
     if (slot === 2) { const t = mk(draw(true)); return putMisS(g2q(43, 'u43c2', 2, mix(t.d.A, t.d.a, t.d.n) + ' + ' + mix(t.d.B, t.d.b, t.d.n) + ' = □', t.ans, pickInput(pick3([t.ans, t.nc, t.ad, mix(t.d.A + t.d.B + 1, (t.d.a + t.d.b) % t.d.n, t.d.n), mix(t.d.A + t.d.B, t.d.a + t.d.b + 1, t.d.n)]), rnd), { A: t.d.A, B: t.d.B, a: t.d.a, b: t.d.b, n: t.d.n }, {}), [[t.nc, 'noCarryFrac']]); }
     if (slot === 3) { const t = mk(draw(true)); return g2q(43, 'u43c2', 3, mix(t.d.A, t.d.a, t.d.n) + ' + ' + mix(t.d.B, t.d.b, t.d.n) + frEul(t.d.b) + ' 계산하면 얼마일까요?', t.ans, pickInput(pick3([t.ans, t.nc, t.ad, mix(t.d.A + t.d.B + 1, (t.d.a + t.d.b) % t.d.n, t.d.n), mix(t.d.A + t.d.B, t.d.a + t.d.b + 1, t.d.n)]), rnd), { A: t.d.A, B: t.d.B, a: t.d.a, b: t.d.b, n: t.d.n }, {}); }
-    if (slot === 4) { const t = mk(draw(true)); return putMisS(g2q(43, 'u43c2', 4, '별냥이는 ' + mix(t.d.A, t.d.a, t.d.n) + ' + ' + mix(t.d.B, t.d.b, t.d.n) + frEul(t.d.b) + ' ' + t.nc + fracRago(t.d.a + t.d.b) + ' 했어요. 바른 답은 얼마일까요?', t.ans, pickInput(pick3([t.ans, t.nc, t.ad, mix(t.d.A + t.d.B + 1, (t.d.a + t.d.b) % t.d.n, t.d.n), mix(t.d.A + t.d.B, t.d.a + t.d.b + 1, t.d.n)]), rnd), { A: t.d.A, B: t.d.B, a: t.d.a, b: t.d.b, n: t.d.n, w: t.nc }, {}), [[t.nc, 'noCarryFrac']]); }
+    if (slot === 4) { const t = mk(draw(true)); return putMisS(g2q(43, 'u43c2', 4, '별냥이는 ' + mix(t.d.A, t.d.a, t.d.n) + ' + ' + mix(t.d.B, t.d.b, t.d.n) + frEul(t.d.b) + ' ' + t.nc + fracRago(t.d.a + t.d.b - t.d.n) + ' 했어요. 바른 답은 얼마일까요?', t.ans, pickInput(pick3([t.ans, t.nc, t.ad, mix(t.d.A + t.d.B + 1, (t.d.a + t.d.b) % t.d.n, t.d.n), mix(t.d.A + t.d.B, t.d.a + t.d.b + 1, t.d.n)]), rnd), { A: t.d.A, B: t.d.B, a: t.d.a, b: t.d.b, n: t.d.n, w: t.nc }, {}), [[t.nc, 'noCarryFrac']]); }
     const t = mk(draw(true));
     return putMisS(g2q(43, 'u43c2', 5, '사탕 ' + mix(t.d.A, t.d.a, t.d.n) + ' 봉지와 ' + mix(t.d.B, t.d.b, t.d.n) + ' 봉지를 합치면 모두 몇 봉지일까요?', t.ans, pickInput(pick3([t.ans, t.nc, t.ad, mix(t.d.A + t.d.B + 1, (t.d.a + t.d.b) % t.d.n, t.d.n), mix(t.d.A + t.d.B, t.d.a + t.d.b + 1, t.d.n)]), rnd), { A: t.d.A, B: t.d.B, a: t.d.a, b: t.d.b, n: t.d.n }, {}), [[t.nc, 'noCarryFrac']]);
   };
@@ -18068,7 +18074,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const draw = (borrow) => {
       for (let g = 0; g < 400; g++) {
         const n = ri(rnd, 3, 9), a = ri(rnd, 1, n - 1), b = ri(rnd, 1, n - 1), B = ri(rnd, 1, 3), A = ri(rnd, B + 2, B + 3);
-        if (borrow ? a < b : a >= b) return { n: n, a: a, b: b, A: A, B: B };
+        if (borrow ? a < b : a > b) return { n: n, a: a, b: b, A: A, B: B };
       }
       return borrow ? { n: 5, a: 2, b: 4, A: 3, B: 1 } : { n: 5, a: 4, b: 2, A: 3, B: 1 };
     };
@@ -18187,7 +18193,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     let yh = ri(rnd, 15, 95), gy = 0;
     while (gy++ < 100 && yh === 50) yh = ri(rnd, 15, 95);          // 0.5 − 0.5 처럼 보기가 겹치지 않게
     const a1 = decStr(100 - yh, 2), oneW = decStr(yh, 2);
-    const xh = ri(rnd, 30, 90) * 10, y2 = ri(rnd, Math.floor(xh / 10) + 11, xh - 11);
+    const xh = ri(rnd, 30, 90) * 10; let y2 = ri(rnd, Math.floor(xh / 10) + 11, xh - 11); if (y2 - xh / 10 === xh - y2) y2 -= 1;   // 틀린 답이 바른 답과 같아지지 않게
     const sx = decStr(xh, 2), sy = decStr(y2, 2), ans2 = decStr(xh - y2, 2), w2 = decStr(y2 - xh / 10, 2);
     if (slot === 1) return putMisS(g2q(45, 'u45c5', 1, '1 − ' + oneW + ' = □', a1, pickInput(pick3s([a1, oneW, decStr(100 - yh + 100, 2), decStr(100 - yh + 5, 2)]), rnd), { yh: yh }, {}), [[oneW, 'dropOne']]);
     if (slot === 2) return putMisS(g2q(45, 'u45c5', 2, sx + ' − ' + sy + ' = □', ans2, pickInput(pick3s([ans2, w2, decStr(xh - y2 + 100, 2), decStr(xh - y2 + 10, 2), decStr(xh - y2 + 5, 2)]), rnd), { X: xh, Y: y2 }, { pic: { model: 'decimalVert', a: sx, b: sy } }), [[w2, 'noFillZero']]);
@@ -18224,7 +18230,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 1) return g2q(46, 'u46c3', 1, '다각형에서 이웃하지 않는 두 꼭짓점을 이은 선분은 무엇일까요?', '대각선', pickInput(['대각선', '변', '지름'], rnd), {}, {});
     if (slot === 2) return putMis(g2q(46, 'u46c3', 2, '사각형의 대각선은 모두 몇 개일까요?', diagOf(4), digitsInput(1), { n: 4 }, { pic: { model: 'polygonView', sides: 4, diag: diagOf(4) } }), [[4, 'diagCount']]);
     if (slot === 3) return putMis(g2q(46, 'u46c3', 3, '오각형의 대각선은 모두 몇 개일까요?', diagOf(5), digitsInput(1), { n: 5 }, { pic: { model: 'polygonView', sides: 5, diag: diagOf(5) } }), [[10, 'diagCount']]);
-    if (slot === 4) return putMis(g2q(46, 'u46c3', 4, '별냥이는 육각형의 대각선을 6개' + ragoOf(6) + ' 했어요. 바른 답은 몇 개일까요?', diagOf(6), digitsInput(1), { n: 6, w: 6 }, {}), [[6, 'diagCount']]);
+    if (slot === 4) return putMis(g2q(46, 'u46c3', 4, '별냥이는 육각형의 대각선을 6개라고 했어요. 바른 답은 몇 개일까요?', diagOf(6), digitsInput(1), { n: 6, w: 6 }, {}), [[6, 'diagCount']]);
     return g2q(46, 'u46c3', 5, '삼각형의 대각선은 모두 몇 개일까요?', diagOf(3), digitsInput(1), { n: 3 }, {});
   };
   // u46c4 모양 만들기와 채우기 — 정다각형 조각으로 채우기
@@ -18277,7 +18283,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const diffs = [Math.abs(vs[1] - vs[0]), Math.abs(vs[2] - vs[1]), Math.abs(vs[3] - vs[2]), Math.abs(vs[4] - vs[3])];
     let mi = 0; for (let k = 1; k < 4; k++) if (diffs[k] > diffs[mi]) mi = k;
     const seg = MN[mi] + '과 ' + MN[mi + 1];
-    const i = ri(rnd, 0, 2), dv = Math.abs(vs[i + 1] - vs[i]);
+    let i = ri(rnd, 0, 2); if (slot === 4) for (let g = 0; g < 4 && Math.abs(vs[i + 1] - vs[i]) === vs[i + 1]; g++) i = (i + 1) % 4;   // 변한 양과 값이 같은 달은 피한다
+    const dv = Math.abs(vs[i + 1] - vs[i]);
     const lg = { pic: { model: 'lineGraph', pts: ptsOf(d), step: d.step, wave: false } };
     if (slot === 1) {
       const o = [];
@@ -18302,10 +18309,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   GEN2.u47c4 = (rnd, slot) => {
     const v1 = ri(rnd, 2, 6) * 2, dd = ri(rnd, 1, 3) * 2, v2 = v1 + dd, v3 = v2 + dd;
     const lg = { pic: { model: 'lineGraph', pts: [{ m: '1월', v: v1 }, { m: '2월', v: v2 }, { m: '3월', v: v3 }], step: 2, wave: false } };
-    if (slot === 1) return g2q(47, 'u47c4', 1, '1월 ' + v1 + ', 2월 ' + v2 + ', 3월 ' + v3 + eyo(v3) + ' 같은 양씩 늘면 4월은 얼마일까요?', v3 + dd, digitsInput(2), { v1: v1, v2: v2, v3: v3, d: dd }, lg);
+    if (slot === 1) return g2q(47, 'u47c4', 1, '1월 ' + v1 + ', 2월 ' + v2 + ', 3월 ' + v3 + eyo(v3) + '. 같은 양씩 늘면 4월은 얼마일까요?', v3 + dd, digitsInput(2), { v1: v1, v2: v2, v3: v3, d: dd }, lg);
     if (slot === 2) return putMisS(g2q(47, 'u47c4', 2, '시간에 따른 변화를 보기에는 어느 그래프가 알맞을까요?', '꺾은선그래프가 알맞아요',
       pickInput(['꺾은선그래프가 알맞아요', '막대그래프가 알맞아요', '두 그래프는 같아요'], rnd), {}, {}), [['막대그래프가 알맞아요', 'barLineMix']]);
-    if (slot === 3) return g2q(47, 'u47c4', 3, '1월 ' + v1 + ', 2월 ' + v2 + '였어요. 같은 양씩 늘면 3월은 얼마일까요?', v3, digitsInput(2), { v1: v1, v2: v2, d: dd }, lg);
+    if (slot === 3) return g2q(47, 'u47c4', 3, '1월 ' + v1 + ', 2월 ' + v2 + (josa(v2, 'i') === '이' ? '이었어요' : '였어요') + '. 같은 양씩 늘면 3월은 얼마일까요?', v3, digitsInput(2), { v1: v1, v2: v2, d: dd }, lg);
     if (slot === 4) return putMisS(g2q(47, 'u47c4', 4, '별냥이는 꺾은선그래프와 막대그래프가 같은 것이라고 했어요. 바른 것은 어느 것일까요?', '꺾은선그래프가 알맞아요',
       pickInput(['꺾은선그래프가 알맞아요', '막대그래프가 알맞아요', '두 그래프는 같아요'], rnd), {}, {}), [['두 그래프는 같아요', 'barLineMix']]);
     return g2q(47, 'u47c4', 5, '기온이 매일 2°씩 올라요. 오늘 15°면 내일은 몇 도일까요?', 17, digitsInput(2), { base: 15, d: 2 }, {});
@@ -18529,7 +18536,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 2) return putMis(g2q(48, 'u48c2', 2, a + ' ÷ ' + c + ' × ' + b + ' = □', a / c * b, digitsInput(3), { a: a, b: b, c: c }, {}), [[a / (c * b), 'groupWrong']]);
     if (slot === 3) return putMis(g2q(48, 'u48c2', 3, a + ' ÷ ' + c + ' × ' + b + eulOf(b) + ' 계산하면 얼마일까요?', a / c * b, digitsInput(3), { a: a, b: b, c: c }, {}), [[a / (c * b), 'groupWrong']]);
     if (slot === 4) return putMis(g2q(48, 'u48c2', 4, '별냥이는 ' + a + ' ÷ ' + c + ' × ' + b + eulOf(b) + ' ' + a + ' ÷ (' + c + ' × ' + b + ') = ' + (a / (c * b)) + ragoOf(a / (c * b)) + ' 했어요. 바른 답은 얼마일까요?', a / c * b, digitsInput(3), { a: a, b: b, c: c, w: a / (c * b) }, {}), [[a / (c * b), 'groupWrong']]);
-    return g2q(48, 'u48c2', 5, '사탕 ' + a + '개를 ' + c + '봉지에 똑같이 나누어 ' + b + '봉지를 가져가면 몇 개일까요?', a / c * b, digitsInput(3), { a: a, b: b, c: c }, {});
+    const all = Math.max(b, c) + (b === c ? 1 : 0), part = Math.min(b, c), tot = all * part * m;   // 묻는 봉지가 담은 봉지보다 적게
+    return g2q(48, 'u48c2', 5, '사탕 ' + tot + '개를 ' + all + '봉지에 똑같이 나누어 담았어요. ' + part + '봉지에는 모두 몇 개일까요?', tot / all * part, digitsInput(3), { a: tot, b: part, c: all }, {});
   };
   // u48c3 덧셈·뺄셈·곱셈이 섞인 식 — 곱셈 먼저. 왼쪽부터 차례로만 셈(leftToRightOnly)
   GEN2.u48c3 = (rnd, slot) => {
@@ -18547,7 +18555,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 1) return putMis(g2q(48, 'u48c4', 1, a + ' + ' + b + ' ÷ ' + c + ' = □', a + b / c, digitsInput(3), { a: a, b: b, c: c }, {}), [[(a + b) / c, 'leftToRightOnly']]);
     if (slot === 2) { const x = q + c, aa = c * x; return putMis(g2q(48, 'u48c4', 2, aa + ' ÷ ' + c + ' + ' + q + ' = □', aa / c + q, digitsInput(3), { a: aa, b: c, c: q }, {}), [[aa / (c + q), 'leftToRightOnly']]); }
     if (slot === 4) return putMis(g2q(48, 'u48c4', 4, '별냥이는 ' + a + ' + ' + b + ' ÷ ' + c + eulOf(c) + ' (' + a + ' + ' + b + ') ÷ ' + c + ' = ' + ((a + b) / c) + ragoOf((a + b) / c) + ' 했어요. 바른 답은 얼마일까요?', a + b / c, digitsInput(3), { a: a, b: b, c: c, w: (a + b) / c }, {}), [[(a + b) / c, 'leftToRightOnly']]);
-    if (slot === 5) return g2q(48, 'u48c4', 5, '사탕 ' + a + '개를 ' + c + '명에게 똑같이 나누어 주고 ' + q + '개를 더 받았어요. 한 명이 가진 사탕은 몇 개일까요?', a / c + q, digitsInput(2), { a: a, b: 0, c: c, q: q }, {});
+    if (slot === 5) return g2q(48, 'u48c4', 5, '사탕 ' + a + '개를 ' + c + '명이 똑같이 나눈 뒤 지우만 ' + q + '개를 더 받았어요. 지우의 사탕은 몇 개일까요?', a / c + q, digitsInput(2), { a: a, b: 0, c: c, q: q }, {});
     const big = b / c + ri(rnd, 10, 40);
     return putMis(g2q(48, 'u48c4', 3, big + ' − ' + b + ' ÷ ' + c + ' = □', big - b / c, digitsInput(3), { a: big, b: b, c: c }, {}), [[(big - b) / c, 'leftToRightOnly']]);
   };
@@ -18558,7 +18566,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 2) return putMis(g2q(48, 'u48c5', 2, a + ' × (' + b + ' + ' + c + ') = □', a * (b + c), digitsInput(3), { a: a, b: b, c: c }, {}), [[a * b + c, 'parenIgnored']]);
     if (slot === 3) { const d = ri(rnd, 2, Math.max(2, (a + b) * c - 1)); return putMis(g2q(48, 'u48c5', 3, '(' + a + ' + ' + b + ') × ' + c + ' − ' + d + ' = □', (a + b) * c - d, digitsInput(3), { a: a, b: b, c: c, d: d }, {}), [[a + b * c - d, 'parenIgnored']]); }
     if (slot === 4) return putMis(g2q(48, 'u48c5', 4, '별냥이는 ' + a + ' × (' + b + ' + ' + c + ')' + eulOf(c) + ' ' + a + ' × ' + b + ' + ' + c + ' = ' + (a * b + c) + ragoOf(a * b + c) + ' 했어요. 바른 답은 얼마일까요?', a * (b + c), digitsInput(3), { a: a, b: b, c: c, w: a * b + c }, {}), [[a * b + c, 'parenIgnored']]);
-    return putMis(g2q(48, 'u48c5', 5, '한 상자에 ' + a + '개씩 ' + b + '상자 있고 ' + c + '개 상자가 더 있어요. 모두 몇 개일까요?', (a + b) * c, digitsInput(3), { a: a, b: b, c: c }, {}), [[a + b * c, 'parenIgnored']]);
+    return putMis(g2q(48, 'u48c5', 5, '한 상자에 사과 ' + a + '개와 귤 ' + b + '개를 담았어요. ' + c + '상자에 담은 과일은 모두 몇 개일까요?', (a + b) * c, digitsInput(3), { a: a, b: b, c: c }, {}), [[a + b * c, 'parenIgnored']]);
   };
   // ===== 49 약수와 배수 =====
   const divisors = (n) => { const out = []; for (let i = 1; i <= n; i++) if (n % i === 0) out.push(i); return out; };
@@ -18633,7 +18641,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 1) return g2q(50, 'u50c1', 1, '표에서 ○와 △의 대응 관계로 바른 것은 어느 것일까요?', d1, pickInput([d1, other, third], rnd), { kind: r.kind, k: r.k, rows: r.rows }, { pic: { model: 'correspTable', rows: r.rows } });
     if (slot === 2) return g2q(50, 'u50c1', 2, '○가 6일 때 △는 얼마일까요?', relVal(r, 6), digitsInput(3), { kind: r.kind, k: r.k, rows: r.rows }, { pic: { model: 'correspTable', rows: r.rows } });
     if (slot === 3) return g2q(50, 'u50c1', 3, '△가 ' + relVal(r, 4) + '일 때 ○는 얼마일까요?', 4, digitsInput(2), { kind: r.kind, k: r.k, rows: r.rows }, { pic: { model: 'correspTable', rows: r.rows } });
-    if (slot === 4) return putMisS(g2q(50, 'u50c1', 4, '별냥이는 두 양의 관계를 ' + other + ragoOf(other) + ' 했어요. 바른 것은 어느 것일까요?', d1,
+    if (slot === 4) return putMisS(g2q(50, 'u50c1', 4, '별냥이는 두 양의 관계를 ' + other + '라고 했어요. 바른 것은 어느 것일까요?', d1,
       pickInput([d1, other, third], rnd), { kind: r.kind, k: r.k, rows: r.rows }, {}), [[other, 'horizRuleOnly']]);
     const rm = relDraw(rnd, 'mul'), dm = relDesc('mul', rm.k);
     return g2q(50, 'u50c1', 5, '한 상자에 ' + rm.k + '개씩 든 귤이 있어요. 상자 수를 ○, 귤 수를 △라고 해요. 바른 관계는 어느 것일까요?', dm,
@@ -18664,7 +18672,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   // u50c3 생활 속 대응 관계 문장제 — 곱하는 관계를 더하기로 셈(ruleAsAdd)
   GEN2.u50c3 = (rnd, slot) => {
-    const k = ri(rnd, 2, 8), x = ri(rnd, 2, 9);
+    const k = ri(rnd, 2, 8); let x = ri(rnd, 2, 9); if (slot === 4 && k === 2 && x === 2) x = 3;   // 2 + 2 = 2 × 2 라서 틀린 답이 안 된다
     if (slot === 1) return g2q(50, 'u50c3', 1, '한 봉지에 ' + k + '개씩 든 사탕이 ' + x + '봉지 있어요. 모두 몇 개일까요?', k * x, digitsInput(2), { k: k, x: x }, {});
     if (slot === 2) return g2q(50, 'u50c3', 2, '한 사람이 의자 ' + k + '개를 옮겨요. ' + x + '명이 옮기면 모두 몇 개일까요?', k * x, digitsInput(2), { k: k, x: x }, {});
     if (slot === 3) return g2q(50, 'u50c3', 3, '물 1 L에 설탕 ' + k + ' g이 필요해요. ' + x + ' L에는 설탕이 몇 g 필요할까요?', k * x, digitsInput(2), { k: k, x: x }, {});
@@ -18699,7 +18707,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 1) return putMisS(g2q(51, 'u51c2', 1, fr(a, b) + frEul(a) + ' 약분하면 얼마일까요?', rd, pickInput(pick3ok([rd, fr(a / g, b), fr(a, b / g)]), rnd), { a: a, b: b }, {}), [[fr(a / g, b), 'reduceWrong']]);
     if (slot === 2) return g2q(51, 'u51c2', 2, '기약분수는 어떤 분수일까요?', '공약수가 1뿐이에요', pickInput(['공약수가 1뿐이에요', '분모가 1이에요', '분자와 분모가 같아요'], rnd), {}, {});
     if (slot === 3) return g2q(51, 'u51c2', 3, fr(a, b) + frEul(a) + ' 기약분수로 나타내면 분모는 몇일까요?', b / g, digitsInput(2), { a: a, b: b }, {});
-    if (slot === 4) return putMisS(g2q(51, 'u51c2', 4, '별냥이는 8/12' + josa(8, 'eul') + ' 약분해 2/6' + fracRago(2) + ' 했어요. 바른 답은 얼마일까요?', '2/3', pickInput(['2/3', '2/6', '4/6'], rnd), { a: 8, b: 12, w: '2/6' }, {}), [['2/6', 'reduceWrong']]);
+    if (slot === 4) return putMisS(g2q(51, 'u51c2', 4, '별냥이는 8/12' + josa(8, 'eul') + ' 약분해 2/6' + fracRago(2) + ' 했어요. 기약분수로 바르게 나타내면 얼마일까요?', '2/3', pickInput(['2/3', '2/6', '4/6'], rnd), { a: 8, b: 12, w: '2/6' }, {}), [['2/6', 'reduceWrong']]);
     return g2q(51, 'u51c2', 5, '전체 12칸 중 8칸을 색칠했어요. 기약분수로 나타내면 어떻게 될까요?', '2/3', pickInput(['2/3', '8/12', '4/8'], rnd), { a: 8, b: 12 }, {});
   };
   // u51c3 통분하기 — 공통분모는 최소공배수
@@ -18756,8 +18764,8 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const fBig = p.v > p.dv;
     if (slot === 1) return g2q(51, 'u51c5', 1, fStr + josa(p.a, 'wa') + ' ' + dStr + ' 중 더 큰 수는 어느 것일까요?', fBig ? fStr : dStr, pickInput([fStr, dStr, '같아요'], rnd), { a: p.a, b: p.b, v: p.v, dv: p.dv }, {});
     if (slot === 2) { const q = decDraw(rnd), fs = fr(q.a, q.b), ds = dec2(q.dv); const fb = q.v > q.dv; return g2q(51, 'u51c5', 2, fs + josa(q.a, 'wa') + ' ' + ds + ' 중 더 큰 수는 어느 것일까요?', fb ? fs : ds, pickInput([fs, ds, '같아요'], rnd), { a: q.a, b: q.b, v: q.v, dv: q.dv }, {}); }
-    if (slot === 3) return g2q(51, 'u51c5', 3, fStr + frEul(p.a) + ' 소수로 나타내면 얼마일까요?', dec2(p.v), pickInput(pick3ok([dec2(p.v), dec2(p.dv), dec2(p.v + 10)]), rnd), { a: p.a, b: p.b, v: p.v }, {});
-    if (slot === 4) return putMisS(g2q(51, 'u51c5', 4, '별냥이는 ' + fStr + frEul(p.a) + ' 소수로 나타내면 ' + dec2(p.dv) + decRago51(dec2(p.dv)) + ' 했어요. 바른 답은 얼마일까요?', dec2(p.v), pickInput(pick3ok([dec2(p.v), dec2(p.dv), dec2(p.v + 10)]), rnd), { a: p.a, b: p.b, v: p.v, w: p.dv }, {}), [[dec2(p.dv), 'fracDecWrong']]);
+    if (slot === 3) return g2q(51, 'u51c5', 3, fStr + frEul(p.a) + ' 소수로 나타내면 얼마일까요?', dec2(p.v), pickInput(pick3ok([dec2(p.v), dec2(p.dv), dec2(p.v + 10), dec2(p.v + 5)]), rnd), { a: p.a, b: p.b, v: p.v }, {});
+    if (slot === 4) return putMisS(g2q(51, 'u51c5', 4, '별냥이는 ' + fStr + frEul(p.a) + ' 소수로 나타내면 ' + dec2(p.dv) + decRago51(dec2(p.dv)) + ' 했어요. 바른 답은 얼마일까요?', dec2(p.v), pickInput(pick3ok([dec2(p.v), dec2(p.dv), dec2(p.v + 10), dec2(p.v + 5)]), rnd), { a: p.a, b: p.b, v: p.v, w: p.dv }, {}), [[dec2(p.dv), 'fracDecWrong']]);
     return g2q(51, 'u51c5', 5, '물 ' + fStr + ' L와 ' + dStr + ' L 중 더 많은 것은 어느 것일까요?', fBig ? fStr : dStr, pickInput([fStr, dStr, '같아요'], rnd), { a: p.a, b: p.b, v: p.v, dv: p.dv }, {});
   };
   // ===== 52 분수의 덧셈과 뺄셈 =====
@@ -18777,7 +18785,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const p = addDraw(rnd, 'lt1'), ans = red(p.num, p.den), bad = fr(p.a + p.c, p.b + p.d);
     if (slot === 1) return putMisS(g2q(52, 'u52c1', 1, fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + ' = □', ans, pickInput(pick3ok([ans, bad, fr(p.num, p.den + 1)]), rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, { pic: { model: 'fracBar', n: p.den, m: p.num } }), [[bad, 'addDens']]);
     if (slot === 2) return putMisS(g2q(52, 'u52c1', 2, fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + ' = □', ans, pickInput(pick3ok([ans, bad, fr(p.num, p.den + 1)]), rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {}), [[bad, 'addDens']]);
-    if (slot === 3) return g2q(52, 'u52c1', 3, fr(p.a, p.b) + ' + □ = ' + ans + '에서 □는 얼마일까요?', fr(p.c, p.d), pickInput(pick3ok([fr(p.c, p.d), bad, fr(p.c, p.d + 1)]), rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {});
+    if (slot === 3) return g2q(52, 'u52c1', 3, fr(p.a, p.b) + ' + □ = ' + ans + '에서 □는 얼마일까요?', fr(p.c, p.d), pickInput(pick3ok([fr(p.c, p.d), (p.a + p.c) * p.d === p.c * (p.b + p.d) ? ans : bad, fr(p.c, p.d + 1)]), rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {});
     if (slot === 4) return putMisS(g2q(52, 'u52c1', 4, '별냥이는 ' + fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + frEul(p.c) + ' ' + bad + fracRago(p.a + p.c) + ' 했어요. 바른 답은 얼마일까요?', ans, pickInput(pick3ok([ans, bad, fr(p.num, p.den + 1)]), rnd), { a: p.a, b: p.b, c: p.c, d: p.d, w: bad }, {}), [[bad, 'addDens']]);
     return putMisS(g2q(52, 'u52c1', 5, '주스 ' + fr(p.a, p.b) + ' L와 ' + fr(p.c, p.d) + ' L를 합치면 모두 몇 L일까요?', ans, pickInput(pick3ok([ans, bad, fr(p.num, p.den + 1)]), rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {}), [[bad, 'addDens']]);
   };
@@ -18788,20 +18796,20 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (slot === 1) return putMisS(g2q(52, 'u52c2', 1, fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + frEul(p.c) + ' 대분수로 나타내면 어떻게 될까요?', ans, pickInput(opts, rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, { pic: { model: 'fracBar', n: p.den, m: p.num } }), [[imp, 'noCarryFrac'], [bad, 'addDens']]);
     if (slot === 2) return putMisS(g2q(52, 'u52c2', 2, fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + frEul(p.c) + ' 대분수로 나타내면 어떻게 될까요?', ans, pickInput(opts, rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {}), [[imp, 'noCarryFrac'], [bad, 'addDens']]);
     if (slot === 3) return g2q(52, 'u52c2', 3, fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + '의 자연수 부분은 얼마일까요?', Math.floor(p.num / p.den), digitsInput(1), { a: p.a, b: p.b, c: p.c, d: p.d }, {});
-    if (slot === 4) return putMisS(g2q(52, 'u52c2', 4, '별냥이는 ' + fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + frEul(p.c) + ' ' + imp + frRagoOf(imp) + ' 했어요. 대분수로 바른 답은 얼마일까요?', ans, pickInput(opts, rnd), { a: p.a, b: p.b, c: p.c, d: p.d, w: imp }, {}), [[imp, 'noCarryFrac'], [bad, 'addDens']]);
-    return g2q(52, 'u52c2', 5, '물 ' + fr(p.a, p.b) + ' L와 ' + fr(p.c, p.d) + ' L를 합치면 모두 몇 L일까요?', ans, pickInput(opts, rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {});
+    if (slot === 4) return putMisS(g2q(52, 'u52c2', 4, '별냥이는 ' + fr(p.a, p.b) + ' + ' + fr(p.c, p.d) + frEul(p.c) + ' 계산해 ' + imp + frEul(Number(imp.split('/')[0])) + ' 얻었어요. 대분수로 나타내면 얼마일까요?', ans, pickInput(opts, rnd), { a: p.a, b: p.b, c: p.c, d: p.d, w: imp }, {}), [[imp, 'noCarryFrac'], [bad, 'addDens']]);
+    return g2q(52, 'u52c2', 5, '물 ' + fr(p.a, p.b) + ' L와 ' + fr(p.c, p.d) + ' L를 합치면 모두 몇 L일까요? 대분수로 나타내 보세요.', ans, pickInput(opts, rnd), { a: p.a, b: p.b, c: p.c, d: p.d }, {});
   };
   // u52c3 분모가 다른 대분수의 덧셈
   GEN2.u52c3 = (rnd, slot) => {
     const pr = ADD_PAIRS[ri(rnd, 0, ADD_PAIRS.length - 1)], b = pr[0], d = pr[1];
     const a = ri(rnd, 1, b - 1), c = ri(rnd, 1, d - 1), A = ri(rnd, 1, 4), C = ri(rnd, 1, 4);
     const num = (A * b + a) * d + (C * d + c) * b, den = b * d;
-    const ans = mixed(num, den), bad = fr(a + c, b + d) || '0';
-    if (slot === 1) return putMisS(g2q(52, 'u52c3', 1, mix(A, a, b) + ' + ' + mix(C, c, d) + ' = □', ans, pickInput(pick3ok([ans, fr(num, den), bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d }, { pic: { model: 'fracBar', n: b, m: a } }), [[bad, 'addDens']]);
-    if (slot === 2) return putMisS(g2q(52, 'u52c3', 2, mix(A, a, b) + ' + ' + mix(C, c, d) + ' = □', ans, pickInput(pick3ok([ans, fr(num, den), bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d }, {}), [[bad, 'addDens']]);
+    const ans = mixed(num, den), bad = fr(a + c, b + d) || '0', off = mixed(num - den, den);   // off: 자연수 부분을 1 적게 쓴 오답
+    if (slot === 1) return putMisS(g2q(52, 'u52c3', 1, mix(A, a, b) + ' + ' + mix(C, c, d) + ' = □', ans, pickInput(pick3ok([ans, off, bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d }, { pic: { model: 'fracBar', n: b, m: a } }), [[bad, 'addDens']]);
+    if (slot === 2) return putMisS(g2q(52, 'u52c3', 2, mix(A, a, b) + ' + ' + mix(C, c, d) + ' = □', ans, pickInput(pick3ok([ans, off, bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d }, {}), [[bad, 'addDens']]);
     if (slot === 3) return g2q(52, 'u52c3', 3, mix(A, a, b) + ' + ' + mix(C, c, d) + '의 자연수 부분은 얼마일까요?', Math.floor(num / den), digitsInput(2), { A: A, a: a, b: b, C: C, c: c, d: d }, {});
-    if (slot === 4) return putMisS(g2q(52, 'u52c3', 4, '별냥이는 ' + mix(A, a, b) + ' + ' + mix(C, c, d) + frEul(c) + ' ' + fr(num, den) + fracRago(num) + ' 했어요. 바른 답은 얼마일까요?', ans, pickInput(pick3ok([ans, fr(num, den), bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d, w: fr(num, den) }, {}), [[fr(num, den), 'noCarryFrac']]);
-    return g2q(52, 'u52c3', 5, '우유 ' + mix(A, a, b) + ' L와 ' + mix(C, c, d) + ' L를 합치면 모두 몇 L일까요?', ans, pickInput(pick3ok([ans, fr(num, den), bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d }, {});
+    if (slot === 4) return putMisS(g2q(52, 'u52c3', 4, '별냥이는 ' + mix(A, a, b) + ' + ' + mix(C, c, d) + frEul(c) + ' 계산해 ' + fr(num, den) + frEul(num) + ' 얻었어요. 대분수로 나타내면 얼마일까요?', ans, pickInput(pick3ok([ans, fr(num, den), bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d, w: fr(num, den) }, {}), [[fr(num, den), 'noCarryFrac']]);
+    return g2q(52, 'u52c3', 5, '우유 ' + mix(A, a, b) + ' L와 ' + mix(C, c, d) + ' L를 합치면 모두 몇 L일까요?', ans, pickInput(pick3ok([ans, off, bad]), rnd), { A: A, a: a, b: b, C: C, c: c, d: d }, {});
   };
   // u52c4 분모가 다른 진분수의 뺄셈 — 빼기를 더하기로 하는 오답(subAsAdd)
   GEN2.u52c4 = (rnd, slot) => {
@@ -18847,7 +18855,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // ===== 53 다각형의 둘레와 넓이 =====
   // u53c1 정다각형·사각형의 둘레 — 둘레와 넓이를 바꿔 셈(perimAreaSwap)
   GEN2.u53c1 = (rnd, slot) => {
-    const a = ri(rnd, 3, 12), b = ri(rnd, 3, 12);
+    const a = ri(rnd, 3, 12); let b = ri(rnd, 3, 12); if (slot === 4 && a * b === 2 * (a + b)) b += 1;   // 둘레와 넓이의 수가 같은 직사각형은 피한다
     if (slot === 1) return putMis(g2q(53, 'u53c1', 1, '한 변이 ' + a + ' cm인 정사각형의 둘레는 몇 cm일까요?', a * 4, digitsInput(2), { a: a }, {}), [[a * a, 'perimAreaSwap']]);
     if (slot === 2) return putMis(g2q(53, 'u53c1', 2, '가로 ' + a + ' cm, 세로 ' + b + ' cm인 직사각형의 둘레는 몇 cm일까요?', 2 * (a + b), digitsInput(2), { a: a, b: b }, {}), [[a * b, 'perimAreaSwap']]);
     if (slot === 3) return putMis(g2q(53, 'u53c1', 3, '한 변이 ' + a + ' cm인 정삼각형의 둘레는 몇 cm일까요?', a * 3, digitsInput(2), { a: a }, {}), [[a * a, 'perimAreaSwap']]);
@@ -18856,7 +18864,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   // u53c2 1cm²와 직사각형·정사각형의 넓이
   GEN2.u53c2 = (rnd, slot) => {
-    const a = slot === 4 ? ri(rnd, 3, 9) : ri(rnd, 3, 12), b = slot === 4 ? ri(rnd, 3, 9) : ri(rnd, 3, 12);
+    const a = slot === 4 ? ri(rnd, 3, 9) : ri(rnd, 3, 12); let b = slot === 4 ? ri(rnd, 3, 9) : ri(rnd, 3, 12); if (slot === 4 && a * b === 2 * (a + b)) b += 1;
     if (slot === 1) return putMisS(g2q(53, 'u53c2', 1, '한 변이 1 cm인 정사각형의 넓이는 얼마일까요?', '1cm²', pickInput(['1cm²', '1cm', '4cm'], rnd), {}, {}), [['4cm', 'perimAreaSwap']]);
     if (slot === 2) return putMis(g2q(53, 'u53c2', 2, '가로 ' + a + ' cm, 세로 ' + b + ' cm인 직사각형의 넓이는 몇 cm²일까요?', a * b, digitsInput(3), { a: a, b: b }, { pic: { model: 'areaPoly', kind: 'rect', b: a, h: b, top: 0, slant: 0 } }), [[2 * (a + b), 'perimAreaSwap']]);
     if (slot === 3) return putMis(g2q(53, 'u53c2', 3, '한 변이 ' + a + ' cm인 정사각형의 넓이는 몇 cm²일까요?', a * a, digitsInput(3), { a: a }, {}), [[a * 4, 'perimAreaSwap']]);
@@ -18905,13 +18913,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   };
   // u53c7 사다리꼴의 넓이 — (윗변 + 아랫변) × 높이 ÷ 2. forgotDiv2
   GEN2.u53c7 = (rnd, slot) => {
-    let top = ri(rnd, 3, 9), bot = ri(rnd, 5, 14), h = ri(rnd, 3, 10);
+    let top = ri(rnd, 3, 9), bot = ri(rnd, 5, 14), h = ri(rnd, 3, 10); if (top === bot) bot += 2;
     if (((top + bot) * h) % 2) { h = h + 1; }
     const A = ((top + bot) * h) / 2, sum = (top + bot) * h;
     if (slot === 1) return putMis(g2q(53, 'u53c7', 1, '윗변이 ' + top + ' cm, 아랫변이 ' + bot + ' cm, 높이가 ' + h + ' cm인 사다리꼴의 넓이는 몇 cm²일까요?', A, digitsInput(3), { top: top, bot: bot, h: h }, { pic: { model: 'areaPoly', kind: 'trap', b: bot, h: h, top: top, slant: 0 } }), [[sum, 'forgotDiv2']]);
     if (slot === 2) return putMis(g2q(53, 'u53c7', 2, '그림에서 사다리꼴의 넓이는 몇 cm²일까요?', A, digitsInput(3), { top: top, bot: bot, h: h }, { pic: { model: 'areaPoly', kind: 'trap', b: bot, h: h, top: top, slant: 0 } }), [[sum, 'forgotDiv2']]);
     if (slot === 3) return g2q(53, 'u53c7', 3, '넓이가 ' + A + ' cm²이고 윗변이 ' + top + ' cm, 아랫변이 ' + bot + ' cm인 사다리꼴의 높이는 몇 cm일까요?', h, digitsInput(2), { top: top, bot: bot, h: h, A: A }, {});
-    if (slot === 4) return putMis(g2q(53, 'u53c7', 4, '윗변 ' + top + ' cm, 아랫변 ' + bot + ' cm, 높이 ' + h + ' cm인 사다리꼴의 넓이를 ' + sum + '이라 했어요. 몇 cm²일까요?', A, digitsInput(3), { top: top, bot: bot, h: h, w: sum }, {}), [[sum, 'forgotDiv2']]);
+    if (slot === 4) return putMis(g2q(53, 'u53c7', 4, '윗변 ' + top + ' cm, 아랫변 ' + bot + ' cm, 높이 ' + h + ' cm인 사다리꼴 넓이를 ' + sum + ragoOf(sum) + ' 했어요. 몇 cm²일까요?', A, digitsInput(3), { top: top, bot: bot, h: h, w: sum }, {}), [[sum, 'forgotDiv2']]);
     return g2q(53, 'u53c7', 5, '윗변이 ' + top + ' m, 아랫변이 ' + bot + ' m, 높이가 ' + h + ' m인 사다리꼴 모양 밭의 넓이는 몇 m²일까요?', A, digitsInput(3), { top: top, bot: bot, h: h }, {});
   };
 
@@ -20680,6 +20688,95 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       71: [{ g: 'carryAdd', v: 'carry', taught: 'u11c1' }, { g: 'borrowSub', v: 'borrow', taught: 'u11c2' }]
     }
   });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/course_en.js">
+/* 연습 문제의 영어 줄 (2026-12-23)
+   영어 화면에서도 한국어와 똑같이 풀 수 있게, 한국어 문제에 나온 수를 차례대로 {0} {1} … 자리에 넣는다.
+   수는 '1과 2/3' · '2/3' · '0.35' · '12' 를 각각 하나로 센다. 자리는 course1.js 의 g2q 가 채운다.
+   함수로 적은 줄은 (수 목록, 한국어 문제) 를 받는다. 검사: tools/test_en_numbers.cjs */
+(function (root) {
+  'use strict';
+  const C = root.Course1 || (typeof require !== 'undefined' ? require('./course1.js') : null);
+  if (!C) return;
+  const right = ' What is the right answer?';
+  const POLY = { 오각형: 'regular pentagon', 육각형: 'regular hexagon', 칠각형: 'regular heptagon', 팔각형: 'regular octagon', 구각형: 'regular nonagon' };
+  C.registerSemester({ enT: {
+    // 3학년
+    u26c4: { 4: 'StarCat says {0} hr {1} min + {2} hr {3} min = {4} hr {5} min.' + right },
+    u26c5: { 4: 'StarCat says {0} hr {1} min − {2} hr {3} min = {4} hr {5} min.' + right },
+    u29c3: { 4: 'StarCat says {0} is bigger because its denominator is bigger. Which is bigger, {1} or {2}?', 5: 'Apples are cut into equal parts. Which piece is the biggest: {0}, {1} or {2}?' },
+    u29c5: { 4: 'StarCat says the number with more digits is bigger. Which is bigger, {0} or {1}?' },
+    u31c4: { 4: 'StarCat says the remainder of {0} ÷ {1} is {2}. What is the right remainder?' },
+    u31c5: { 5: '{0} candies go into bags of {1}. That makes {2} bags with {3} left over. What is {4} × {5} + {6}?' },
+    u33c2: { 4: 'StarCat says {0} L {1} mL + {2} L {3} mL = {4} L {5} mL. Choose the right sum.' },
+    u33c4: { 4: 'StarCat says {0} kg {1} g + {2} kg {3} g = {4} kg {5} g. Choose the right sum.' },
+    u34c1: { 2: '{0} things are put in groups of {1}. What part of the whole is one group?', 4: 'StarCat says one group is {0} of the whole.' + right, 5: '{0} marbles go into bags of {1}. What part of the whole is one bag?' },
+    u34c2: { 4: 'StarCat says {1} of {0} is {2}.' + right },
+    u34c3: { 2: 'What kind of fraction is {0}?', 4: 'StarCat says {0} is a proper fraction. Which is right?' },
+    u34c4: { 1: 'Change {0} to an improper fraction.', 2: 'Change {0} to a mixed number.', 3: 'Change {0} to an improper fraction. What is the numerator?', 4: 'StarCat says {0} is {1}. Which is right?', 5: 'Write {0} L of milk as an improper fraction.' },
+    u34c5: { 1: 'Which fraction is bigger, {0} or {1}?', 2: 'Which is bigger, {0} or {1}?', 3: 'Which mixed number is bigger, {0} or {1}?', 4: 'StarCat looks at {0} and {1} and says {2} is bigger. Which is right?', 5: 'Which is more juice, {0} L or {1} L?' },
+    u35c1: { 4: 'StarCat added only two kinds and got {0}. There are {1} apples, {2} pears and {3} tangerines. How many in all?', 5: 'We asked about favorite fruits. Apples: {0}, pears: {1}, tangerines: {2}. How many people in all?' },
+    u35c2: { 4: 'StarCat counted each big picture as {0} and got {1}. Apples have {2} big and {3} small pictures. How many apples?' },
+    u37c5: { 4: 'StarCat compares {0} and {1} and says {2} is bigger. Which number is bigger?' },
+    u38c1: { 4: 'StarCat moved ({0}, {1}) right by {2} and says ({3}, {4}). Which point is right?' },
+    u39c4: { 3: '{0} ÷ {1} = {2} R {3}. What is the divisor?' },
+    u40c3: { 1: '{0} + {1} = {2}, {3} + {4} = {5}, {6} + {7} = {8}. What is {9} + {10}?', 3: '{0} × {1} = {2}, {3} × {4} = {5}, {6} × {7} = {8}. What is {9} × {10}?' },
+    // 4학년 2학기
+    u42c2: { 4: 'The top angle of an isosceles triangle is {0}°. StarCat says each base angle is {1}°. How many degrees is it really?' },
+    u42c5: { 4: 'A triangle has two equal sides and a {0}° angle. StarCat calls it an obtuse isosceles triangle. Which is right?' },
+    u43c1: { 4: 'StarCat says {0} + {1} = {2}.' + right },
+    u43c2: { 1: '{0} + {1} = □', 2: '{0} + {1} = □', 3: 'What is {0} + {1}?', 4: 'StarCat says {0} + {1} = {2}.' + right, 5: 'You have {0} bags and {1} bags of candy. How many bags in all?' },
+    u43c3: { 4: 'StarCat says {0} − {1} = {2}.' + right, 5: 'There was {0} L of milk. You drank {1} L. How many L are left?' },
+    u43c4: { 4: 'StarCat says {0} − {1} = {2}.' + right, 5: 'There was {0} L of milk. You drank {1} L. How many L are left?' },
+    u43c5: { 1: '{0} − {1} = □', 2: '{0} − {1} = □', 3: 'What is {0} − {1}?', 4: 'StarCat says {0} − {1} = {2}.' + right, 5: 'There were {0} L of water. You used {1} L. How many L are left?' },
+    u44c1: { 4: 'Two lines meet at {0}°. StarCat says they are parallel. Which is right?' },
+    u45c1: { 4: 'StarCat says {1} groups of {0} make {2}.' + right },
+    u45c2: { 2: 'What is 10 times {0}?', 3: 'What is 1/10 of {0}?', 4: 'StarCat says {1} times {0} is {2}.' + right },
+    u45c3: { 1: 'Which number is bigger, {0} or {1}?', 2: 'Which number is bigger, {0} or {1}?', 3: 'Which is the biggest: {0}, {1} or {2}?', 4: 'StarCat says {0} is bigger because it has more digits. Which is bigger, {1} or {2}?', 5: 'Two erasers are {0} cm and {1} cm long. Which is longer?' },
+    u45c4: { 1: '{0} + {1} = □', 2: '{0} + {1} = □', 3: '{0} + □ = {1}. What is □?', 4: 'StarCat says {0} + {1} = {2}.' + right, 5: 'Apples weigh {0} kg and tangerines weigh {1} kg. How many kg in all?' },
+    u45c5: { 1: '{0} − {1} = □', 2: '{0} − {1} = □', 3: '{0} − {1} = □', 4: 'StarCat says {0} − {1} = {2}.' + right, 5: 'There were {0} L of water. You used {1} L. How many L are left?' },
+    u42c3: { 3: 'The perimeter of an equilateral triangle is {0} cm. How many cm is one side?', 4: 'StarCat says one angle of an equilateral triangle is {0}°. How many degrees is it really?' },
+    u44c3: { 4: 'StarCat says a quadrilateral with two pairs of parallel sides is a trapezoid. Which is right?' },
+    u44c4: { 4: 'StarCat says a quadrilateral with four equal sides is a rectangle. Which is right?', 5: 'A kite-shaped sign has four equal sides. What kind of quadrilateral is it?' },
+    u46c2: { 2: (n, t) => 'Each side of a ' + POLY[/정(.각형)/.exec(t)[1]] + ' is ' + n[0] + ' cm. What is its perimeter in cm?' },
+    u46c4: { 4: 'Four square pieces make a big square. StarCat says its side is {1} times as long as one piece. How many times is it really?' },
+    u47c2: { 2: 'What is the value for month {0}?', 3: 'One step is {0}. Month {1} is {2} steps high. What is its value?', 4: 'Month {0} is {1} steps high, and StarCat says its value is {1}. One step is {2}. What is the right value?', 5: 'One step is {0} students. How many students are there in month {1}?' },
+    u47c3: { 2: 'How much did it change from month {0} to month {1}?', 4: 'StarCat says it changed by {2} from month {0} to month {1}. What is the right change?', 5: 'How much did it go up from month {0} to month {1}?' },
+    u47c4: { 1: 'Month {0}: {1}, month {2}: {3}, month {4}: {5}. It grows by the same amount. What is month {6}?', 3: 'Month {0}: {1}, month {2}: {3}. It grows by the same amount. What is month {4}?' },
+    // 5학년 1학기
+    u48c1: { 4: 'StarCat worked out {0} + {1} − {2} as {3} + {4} + {5} = {6}.' + right },
+    u48c2: { 4: 'StarCat worked out {0} ÷ {1} × {2} as {3} ÷ ({4} × {5}) = {6}.' + right, 5: '{0} candies are shared equally into {1} bags. How many candies are in {2} bags?' },
+    u48c3: { 4: 'StarCat worked out {0} + {1} × {2} as ({3} + {4}) × {5} = {6}.' + right },
+    u48c4: { 4: 'StarCat worked out {0} + {1} ÷ {2} as ({3} + {4}) ÷ {5} = {6}.' + right, 5: '{1} children share {0} candies equally. Then Jiu gets {2} more. How many candies does Jiu have?' },
+    u48c5: { 4: 'StarCat worked out {0} × ({1} + {2}) as {3} × {4} + {5} = {6}.' + right, 5: 'Each box has {0} apples and {1} tangerines. How many pieces of fruit are in {2} boxes?' },
+    u49c1: { 4: 'StarCat says {0} is not a factor of {1}. Which is right?' },
+    u49c2: { 4: 'StarCat says the smallest multiple of {1} other than {0} is {2}. What is it really?' },
+    u49c3: { 4: 'StarCat looks at {0} × {1} = {2} and says {3} is a multiple of {4}. Which is right?' },
+    u49c4: { 4: 'StarCat says the greatest common factor of {0} and {1} is {2}.' + right },
+    u49c5: { 3: 'The common multiples of {0} and {1} are what of {2}?', 4: 'StarCat says the least common multiple of {0} and {1} is {2}.' + right },
+    u50c1: { 3: 'When △ is {0}, what is ○?', 4: (n, t) => 'StarCat says △ is ' + (/배/.test(t) ? n[0] + ' times ○' : n[0] + ' more than ○') + '. Which is right?', 5: 'Each box has {0} tangerines. ○ is the number of boxes and △ is the number of tangerines. Which rule is right?' },
+    u50c2: { 1: 'When ○ is {0}, △ is {1}. When ○ is {2}, △ is {3}. Which equation is right?', 2: 'When ○ is {0}, △ is {1}. When ○ is {2}, △ is {3}. Which equation is right?', 3: '○ × {0} = △. When ○ is {1}, what is △?', 4: 'When ○ is {0}, △ is {1}. StarCat wrote ○ × {2} = △. Which equation is right?', 5: 'Each bag has {0} candies. ○ is the number of bags and △ is the number of candies. Which equation is right?' },
+    u50c3: { 1: 'There are {1} bags with {0} candies in each. How many candies in all?', 2: 'Each person carries {0} chairs. How many chairs can {1} people carry?', 3: '{0} L of water needs {1} g of sugar. How many g of sugar do {2} L need?', 4: '{0} bag has {1} candies. StarCat says {2} bags have {3} + {4} = {5} candies.' + right, 5: 'A person walks {1} m in {0} minute. How many m does the person walk in {2} minutes?' },
+    u50c4: { 1: '○ + {0} = △. When ○ is {1}, what is △?', 2: '○ × {0} = △. When ○ is {1}, what is △?', 3: '○ × {0} = △. When △ is {1}, what is ○?', 4: '○ + {0} = △. When △ is {1}, what is ○?', 5: 'There are ○ boxes with {0} apples in each, so ○ × {1} = △. How many apples are in {2} boxes?' },
+    u51c1: { 1: '{0} = □/{1}', 2: 'Which fraction is equal to {0}?', 3: '{0} = ({1} × {2})/□. What is □?', 4: 'StarCat says {1} is equal to {0}. Which fraction is right?', 5: '{1} of {0} equal parts are colored. For an equal fraction with {2} parts, how many parts are colored?' },
+    u51c2: { 1: 'Simplify {0}.', 3: 'Write {0} in simplest form. What is the denominator?', 4: 'StarCat simplified {0} to {1}. What is {0} in simplest form?', 5: '{1} of {0} equal parts are colored. Write this in simplest form.' },
+    u51c3: { 1: 'Give {0} and {1} a common denominator.', 2: 'A fraction equal to {0} with denominator {1} is □/{2}. What is □?', 3: 'The denominators are {0} and {1}. What is their least common multiple?', 4: 'StarCat gave {0} and {1} a common denominator and wrote {2} and {3}. Which is right?', 5: 'Write {0} and {1} with denominator {2}. {3} is {4}. What is {5}?' },
+    u51c4: { 1: 'Which fraction is bigger, {0} or {1}?', 2: 'Compare {0} and {1}. Which is bigger?', 3: '{0} □ {1}. Which sign goes in □?', 4: 'StarCat says {0} is bigger because its denominator is bigger. Which is bigger, {1} or {2}?', 5: 'Which is more juice, {0} L or {1} L?' },
+    u51c5: { 1: 'Which is bigger, {0} or {1}?', 2: 'Which is bigger, {0} or {1}?', 3: 'Write {0} as a decimal.', 4: 'StarCat says {0} is {1} as a decimal.' + right, 5: 'Which is more water, {0} L or {1} L?' },
+    u52c1: { 1: '{0} + {1} = □', 2: '{0} + {1} = □', 3: '{0} + □ = {1}. What is □?', 4: 'StarCat says {0} + {1} = {2}.' + right, 5: 'Put {0} L and {1} L of juice together. How many L in all?' },
+    u52c2: { 1: 'Write {0} + {1} as a mixed number.', 2: 'Write {0} + {1} as a mixed number.', 3: 'What is the whole number part of {0} + {1}?', 4: 'StarCat worked out {0} + {1} and got {2}. What is it as a mixed number?', 5: 'Put {0} L and {1} L of water together. How many L in all? Write a mixed number.' },
+    u52c3: { 1: '{0} + {1} = □', 2: '{0} + {1} = □', 3: 'What is the whole number part of {0} + {1}?', 4: 'StarCat worked out {0} + {1} and got {2}. What is it as a mixed number?', 5: 'Put {0} L and {1} L of milk together. How many L in all?' },
+    u52c4: { 1: '{0} − {1} = □', 2: '{0} − {1} = □', 3: '{0} − □ = {1}. What is □?', 4: 'StarCat says {0} − {1} = {2}.' + right, 5: 'There was {0} L of milk. You drank {1} L. How many L are left?' },
+    u52c5: { 1: '{0} − {1} = □', 2: '{0} − {1} = □', 3: '{0} − {1} = □', 4: 'StarCat says {0} − {1} = {2}.' + right, 5: 'There were {0} L of water. You used {1} L. How many L are left?' },
+    u53c1: { 1: 'Each side of a square is {0} cm. What is its perimeter in cm?', 2: 'A rectangle is {0} cm wide and {1} cm high. What is its perimeter in cm?', 3: 'Each side of an equilateral triangle is {0} cm. What is its perimeter in cm?', 4: 'A rectangle is {0} cm wide and {1} cm high. StarCat says its perimeter is {2} cm. How many cm is it really?', 5: 'Each side of a square flower bed is {0} m. What is its perimeter in m?' },
+    u53c2: { 2: 'A rectangle is {0} cm wide and {1} cm high. What is its area in cm²?', 3: 'Each side of a square is {0} cm. What is its area in cm²?', 4: 'A rectangle is {0} cm wide and {1} cm high. StarCat says its area is {2} cm². How many cm² is it really?', 5: 'Each side of a square piece of paper is {0} cm. What is its area in cm²?' },
+    u53c3: { 3: 'How many cm² is {0} m²?' },
+    u53c4: { 1: 'The base of a parallelogram is {0} cm and its height is {1} cm. What is its area in cm²?', 3: 'The area of a parallelogram is {0} cm² and its base is {1} cm. What is its height in cm?', 4: 'The base of a parallelogram is {0} cm and its height is {1} cm. StarCat says its area is {2} cm². How many cm² is it really?', 5: 'A flower bed is a parallelogram with base {0} m and height {1} m. What is its area in m²?' },
+    u53c5: { 1: 'The base of a triangle is {0} cm and its height is {1} cm. What is its area in cm²?', 3: 'The area of a triangle is {0} cm² and its base is {1} cm. What is its height in cm?', 4: 'The base of a triangle is {0} cm and its height is {1} cm. StarCat says its area is {2} cm². How many cm² is it really?', 5: 'A flower bed is a triangle with base {0} m and height {1} m. What is its area in m²?' },
+    u53c6: { 1: 'The diagonals of a rhombus are {0} cm and {1} cm. What is its area in cm²?', 3: 'The area of a rhombus is {0} cm² and one diagonal is {1} cm. How many cm is the other diagonal?', 4: 'The diagonals of a rhombus are {0} cm and {1} cm. StarCat says its area is {2} cm². How many cm² is it really?', 5: 'A garden is a rhombus with diagonals {0} m and {1} m. What is its area in m²?' },
+    u53c7: { 1: 'A trapezoid has a top of {0} cm, a bottom of {1} cm and a height of {2} cm. What is its area in cm²?', 3: 'The area of a trapezoid is {0} cm². Its top is {1} cm and its bottom is {2} cm. What is its height in cm?', 4: 'A trapezoid has a top of {0} cm, a bottom of {1} cm and a height of {2} cm. StarCat says its area is {3} cm². How many cm² is it really?', 5: 'A field is a trapezoid with a top of {0} m, a bottom of {1} m and a height of {2} m. What is its area in m²?' }
+  } });
 })(typeof self !== 'undefined' ? self : this);
 </script>
 <script data-from="js/ops_drills.js">
@@ -42954,8 +43051,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     } else { const bor = a < b, A1 = bor ? A - 1 : A, a1 = bor ? a + d : a; St.push([[...Array(A).fill([d, CB]), [a, CB]].filter((e) => e[0]), [q(A, a), ' − ', q(B, b)]]);
       if (bor) St.push([[...Array(A1).fill([d, CB]), [d, '#A9E0B5'], [a, CB]].filter((e) => e[0]), [[A1, a1, d], ' − ', q(B, b)], ['1을 ' + d + '조각으로 바꾸기', 'Turn 1 into ' + d + ' pieces'], [(a ? fk(a, d) + '에서 ' : '') + fk(b, d) + N.eul(b).slice(String(b).length) + ' 뺄 수 없어서 1을 ' + fk(d, d) + LP.ro(d).slice(String(d).length) + ' 바꾸었어요.', (a ? fe(a, d) + ' is too small to take away ' + fe(b, d) + ', so ' : 'To take away ' + fe(b, d) + ', ') + 'we turned 1 into ' + fe(d, d) + '.']]);
       const rem = b, last = bor ? [Math.max(0, d - rem), Math.max(0, rem - d)] : null; St.push([[...Array(A1 - B).fill([d, CB]), ...Array(B).fill([d, '#F3EBD9', 1]), ...(bor ? [[d, '#A9E0B5', 0, 0, rem], [a, CB]] : [[a, CB, 0, 0, rem]])].filter((e) => e[0]), [q(A, a), ' − ', q(B, b), ' = ', A1 - B ? q(A1 - B, a1 - b) : a1 - b ? [a1 - b, d] : '0'], ['빼기', 'Subtract'], ['자연수끼리 빼면 ' + (A1 - B) + ', 분수끼리 빼면 ' + fk(a1 - b, d) + (k.jong(a1 - b) ? '이에요!' : '예요!'), 'The wholes leave ' + (A1 - B) + ' and the parts leave ' + fe(a1 - b, d) + '!']]); }
+    if (v[6]) { const u = v[6], pie = (N, n, m, c) => [...Array(N).fill([m, c, 0, 0, 0, m]), [n, c, 0, 0, 0, m]], P0 = plus ? pie(A, u[0], u[1], CB).concat(pie(B, u[2], u[3], CO)) : pie(A, u[0], u[1], CB), z = (x, n, m) => (x ? [x, n, m] : [n, m]); St[0].push(['같은 크기로 자르기', 'Cut into equal pieces'], ['조각을 모두 ' + d + '분의 1 크기로 맞추었어요. 이제 계산할 수 있어요.', 'Every piece is now 1/' + d + ', so you can work it out.']); St.unshift([P0, [z(A, u[0], u[1]), plus ? ' + ' : ' − ', z(B, u[2], u[3])]]); }
     let i = 0, g = null; const btnTxt = (j) => s.T(St[j][2][0], St[j][2][1]);
-    const show = () => { if (g) g.remove(); g = layer.appendChild(layerOf(s)); const L = St[i][0], n = L.length, wrap = !s.wide && n > 4 ? Math.ceil(n / 2) : n, R = Math.ceil(n / wrap), PH = s.H * (s.wide ? 0.46 : 0.5), z = Math.min((s.W - side(s) * 2) / wrap - 14, PH / R - 12, 170); L.forEach((e, j) => { const c = j % wrap, r = Math.floor(j / wrap), cnt = Math.min(wrap, n - r * wrap), o = s.add(at(pieces('pie', d, z), s.W / 2 + (c - (cnt - 1) / 2) * (z + 14), 8 + PH / R * (r + 0.5)), g); o._p.forEach((t, u) => { t.setAttribute('fill', u < e[0] ? (e[4] && u >= e[0] - e[4] ? '#F3EBD9' : e[1]) : e[3] && u < e[0] + e[3] ? CO : C0); }); if (e[2]) o.appendChild(mk('path', { d: 'M' + -z * 0.3 + ' ' + -z * 0.3 + 'L' + z * 0.3 + ' ' + z * 0.3 + 'M' + z * 0.3 + ' ' + -z * 0.3 + 'L' + -z * 0.3 + ' ' + z * 0.3, stroke: PINK, 'stroke-width': 7, 'stroke-linecap': 'round' })); }); const E = St[i][1], zz = fit(E, s.W - 30, s.wide ? 58 : 64); row(s, g, s.W / 2, s.H * (s.wide ? 0.68 : 0.7), E, zz, i === St.length - 1 ? GREEN : INK); };
+    const show = () => { if (g) g.remove(); g = layer.appendChild(layerOf(s)); const L = St[i][0], n = L.length, wrap = !s.wide && n > 4 ? Math.ceil(n / 2) : n, R = Math.ceil(n / wrap), PH = s.H * (s.wide ? 0.46 : 0.5), z = Math.min((s.W - side(s) * 2) / wrap - 14, PH / R - 12, 170); L.forEach((e, j) => { const c = j % wrap, r = Math.floor(j / wrap), cnt = Math.min(wrap, n - r * wrap), o = s.add(at(pieces('pie', e[5] || d, z), s.W / 2 + (c - (cnt - 1) / 2) * (z + 14), 8 + PH / R * (r + 0.5)), g); o._p.forEach((t, u) => { t.setAttribute('fill', u < e[0] ? (e[4] && u >= e[0] - e[4] ? '#F3EBD9' : e[1]) : e[3] && u < e[0] + e[3] ? CO : C0); }); if (e[2]) o.appendChild(mk('path', { d: 'M' + -z * 0.3 + ' ' + -z * 0.3 + 'L' + z * 0.3 + ' ' + z * 0.3 + 'M' + z * 0.3 + ' ' + -z * 0.3 + 'L' + -z * 0.3 + ' ' + z * 0.3, stroke: PINK, 'stroke-width': 7, 'stroke-linecap': 'round' })); }); const E = St[i][1], zz = fit(E, s.W - 30, s.wide ? 58 : 64); row(s, g, s.W / 2, s.H * (s.wide ? 0.68 : 0.7), E, zz, i === St.length - 1 ? GREEN : INK); };
     show(); const btn = button(s, s.W / 2, s.H - 46, 400, 78, btnTxt(1), () => { if (i >= St.length - 1) return; i++; show(); s.sound('star', i + 2); s.say(St[i][3][0], St[i][3][1]); if (i < St.length - 1) { btn.querySelector('text').textContent = btnTxt(i + 1); return; } btn._off = true; btn.style.display = 'none'; s.sound('ok'); s.later(900, next); }, 'lp-go', s.en ? 28 : 34); layer.appendChild(btn); s.hintFn = () => (btn._off ? null : [[btn._x, btn._y]]);
   }, (v) => '이번에도 단추를 눌러 차례로 ' + (v[5] === '+' ? '더해' : '빼') + ' 보세요!', (v) => 'Press the button to ' + (v[5] === '+' ? 'add' : 'subtract') + ' step by step again!'); };
 
@@ -42963,7 +43061,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   TOOLS.feq = (s, p) => { const LN = s.en && p.en ? p.en : p.lines, n = LN.length, h = s.H * 0.8 / n; LN.forEach((e, i) => { row(s, layerOf(s, 0.2 + i * 1.1), s.W / 2, h * (i + 0.5) + 8, e[0], fit(e[0], s.W - side(s) * 2 - 16, Math.min(74, h * 0.42)), [INK, BLUE, GREEN, ORANGE][e[1]]); }); s.add(text(s.W / 2, s.H * 0.91, s.T(p.note[0], p.note[1]), s.en && !s.wide ? 30 : 38, PINK), layerOf(s, 0.4 + n * 1.1)); };
 
   // ===== 분수 답 고르기 =====  { e:[식], L:[[..],..], a, yes, no, q }
-  TOOLS.fq = (s, p) => { rounds(s, p.rounds, (layer, v, next) => { row(s, layer, s.W / 2, s.H * 0.32, v.e, fit(v.e, s.W - side(s) * 2 - 20, 84)); const bw = Math.min(176, (s.W - 30) / 3 - 14), B = v.L.map((q, i) => { const g = s.add(at(mk('g', { class: 'lp-btn' }), s.W / 2 + (i - (v.L.length - 1) / 2) * (bw + 14), s.H - 74), layer); g.appendChild(mk('rect', { x: -bw / 2, y: -59, width: bw, height: 128, rx: 26, class: 'lp-btn-s' })); g.appendChild(mk('rect', { x: -bw / 2, y: -64, width: bw, height: 128, rx: 26, class: 'lp-btn-f' })); row(s, g, 0, 0, [q], fit([q], bw - 24, 50)); return press(g, Array.isArray(q) ? (q.length === 3 ? q[0] + ' ' + q[1] + '/' + q[2] : q[0] + '/' + q[1]) : q, () => { if (i !== v.a) { dim(g); s.sound('tap'); s.say(v.no[0], v.no[1]); return; } B.forEach((b) => { b._off = true; }); g.classList.add('lp-yes'); s.sound('ok'); s.say(v.yes[0], v.yes[1]); next(); }); }); s.hintFn = () => [[B[v.a]._x, B[v.a]._y]]; }, (v) => v.q[0], (v) => v.q[1]); };
+  TOOLS.fq = (s, p) => { rounds(s, p.rounds, (layer, v, next) => { const E = v.e.map((q) => (q.t ? s.T(q.t[0], q.t[1]) : q)); row(s, layer, s.W / 2, s.H * 0.32, E, fit(E, s.W - side(s) * 2 - 20, 84)); const bw = Math.min(176, (s.W - 30) / 3 - 14), B = v.L.map((q, i) => { const g = s.add(at(mk('g', { class: 'lp-btn' }), s.W / 2 + (i - (v.L.length - 1) / 2) * (bw + 14), s.H - 74), layer); g.appendChild(mk('rect', { x: -bw / 2, y: -59, width: bw, height: 128, rx: 26, class: 'lp-btn-s' })); g.appendChild(mk('rect', { x: -bw / 2, y: -64, width: bw, height: 128, rx: 26, class: 'lp-btn-f' })); row(s, g, 0, 0, [q], fit([q], bw - 24, 50)); return press(g, Array.isArray(q) ? (q.length === 3 ? q[0] + ' ' + q[1] + '/' + q[2] : q[0] + '/' + q[1]) : q, () => { if (i !== v.a) { dim(g); s.sound('tap'); s.say(v.no[0], v.no[1]); return; } B.forEach((b) => { b._off = true; }); g.classList.add('lp-yes'); s.sound('ok'); s.say(v.yes[0], v.yes[1]); next(); }); }); s.hintFn = () => [[B[v.a]._x, B[v.a]._y]]; }, (v) => (v.q || ['이번에는 답이 무엇일까요?'])[0], (v) => (v.q || [0, 'What is the answer this time?'])[1]); };
 
   // ---------- 소수 ---------- 소수는 정수 n 과 소수 자릿수 d 로 다룬다
   const dec = (n, d) => { const t = String(n).padStart(d + 1, '0'); return d ? t.slice(0, -d) + '.' + t.slice(-d) : t; }, last = (n) => n % 10, eyo = (n) => (k.jong(last(n)) ? '이에요' : '예요'), ro = (n) => LP.ro(last(n)).slice(1);
@@ -43067,6 +43165,340 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 그리는 차례 약속
   TOOLS.steps3 = (s, p) => { const n = p.list.length, h = Math.min((s.H - 10) / n, 150), W = Math.min(s.W - side(s) * 2, 640), y0 = (s.H - h * n) / 2; p.list.forEach((q, i) => { const g = s.add(at(mk('g'), s.W / 2, y0 + h * (i + 0.5)), layerOf(s, 0.2 + i * 0.9)), c = [BLUE, ORANGE, GREEN, PINK][i % 4]; g.appendChild(mk('rect', { x: -W / 2, y: -h / 2 + 8, width: W, height: h - 16, rx: 24, fill: '#FFFDF8', stroke: '#E0BC78', 'stroke-width': 3 })); g.appendChild(mk('circle', { cx: -W / 2 + 54, r: 28, fill: c })); g.appendChild(text(-W / 2 + 54, 2, i + 1, 34, '#fff')); const t = g.appendChild(text(-W / 2 + 104, 2, s.T(q[0], q[1]), 38, INK)); t.setAttribute('text-anchor', 'start'); }); };
   Object.assign(LP.PASSIVE, { 'trend:note': 1, 'steps3:rule': 1 });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_order.js">
+/* 손으로 하는 강의 도구 31 (2026-12-23) — 5학년 1학기 혼합 계산
+   calc1(먼저 계산할 기호 누르기) · otree(계산 순서 그림) · pick(카드 고르기) · bagsum(봉지와 접시로 곱셈·나눗셈 먼저) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.part) require('./lesson_part.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, text = k.text, press = k.press, button = k.button, dim = k.dim;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, PINK = '#B23A5B', SOFT = '#5F6785', HUES = [PINK, BLUE, GREEN, ORANGE];
+  const choices = LP.ten.choices, shake = LP.ten.shake, yeyo = LP.ten.yeyo, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf, row = LP.part.row, wid = LP.part.wid, side = (s) => (s.wide ? 66 : 12);
+  const cut = (e) => e.match(/\d+|[+−×÷()]/g).map((t) => (/\d/.test(t) ? +t : t)), num = (t) => typeof t === 'number', pr = (t) => (t === '×' || t === '÷' ? 2 : t === '+' || t === '−' ? 1 : 0);
+  const calc = (a, o, b) => (o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : a / b);
+  // 지금 계산해도 되는 기호인가. 안 되면 까닭을 돌려준다
+  const why = (T, i) => (!num(T[i - 1]) || !num(T[i + 1]) ? 'p' : pr(T[i - 2]) > pr(T[i]) || pr(T[i + 2]) > pr(T[i]) ? 'm' : pr(T[i - 2]) === pr(T[i]) ? 'l' : '');
+  const doOp = (T, i) => { const r = calc(T[i - 1], T[i], T[i + 1]), par = T[i - 2] === '(' && T[i + 2] === ')', a = par ? i - 2 : i - 1; return { t: T.slice(0, a).concat(r, T.slice(par ? i + 3 : i + 2)), at: a, r: r, from: [a, par ? i + 2 : i + 1] }; };
+  // 교과서 차례: 괄호 안 → 곱셈·나눗셈 → 앞에서부터
+  const best = (T) => { const L = T.map((t, i) => i).filter((i) => pr(T[i]) && !why(T, i)), inP = L.filter((i) => { let d = 0; for (let j = 0; j < i; j++) d += T[j] === '(' ? 1 : T[j] === ')' ? -1 : 0; return d > 0; }), hi = L.filter((i) => pr(T[i]) === 2); return inP.length ? inP[0] : hi.length ? hi[0] : L[0]; };
+
+  TOOLS.calc1 = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    let T = cut(typeof v === 'string' ? v : v.e); const n = T.filter(pr).length, lh = Math.min(108, (s.H - 16) / (n + 1)), z = Math.min(64, lh * 0.66), y0 = (s.H - lh * (n + 1)) / 2 + lh / 2; let line = 0, hot = -1, cur = null, S = [];
+    const draw = (live) => {
+      const g = layer.appendChild(mk('g')), y = y0 + lh * line, bw = live ? Math.max(z * 1.3, 78) : z * 1.12, W = T.map((t) => (num(t) ? String(t).length * z * 0.62 : pr(t) ? bw : z * 0.42)), X = []; let q = Math.min(1, (s.W - side(s) * 2) / W.reduce((a, b) => a + b, 0)), x = s.W / 2 - W.reduce((a, b) => a + b, 0) * q / 2; W.forEach((w) => { X.push(x + w * q / 2); x += w * q; }); S = [];
+      T.forEach((t, i) => { if (!pr(t) || !live) { g.appendChild(text(X[i], y, t, z, i === hot ? ORANGE : live || T.length === 1 ? INK : SOFT)); return; }
+        const b = s.add(at(mk('g', { class: 'lp-btn' }), X[i], y), g); b.appendChild(mk('rect', { x: -bw * q / 2 + 2, y: -lh / 2 + 3, width: bw * q - 4, height: lh - 6, fill: 'transparent' })); b.appendChild(mk('circle', { r: Math.min(z * 0.54, 33), fill: '#E4F1FE', stroke: '#6FA9DE', 'stroke-width': 3.5 })); b.appendChild(text(0, 0, t, z * 0.86, BLUE)); b._i = i; S.push(b);
+        press(b, s.T((S.length) + '번째 기호 ', 'sign ' + S.length + ' ') + t, () => { const c = why(T, i); if (c) { shake(b); s.sound('tap'); const M = { p: ['괄호 안을 먼저 계산해요.', 'Do the part inside ( ) first.'], m: ['곱셈과 나눗셈을 먼저 계산해요.', 'Do × and ÷ first.'], l: ['앞에서부터 차례대로 계산해요.', 'Go from left to right.'] }[c]; s.say(M[0], M[1]); return; }
+          const d = doOp(T, i), a = T[i - 1], o = T[i], e = T[i + 1], x0 = X[d.from[0]] - W[d.from[0]] * q / 2, x1 = X[d.from[1]] + W[d.from[1]] * q / 2; cur.remove(); draw(false); layer.appendChild(mk('path', { d: 'M' + (x0 + 6) + ' ' + (y + z * 0.62) + 'H' + (x1 - 6), stroke: PINK, 'stroke-width': 5, 'stroke-linecap': 'round' })); T = d.t; hot = d.at; line++; s.sound('star', line + 2);
+          if (T.length > 1) { cur = draw(true); s.say(a + ' ' + o + ' ' + e + ' = ' + d.r + '. 다음은 어느 것을 계산할까요?', a + ' ' + o + ' ' + e + ' = ' + d.r + '. Which one is next?'); return; }
+          S = []; layer.appendChild(text(s.W / 2, y0 + lh * line, '= ' + T[0], z * 1.12, GREEN)); s.sound('ok'); s.say(v.yes ? v.yes[0] : '맞아요! 답은 ' + yeyo(T[0]) + '.', v.yes ? v.yes[1] : 'Yes! The answer is ' + T[0] + '.'); next(); }); });
+      return g; };
+    cur = draw(true); s.hintFn = () => { if (T.length < 2) return null; const i = best(T), b = S.find((e) => e._i === i); return b ? [[b._x, b._y]] : null; };
+  }, (v) => (v.q ? v.q[0] : '이번에는 어느 것을 먼저 계산할까요?'), (v) => (v.q ? v.q[1] : 'Which one comes first this time?')); };
+
+  // ===== 계산 순서 그림 =====  lines ['35−(12+14)', …], note
+  const CIR = '①②③④⑤';
+  TOOLS.otree = (s, p) => {
+    const n = p.lines.length, w = s.wide, two = w && n > 1, h = (s.H - 62) / (two ? 1 : n);
+    p.lines.forEach((e, li) => {
+      const T0 = cut(e), ops = T0.filter(pr).length, cw = two ? (s.W - side(s) * 2) / 2 - 10 : s.W - side(s) * 2, cx = two ? s.W / 2 + (li - 0.5) * (cw + 20) : s.W / 2, y0 = two ? 0 : h * li, W0 = T0.map((t) => (num(t) ? String(t).length * 0.62 : pr(t) ? 0.96 : 0.4)), sum = W0.reduce((a, b) => a + b, 0) + 2.4, st = Math.min(66, (h - 70) / (ops + 0.6)), z = Math.min(62, cw / sum, h * 0.3), L = layerOf(s, 0.1 + li * 1.6), y = y0 + z * 0.62 + Math.max(4, (h - z * 1.1 - st * (ops + 0.3)) / 2);
+      let x = cx - sum * z / 2, N = T0.map((t, i) => { const o = { t: t, x: x + W0[i] * z / 2, y: y + z * 0.56 }; x += W0[i] * z; return o; }); N.forEach((o) => s.add(text(o.x, y, o.t, z, INK), L));
+      for (let j = 0; j < ops; j++) { const T = N.map((o) => o.t), i = best(T), d = doOp(T, i), A = N[i - 1], B = N[i + 1], yk = y + z * 0.56 + st * (j + 0.42), c = HUES[j % 4], m = (A.x + B.x) / 2, G = layerOf(s, 0.8 + li * 1.6 + j * 0.8); G.appendChild(mk('path', { d: 'M' + A.x + ' ' + (A.y + 4) + 'V' + yk + 'H' + B.x + 'V' + (B.y + 4), fill: 'none', stroke: c, 'stroke-width': 4.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' })); G.appendChild(mk('circle', { cx: m, cy: yk, r: 17, fill: '#FFFDF8', stroke: c, 'stroke-width': 4 })); G.appendChild(text(m, yk + 1, j + 1, 24, c)); const K = { t: d.r, x: m, y: yk + 17 }; N = N.slice(0, d.from[0]).concat(K, N.slice(d.from[1] + 1)); }
+      s.add(text(x + 1.35 * z, y, '= ' + N[0].t, z, GREEN), layerOf(s, 1 + li * 1.6 + ops * 0.8));
+    });
+    s.add(text(s.W / 2, s.H - 28, s.T(p.note[0], p.note[1]), s.en && !w ? 28 : 34, PINK), layerOf(s, 1.2 + n * 1.6));
+  };
+
+  // ===== 카드 고르기 =====  { h:[식 조각] 또는 {t:[ko,en]}, L:[[식 조각] 또는 {t:[ko,en]}], a, yes, no, q }
+  const tok = (s, q) => (Array.isArray(q) ? q : [s.T(q.t[0], q.t[1])]), fitz = (L, max, z) => { while (z > 22 && Math.max.apply(null, L.map((e) => e.reduce((a, q) => a + wid(q, z), 0))) > max) z -= 1; return z; };
+  TOOLS.pick = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const n = v.L.length, w = Math.min(s.W - side(s) * 2, 600), tall = v.L.some((q) => Array.isArray(q) && q.some(Array.isArray)), hh = v.h ? s.H * (n > 2 ? 0.27 : 0.36) : 10, gap = 14, ch = Math.min(tall ? 128 : 104, (s.H - hh - gap * n) / n), y0 = hh + (s.H - hh - (ch + gap) * n) / 2 + ch / 2, L = v.L.map((q) => tok(s, q)), z = fitz(L, w - 40, tall ? 46 : 42);
+    if (v.h) { const H = (v.h.t ? s.T(v.h.t[0], v.h.t[1]).split('\n').map((t) => [t]) : [v.h]), hz = Math.min(fitz(H, s.W - side(s) * 2 - 10, 58), (hh - 8) / H.length / 1.3); H.forEach((e, i) => row(s, layer, s.W / 2, hh / 2 + (i - (H.length - 1) / 2) * hz * 1.35 + 4, e, hz, INK)); }
+    const B = L.map((q, i) => { const g = s.add(at(mk('g', { class: 'lp-btn' }), s.W / 2, y0 + (ch + gap) * i), layer); g.appendChild(mk('rect', { x: -w / 2, y: -ch / 2 + 5, width: w, height: ch, rx: 24, class: 'lp-btn-s' })); g.appendChild(mk('rect', { x: -w / 2, y: -ch / 2, width: w, height: ch, rx: 24, class: 'lp-btn-f' })); row(s, g, 0, 0, q, z); return press(g, q.map((e) => (Array.isArray(e) ? e.join('/') : e)).join(''), () => { if (i !== v.a) { dim(g); s.sound('tap'); s.say(v.no[0], v.no[1]); return; } B.forEach((b) => { b._off = true; }); g.classList.add('lp-yes'); s.sound('ok'); s.say(v.yes[0], v.yes[1]); next(); }); });
+    s.hintFn = () => (B[v.a]._off ? null : [[B[v.a]._x, B[v.a]._y]]);
+  }, (v) => v.q[0], (v) => v.q[1]); };
+
+  // ===== 봉지와 접시 =====  ['×', 낱개, 봉지 수, 한 봉지] · ['÷', 낱개, 나눌 수, 접시 수]
+  TOOLS.bagsum = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const w = s.wide, mul = v[0] === '×', a = v[1], n = mul ? v[2] : v[3], per = mul ? v[3] : v[2] / v[3], tot = a + (mul ? n * per : per), eqY = s.H - 124, area = eqY - 44, topH = area * (mul ? 0.36 : 0.3), cz = Math.min(58, topH * 0.9, (s.W - side(s) * 2) / Math.max(a, 9)); let E = null;
+    const show = (L, c) => { if (E) E.remove(); E = row(s, layer, s.W / 2, eqY, L, 52, c); }, candy = (x, y, z) => { const g = s.add(at(k.pic('candy', z), x, y), layer); g.classList.add('lp-slow'); g.setAttribute('pointer-events', 'none'); return g; };
+    for (let i = 0; i < a; i++) candy(s.W / 2 + (i - (a - 1) / 2) * cz, topH / 2 + 4, cz * 0.94);
+    const cw = Math.min((s.W - side(s) * 2) / n, 230), Y = topH + (area - topH) * (mul ? 0.55 : 0.72), pz = Math.min(cw - 16, (area - topH) * (mul ? 0.95 : 0.8), 190), X = (i) => s.W / 2 + (i - (n - 1) / 2) * cw, spot = (i, j, m) => { const c = Math.ceil(Math.sqrt(m)), r = Math.floor(j / c), rn = Math.ceil(m / c), q = pz * 0.62 / Math.max(c, 2); return [X(i) + (j % c - (Math.min(c, m - r * c) - 1) / 2) * q, Y + (r - (rn - 1) / 2) * q * 0.86 - pz * 0.05, q]; };
+    const ask = () => { show([a + ' + ' + (mul ? n * per : per) + ' = □']); s.say(mul ? '봉지에 든 별사탕은 ' + n + ' × ' + per + ' = ' + n * per + '개예요. 이제 모두 더하면?' : '한 접시에 ' + per + '개예요. 이제 더하면 모두 몇 개일까요?', mul ? 'The bags hold ' + n + ' × ' + per + ' = ' + n * per + '. Now add them all.' : 'One plate has ' + per + '. Now how many in all?'); const L = [tot, mul ? (a + n) * per : (a + v[2]) / n % 1 ? tot + 2 : (a + v[2]) / n, tot + 1].filter((q, i, A) => A.indexOf(q) === i).sort((x, y) => x - y), bs = choices(s, s.H - 46, L, tot, () => { show([(mul ? a + ' + ' + n + ' × ' + per : a + ' + ' + v[2] + ' ÷ ' + n) + ' = ' + tot], GREEN); s.say(mul ? '맞아요! 봉지마다 똑같이 들었으니 곱셈을 먼저 해요.' : '맞아요! 한 접시가 몇 개인지 알아야 하니 나눗셈을 먼저 해요.', mul ? 'Yes! The bags are equal groups, so multiply first.' : 'Yes! You need to know one plate first, so divide first.'); next(); }, () => s.say(a + '개에 ' + (mul ? n * per : per) + '개를 더해 보세요.', 'Add ' + (mul ? n * per : per) + ' to ' + a + '.'), layer, 150); s.hintFn = () => [[bs[L.indexOf(tot)]._x, bs[0]._y]]; };
+    if (mul) { show([a + ' + ' + n + ' × ' + per]); let c = 0; const B = Array.from({ length: n }, (_, i) => { const g = s.add(at(mk('g'), X(i), Y), layer); g.appendChild(k.art('pouch', pz * 0.8, pz)); return press(g, s.T((i + 1) + '번 봉지', 'bag ' + (i + 1)), () => { g._off = true; while (g.firstChild) g.firstChild.remove(); const e = g.appendChild(mk('ellipse', { rx: pz * 0.5, ry: pz * 0.42, fill: '#fff', stroke: '#9CC4EC', 'stroke-width': 5 })); e._z = 1; for (let j = 0; j < per; j++) { const q = spot(i, j, per); candy(q[0], q[1] + pz * 0.05, q[2] * 0.96); } c++; s.sound('star', c + 1); if (c === n) s.later(700, ask); }); }); s.hintFn = () => { const g = B.find((e) => !e._off); return g ? [[g._x, g._y]] : null; }; return; }
+    show([a + ' + ' + v[2] + ' ÷ ' + n]); const m = v[2], C = [], z2 = Math.min(50, (s.W - side(s) * 2) / m), y2 = topH + (area - topH) * 0.16; for (let i = 0; i < n; i++) { const g = s.add(at(mk('g'), X(i), Y), layer); g.appendChild(mk('ellipse', { rx: pz * 0.5, ry: pz * 0.42, fill: '#fff', stroke: '#9CC4EC', 'stroke-width': 5 })); } for (let i = 0; i < m; i++) C.push(candy(s.W / 2 + (i - (m - 1) / 2) * z2, y2, z2 * 0.94));
+    const b = button(s, s.W / 2, s.H - 46, 330, 78, s.T('똑같이 나누기', 'Share equally'), () => { b.remove(); b._off = true; C.forEach((g, i) => { const q = spot(i % n, Math.floor(i / n), per); s.later(i * 45, () => at(g, q[0], q[1] + pz * 0.05, q[2] * 0.96 / (z2 * 0.94))); }); s.sound('star', 3); s.hintFn = null; s.later(m * 45 + 700, () => { s.add(mk('ellipse', { cx: X(0), cy: Y, rx: pz * 0.5, ry: pz * 0.42, fill: 'none', stroke: ORANGE, 'stroke-width': 8 }), layer); ask(); }); }, 'lp-go', 36); layer.appendChild(b); s.hintFn = () => [[b._x, b._y]];
+  }, (v) => (v[0] === '×' ? '이번에도 봉지를 눌러 열어 보세요!' : '이번에도 똑같이 나누어 보세요!'), (v) => (v[0] === '×' ? 'Open the bags again!' : 'Share equally again!')); };
+
+  LP.order = { cut: cut, best: best, doOp: doOp, why: why, tok: tok, fitz: fitz };
+  Object.assign(LP.PASSIVE, { 'otree:': 1 });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_facs.js">
+/* 손으로 하는 강의 도구 32 (2026-12-23) — 5학년 1학기 약수와 배수, 대응 관계
+   facs(접시에 나누어 약수 찾기) · rectn(직사각형으로 놓기) · mgrid(배수 칠하기) · common(겹치는 수 잇기) · ladder(공약수로 나누기)
+   corr(하나씩 늘리며 표 채우기) · symb(기호로 식 만들기) · mach(규칙 기계) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.order) require('./lesson_order.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, text = k.text, press = k.press, button = k.button, dim = k.dim, jong = k.jong;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, PINK = '#B23A5B', SOFT = '#5F6785', CB = '#A9D4F7', CO = '#FFC98A';
+  const choices = LP.ten.choices, shake = LP.ten.shake, yeyo = LP.ten.yeyo, eul = LP.ten.eul, iga = LP.ten.iga, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf, row = LP.part.row, wid = LP.part.wid, side = (s) => (s.wide ? 66 : 12);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a), divs = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((d) => n % d === 0), wa = LP.wa, eun = LP.eun;
+
+  // ===== 접시에 나누어 약수 찾기 =====  rounds [6, 8]
+  TOOLS.facs = (s, p) => { rounds(s, p.rounds, (layer, N, next) => {
+    const w = s.wide, rows = w || N <= 5 ? 1 : 2, per = Math.ceil(N / rows), bw = Math.min((s.W - side(s) * 2) / per - 10, 118), by = s.H - 44 - (rows - 1) * 86, area = by - 100, D = divs(N), got = []; let plates = null;
+    const C = Array.from({ length: N }, () => { const g = s.add(k.pic('candy', 50), layer); g.classList.add('lp-slow'); g.setAttribute('pointer-events', 'none'); return g; }), T = s.add(text(s.W / 2, by - 66, '', 36, BLUE), layer), list = () => { T.textContent = s.T(N + '의 약수: ', 'factors of ' + N + ': ') + (got.length ? got.slice().sort((a, b) => a - b).join(', ') : '?'); };
+    C.forEach((g, i) => { const c = Math.ceil(N / (w ? 1 : 2)), r = Math.floor(i / c); at(g, s.W / 2 + (i % c - (Math.min(c, N - r * c) - 1) / 2) * 64, area * 0.5 + (r - (Math.ceil(N / c) - 1) / 2) * 64); }); list();
+    const lay = (n) => { if (plates) plates.remove(); plates = layer.insertBefore(mk('g'), layer.firstChild); const each = Math.floor(N / n), left = N % n, cols = w ? Math.min(n, 8) : n <= 3 ? n : Math.ceil(n / 2), R = Math.ceil(n / cols), H = area - (left ? 66 : 0), cw = Math.min((s.W - side(s) * 2) / cols, 260), ch = H / R, z = Math.min(cw - 10, ch * 1.12 - 10, 230); let c = 0;
+      for (let i = 0; i < n; i++) { const r = Math.floor(i / cols), m = Math.min(cols, n - r * cols), x = s.W / 2 + (i % cols - (m - 1) / 2) * cw, y = ch * (r + 0.5) + 4; plates.appendChild(mk('ellipse', { cx: x, cy: y, rx: z / 2, ry: z * 0.42, fill: '#fff', stroke: left ? '#C9CDD8' : '#9CC4EC', 'stroke-width': 5 })); const q = Math.ceil(Math.sqrt(each)), u = Math.min(z * 0.66 / Math.max(q, 1.6), 62), rn = Math.ceil(each / q); for (let j = 0; j < each; j++) { const rr = Math.floor(j / q); at(C[c++], x + (j % q - (Math.min(q, each - rr * q) - 1) / 2) * u, y + (rr - (rn - 1) / 2) * u * 0.9, u * 0.94 / 50); } }
+      if (left) { plates.appendChild(mk('rect', { x: s.W / 2 - left * 26 - 14, y: area - 56, width: left * 52 + 28, height: 60, rx: 24, fill: '#FFE3EA', stroke: '#E58AA3', 'stroke-width': 4 })); for (let j = 0; j < left; j++) at(C[c++], s.W / 2 + (j - (left - 1) / 2) * 52, area - 26, 0.92); } };
+    const B = Array.from({ length: N }, (_, i) => { const n = i + 1, r = Math.floor(i / per), b = button(s, s.W / 2 + (i % per - (Math.min(per, N - r * per) - 1) / 2) * (bw + 10), by + r * 86, bw, 76, String(n), () => { if (got.length === D.length) return; lay(n); if (N % n) { dim(b); s.sound('tap'); s.say('접시 ' + n + '개에는 똑같이 나눌 수 없어요. ' + N % n + '개가 남아요.', n + ' plates do not work. ' + N % n + (N % n > 1 ? ' are' : ' is') + ' left over.'); return; } b._off = true; b.classList.add('lp-yes'); got.push(n); list(); s.sound('star', got.length + 1); if (got.length < D.length) { s.say('접시 ' + n + '개에 ' + N / n + '개씩! 남지 않아요. ' + eun(n) + ' ' + N + '의 약수예요.', n + (n > 1 ? ' plates' : ' plate') + ' with ' + N / n + ' each! Nothing is left, so ' + n + ' is a factor of ' + N + '.'); return; } B.forEach((e) => { e._off = true; }); s.sound('ok'); s.say('다 찾았어요! ' + N + '의 약수는 ' + D.join(', ') + LP.ten.yeyo(D[D.length - 1]).slice(String(N).length) + '.', 'You found them all! The factors of ' + N + ' are ' + D.join(', ') + '.'); next(); }, '', 40); layer.appendChild(b); return b; });
+    s.hintFn = () => { const d = D.find((e) => got.indexOf(e) < 0); return d ? [[B[d - 1]._x, B[d - 1]._y]] : null; };
+  }, (N) => '이번에는 별사탕 ' + N + '개예요. 접시 몇 개에 똑같이 나눌 수 있을까요?', (N) => 'Now there are ' + N + ' candies. How many plates can share them equally?'); };
+
+  // ===== 직사각형으로 놓기 =====  [수, [세로 줄 수…]]
+  TOOLS.rectn = (s, p) => {
+    const say2 = (N) => divs(N).filter((d) => d * d <= N);
+    if (p.mode === 'rule') { const N = p.n, L = say2(N), h = s.H * 0.74 / L.length, g = layerOf(s); L.forEach((d, i) => { const G = layerOf(s, 0.2 + i * 0.7), c = N / d, u = Math.min(h * 0.8 / d, s.W * 0.42 / Math.max(6, N / 2), 40), x = s.W * (s.wide ? 0.34 : 0.27), y = h * (i + 0.5) + 8; for (let r = 0; r < d; r++) for (let j = 0; j < c; j++) { const q = Math.min(u, s.W * 0.46 / c); G.appendChild(mk('rect', { x: x - q * c / 2 + q * j + 1.5, y: y - q * d / 2 + q * r + 1.5, width: q - 3, height: q - 3, rx: 3, fill: CB, stroke: '#2F6FA8', 'stroke-width': 2.5 })); } G.appendChild(text(s.W * 0.76, y, d + ' × ' + c + ' = ' + N, Math.min(46, h * 0.5), INK)); }); [[s.T(divs(N).join(', ') + ' : ' + N + '의 약수', divs(N).join(', ') + ' : factors of ' + N), BLUE], [s.T(N + ' : ' + divs(N).join(', ') + '의 배수', N + ' : a multiple of each'), ORANGE]].forEach((q, i) => s.add(text(s.W / 2, s.H * (0.83 + i * 0.105), q[0], s.wide ? 38 : 34, q[1]), layerOf(s, 2.6 + i))); g.remove(); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const N = v[0], good = v[1].filter((d) => N % d === 0), area = s.H - 196, W = s.W - side(s) * 2, got = []; const T = Array.from({ length: N }, () => { const g = s.add(mk('g', { class: 'lp-it lp-slow' }), layer); g.appendChild(mk('rect', { x: -23, y: -23, width: 46, height: 46, rx: 6, fill: CB, stroke: '#2F6FA8', 'stroke-width': 4 })); return g; }), E = s.add(text(s.W / 2, s.H - 150, '', 40, BLUE), layer);
+      const lay = (r) => { const c = Math.floor(N / r), left = N % r, z = Math.min(W / (c + (left ? 1.3 : 0)), area / r, 74), y0 = (area - z * r) / 2 + 6, x0 = s.W / 2 - z * (c + (left ? 1.3 : 0)) / 2; T.forEach((g, i) => { const over = i >= c * r, y = over ? i - c * r : Math.floor(i / c), x = over ? c + 0.3 : i % c; at(g, x0 + z * (x + 0.5), y0 + z * (y + 0.5), z / 50); g.firstChild.setAttribute('fill', over ? '#FFB9C8' : CB); }); }; lay(1); T.forEach((g, i) => at(g, s.W / 2 + (i % 6 - 2.5) * 60, area * 0.4 + Math.floor(i / 6) * 60, 0.94));
+      const bw = Math.min(W / v[1].length - 12, 130), B = v[1].map((r, i) => { const b = button(s, s.W / 2 + (i - (v[1].length - 1) / 2) * (bw + 12), s.H - 46, bw, 78, s.T(r + '줄', r + (r > 1 ? ' rows' : ' row')), () => { if (got.length === good.length) return; lay(r); if (N % r) { dim(b); s.sound('tap'); s.say(r + '줄로는 직사각형이 안 돼요. ' + N % r + '개가 남아요.', r + ' rows do not make a rectangle. ' + N % r + ' left over.'); return; } b._off = true; b.classList.add('lp-yes'); got.push(r); s.sound('star', got.length + 2); E.textContent = N + ' = ' + r + ' × ' + N / r; s.say(r === N / r ? r + '씩 ' + r + '줄! ' + eun(r) + ' ' + N + '의 약수예요.' : wa(r) + ' ' + eun(N / r) + ' ' + N + '의 약수이고, ' + eun(N) + ' ' + wa(r) + ' ' + N / r + '의 배수예요.', (r === N / r ? r + ' is a factor of ' + N : r + ' and ' + N / r + ' are factors of ' + N) + ', and ' + N + ' is a multiple of ' + (r === N / r ? r : 'both') + '.'); if (got.length < good.length) return; B.forEach((e) => { e._off = true; }); E.setAttribute('fill', GREEN); s.sound('ok'); next(); }, '', s.en ? 27 : 36); layer.appendChild(b); return b; });
+      s.hintFn = () => { const i = v[1].findIndex((r) => N % r === 0 && got.indexOf(r) < 0); return i < 0 ? null : [[B[i]._x, B[i]._y]]; };
+    }, (v) => '이번에는 타일 ' + v[0] + '개예요. 직사각형이 되는 줄 수를 모두 찾아 보세요!', (v) => 'Now there are ' + v[0] + ' tiles. Find every number of rows that makes a rectangle!');
+  };
+
+  // ===== 배수 칠하기 =====  { sets:[3] | [4,6], max }
+  TOOLS.mgrid = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const w = s.wide, two = v.sets.length > 1, cols = w ? 10 : 6, R = Math.ceil(v.max / cols), foot = two ? 150 : 74, c = Math.min((s.W - side(s) * 2) / cols, (s.H - foot) / R, 104), x0 = s.W / 2 - c * cols / 2, y0 = (s.H - foot - c * R) / 2, T = s.add(text(s.W / 2, s.H - foot + 34, '', 36, BLUE), layer), HU = [CB, CO], TX = [BLUE, '#A85A10']; let k0 = 0, n = 0; const hit = [[], []];
+    const cells = Array.from({ length: v.max }, (_, i) => { const g = s.add(at(mk('g'), x0 + c * (i % cols + 0.5), y0 + c * (Math.floor(i / cols) + 0.5)), layer), z = c - 8; g.appendChild(mk('rect', { x: -c / 2, y: -c / 2, width: c, height: c, fill: 'transparent' })); g._b = g.appendChild(mk('rect', { x: -z / 2, y: -z / 2, width: z, height: z, rx: 12, fill: '#FFFDF8', stroke: '#D9C79A', 'stroke-width': 3 })); g._h = [0, 1].map((j) => g.appendChild(mk('path', { d: j ? 'M' + z / 2 + ' ' + -z / 2 + 'V' + z / 2 + 'H' + -z / 2 + 'z' : 'M' + -z / 2 + ' ' + -z / 2 + 'H' + z / 2 + 'L' + -z / 2 + ' ' + z / 2 + 'z', fill: 'none' }))); g._t = g.appendChild(text(0, 1, i + 1, Math.min(38, c * 0.44), INK)); return press(g, String(i + 1), () => tap(i + 1, g)); });
+    const need = () => Math.floor(v.max / v.sets[k0]), lab = () => { T.textContent = s.T(v.sets[k0] + '의 배수', 'multiples of ' + v.sets[k0]) + (hit[k0].length ? ': ' + hit[k0].join(', ') : ''); T.setAttribute('font-size', T.textContent.length > 26 ? 28 : 36); T.setAttribute('fill', TX[k0]); };
+    const paint = (g, j) => { if (two) g._h[j].setAttribute('fill', HU[j]); else g._b.setAttribute('fill', HU[0]); };
+    function tap(q, g) { if (k0 > 1 || n < 0) return; const m = v.sets[k0], want = m * (n + 1); if (q !== want) { if (hit[k0].indexOf(q) >= 0) return; shake(g._t); s.sound('tap'); s.say(q % m ? q + eun(q).slice(String(q).length) + ' ' + m + '의 배수가 아니에요. ' + (n ? m * n + '에서 ' : '') + m + '씩 뛰어 보세요.' : '작은 수부터 차례대로 ' + m + '씩 뛰어 보세요.', q % m ? q + ' is not a multiple of ' + m + '. Jump by ' + m + (n ? ' from ' + m * n : '') + '.' : 'Start small and jump by ' + m + '.'); return; }
+      n++; hit[k0].push(q); paint(g, k0); lab(); s.sound('star', 1 + n % 7); if (n < need()) return;
+      if (k0 + 1 < v.sets.length) { k0++; n = 0; s.later(500, () => { lab(); s.say('이번에는 ' + v.sets[1] + '의 배수를 눌러 보세요. 두 색이 겹치는 칸은 어디일까요?', 'Now tap the multiples of ' + v.sets[1] + '. Where do both colors meet?'); }); return; }
+      n = -1; if (!two) { s.sound('ok'); s.say(hit[0].slice(0, 3).join(', ') + '… 이렇게 ' + eul(v.sets[0]) + ' 1배, 2배, 3배 한 수가 ' + v.sets[0] + '의 배수예요!', hit[0].slice(0, 3).join(', ') + '… 1, 2, 3 times ' + v.sets[0] + ' are the multiples of ' + v.sets[0] + '!'); next(); return; }
+      const com = hit[0].filter((e) => hit[1].indexOf(e) >= 0); com.forEach((e) => { const b = cells[e - 1]._b; b.setAttribute('stroke', PINK); b.setAttribute('stroke-width', 8); }); T.textContent = s.T('두 색이 모두 있는 칸: ', 'both colors: ') + com.join(', '); T.setAttribute('font-size', 34); T.setAttribute('fill', PINK); s.say('두 색이 겹친 수가 공배수예요. 그중 가장 작은 수는 무엇일까요?', 'Numbers with both colors are common multiples. Which is the smallest?');
+      const L = [com[0], v.sets[1], com[1] || v.sets[0]].filter((e, i, A) => A.indexOf(e) === i).sort((a, b) => a - b), bs = choices(s, s.H - 46, L, com[0], () => { s.say('맞아요! ' + wa(v.sets[0]) + ' ' + v.sets[1] + '의 최소공배수는 ' + yeyo(com[0]) + '.', 'Yes! The least common multiple of ' + v.sets[0] + ' and ' + v.sets[1] + ' is ' + com[0] + '.'); next(); }, () => s.say('분홍 테두리 칸 가운데 가장 작은 수를 찾아 보세요.', 'Find the smallest number with a pink frame.'), layer, 130); s.hintFn = () => [[bs[L.indexOf(com[0])]._x, bs[0]._y]]; }
+    lab(); s.hintFn = () => { if (n < 0) return null; const g = cells[v.sets[k0] * (n + 1) - 1]; return g ? [[g._x, g._y]] : null; };
+  }, (v) => '이번에는 ' + v.sets[0] + '의 배수를 작은 수부터 눌러 보세요!', (v) => 'Now tap the multiples of ' + v.sets[0] + ', starting small!'); };
+
+  // ===== 겹치는 수 잇기 =====  [a, b, 'f'(약수) | 'm'(배수), 배수 개수]
+  const ends = (v) => (v[2] === 'f' ? [divs(v[0]), divs(v[1])] : [v[0], v[1]].map((q) => Array.from({ length: v[3] }, (_, i) => q * (i + 1))));
+  TOOLS.common = (s, p) => {
+    const board = (layer, v, h) => { const E = ends(v), n = Math.max(E[0].length, E[1].length), cw = Math.min((s.W - side(s) * 2) / n, 104), Y = [h * 0.32, h * 0.7], x0 = s.W / 2 - cw * n / 2; const ln = s.add(mk('g'), layer), G = E.map((A, r) => { s.add(text(s.W / 2, Y[r] + (r ? 1 : -1) * 64, s.T([v[0], v[1]][r] + (v[2] === 'f' ? '의 약수' : '의 배수'), (v[2] === 'f' ? 'factors of ' : 'multiples of ') + [v[0], v[1]][r]), 32, r ? '#A85A10' : BLUE), layer); return A.map((q, i) => { const g = s.add(at(mk('g'), x0 + cw * (i + 0.5), Y[r]), layer); g.appendChild(mk('rect', { x: -cw / 2 + 1, y: -40, width: cw - 2, height: 80, fill: 'transparent' })); g._c = g.appendChild(mk('circle', { r: Math.min(cw / 2 - 3, 36), fill: r ? '#FFF0DC' : '#E4F1FE', stroke: r ? '#E8B66E' : '#8FB9E3', 'stroke-width': 3 })); g.appendChild(text(0, 1, q, Math.min(34, cw * 0.46), INK)); g._q = q; return g; }); }); return { E: E, G: G, Y: Y, com: E[0].filter((q) => E[1].indexOf(q) >= 0), join: (q) => { const a = G[0].find((g) => g._q === q), b = G[1].find((g) => g._q === q); ln.appendChild(mk('path', { d: 'M' + a._x + ' ' + (Y[0] + 34) + 'L' + b._x + ' ' + (Y[1] - 34), stroke: '#E2708F', 'stroke-width': 5, 'stroke-linecap': 'round' })); [a, b].forEach((g) => { g._c.setAttribute('stroke', '#E2536E'); g._c.setAttribute('stroke-width', 6); g._c.setAttribute('fill', '#FFE3EA'); }); return [a, b]; } }; };
+    const name = (v, big) => (v[2] === 'f' ? (big ? ['최대공약수', 'greatest common factor'] : ['공약수', 'common factors']) : big ? ['최소공배수', 'least common multiple'] : ['공배수', 'common multiples']), top = (v, com) => (v[2] === 'f' ? com[com.length - 1] : com[0]);
+    if (p.mode === 'rule') { const v = p.v, L = layerOf(s), B = board(L, v, s.H * 0.66); B.com.forEach((q, i) => s.later(700 + i * 450, () => B.join(q))); s.add(text(s.W / 2, s.H * 0.8, s.T(name(v)[0], name(v)[1]) + ': ' + B.com.join(', '), s.en && !s.wide ? 34 : 42, PINK), layerOf(s, 2.4)); s.add(text(s.W / 2, s.H * 0.92, s.T(name(v, 1)[0], name(v, 1)[1]) + ': ' + top(v, B.com), s.en && !s.wide ? 34 : 42, GREEN), layerOf(s, 3.2)); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const B = board(layer, v, s.H - 84), T = s.add(text(s.W / 2, s.H - 32, s.T(name(v)[0], name(v)[1]) + ': ?', 38, PINK), layer), got = [], goal = top(v, B.com); let last = false;
+      B.G.forEach((R) => R.forEach((g) => press(g, String(g._q), () => { const q = g._q;
+        if (last) { if (q !== goal) { shake(g._c); s.sound('tap'); s.say(v[2] === 'f' ? '이은 수 가운데 가장 큰 수를 찾아 보세요.' : '이은 수 가운데 가장 작은 수를 찾아 보세요.', v[2] === 'f' ? 'Find the greatest linked number.' : 'Find the smallest linked number.'); return; } last = false; B.G.forEach((A) => A.forEach((e) => { e._off = true; if (e._q === goal) e._c.setAttribute('fill', '#BFE8C6'); })); T.textContent = s.T(name(v, 1)[0], name(v, 1)[1]) + ': ' + goal; T.setAttribute('fill', GREEN); s.sound('ok'); s.say('맞아요! ' + wa(v[0]) + ' ' + v[1] + '의 ' + name(v, 1)[0] + (v[2] === 'f' ? '는 ' : '는 ') + yeyo(goal) + '.', 'Yes! The ' + name(v, 1)[1] + ' of ' + v[0] + ' and ' + v[1] + ' is ' + goal + '.'); next(); return; }
+        if (got.indexOf(q) >= 0) return; if (B.com.indexOf(q) < 0) { shake(g._c); s.sound('tap'); s.say(eun(q) + ' 한쪽에만 있어요. 위와 아래에 모두 있는 수를 찾아 보세요.', q + ' is only in one row. Find a number in both rows.'); return; }
+        got.push(q); B.join(q); s.sound('star', got.length + 1); T.textContent = s.T(name(v)[0], name(v)[1]) + ': ' + got.slice().sort((a, b) => a - b).join(', '); if (got.length < B.com.length) return; last = true; s.say(v[2] === 'f' ? '공약수를 다 찾았어요! 그중 가장 큰 수를 눌러 보세요.' : '공배수를 찾았어요! 그중 가장 작은 수를 눌러 보세요.', v[2] === 'f' ? 'You found every common factor! Tap the greatest one.' : 'You found the common multiples! Tap the smallest one.'); })));
+      s.hintFn = () => { const q = last ? goal : B.com.find((e) => got.indexOf(e) < 0); if (q == null || B.G[0][0]._off) return null; const g = B.G[0].find((e) => e._q === q); return [[g._x, g._y]]; };
+    }, (v) => '이번에는 ' + wa(v[0]) + ' ' + v[1] + '에 모두 있는 수를 찾아 이어 보세요!', (v) => 'Now find the numbers that ' + v[0] + ' and ' + v[1] + ' share!');
+  };
+
+  // ===== 공약수로 나누기 =====  [a, b, 'f' | 'm']
+  TOOLS.ladder = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const steps = []; let a = v[0], b = v[1]; const cnt = (() => { let x = a, y = b, c = 0; while (gcd(x, y) > 1) { const g = [2, 3, 5, 7].find((q) => x % q === 0 && y % q === 0); x /= g; y /= g; c++; } return c; })(), area = s.H - 196, rh = Math.min(92, area / (cnt + 1)), z = Math.min(54, rh * 0.66), cx = s.W / 2 + 20, X = [cx - 130, cx - 10, cx + 110], y0 = (area - rh * (cnt + 1)) / 2 + rh / 2 + 4, g = s.add(mk('g'), layer), E = { e: null }, B = [];
+    const put = () => { while (g.firstChild) g.firstChild.remove(); let x = v[0], y = v[1]; for (let i = 0; i <= steps.length; i++) { const yy = y0 + rh * i; g.appendChild(text(X[1], yy, x, z, i === steps.length && gcd(a, b) === 1 ? BLUE : INK)); g.appendChild(text(X[2], yy, y, z, i === steps.length && gcd(a, b) === 1 ? BLUE : INK)); if (i < steps.length) { g.appendChild(text(X[0], yy, steps[i], z, PINK)); g.appendChild(mk('path', { d: 'M' + (X[0] + 38) + ' ' + (yy - rh * 0.36) + 'q16 ' + rh * 0.42 + ' 0 ' + rh * 0.8 + 'H' + (X[2] + 52), fill: 'none', stroke: INK, 'stroke-width': 4.5, 'stroke-linecap': 'round' })); x /= steps[i]; y /= steps[i]; } else if (gcd(a, b) > 1) { g.appendChild(text(X[0], yy, '?', z, PINK)); g.appendChild(mk('path', { d: 'M' + (X[0] + 38) + ' ' + (yy - rh * 0.36) + 'q16 ' + rh * 0.42 + ' 0 ' + rh * 0.8 + 'H' + (X[2] + 52), fill: 'none', stroke: '#A79C82', 'stroke-width': 4.5, 'stroke-dasharray': '9 9', 'stroke-linecap': 'round' })); } } };
+    put(); const ask = () => { const f = steps.concat(v[2] === 'm' ? [a, b] : []), r = f.reduce((q, e) => q * e, 1), e = f.join(' × '); E.e = s.add(text(s.W / 2, s.H - 128, f.length > 1 ? e + ' = □' : s.T('두 수를 함께 나눈 수', 'the number that divided both'), 44, INK), layer); s.say(v[2] === 'f' ? '더 나눌 수 없어요. 왼쪽 분홍 수를 모두 곱하면 최대공약수예요.' : '더 나눌 수 없어요. 왼쪽 수와 아래 파란 수를 모두 곱하면 최소공배수예요.', v[2] === 'f' ? 'No more. Multiply the pink numbers for the greatest common factor.' : 'No more. Multiply the pink and blue numbers for the least common multiple.'); const L = (v[2] === 'f' ? [r, r * 2, steps[0] === r ? r * 3 : steps[0]] : [r, r * 2, v[0] * v[1] === r * 2 ? r / 2 : v[0] * v[1]]).sort((q, w) => q - w), bs = choices(s, s.H - 46, L, r, () => { E.e.textContent = f.length > 1 ? e + ' = ' + r : String(r); E.e.setAttribute('fill', GREEN); s.say('맞아요! ' + wa(v[0]) + ' ' + v[1] + '의 ' + (v[2] === 'f' ? '최대공약수' : '최소공배수') + '는 ' + yeyo(r) + '.', 'Yes! The ' + (v[2] === 'f' ? 'greatest common factor' : 'least common multiple') + ' of ' + v[0] + ' and ' + v[1] + ' is ' + r + '.'); next(); }, () => s.say(e + (f.length > 1 ? LP.ten.eul(f[f.length - 1]).slice(String(f[f.length - 1]).length) + ' 차례로 곱해 보세요.' : LP.ten.eul(f[0]).slice(String(f[0]).length) + ' 찾아 보세요.'), f.length > 1 ? 'Multiply ' + e + ' step by step.' : 'Look for ' + e + '.'), layer, 140); s.hintFn = () => [[bs[L.indexOf(r)]._x, bs[0]._y]]; };
+    [2, 3, 5, 7].forEach((q, i) => { const bt = button(s, s.W / 2 + (i - 1.5) * 134, s.H - 46, 120, 78, '÷ ' + q, () => { if (a % q || b % q) { shake(bt); s.sound('tap'); s.say(a % q && b % q ? wa(a) + ' ' + eun(b) + ' ' + LP.ro(q) + ' 나누어떨어지지 않아요.' : (a % q ? eun(a) : eun(b)) + ' ' + LP.ro(q) + ' 나누어떨어지지 않아요. 두 수를 모두 나눌 수 있어야 해요.', (a % q ? a : b) + ' cannot be divided evenly by ' + q + '. It must divide both.'); return; } steps.push(q); a /= q; b /= q; put(); s.sound('star', steps.length + 2); if (gcd(a, b) > 1) { s.say('두 수를 모두 ' + LP.ro(q) + ' 나누었어요. 또 함께 나눌 수 있는 수가 있을까요?', 'Both are divided by ' + q + '. Is there another number that divides both?'); return; } B.forEach((e) => { e._off = true; }); s.hintFn = null; s.later(700, () => { B.forEach((e) => e.remove()); ask(); }); }, '', 40); layer.appendChild(bt); B.push(bt); });
+    s.hintFn = () => { const i = [2, 3, 5, 7].findIndex((q) => a % q === 0 && b % q === 0); return i < 0 ? null : [[B[i]._x, B[i]._y]]; };
+  }, (v) => '이번에는 ' + wa(v[0]) + ' ' + v[1] + '의 ' + (v[2] === 'f' ? '최대공약수를' : '최소공배수를') + ' 구해 보세요!', (v) => 'Now find the ' + (v[2] === 'f' ? 'greatest common factor' : 'least common multiple') + ' of ' + v[0] + ' and ' + v[1] + '!'); };
+
+  // ===== 대응 관계 그림 =====
+  const PIC = {
+    bike: (s, g, n, W, h) => { const z = Math.min(W / Math.max(n, 3), h * 1.3, 200); for (let i = 0; i < n; i++) s.add(at(k.pic('bike', z * 0.92), s.W / 2 + (i - (n - 1) / 2) * z, h / 2), g); },
+    octo: (s, g, n, W, h) => { const z = Math.min(W / Math.max(n, 3), h, 190); for (let i = 0; i < n; i++) s.add(at(k.pic('octo', z * 0.9), s.W / 2 + (i - (n - 1) / 2) * z, h / 2), g); },
+    bag: (s, g, n, W, h) => { const z = Math.min(W / Math.max(n, 3), h, 170); for (let i = 0; i < n; i++) { const e = s.add(at(mk('g'), s.W / 2 + (i - (n - 1) / 2) * z, h / 2), g); e.appendChild(k.art('pouch', z * 0.76, z * 0.92)); e.appendChild(text(0, z * 0.18, 5, z * 0.34, '#fff')); } },
+    photo: (s, g, n, W, h) => { const z = Math.min(W / 4.6, h * 0.8, 150), x0 = s.W / 2 - z * n / 2, C = ['#BFE3F8', '#FFE0A3', '#CDEBC9', '#F6CBDD']; for (let i = 0; i < n; i++) { g.appendChild(mk('rect', { x: x0 + z * i + 2, y: h / 2 - z * 0.44, width: z - 4, height: z * 0.88, rx: 6, fill: C[i % 4], stroke: '#8A6A3A', 'stroke-width': 4 })); s.add(at(k.pic(['default', 'joy', 'thinking', 'default'][i % 4], z * 0.6), x0 + z * (i + 0.5), h / 2 + z * 0.08), g); } for (let i = 0; i <= n; i++) g.appendChild(mk('circle', { cx: x0 + z * i, cy: h / 2 - z * 0.34, r: z * 0.115, fill: '#E2536E', stroke: '#8F2B45', 'stroke-width': 3.5 })); },
+    fence: (s, g, n, W, h) => { const z = Math.min(W / 4.6, h, 150), x0 = s.W / 2 - z * n / 2, y = h / 2; for (let i = 0; i < n; i++) [-0.18, 0.12].forEach((q) => g.appendChild(mk('rect', { x: x0 + z * i, y: y + z * q, width: z, height: z * 0.13, fill: '#F2D3A0', stroke: '#A8763A', 'stroke-width': 3.5 }))); for (let i = 0; i <= n; i++) g.appendChild(mk('path', { d: 'M' + (x0 + z * i - z * 0.11) + ' ' + (y + z * 0.42) + 'V' + (y - z * 0.3) + 'l' + z * 0.11 + ' ' + -z * 0.13 + 'l' + z * 0.11 + ' ' + z * 0.13 + 'V' + (y + z * 0.42) + 'z', fill: '#C98B4B', stroke: '#7C5A1E', 'stroke-width': 4, 'stroke-linejoin': 'round' })); },
+    roof: (s, g, n, W, h) => { const z = Math.min(W / 6, h * 0.5, 120), x0 = s.W / 2 - z * n / 2, y = h * 0.5, tri = (a) => g.appendChild(mk('path', { d: 'M' + a.map((q) => q.join(' ')).join('L') + 'z', fill: '#FFC98A', stroke: '#B8671A', 'stroke-width': 4.5, 'stroke-linejoin': 'round' })); for (let i = 0; i < n; i++) { g.appendChild(mk('rect', { x: x0 + z * i, y: y, width: z, height: z, fill: CB, stroke: '#2F6FA8', 'stroke-width': 4.5 })); tri([[x0 + z * i, y], [x0 + z * (i + 1), y], [x0 + z * (i + 0.5), y - z * 0.86]]); } tri([[x0, y], [x0, y + z], [x0 - z * 0.86, y + z / 2]]); tri([[x0 + z * n, y], [x0 + z * n, y + z], [x0 + z * n + z * 0.86, y + z / 2]]); }
+  };
+  const ap = (f, x) => (f[0] === '×' ? x * f[1] : f[0] === '+' ? x + f[1] : f[0] === '−' ? x - f[1] : x / f[1]);
+  // 두 줄 표. A 위 수들, F 아래 수들(null 은 빈칸)
+  const tab = (s, L, y, A, F, N, hot) => { const W = Math.min(s.W - side(s) * 2, 820), hw = Math.min(s.en ? 170 : 190, W * 0.3), cw = (W - hw) / A.length, x0 = s.W / 2 - W / 2, h = 62, g = s.add(mk('g'), L); [A, F].forEach((R, r) => { g.appendChild(mk('rect', { x: x0, y: y + h * r, width: hw, height: h, fill: r ? '#FFE3C2' : '#D8ECFD', stroke: '#B79B63', 'stroke-width': 3 })); const t = s.T(N[r][0], N[r][1]); g.appendChild(text(x0 + hw / 2, y + h * (r + 0.5), t, Math.min(30, (hw - 14) / (t.length * (s.en ? 0.56 : 0.9))), INK)); R.forEach((q, i) => { g.appendChild(mk('rect', { x: x0 + hw + cw * i, y: y + h * r, width: cw, height: h, fill: hot === i ? '#FFF3B8' : '#FFFDF8', stroke: '#B79B63', 'stroke-width': 3 })); if (q != null) g.appendChild(text(x0 + hw + cw * (i + 0.5), y + h * (r + 0.5), q, Math.min(34, cw * 0.44), r ? '#A85A10' : BLUE)); }); }); return g; };
+  TOOLS.corr = (s, p) => {
+    if (p.mode === 'rule') { const L = layerOf(s), h = s.H * 0.3; PIC[p.kind](s, L, 3, s.W - side(s) * 2, h); tab(s, layerOf(s, 0.8), h + 14, [1, 2, 3, 4], [1, 2, 3, 4].map((q) => ap(p.f, q)), p.names); p.note.forEach((q, i) => s.add(text(s.W / 2, h + 14 + 124 + (s.H - h - 138) * (p.note.length === 1 ? 0.5 : 0.3 + i * 0.42), s.T(q[0], q[1]), s.en && !s.wide ? 32 : 40, [ORANGE, GREEN][i]), layerOf(s, 1.8 + i * 1.1))); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const h = s.H - 124 - 124, F = s.add(mk('g'), layer); let n = 0, P = null, T = null; const show = () => { if (P) P.remove(); if (T) T.remove(); P = s.add(mk('g'), F); if (n) PIC[v.kind](s, P, n, s.W - side(s) * 2, h); T = tab(s, F, h + 6, [1, 2, 3, 4], [1, 2, 3, 4].map((q) => (q <= n ? ap(v.f, q) : null)), v.names, n - 1); }; n = 1; show();
+      const b = button(s, s.W / 2, s.H - 46, 330, 78, s.T('하나 더 놓기', 'Add one more'), () => { if (n >= 4) return; n++; show(); s.sound('star', n + 1); s.say(v.names[0][0] + ' ' + n + ', ' + v.names[1][0] + ' ' + ap(v.f, n) + (jong(ap(v.f, n)) ? '이에요.' : '예요.'), v.names[0][1] + ' ' + n + ', ' + v.names[1][1] + ' ' + ap(v.f, n) + '.'); if (n < 4) return; b._off = true; b.remove(); s.later(1100, () => go(0)); }, 'lp-go', 36); layer.appendChild(b); s.hintFn = () => (b._off ? null : [[b._x, b._y]]);
+      const go = (i) => { const q = v.ask[i], L = s.en && q.en ? q.en : q.list; s.say(q.q[0], q.q[1]); const bw = q.w || 130, bs = choices(s, s.H - 46, L, L[q.a], () => { s.say(q.yes[0], q.yes[1]); if (i + 1 < v.ask.length) s.later(1900, () => { bs.forEach((e) => e.remove()); go(i + 1); }); else next(); }, () => s.say(q.no[0], q.no[1]), layer, Math.min(bw, (s.W - 20) / L.length - 14)); if (q.w) bs.forEach((e) => e.querySelector('text').setAttribute('font-size', s.en ? 28 : 34)); s.hintFn = () => [[bs[q.a]._x, bs[0]._y]]; };
+    }, (v) => v.q[0], (v) => v.q[1]);
+  };
+
+  // ===== 기호로 식 만들기 =====  { A:[1,2,3,4], f:['×',4], names, sym:['○','△'], ops, nums }
+  TOOLS.symb = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const O = v.ops || ['+', '−', '×'], A = v.A || [1, 2, 3, 4], F = A.map((q) => ap(v.f, q)), y1 = s.H - 46, y2 = s.H - 136, h = s.H - 190, ty = Math.max(4, h * 0.26 - 62); let o = null, m = null, E = null; tab(s, layer, ty, A, F, v.names.map((q, i) => [q[0] + ' ' + v.sym[i], q[1] + ' ' + v.sym[i]]));
+    const show = (c) => { if (E) E.remove(); E = s.add(mk('g'), layer); const y = ty + 124 + (h - ty - 124) / 2 + 6, z = 62; let x = s.W / 2 - 190; [[v.sym[0], BLUE], [o, INK, 1], [m, INK, 1], ['=', INK], [v.sym[1], '#A85A10']].forEach((q) => { if (q[2]) E.appendChild(mk('rect', { x: x - 38, y: y - 42, width: 76, height: 84, rx: 16, fill: q[0] == null ? '#fff' : '#FFF3B8', stroke: '#D9A93A', 'stroke-width': 4, 'stroke-dasharray': q[0] == null ? '9 8' : 'none' })); if (q[0] != null) E.appendChild(text(x, y, q[0], z, c || q[1])); x += 95; }); };
+    show(); const check = () => { if (o == null || m == null) return; const bad = A.findIndex((q, i) => ap([o, m], q) !== F[i]); if (bad >= 0) { const r = ap([o, m], A[bad]); s.sound('tap'); s.later(500, () => { if (r < 0) s.say(A[bad] + '에서 ' + eul(m) + ' 뺄 수 없어요. 표를 다시 보세요.', 'You cannot take ' + m + ' from ' + A[bad] + '. Look at the table again.'); else s.say(A[bad] + ' ' + o + ' ' + m + ' = ' + r + '인데, 표에는 ' + F[bad] + (jong(F[bad]) ? '이라고' : '라고') + ' 있어요. 다시 골라 볼까요?', A[bad] + ' ' + o + ' ' + m + ' = ' + r + ', but the table says ' + F[bad] + '. Try again.'); }); return; } B.forEach((e) => { e._off = true; }); show(GREEN); s.sound('ok'); s.say(v.yes[0], v.yes[1]); next(); };
+    const B = []; [O, v.nums].forEach((L, r) => L.forEach((q, i) => { const b = button(s, s.W / 2 + (i - (L.length - 1) / 2) * 134, r ? y1 : y2, 120, 76, String(q), () => { if (r) m = q; else o = q; B.forEach((e) => { if (e._r === r) e.classList.toggle('lp-yes', e === b); }); s.sound('star', 3 + r); show(); check(); }, '', 42); b._r = r; b._q = q; layer.appendChild(b); B.push(b); }));
+    s.hintFn = () => { if (B[0]._off) return null; const r = o !== v.f[0] ? 0 : 1, b = B.find((e) => e._r === r && e._q === v.f[r]); return [[b._x, b._y]]; };
+  }, (v) => v.q[0], (v) => v.q[1]); };
+
+  // ===== 규칙 기계 =====  { f:['×',4], x:수, back:나온 수를 보고 넣은 수 찾기 }
+  TOOLS.mach = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const y = ap(v.f, v.x), h = s.H - 100, cy = h * 0.5, bw = Math.min(s.W * 0.4, 300), bh = Math.min(h * 0.5, 220), x0 = s.W / 2, gx = (s.W - bw) / 4 + (s.wide ? 20 : 0), g = s.add(mk('g'), layer), P = (d, f, c) => g.appendChild(mk('path', { d: d, fill: f, stroke: c, 'stroke-width': 6, 'stroke-linejoin': 'round' }));
+    [-1, 1].forEach((d) => P('M' + (x0 + d * bw / 2) + ' ' + (cy - 34) + 'l' + d * 34 + ' -22v112l' + -d * 34 + ' -22z', '#FFE08A', '#B07A10')); g.appendChild(mk('rect', { x: x0 - bw / 2, y: cy - bh / 2, width: bw, height: bh, rx: 34, fill: '#CFE7FB', stroke: '#2F6FA8', 'stroke-width': 7 })); g.appendChild(mk('rect', { x: x0 - bw * 0.36, y: cy - bh * 0.3, width: bw * 0.72, height: bh * 0.6, rx: 20, fill: '#fff', stroke: '#8FB9E3', 'stroke-width': 4 })); g.appendChild(text(x0, cy, v.f[0] + ' ' + v.f[1], 66, INK)); g.appendChild(text(gx - 6, cy - 84, s.T('넣은 수', 'in'), 32, BLUE)); g.appendChild(text(s.W - gx + 6, cy - 84, s.T('나온 수', 'out'), 32, '#A85A10'));
+    const a = s.add(text(gx - 6, cy, v.back ? '□' : v.x, 72, BLUE), layer), b = s.add(text(s.W - gx + 6, cy, v.back ? y : '□', 72, '#A85A10'), layer), good = v.back ? v.x : y, L = v.list, bs = choices(s, s.H - 46, L, good, () => { const t = v.back ? a : b; t.textContent = good; t.setAttribute('fill', GREEN); s.say('맞아요! ' + v.x + ' ' + v.f[0] + ' ' + v.f[1] + ' = ' + y + (jong(y) ? '이에요.' : '예요.'), 'Yes! ' + v.x + ' ' + v.f[0] + ' ' + v.f[1] + ' = ' + y + '.'); next(); }, () => s.say(v.back ? '거꾸로 생각해요. ' + y + (v.f[0] === '×' ? '에서 ' + LP.ro(v.f[1]) + ' 나누면' : '에서 ' + eul(v.f[1]) + ' 빼면') + ' 얼마일까요?' : v.x + (v.f[0] === '×' ? '에 ' + eul(v.f[1]) + ' 곱해 보세요.' : '에 ' + eul(v.f[1]) + ' 더해 보세요.'), v.back ? 'Go backward. What is ' + y + (v.f[0] === '×' ? ' ÷ ' : ' − ') + v.f[1] + '?' : (v.f[0] === '×' ? 'Multiply ' + v.x + ' by ' + v.f[1] + '.' : 'Add ' + v.f[1] + ' to ' + v.x + '.')), layer, 140); s.hintFn = () => [[bs[L.indexOf(good)]._x, bs[0]._y]];
+  }, (v) => (v.q ? v.q[0] : v.back ? '이번에는 거꾸로예요. 무엇을 넣었을까요?' : '이번에는 무엇이 나올까요?'), (v) => (v.q ? v.q[1] : v.back ? 'Now go backward. What number went in?' : 'What comes out this time?')); };
+
+  Object.assign(LP.PASSIVE, { 'rectn:rule': 1, 'common:rule': 1, 'corr:rule': 1 });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_like.js">
+/* 손으로 하는 강의 도구 33 (2026-12-23) — 5학년 1학기 약분과 통분, 분모가 다른 분수의 덧셈과 뺄셈
+   recut(더 잘게 자르기·이어 붙이기) · reduce(공약수로 약분) · match2(두 막대의 칸 맞추기) · fbar(칸을 맞춰 더하고 빼기) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.order) require('./lesson_order.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, text = k.text, button = k.button, dim = k.dim, jong = k.jong;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, PINK = '#B23A5B', CB = '#8FC7F4', CO = '#FFC36B', C0 = '#FFFDF8', EDGE = '#2F6FA8';
+  const choices = LP.ten.choices, shake = LP.ten.shake, yeyo = LP.ten.yeyo, iga = LP.ten.iga, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf, row = LP.part.row, wid = LP.part.wid, side = (s) => (s.wide ? 66 : 12), eun = LP.eun, wa = LP.wa;
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a), lcm = (a, b) => a * b / gcd(a, b), fit = (L, max, z) => { while (z > 22 && L.reduce((a, q) => a + wid(q, z), 0) > max) z -= 1; return z; };
+  const fk = (n, d) => d + '분의 ' + n, fe = (n, d) => n + '/' + d, tail = (n, a, b) => (jong(n) ? a : b);
+  // 막대 하나. o: { base: 굵게 남길 칸 수, x: 지운 칸 수, c2/from: 다른 색이 시작되는 칸 }
+  function bar(s, L, x, y, W, h, n, d, c, o) { const g = s.add(mk('g'), L), u = W / d, q = o || {}; for (let i = 0; i < d; i++) g.appendChild(mk('rect', { x: x + u * i, y: y, width: u, height: h, fill: i >= n ? C0 : q.x && i >= n - q.x ? '#F3EBD9' : q.from != null && i >= q.from ? q.c2 : c })); for (let i = 1; i < d; i++) { const b = q.base && i % (d / q.base) === 0; g.appendChild(mk('path', { d: 'M' + (x + u * i) + ' ' + y + 'v' + h, stroke: q.base && !b ? PINK : EDGE, 'stroke-width': q.base && !b ? 3 : 4, 'stroke-dasharray': q.base && !b ? '7 6' : 'none' })); } if (q.x) for (let i = n - q.x; i < n; i++) { const m = x + u * (i + 0.5), r = Math.min(u * 0.3, 18); g.appendChild(mk('path', { d: 'M' + (m - r) + ' ' + (y + h / 2 - r) + 'l' + 2 * r + ' ' + 2 * r + 'M' + (m + r) + ' ' + (y + h / 2 - r) + 'l' + -2 * r + ' ' + 2 * r, stroke: PINK, 'stroke-width': 6, 'stroke-linecap': 'round' })); } g.appendChild(mk('rect', { x: x, y: y, width: W, height: h, rx: 4, fill: 'none', stroke: EDGE, 'stroke-width': 5 })); return g; }
+  const geo = (s) => { const lab = 92, W = Math.min(s.W - side(s) * 2 - lab, 700); return { W: W, lab: lab, x: s.W / 2 - (W + lab) / 2 + lab, lx: s.W / 2 - (W + lab) / 2 + lab / 2 - 4 }; };
+
+  // ===== 더 잘게 자르기 · 이어 붙이기 =====  [분자, 분모, [수…], '×'|'÷', 소수로 읽기]
+  TOOLS.recut = (s, p) => {
+    if (p.mode === 'rule') { const n = p.rows.length, G = geo(s), h = s.H * 0.72 / n, bh = Math.min(h * 0.66, 84); p.rows.forEach((v, i) => { const L = layerOf(s, 0.2 + i * 0.8), y = h * i + (h - bh) / 2 + 4; bar(s, L, G.x, y, G.W, bh, v[0], v[1], CB); row(s, L, G.lx, y + bh / 2, [v], Math.min(42, bh * 0.52), INK); }); const x = G.x + G.W * p.rows[0][0] / p.rows[0][1]; s.add(mk('path', { d: 'M' + x + ' 2V' + (h * n + 4), stroke: PINK, 'stroke-width': 5, 'stroke-dasharray': '11 9' }), layerOf(s, 0.5 + n * 0.8)); p.note.forEach((q, i) => s.add(text(s.W / 2, s.H * (p.note.length === 1 ? 0.87 : 0.81 + i * 0.12), s.T(q[0], q[1]), s.en && !s.wide ? 28 : 36, [PINK, GREEN][i]), layerOf(s, 1 + n * 0.8 + i * 0.8))); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const n = v[0], d = v[1], K = v[2], mul = v[3] === '×', G = geo(s), bh = Math.min((s.H - 210) / 2 - 16, 130), Y = [10, bh + 34], ey = Y[1] + bh + (s.H - 90 - Y[1] - bh) / 2; let B = null, E = null, c = 0; bar(s, layer, G.x, Y[0], G.W, bh, n, d, CB); row(s, layer, G.lx, Y[0] + bh / 2, [[n, d]], 44, INK); B = bar(s, layer, G.x, Y[1], G.W, bh, 0, 1, CB); const q0 = s.add(text(G.lx, Y[1] + bh / 2, '?', 50, PINK), layer); let F = null;
+      const chain = [[n, d]], bw = Math.min((s.W - side(s) * 2) / K.length - 12, 180), bs = K.map((m, i) => { const b = button(s, s.W / 2 + (i - (K.length - 1) / 2) * (bw + 12), s.H - 46, bw, 78, (mul ? '× ' : '÷ ') + m, () => { b._off = true; b.classList.add('lp-yes'); c++; const a = mul ? n * m : n / m, e = mul ? d * m : d / m; if (B) B.remove(); if (F) F.remove(); q0.setAttribute('fill', 'none'); B = bar(s, layer, G.x, Y[1], G.W, bh, a, e, CB, mul ? { base: d } : null); F = row(s, layer, G.lx, Y[1] + bh / 2, [[a, e]], 44, ORANGE); chain.push([a, e]); if (E) E.remove(); const L = []; chain.forEach((q, j) => { if (j) L.push(' = '); L.push(q); }); if (v[4]) L.push(' = ', v[4]); E = row(s, layer, s.W / 2, ey, L, fit(L, s.W - side(s) * 2 - 10, 54), c === K.length ? GREEN : INK); s.sound('star', c + 2);
+        const t = mul ? ['분모와 분자에 똑같이 ' + LP.ten.eul(m) + ' 곱했어요. 칸은 많아졌지만 칠한 길이는 같아요!', 'Top and bottom are both multiplied by ' + m + '. More pieces, but the same length!'] : ['분모와 분자를 똑같이 ' + LP.ro(m) + ' 나누었어요. 칸은 적어졌지만 칠한 길이는 같아요!', 'Top and bottom are both divided by ' + m + '. Fewer pieces, but the same length!']; if (v[4]) { t[0] = '분모를 ' + e + LP.ro(0).slice(1) + ' 만들었어요. ' + fk(a, e) + LP.eun(a).slice(String(a).length) + ' ' + v[4] + (jong(+String(v[4]).slice(-1)) ? '이에요!' : '예요!'); t[1] = 'The bottom is now ' + e + '. ' + fe(a, e) + ' is ' + v[4] + '!'; } s.say(t[0], t[1]); if (c < K.length) return; s.sound('ok'); next(); }, '', 40); layer.appendChild(b); return b; });
+      s.hintFn = () => { const b = bs.find((e) => !e._off); return b ? [[b._x, b._y]] : null; };
+    }, (v) => (v[4] ? '이번에는 ' + fk(v[0], v[1]) + LP.ten.eul(v[0]).slice(String(v[0]).length) + ' 소수로 바꾸어 보세요!' : v[3] === '×' ? '이번에는 ' + fk(v[0], v[1]) + LP.ten.eul(v[0]).slice(String(v[0]).length) + ' 더 잘게 잘라 보세요!' : '이번에는 칸을 이어 붙여 보세요. 단추를 눌러 볼까요?'), (v) => (v[4] ? 'Now turn ' + fe(v[0], v[1]) + ' into a decimal!' : v[3] === '×' ? 'Now cut ' + fe(v[0], v[1]) + ' into smaller pieces!' : 'Now join the pieces. Press the buttons!'));
+  };
+
+  // ===== 공약수로 약분 =====  [분자, 분모, [단추…]]
+  TOOLS.reduce = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    let n = v[0], d = v[1]; const G = geo(s), bh = Math.min((s.H - 220) * 0.6, 150), y = 14, ey = y + bh + (s.H - 92 - y - bh) / 2, chain = [[n, d]]; let B = null, F = null, E = null; const show = (end) => { [B, F, E].forEach((e) => e && e.remove()); B = bar(s, layer, G.x, y, G.W, bh, n, d, end ? '#A9DDB0' : CB); F = row(s, layer, G.lx, y + bh / 2, [[n, d]], 46, end ? GREEN : INK); const L = []; chain.forEach((q, j) => { if (j) L.push(' = '); L.push(q); }); E = row(s, layer, s.W / 2, ey, L, fit(L, s.W - side(s) * 2 - 10, 60), end ? GREEN : INK); }; show();
+    const K = v[2], bw = Math.min((s.W - side(s) * 2) / K.length - 12, 150), bs = K.map((m, i) => { const b = button(s, s.W / 2 + (i - (K.length - 1) / 2) * (bw + 12), s.H - 46, bw, 78, '÷ ' + m, () => { if (n % m || d % m) { shake(b); s.sound('tap'); const x = n % m && d % m; s.say(x ? wa(n) + ' ' + eun(d) + ' ' + LP.ro(m) + ' 나누어떨어지지 않아요.' : (n % m ? iga(n) : iga(d)) + ' ' + LP.ro(m) + ' 나누어떨어지지 않아요. 분모와 분자를 모두 나눌 수 있어야 해요.', (n % m ? n : d) + ' cannot be divided evenly by ' + m + '. It must divide both.'); return; } n /= m; d /= m; chain.push([n, d]); const end = gcd(n, d) === 1; show(end); s.sound('star', chain.length + 2); if (!end) { s.say('분모와 분자를 ' + LP.ro(m) + ' 나누었어요. 더 나눌 수 있을까요?', 'Both are divided by ' + m + '. Can you go further?'); return; } bs.forEach((e) => { e._off = true; }); s.sound('ok'); s.say('더 나눌 수 없어요! ' + fk(n, d) + tail(n, '은', '는') + ' 기약분수예요.', 'No more! ' + fe(n, d) + ' is in simplest form.'); next(); }, '', 38); layer.appendChild(b); return b; });
+    s.hintFn = () => { if (bs[0]._off) return null; const i = K.findIndex((m) => n % m === 0 && d % m === 0); return i < 0 ? null : [[bs[i]._x, bs[i]._y]]; };
+  }, (v) => '이번에는 ' + fk(v[0], v[1]) + LP.ten.eul(v[0]).slice(String(v[0]).length) + ' 가장 간단하게 만들어 보세요!', (v) => 'Now make ' + fe(v[0], v[1]) + ' as simple as you can!'); };
+
+  // ===== 두 막대의 칸 맞추기 =====  [n1, d1, n2, d2, 견주기]
+  TOOLS.match2 = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const A = [[v[0], v[1]], [v[2], v[3]]], K = [1, 1], D = lcm(v[1], v[3]), G = geo(s), area = s.H - 216, bh = Math.min(area / 2 - 14, 130), Y = [8, area / 2 + 6], C = [CB, CO], R = [null, null], ey = s.H - 150; let E = null;
+    const show = (i, ok) => { if (R[i]) R[i].remove(); R[i] = s.add(mk('g'), layer); const a = A[i][0] * K[i], d = A[i][1] * K[i]; bar(s, R[i], G.x, Y[i], G.W, bh, a, d, C[i], ok ? null : { base: A[i][1] }); row(s, R[i], G.lx, Y[i] + bh / 2, [[a, d]], 44, ok ? GREEN : INK); };
+    show(0); show(1); const bw = Math.min((s.W - side(s) * 2) / 2 - 10, 270), B = [0, 1].map((i) => { const b = button(s, s.W / 2 + (i ? 1 : -1) * (bw / 2 + 7), s.H - 46, bw, 78, s.T((i ? '아래' : '위') + ' 막대 자르기', 'Cut the ' + (i ? 'bottom' : 'top')), () => { K[i]++; if (A[i][1] * K[i] > D * 2) K[i] = 1; show(i); s.sound('star', K[i] + 1); const a = A[0][1] * K[0], c = A[1][1] * K[1]; if (a !== c) { s.say('위는 ' + a + '칸, 아래는 ' + c + '칸이에요. 칸 수가 같아질 때까지 잘라 보세요.', 'Top: ' + a + ' pieces. Bottom: ' + c + ' pieces. Keep cutting until they match.'); return; } B.forEach((e) => { e._off = true; e.style.display = 'none'; }); s.hintFn = null; show(0, 1); show(1, 1); const L = [A[0], ' = ', [A[0][0] * K[0], a], '   ', A[1], ' = ', [A[1][0] * K[1], a]]; if (E) E.remove(); E = row(s, layer, s.W / 2, ey + (v[4] ? 0 : 34), L, fit(L, s.W - side(s) * 2 - 10, 50), INK); s.sound('ok');
+      if (!v[4]) { s.say('두 막대가 모두 ' + a + '칸이에요! 분모를 ' + LP.ro(a) + ' 똑같이 만들었어요.', 'Both bars have ' + a + ' pieces! They now share the bottom number ' + a + '.'); next(); return; }
+      const x = A[0][0] * K[0], y = A[1][0] * K[1], good = x > y ? '>' : x < y ? '<' : '='; s.say('칸 크기가 같아졌어요. 이제 어느 쪽이 더 클까요?', 'The pieces match now. Which one is greater?'); const bs = choices(s, s.H - 46, ['>', '=', '<'], good, () => { s.say(x === y ? '맞아요! 두 분수의 크기가 같아요.' : '맞아요! ' + a + '분의 1이 ' + x + '개와 ' + y + '개니까 ' + (x > y ? fk(A[0][0], A[0][1]) : fk(A[1][0], A[1][1])) + tail(x > y ? A[0][0] : A[1][0], '이', '가') + ' 더 커요.', x === y ? 'Yes! They are the same size.' : 'Yes! ' + x + ' pieces and ' + y + ' pieces of 1/' + a + ', so ' + (x > y ? fe(A[0][0], A[0][1]) : fe(A[1][0], A[1][1])) + ' is greater.'); next(); }, () => s.say('칠한 칸을 세어 보세요. 위는 ' + x + '칸, 아래는 ' + y + '칸이에요.', 'Count the colored pieces: ' + x + ' on top and ' + y + ' below.'), layer, 130); s.hintFn = () => [[bs[['>', '=', '<'].indexOf(good)]._x, bs[0]._y]]; }, '', s.en ? 28 : 32); layer.appendChild(b); return b; });
+    s.hintFn = () => { const i = A[0][1] * K[0] <= A[1][1] * K[1] ? 0 : 1, b = B[i]; return b._off ? null : [[b._x, b._y]]; };
+  }, () => '이번에도 두 막대의 칸 수를 똑같이 만들어 보세요!', () => 'Make both bars have the same number of pieces again!'); };
+
+  // ===== 칸을 맞춰 더하고 빼기 =====  [n1, d1, n2, d2, '+'|'−']
+  TOOLS.fbar = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const a = v[0], da = v[1], b = v[2], db = v[3], plus = v[4] === '+', D = lcm(da, db), x = a * D / da, y = b * D / db, r = plus ? x + y : x - y, over = r > D, G = geo(s), area = s.H - 216, bh = Math.min(area / 2 - 14, 120), Y = [8, area / 2 + 6], ey = s.H - 150; let i = 0, g = null;
+    const eq = (L, c) => row(s, g, s.W / 2, ey, L, fit(L, s.W - side(s) * 2 - 10, 54), c || INK), g0 = gcd(r, D), show = () => { if (g) g.remove(); g = s.add(mk('g'), layer); const o = ' ' + v[4] + ' ';
+      if (i < 2) { [[a, da, x], [b, db, y]].forEach((q, j) => { const d = i ? D : q[1], n = i ? q[2] : q[0]; bar(s, g, G.x, Y[j], G.W, bh, n, d, j ? CO : CB, i ? { base: q[1] } : null); row(s, g, G.lx, Y[j] + bh / 2, [[n, d]], 44, INK); }); eq(i ? [[x, D], o, [y, D], ' = ', '□'] : [[a, da], o, [b, db], ' = ', '□']); return; }
+      const full = [[x, D], o, [y, D], ' = ', [r, D]]; if (over) { const m = r - D, h = gcd(m, D); full.push(' = ', [1, m / h, D / h]); } else if (g0 > 1) full.push(' = ', [r / g0, D / g0]);
+      if (over) { bar(s, g, G.x, Y[0], G.W, bh, D, D, CB, { from: x, c2: CO }); bar(s, g, G.x, Y[1], G.W, bh, r - D, D, CO); g.appendChild(text(G.lx, Y[0] + bh / 2, 1, 52, GREEN)); row(s, g, G.lx, Y[1] + bh / 2, [[r - D, D]], 44, GREEN); } else { bar(s, g, G.x, (area - bh * 1.2) / 2, G.W, bh * 1.2, plus ? r : x, D, CB, plus ? { from: x, c2: CO } : { x: y }); row(s, g, G.lx, area / 2, [[r, D]], 46, GREEN); } eq(full, GREEN); };
+    show(); const T = [s.T('같은 크기로 자르기', 'Cut into equal pieces'), plus ? s.T('모두 모으기', 'Put together') : s.T('빼기', 'Take away')], btn = button(s, s.W / 2, s.H - 46, 380, 78, T[0], () => { if (i > 1) return; i++; show(); s.sound('star', i + 3); if (i === 1) { btn.querySelector('text').textContent = T[1]; s.say('두 막대를 모두 ' + D + '칸으로 잘랐어요. 이제 조각의 크기가 같아요!', 'Both bars are cut into ' + D + ' pieces. Now the pieces are the same size!'); return; } btn._off = true; btn.style.display = 'none'; s.sound('ok'); s.say(over ? D + '칸이 가득 차서 1이 되고, ' + (r - D) + '칸이 더 있어요!' : plus ? x + '칸과 ' + y + '칸을 모으면 ' + r + '칸, ' + D + '분의 ' + yeyo(r) + '!' : x + '칸에서 ' + y + '칸을 빼면 ' + r + '칸, ' + D + '분의 ' + yeyo(r) + '!', over ? D + ' pieces fill 1 whole, with ' + (r - D) + ' more!' : plus ? x + ' pieces and ' + y + ' pieces make ' + r + ', so ' + fe(r, D) + '!' : x + ' pieces minus ' + y + ' pieces is ' + r + ', so ' + fe(r, D) + '!'); next(); }, 'lp-go', s.en ? 32 : 36); layer.appendChild(btn); s.hintFn = () => (btn._off ? null : [[btn._x, btn._y]]);
+  }, () => '이번에도 조각의 크기를 똑같이 만든 다음 계산해 보세요!', () => 'Make the pieces the same size first, then work it out!'); };
+
+  Object.assign(LP.PASSIVE, { 'recut:rule': 1 });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script data-from="js/lesson_land.js">
+/* 손으로 하는 강의 도구 34 (2026-12-23) — 5학년 1학기 다각형의 둘레와 넓이
+   unroll(변을 펴서 잇기) · rowfill(1cm² 깔기) · zoomsq(1m²와 1km²) · cutpaste(잘라 옮기기·돌려 붙이기) · shear(윗변 밀기) · areaq(넓이 문제) */
+(function (root) {
+  'use strict';
+  const LP = typeof module !== 'undefined' && module.exports ? require('./lesson_play.js') : root.LessonPlay;
+  if (typeof module !== 'undefined' && module.exports && !LP.poly) require('./lesson_poly.js');
+  const k = LP.kit, TOOLS = LP.TOOLS, mk = k.mk, at = k.at, text = k.text, press = k.press, button = k.button, drag = k.drag, jong = k.jong;
+  const BLUE = k.BLUE, ORANGE = k.ORANGE, GREEN = k.GREEN, INK = k.INK, PINK = '#B23A5B', SOFT = '#5F6785', LINE = '#2F78C4', FILL = '#D8ECFD', RED = '#D1304F';
+  const choices = LP.ten.choices, yeyo = LP.ten.yeyo, rounds = LP.calc.rounds, layerOf = LP.calc.layerOf, side = (s) => (s.wide ? 66 : 12);
+  const P = (g, d, c, w, f, x) => g.appendChild(mk('path', Object.assign({ d: d, stroke: c, 'stroke-width': w, fill: f || 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, x || {}))), D = (L) => 'M' + L.map((q) => q.join(' ')).join('L') + 'z';
+  const shot = (s, t, z, max) => Math.min(z, max / String(t).split('').reduce((a, c) => a + (/[가-힣]/.test(c) ? 0.96 : c === ' ' ? 0.3 : 0.62), 0));
+  const regular = (n, len) => { const r = len / 2 / Math.sin(Math.PI / n); return Array.from({ length: n }, (_, i) => { const a = (90 + 180 / n + 360 * i / n) * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)]; }); };
+  // 넓이 도형. d: rect[가로,세로] para[밑변,높이,기울기] tri[밑변,높이,꼭짓점] rhom[가로 대각선,세로 대각선] trap[윗변,아랫변,높이,윗변 시작]
+  const SH = { rect: (d) => [[0, d[1]], [d[0], d[1]], [d[0], 0], [0, 0]], para: (d) => [[0, d[1]], [d[0], d[1]], [d[0] + d[2], 0], [d[2], 0]], tri: (d) => [[0, d[1]], [d[0], d[1]], [d[2], 0]], rhom: (d) => [[0, d[1] / 2], [d[0] / 2, d[1]], [d[0], d[1] / 2], [d[0] / 2, 0]], trap: (d) => [[0, d[2]], [d[1], d[2]], [d[3] + d[0], 0], [d[3], 0]] };
+  const box = (L) => { const X = L.map((q) => q[0]), Y = L.map((q) => q[1]); return [Math.min.apply(null, X), Math.min.apply(null, Y), Math.max.apply(null, X), Math.max.apply(null, Y)]; };
+
+  // ===== 변을 펴서 잇기 =====  { k:'reg'|'rect'|'para'|'rhom', d, eq:[ko] }
+  TOOLS.unroll = (s, p) => {
+    const outline = (v) => (v.k === 'reg' ? { L: regular(v.d[0], v.d[1]), len: Array(v.d[0]).fill(v.d[1]) } : v.k === 'para' ? { L: [[0, 0], [v.d[0], 0], [v.d[0] + v.d[1] * 0.5, -v.d[1] * 0.866], [v.d[1] * 0.5, -v.d[1] * 0.866]], len: [v.d[0], v.d[1], v.d[0], v.d[1]] } : v.k === 'rhom' ? { L: [[0, 0], [v.d[0] * 0.8, v.d[0] * 0.6], [v.d[0] * 1.6, 0], [v.d[0] * 0.8, -v.d[0] * 0.6]], len: Array(4).fill(v.d[0]) } : { L: [[0, 0], [v.d[0], 0], [v.d[0], -v.d[1]], [0, -v.d[1]]], len: [v.d[0], v.d[1], v.d[0], v.d[1]] });
+    if (p.mode === 'rule') { const n = p.rows.length, h = s.H / n; p.rows.forEach((r, i) => { const L0 = layerOf(s, 0.2 + i * 1.1), o = outline(r), b = box(o.L), q = Math.min(s.W * 0.3 / (b[2] - b[0]), h * 0.62 / (b[3] - b[1])), cx = s.W * 0.22, cy = h * (i + 0.5), L = o.L.map((e) => [cx + (e[0] - (b[0] + b[2]) / 2) * q, cy + (e[1] - (b[1] + b[3]) / 2) * q]); P(L0, D(L), LINE, 1, FILL); L.forEach((a, j) => { const c = L[(j + 1) % L.length]; P(L0, 'M' + a.join(' ') + 'L' + c.join(' '), o.len[j] === o.len[0] ? BLUE : ORANGE, 8); }); const T = s.T(r.t[0], r.t[1]).split('\n'); T.forEach((t, j) => s.add(text(s.W * 0.7, cy + (j - (T.length - 1) / 2) * 50, t, shot(s, t, j ? 40 : 34, s.W * 0.54), j ? GREEN : INK), L0)); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const o = outline(v), b = box(o.L), n = o.L.length, sum = o.len.reduce((x, y) => x + y, 0), top = s.H - 170, q = Math.min((s.W - side(s) * 2 - 240) / (b[2] - b[0]), (top - 116) / (b[3] - b[1]), 90), cx = s.W / 2, cy = top / 2 + 4, L = o.L.map((e) => [cx + (e[0] - (b[0] + b[2]) / 2) * q, cy + (e[1] - (b[1] + b[3]) / 2) * q]), U = Math.min((s.W - side(s) * 2 - 20) / sum, 60), x0 = s.W / 2 - U * sum / 2, ly = s.H - 116, col = (i) => (o.len[i] === o.len[0] ? '#3C8FDB' : '#E58A1F'); let x = x0, c = 0; P(layer, D(L), 'none', 1, FILL); P(layer, 'M' + x0 + ' ' + ly + 'h' + U * sum, '#D9C79A', 6, null, { 'stroke-dasharray': '3 12' }); const E = s.add(text(s.W / 2, s.H - 42, '', 44, INK), layer), S = L.map((a, i) => { const e = L[(i + 1) % n], m = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2], g = s.add(at(mk('g'), m[0], m[1]), layer), dd = 'M' + (a[0] - m[0]) + ' ' + (a[1] - m[1]) + 'L' + (e[0] - m[0]) + ' ' + (e[1] - m[1]); P(g, dd, 'transparent', 60); const ln = P(g, dd, col(i), 13), l = Math.hypot(m[0] - cx, m[1] - cy) || 1; const lab = g.appendChild(text((m[0] - cx) / l * 66, (m[1] - cy) / l * 38, o.len[i] + ' cm', 32, col(i) === '#3C8FDB' ? BLUE : ORANGE)); press(g, s.T((i + 1) + '번째 변', 'side ' + (i + 1)), () => { g._off = true; c++; ln.setAttribute('stroke', '#C9CDD8'); ln.setAttribute('stroke-dasharray', '4 16'); lab.setAttribute('opacity', 0.45); const w = o.len[i] * U; P(layer, 'M' + (x + 5) + ' ' + ly + 'h' + (w - 10), col(i), 16); s.add(text(x + w / 2, ly - 32, o.len[i], Math.min(34, w * 0.8), col(i) === '#3C8FDB' ? BLUE : ORANGE), layer); x += w; s.sound('star', c + 1); E.textContent = o.len.filter((_, j) => S[j] && S[j]._off || j === i).join(' + '); E.setAttribute('font-size', Math.min(44, (s.W - 30) / Math.max(1, E.textContent.length * 0.55))); if (c < n) return; E.textContent = v.eq + ' = ' + sum + ' (cm)'; E.setAttribute('fill', GREEN); E.setAttribute('font-size', Math.min(44, (s.W - 30) / (E.textContent.length * 0.56))); s.sound('ok'); s.say('변을 모두 이으니 ' + sum + 'cm예요. 이것이 둘레예요! ' + v.t[0], 'All the sides together are ' + sum + ' cm. That is the perimeter! ' + v.t[1]); next(); }); return g; });
+      s.hintFn = () => { const g = S.find((e) => !e._off); return g ? [[g._x, g._y]] : null; };
+    }, () => '이번에도 변을 하나씩 눌러 아래에 펴 보세요!', () => 'Tap each side again to lay it out below!');
+  };
+
+  // ===== 1cm² 깔기 =====  [가로, 세로]
+  TOOLS.rowfill = (s, p) => {
+    if (p.mode === 'rule') { const u = Math.min(s.W * 0.46 / p.w, s.H * 0.42 / p.h, 80), x0 = s.W / 2 - u * p.w / 2, y0 = s.H * 0.27 - u * p.h / 2 + 24, L = layerOf(s); for (let r = 0; r < p.h; r++) for (let c = 0; c < p.w; c++) L.appendChild(mk('rect', { x: x0 + u * c, y: y0 + u * r, width: u, height: u, fill: FILL, stroke: '#8FB9E3', 'stroke-width': 3 })); P(L, 'M' + x0 + ' ' + y0 + 'h' + u * p.w + 'v' + u * p.h + 'h' + -u * p.w + 'z', LINE, 6); L.appendChild(text(x0 + u / 2, y0 + u / 2, '1 cm²', u * 0.28, BLUE)); L.appendChild(text(s.W / 2, y0 - 28, s.T('가로 ', 'width ') + p.w + ' cm', 34, BLUE)); const t = text(x0 + u * p.w + 14, y0 + u * p.h / 2, s.T('세로 ', '') + p.h + ' cm', 34, ORANGE); t.setAttribute('text-anchor', 'start'); L.appendChild(t); p.note.forEach((q, i) => s.add(text(s.W / 2, s.H * (0.68 + i * 0.16), s.T(q[0], q[1]), shot(s, s.T(q[0], q[1]), 44, s.W - side(s) * 2), [INK, GREEN][i]), layerOf(s, 0.8 + i * 1.1))); return; }
+    rounds(s, p.rounds, (layer, v, next) => {
+      const W = v[0], H = v[1], u = Math.min((s.W - side(s) * 2 - 200) / W, (s.H - 220) / H, 96), x0 = s.W / 2 - u * W / 2, y0 = (s.H - 170 - u * H) / 2 + 22; let r = 0; P(layer, 'M' + x0 + ' ' + y0 + 'h' + u * W + 'v' + u * H + 'h' + -u * W + 'z', LINE, 6, '#FFFDF8'); layer.appendChild(text(s.W / 2, y0 - 26, W + ' cm', 34, BLUE)); const t = text(x0 + u * W + 12, y0 + u * H / 2, H + ' cm', 34, ORANGE); t.setAttribute('text-anchor', 'start'); layer.appendChild(t); const E = s.add(text(s.W / 2, s.H - 120, '1 cm² × 0', 42, INK), layer);
+      const b = button(s, s.W / 2, s.H - 46, 330, 78, s.T('1 cm² 한 줄 깔기', 'Lay one row'), () => { if (r >= H) return; const g = layer.appendChild(mk('g')); for (let c = 0; c < W; c++) { const e = g.appendChild(mk('rect', { x: x0 + u * c + 2, y: y0 + u * (H - 1 - r) + 2, width: u - 4, height: u - 4, rx: 5, fill: r % 2 ? '#BFE0F8' : '#D8ECFD', stroke: '#5FA0D6', 'stroke-width': 3 })); e.classList.add('lp-in'); e.style.setProperty('--d', c * 0.05 + 's'); } r++; s.sound('star', r + 1); E.textContent = W + ' × ' + r + ' = ' + W * r; if (r < H) { s.say('한 줄에 ' + W + '개씩 ' + r + '줄, 모두 ' + W * r + '개예요.', W + ' in a row, ' + r + (r > 1 ? ' rows' : ' row') + ': ' + W * r + ' squares.'); return; } b._off = true; b.style.display = 'none'; E.textContent = W + ' × ' + H + ' = ' + W * H + ' (cm²)'; E.setAttribute('fill', GREEN); s.sound('ok'); s.say('1cm²가 ' + W * H + '개니까 넓이는 ' + W * H + 'cm²예요!', W * H + ' squares of 1 cm², so the area is ' + W * H + ' cm²!'); next(); }, 'lp-go', 34); layer.appendChild(b); s.hintFn = () => (b._off ? null : [[b._x, b._y]]);
+    }, () => '이번에도 한 줄씩 깔아 보세요. 모두 몇 개일까요?', () => 'Lay the rows again. How many squares in all?');
+  };
+
+  // ===== 1m² 와 1km² =====  rounds ['m','km']
+  TOOLS.zoomsq = (s, p) => {
+    const Z = { m: ['1 m', '100 cm', 100, '1 cm²', '10000 cm²', '1 m²', 'cm'], km: ['1 km', '1000 m', 1000, '1 m²', '1000000 m²', '1 km²', 'm'] };
+    if (p.mode === 'rule') { ['m', 'km'].forEach((q, i) => { const v = Z[q], w = s.wide, L = layerOf(s, 0.2 + i * 1.3), z = Math.min(s.H * (w ? 0.5 : 0.3), 220), x = w ? s.W * (0.28 + i * 0.44) : s.W * 0.27, y = w ? s.H * 0.38 : s.H * (0.26 + i * 0.48); L.appendChild(mk('rect', { x: x - z / 2, y: y - z / 2, width: z, height: z, fill: i ? '#D9F0D6' : FILL, stroke: i ? '#3C8F56' : LINE, 'stroke-width': 6 })); L.appendChild(text(x, y, v[5], 50, i ? GREEN : BLUE)); L.appendChild(text(x, y - z / 2 - 24, v[0], 32, SOFT)); L.appendChild(text(w ? x : s.W * 0.71, w ? y + z / 2 + 56 : y - 26, '= ' + v[4], w ? 44 : 38, INK)); L.appendChild(text(w ? x : s.W * 0.71, w ? y + z / 2 + 108 : y + 28, v[2] + ' × ' + v[2], 34, SOFT)); }); return; }
+    rounds(s, p.rounds, (layer, q, next) => {
+      const v = Z[q], z = Math.min(s.H - 220, s.W * 0.62, 380), x = s.W / 2 - z / 2, y = 46, E = s.add(text(s.W / 2, s.H - 128, '', 40, INK), layer), g = s.add(mk('g'), layer); let i = 0; layer.appendChild(mk('rect', { x: x, y: y, width: z, height: z, fill: '#FFFDF8', stroke: LINE, 'stroke-width': 7 })); layer.appendChild(text(s.W / 2, 20, v[0] + ' = ' + v[1], 34, BLUE)); layer.appendChild(g); const st = 40, u = z / st, T = [s.T(v[3] + ' 한 줄 놓기', 'One row of ' + v[3]), s.T('끝까지 채우기', 'Fill it all')];
+      const b = button(s, s.W / 2, s.H - 46, 360, 78, T[0], () => { if (i > 1) return; i++; s.sound('star', i + 2); let d = ''; for (let j = 1; j < st; j++) d += 'M' + (x + u * j) + ' ' + (y + z - (i > 1 ? z : u * 1.4)) + 'v' + (i > 1 ? z : u * 1.4); if (i > 1) for (let j = 1; j < st; j++) d += 'M' + x + ' ' + (y + u * j) + 'h' + z; while (g.firstChild) g.firstChild.remove(); g.appendChild(mk('rect', { x: x, y: y + z - (i > 1 ? z : u * 1.4), width: z, height: i > 1 ? z : u * 1.4, fill: i > 1 ? '#BFE0F8' : '#FFC98A' })); P(g, d, i > 1 ? '#8FC1E8' : '#B8671A', 1.6); if (i === 1) { E.textContent = s.T('한 줄에 ' + v[2] + '개', v[2] + ' in one row'); btn().textContent = T[1]; s.say('한 변이 ' + v[1] + '니까 한 줄에 ' + v[2] + '개가 들어가요. 작아서 다 그릴 수 없을 만큼 많아요!', 'The side is ' + v[1] + ', so ' + v[2] + ' fit in a row. Too many to draw them all!'); return; } b._off = true; b.style.display = 'none'; E.textContent = v[2] + ' × ' + v[2] + ' = ' + v[4]; E.setAttribute('fill', GREEN); s.add(mk('rect', { x: s.W / 2 - 80, y: y + z / 2 - 38, width: 160, height: 76, rx: 20, fill: '#FFFDF8' }), layer); s.add(text(s.W / 2, y + z / 2, v[5], 52, GREEN), layer); s.sound('ok'); s.say(v[2] + '개씩 ' + v[2] + '줄! ' + v[5] + '는 ' + v[4] + '예요.', v[2] + ' rows of ' + v[2] + '! ' + v[5] + ' is ' + v[4] + '.'); next(); }, 'lp-go', 34), btn = () => b.querySelector('text'); layer.appendChild(b); s.hintFn = () => (b._off ? null : [[b._x, b._y]]);
+    }, () => '더 큰 땅이에요! 이번에는 한 변이 1km인 정사각형을 채워 보세요.', () => 'Even bigger land! Fill a square with sides of 1 km.');
+  };
+
+  // 모눈. 안쪽 좌표를 화면 좌표로 바꾸는 함수를 돌려준다
+  const sheet = (s, L, cols, rows, area, top) => { const u = Math.min((s.W - side(s) * 2 - 8) / cols, area / rows, 78), x0 = s.W / 2 - u * cols / 2, y0 = top + (area - u * rows) / 2; let d = ''; for (let i = 0; i <= cols; i++) d += 'M' + (x0 + u * i) + ' ' + y0 + 'v' + u * rows; for (let i = 0; i <= rows; i++) d += 'M' + x0 + ' ' + (y0 + u * i) + 'h' + u * cols; L.appendChild(mk('rect', { x: x0, y: y0, width: u * cols, height: u * rows, fill: '#FFFDF8' })); P(L, d, '#BFDDF2', 2.5); return { u: u, x: (a) => x0 + u * a, y: (b) => y0 + u * b, map: (A) => A.map((q) => [x0 + u * q[0], y0 + u * q[1]]) }; };
+  const dash = (g, a, b, c) => P(g, 'M' + a.join(' ') + 'L' + b.join(' '), c, 6, null, { 'stroke-dasharray': '12 9' });
+
+  // ===== 잘라 옮기기 · 돌려 붙이기 =====  { k:'para'|'tri'|'rhom'|'trap', d }
+  TOOLS.cutpaste = (s, p) => { rounds(s, p.rounds, (layer, v, next) => {
+    const d = v.d, kd = v.k, base = SH[kd](d), copy = kd === 'tri' || kd === 'trap', H = kd === 'rhom' ? d[1] : kd === 'trap' ? d[2] : d[1], span = kd === 'para' ? d[0] + d[2] : kd === 'tri' ? d[0] + d[2] : kd === 'trap' ? d[0] + d[1] + Math.max(0, d[3]) : d[0], cols = Math.max(7, span + 1), rowsN = H + 2, G = sheet(s, layer, cols, rowsN, s.H - (copy ? 190 : 110), 4), ox = Math.floor((cols - span) / 2 * 2) / 2 | 0, oy = 1, M = (A) => G.map(A.map((q) => [q[0] + ox, q[1] + oy])), g = s.add(mk('g'), layer);
+    const area = kd === 'para' ? d[0] * d[1] : kd === 'tri' ? d[0] * d[1] / 2 : kd === 'rhom' ? d[0] * d[1] / 2 : (d[0] + d[1]) * d[2] / 2, eqs = { para: [d[0] + ' × ' + d[1] + ' = ' + area, '밑변 × 높이', 'base × height'], tri: [d[0] + ' × ' + d[1] + ' ÷ 2 = ' + area, '밑변 × 높이 ÷ 2', 'base × height ÷ 2'], rhom: [d[0] + ' × ' + d[1] + ' ÷ 2 = ' + area, '대각선 × 대각선 ÷ 2', 'diagonal × diagonal ÷ 2'], trap: ['(' + d[0] + ' + ' + d[1] + ') × ' + d[2] + ' ÷ 2 = ' + area, '(윗변 + 아랫변) × 높이 ÷ 2', '(top + bottom) × height ÷ 2'] }[kd];
+    const ey = s.H - (copy ? 146 : 76), end = (say) => { s.sound('ok'); s.hintFn = null; const y = copy ? ey + 34 : ey; s.add(text(s.W / 2, y - 4, eqs[0] + ' (cm²)', shot({ en: 1 }, eqs[0] + ' (cm²)', 44, s.W - 24), GREEN), layer); s.add(text(s.W / 2, y + 46, s.T(eqs[1], eqs[2]), 34, SOFT), layer); s.say(say[0], say[1]); next(); };
+    if (copy) {
+      const me = M(base); P(g, D(me), LINE, 6, FILL); const hx = kd === 'tri' ? d[2] : d[3], Z = M([[hx, 0], [hx, H]]); dash(g, Z[0], Z[1], RED); g.appendChild(text(Z[0][0] + 26, (Z[0][1] + Z[1][1]) / 2, H, 34, RED)); P(g, 'M' + me[0].join(' ') + 'L' + me[1].join(' '), GREEN, 9); g.appendChild(text((me[0][0] + me[1][0]) / 2, me[0][1] - 26, kd === 'tri' ? d[0] : d[1], 34, GREEN)); if (kd === 'trap') { P(g, 'M' + me[3].join(' ') + 'L' + me[2].join(' '), BLUE, 9); g.appendChild(text((me[2][0] + me[3][0]) / 2, me[2][1] + 28, d[0], 34, BLUE)); }
+      const c0 = [(me[1][0] + me[2][0]) / 2, (me[1][1] + me[2][1]) / 2], tw = layer.appendChild(mk('g', { class: 'lp-it lp-slow' })); P(tw, D(me.map((q) => [q[0] - c0[0], q[1] - c0[1]])), '#B8671A', 6, 'rgba(255,208,138,.72)'); at(tw, c0[0], c0[1]); tw.setAttribute('pointer-events', 'none'); tw.style.opacity = 0;
+      const b = button(s, s.W / 2, s.H - 46, 400, 78, s.T('똑같은 것을 돌려 붙이기', 'Turn a copy and join it'), () => { if (b._off) return; b._off = true; b.style.display = 'none'; tw.style.opacity = 1; s.sound('star', 3); s.later(80, () => { tw.style.transform = 'translate(' + c0[0].toFixed(1) + 'px,' + c0[1].toFixed(1) + 'px) rotate(180deg)'; }); s.later(1300, () => end(kd === 'tri' ? ['평행사변형이 됐어요! 삼각형은 그 넓이의 반이라서 2로 나누어요.', 'It is a parallelogram! The triangle is half of it, so divide by 2.'] : ['평행사변형이 됐어요! 밑변은 윗변과 아랫변을 더한 길이이고, 사다리꼴은 그 넓이의 반이에요.', 'It is a parallelogram! Its base is top plus bottom, and the trapezoid is half of it.'])); }, 'lp-go', s.en ? 31 : 33); layer.appendChild(b); s.hintFn = () => (b._off ? null : [[b._x, b._y]]); return; }
+    // 잘라서 끌어 옮긴다: [조각, 옮길 벡터]
+    const cutL = kd === 'para' ? [[[[0, H], [d[2], H], [d[2], 0]], [d[0], 0]]] : [[[[0, H / 2], [d[0] / 2, H / 2], [d[0] / 2, 0]], [d[0] / 2, H / 2]], [[[d[0] / 2, 0], [d[0], H / 2], [d[0] / 2, H / 2]], [-d[0] / 2, H / 2]]], rest = kd === 'para' ? [[d[2], H], [d[0], H], [d[0] + d[2], 0], [d[2], 0]] : [[0, H / 2], [d[0], H / 2], [d[0] / 2, H]]; let n = 0;
+    cutL.forEach((c) => P(g, D(M(c[0].map((q) => [q[0] + c[1][0], q[1] + c[1][1]]))), '#C9A75A', 4, 'none', { 'stroke-dasharray': '9 9' })); P(g, D(M(rest)), LINE, 6, FILL); if (kd === 'rhom') { const e = M([[0, H / 2], [d[0], H / 2], [d[0] / 2, 0], [d[0] / 2, H]]); dash(g, e[0], e[1], GREEN); dash(g, e[2], e[3], RED); g.appendChild(text(e[1][0] + 24, e[1][1], d[0], 34, GREEN)); g.appendChild(text(e[2][0], e[2][1] - 26, d[1], 34, RED)); }
+    const lab = s.add(mk('g', { 'pointer-events': 'none' }), layer), marks = () => { if (kd === 'para') { const a = M([[d[2], H], [d[2] + d[0], H]]), h = M([[d[2], 0], [d[2], H]]); dash(lab, h[0], h[1], RED); lab.appendChild(text(h[0][0] + 26, (h[0][1] + h[1][1]) / 2, H, 34, RED)); P(lab, 'M' + a[0].join(' ') + 'L' + a[1].join(' '), GREEN, 9); lab.appendChild(text((a[0][0] + a[1][0]) / 2, a[0][1] - 26, d[0], 34, GREEN)); } };
+    const I = cutL.map((c, i) => { const A = M(c[0]), m = [(A[0][0] + A[1][0] + A[2][0]) / 3, (A[0][1] + A[1][1] + A[2][1]) / 3], t = [m[0] + c[1][0] * G.u, m[1] + c[1][1] * G.u], e = s.add(at(mk('g', { class: 'lp-it' }), m[0], m[1]), layer); P(e, D(A.map((q) => [q[0] - m[0], q[1] - m[1]])), '#B8671A', 6, '#FFD08A'); const put = () => { e._off = true; at(e, t[0], t[1]); n++; s.sound('star', n + 3); if (n < cutL.length) { s.say('딱 맞아요! 남은 조각도 옮겨 보세요.', 'It fits! Move the other piece too.'); return; } marks(); s.later(500, () => end(kd === 'para' ? ['직사각형이 됐어요! 가로는 밑변, 세로는 높이와 같아요.', 'It is a rectangle! Its width is the base and its height is the same.'] : ['직사각형이 됐어요! 가로는 한 대각선, 세로는 다른 대각선의 반이에요.', 'It is a rectangle! Its width is one diagonal and its height is half the other.'])); }; drag(s, e, s.T('조각 ' + (i + 1), 'piece ' + (i + 1)), { move(x, y) { at(e, x, y); }, drop(x, y) { if (Math.hypot(x - t[0], y - t[1]) < G.u * 1.1) put(); else { at(e, m[0], m[1]); s.sound('tap'); s.say('점선 자리에 맞추어 보세요.', 'Match it to the dotted shape.'); } }, tap() { put(); } }); e._m = m; e._t = t; return e; }); lab.parentNode.appendChild(lab);
+    s.hintFn = () => { const e = I.find((q) => !q._off); return e ? [e._m, e._t] : null; };
+  }, (v) => v.q[0], (v) => v.q[1]); };
+
+  // ===== 윗변 밀기 =====  { k:'para'|'tri', d:[밑변, 높이], goals:[칸…] }
+  TOOLS.shear = (s, p) => {
+    const b = p.d[0], h = p.d[1], cols = 11, G = sheet(s, s.add(mk('g')), cols, h + 2, s.H - 150, 4), x0 = 3, g = s.add(mk('g')), tri = p.k === 'tri', area = tri ? b * h / 2 : b * h, top = G.y(1), bot = G.y(h + 1); let i = p.start || 0, done = 0; [top, bot].forEach((y) => s.add(mk('path', { d: 'M' + G.x(0) + ' ' + y + 'H' + G.x(cols), stroke: '#C9A75A', 'stroke-width': 4, 'stroke-dasharray': '4 11', 'stroke-linecap': 'round' }))); const flag = s.add(mk('g')), F = () => { while (flag.firstChild) flag.firstChild.remove(); if (done < p.goals.length) flag.appendChild(mk('circle', { cx: G.x(x0 + p.goals[done]), cy: top, r: 25, fill: 'none', stroke: '#E2536E', 'stroke-width': 6, 'stroke-dasharray': '9 7' })); };
+    const paint = (q) => { while (g.firstChild) g.firstChild.remove(); const L = tri ? [[G.x(x0), bot], [G.x(x0 + b), bot], [q, top]] : [[G.x(x0), bot], [G.x(x0 + b), bot], [q + G.u * b, top], [q, top]]; P(g, D(L), LINE, 6, 'rgba(174,214,246,.62)'); dash(g, [q, top], [q, bot], RED); P(g, 'M' + L[0].join(' ') + 'L' + L[1].join(' '), GREEN, 9); }; const T = s.add(text(s.W / 2, s.H - 112, s.T('밑변 ' + b + ' cm · 높이 ' + h + ' cm', 'base ' + b + ' cm · height ' + h + ' cm'), 36, INK)); s.add(text(s.W / 2, s.H - 58, s.T('넓이 ', 'area ') + area + ' cm²', 46, GREEN));
+    const hd = s.add(at(mk('g', { class: 'lp-it' }), G.x(x0 + i), top)); hd.appendChild(mk('circle', { r: 36, fill: 'transparent' })); hd.appendChild(mk('circle', { r: 19, fill: '#FFD75E', stroke: '#B07A10', 'stroke-width': 5 })); const lo = -x0, hi = tri ? cols - x0 : cols - x0 - b; const set = (j) => { i = Math.max(lo, Math.min(hi, j)); at(hd, G.x(x0 + i), top); paint(G.x(x0 + i)); if (done >= p.goals.length || i !== p.goals[done]) { s.sound('tap'); return; } done++; F(); s.sound('star', done + 2); if (done < p.goals.length) { s.say('모양은 바뀌었는데 넓이는 그대로 ' + area + 'cm²예요! 다음 자리로도 밀어 보세요.', 'The shape changed, but the area is still ' + area + ' cm²! Slide to the next spot.'); return; } hd._off = true; s.sound('ok'); s.say('밑변과 높이가 같으면 모양이 달라도 넓이가 같아요!', 'Same base and same height mean the same area, whatever the shape!'); s.later(1800, () => s.done()); };
+    drag(s, hd, s.T('노란 점', 'yellow dot'), { move(x) { const q = Math.max(G.x(0), Math.min(G.x(x0 + hi), x)); at(hd, q, top); paint(q); }, drop(x) { set(Math.round((x - G.x(x0)) / G.u)); }, tap() { set(i >= hi ? lo : i + 1); } }); paint(G.x(x0 + i)); F(); s.hintFn = () => (hd._off ? null : [[G.x(x0 + i), top], [G.x(x0 + p.goals[done]), top]]); void T;
+  };
+
+  // ===== 넓이 문제 =====  { k, d, lab:[글자…](없으면 길이), list, a, unit, yes, no, q, note }
+  function figure(s, L, v, cx, cy, W, H) {
+    const A = SH[v.k](v.d), b = box(A), q = Math.min(W / (b[2] - b[0]), H / (b[3] - b[1])), T = (e) => [cx + (e[0] - (b[0] + b[2]) / 2) * q, cy + (e[1] - (b[1] + b[3]) / 2) * q], M = A.map(T), un = v.u || 'cm', lb = v.lab || [], n = (i, x) => (lb[i] != null ? lb[i] : x + ' ' + un); P(L, D(M), LINE, 6, FILL); const d = v.d, h = v.k === 'trap' ? d[2] : d[1], put = (x, y, t, c, an) => { const e = text(x, y, t, 34, c); if (an) e.setAttribute('text-anchor', an); L.appendChild(e); };
+    if (v.k === 'rect') { put(cx, M[0][1] + 32, n(0, d[0]), GREEN); put(M[1][0] + 14, cy, n(1, d[1]), RED, 'start'); return; }
+    if (v.k === 'rhom') { dash(L, T([0, h / 2]), T([d[0], h / 2]), GREEN); dash(L, T([d[0] / 2, 0]), T([d[0] / 2, h]), RED); put(M[2][0] + 12, cy, n(0, d[0]), GREEN, 'start'); put(cx, M[3][1] - 28, n(1, d[1]), RED); return; }
+    const hx = v.k === 'para' ? d[2] : v.k === 'tri' ? d[2] : d[3], a = T([hx, 0]), z = T([hx, h]), wB = v.k === 'trap' ? d[1] : d[0], out = hx <= 0 || hx >= wB; if (out) P(L, 'M' + T([Math.min(0, hx), h]).join(' ') + 'L' + T([Math.max(wB, hx), h]).join(' '), '#A79C82', 4, null, { 'stroke-dasharray': '5 9' }); dash(L, a, z, RED); P(L, 'M' + M[0].join(' ') + 'L' + M[1].join(' '), GREEN, 9); put((M[0][0] + M[1][0]) / 2, M[0][1] + 34, n(0, wB), GREEN); const left = hx <= 0 && v.k !== 'para'; put(a[0] + (left ? -14 : 14), (a[1] + z[1]) / 2 + (v.k === 'tri' ? 16 : 0), n(1, h), RED, left ? 'end' : 'start'); if (v.k === 'trap') { P(L, 'M' + M[3].join(' ') + 'L' + M[2].join(' '), BLUE, 9); put((M[2][0] + M[3][0]) / 2, M[2][1] - 30, n(2, d[0]), BLUE); }
+  }
+  TOOLS.areaq = (s, p) => {
+    if (p.mode === 'rule') { const n = p.items.length, w = s.wide && n > 1, cw = w ? (s.W - side(s) * 2) / n : s.W, rh = w ? s.H : s.H / n; p.items.forEach((v, i) => { const L = layerOf(s, 0.2 + i * 1.3), cx = w ? side(s) + cw * (i + 0.5) : s.W / 2, y0 = w ? 0 : rh * i, lines = s.T(v.t[0], v.t[1]).split('\n'), fh = rh - lines.length * 54 - 100; figure(s, L, v, cx, y0 + 46 + fh / 2, Math.min(cw * 0.56, 420), fh); lines.forEach((t, j) => s.add(text(cx, y0 + rh - (lines.length - j) * 54 + 26, t, shot(s, t, 42, cw - 20), j === lines.length - 1 ? GREEN : INK), layerOf(s, 1 + i * 1.3 + j * 0.7))); }); return; }
+    rounds(s, p.rounds, (layer, v, next) => { const h = s.H - 100, fy = v.big ? 58 : 0; if (v.big) s.add(text(s.W / 2, 28, v.big, 38, INK), layer); figure(s, layer, v, s.W / 2 - (v.k === 'rect' ? 40 : 0), fy + (h - fy) / 2, Math.min(s.W - side(s) * 2 - (v.k === 'rhom' ? 260 : 170), 480), h - fy - 100); const L = v.list, bs = choices(s, s.H - 46, L, L[v.a], () => { s.say(v.yes[0], v.yes[1]); next(); }, () => s.say(v.no[0], v.no[1]), layer, Math.min(176, (s.W - 20) / L.length - 14)); s.hintFn = () => [[bs[v.a]._x, bs[0]._y]]; }, (v) => v.q[0], (v) => v.q[1]);
+  };
+
+  Object.assign(LP.PASSIVE, { 'unroll:rule': 1, 'rowfill:rule': 1, 'zoomsq:rule': 1, 'areaq:rule': 1 });
 })(typeof self !== 'undefined' ? self : this);
 </script>
 <script data-from="js/lessons.js">
@@ -45691,6 +46123,224 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         { list: ['6월', '8월', '10월'], en: ['Jun', 'Aug', 'Oct'], a: 1, yes: ['맞아요! 점이 가장 높은 달이에요.', 'Yes! It has the highest dot.'], no: ['가장 높은 점을 찾아 보세요.', 'Find the highest dot.'] },
         { list: [20, 30, 50], a: 1, q: ['8월과 9월의 손님 수는 몇 명 차이가 날까요?', 'What is the difference between August and September?'], yes: ['맞아요! 80에서 50을 빼면 30이에요.', 'Yes! 80 minus 50 is 30.'], no: ['8월은 80명, 9월은 50명이에요.', 'August is 80 and September is 50.'] },
         { list: ['많이 준비', '적게 준비'], en: ['make more', 'make less'], a: 1, w: 260, q: ['11월에는 아이스크림을 어떻게 준비하면 좋을까요?', 'How much ice cream should they make for November?'], yes: ['맞아요! 8월부터 손님이 줄고 있으니까요.', 'Yes! The number has been going down since August.'], no: ['8월부터 선이 어느 쪽으로 가나요?', 'Which way has the line gone since August?'] }] }, 'think')
+    ],
+    // ----- 5학년 1학기 (2026-12-23) -----
+    u48c1: [
+      H('do', '먼저 계산할 기호를 눌러 보세요.', 'Tap the sign you should work out first.', { tool: 'calc1', mode: '', rounds: ['14−2+10', { e: '35−(12+14)', q: ['이번에는 괄호가 있어요. 어느 것을 먼저 계산할까요?', 'Now there are ( ). Which one comes first?'] }] }, 'think'),
+      H('rule', '덧셈과 뺄셈은 앞에서부터 차례대로 계산해요. 괄호가 있으면 괄호 안을 먼저 계산해요.', 'Work out + and − from left to right. If there are ( ), do the inside first.', { tool: 'otree', mode: '', lines: ['42−17+8', '42−(17+8)'], note: ['괄호 하나로 답이 달라져요!', 'The ( ) change the answer!'] }, 'clap'),
+      H('play', '색종이 15장에서 나무에 2장, 꽃에 4장을 썼어요. 남은 색종이를 구하는 식은 어느 것일까요?', 'You had 15 sheets and used 2 for a tree and 4 for a flower. Which one finds what is left?', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['15장에서\n2장과 4장을 썼어요', '15 sheets\nused 2 and 4'] }, L: [['15 − (2 + 4)'], ['15 − 2 + 4'], ['15 + 2 − 4']], a: 0, yes: ['맞아요! 쓴 색종이를 괄호로 묶어 한꺼번에 빼요.', 'Yes! Put the used sheets in ( ) and take them away together.'], no: ['쓴 색종이 2장과 4장을 모두 빼야 해요.', 'Both the 2 and the 4 must be taken away.'] },
+        { h: ['30 − 12 + 5 = ', '□'], L: [['13'], ['23'], ['47']], a: 1, q: ['계산하면 얼마일까요?', 'What is the answer?'], yes: ['맞아요! 앞에서부터 18, 23이에요.', 'Yes! From the left: 18, then 23.'], no: ['괄호가 없으니 앞에서부터 차례대로 계산해요.', 'No ( ), so go from left to right.'] }] }, 'wow')
+    ],
+    u48c2: [
+      H('do', '먼저 계산할 기호를 눌러 보세요.', 'Tap the sign you should work out first.', { tool: 'calc1', mode: '', rounds: ['48÷6×2', { e: '56÷(7×4)', q: ['이번에는 괄호가 있어요. 어느 것을 먼저 계산할까요?', 'Now there are ( ). Which one comes first?'] }] }, 'think'),
+      H('rule', '곱셈과 나눗셈도 앞에서부터 차례대로 계산해요. 괄호가 있으면 괄호 안이 먼저예요.', 'Work out × and ÷ from left to right too. Inside ( ) comes first.', { tool: 'otree', mode: '', lines: ['24÷4×2', '24÷(4×2)'], note: ['괄호 안을 먼저 계산해요', 'Do the inside of ( ) first'] }, 'clap'),
+      H('play', '딸기 40개를 한 상자에 5개씩 2줄로 담아요. 상자 수를 구하는 식은 어느 것일까요?', 'Pack 40 strawberries, 2 rows of 5 in each box. Which one finds the number of boxes?', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['딸기 40개\n한 상자에 5개씩 2줄', '40 strawberries\n2 rows of 5 in a box'] }, L: [['40 ÷ 5 × 2'], ['40 ÷ (5 × 2)'], ['40 × 5 ÷ 2']], a: 1, yes: ['맞아요! 한 상자에 10개씩이니 상자는 4개예요.', 'Yes! Each box holds 10, so there are 4 boxes.'], no: ['한 상자에 몇 개가 들어가는지 먼저 구해 보세요.', 'First find how many fit in one box.'] },
+        { h: ['36 ÷ 9 × 2 = ', '□'], L: [['2'], ['6'], ['8']], a: 2, q: ['계산하면 얼마일까요?', 'What is the answer?'], yes: ['맞아요! 앞에서부터 4, 8이에요.', 'Yes! From the left: 4, then 8.'], no: ['괄호가 없으니 앞에서부터 차례대로 계산해요.', 'No ( ), so go from left to right.'] }] }, 'wow')
+    ],
+    u48c3: [
+      H('do', '별사탕이 낱개로 5개, 봉지에 4개씩 3봉지 있어요. 봉지를 눌러 열어 보세요.', 'There are 5 loose candies and 3 bags of 4. Tap the bags to open them.', { tool: 'bagsum', mode: '', rounds: [['×', 5, 3, 4], ['×', 4, 2, 6]] }, 'think'),
+      H('huh', '9 + 3 × 4에서 9 + 3을 먼저 계산해도 될까요?', 'In 9 + 3 × 4, can we do 9 + 3 first?', { tool: 'pick', mode: '', rounds: [
+        { h: ['9 + 3 × 4'], L: [{ t: ['12 × 4 = 48', '12 × 4 = 48'] }, { t: ['9 + 12 = 21', '9 + 12 = 21'] }], a: 1, yes: ['맞아요! 3 × 4는 4개씩 3묶음이라 먼저 구해야 해요.', 'Yes! 3 × 4 is 3 groups of 4, so find it first.'], no: ['9개는 묶음이 아니라 낱개예요. 묶음을 먼저 구해 보세요.', 'The 9 are loose, not groups. Find the groups first.'] }] }, 'think'),
+      H('rule', '덧셈, 뺄셈, 곱셈이 섞여 있으면 곱셈을 먼저 계산해요.', 'When +, − and × are mixed, do × first.', { tool: 'otree', mode: '', lines: ['9+3×4−7'], note: ['곱셈 먼저!', '× comes first!'] }, 'clap'),
+      H('play', '기호를 차례대로 눌러 끝까지 계산해 보세요.', 'Tap the signs in order and work it all out.', { tool: 'calc1', mode: '', rounds: ['39+6×5−2', { e: '45−(4+2)×3', q: ['괄호도 있고 곱셈도 있어요. 무엇이 가장 먼저일까요?', 'There are ( ) and ×. What comes first of all?'] }] }, 'wow')
+    ],
+    u48c4: [
+      H('do', '별사탕 5개가 있어요. 12개를 세 접시에 똑같이 나누고 한 접시를 더할 거예요.', 'You have 5 candies. Share 12 on 3 plates, then add one plate.', { tool: 'bagsum', mode: '', rounds: [['÷', 5, 12, 3], ['÷', 6, 8, 2]] }, 'think'),
+      H('rule', '덧셈, 뺄셈, 나눗셈이 섞여 있으면 나눗셈을 먼저 계산해요.', 'When +, − and ÷ are mixed, do ÷ first.', { tool: 'otree', mode: '', lines: ['8+30÷2−6'], note: ['나눗셈 먼저!', '÷ comes first!'] }, 'clap'),
+      H('play', '기호를 차례대로 눌러 끝까지 계산해 보세요.', 'Tap the signs in order and work it all out.', { tool: 'calc1', mode: '', rounds: ['44−32÷4+7', { e: '3+72÷(15−6)', q: ['괄호가 있어요. 무엇이 가장 먼저일까요?', 'There are ( ). What comes first of all?'] }] }, 'wow')
+    ],
+    u48c5: [
+      H('do', '사칙연산이 모두 있어요. 먼저 계산할 기호부터 눌러 보세요.', 'All four signs are here. Tap the one to do first.', { tool: 'calc1', mode: '', rounds: ['2+4×7−15÷3', '3×2+(32−2)÷6'] }, 'think'),
+      H('rule', '괄호 안, 곱셈과 나눗셈, 덧셈과 뺄셈 차례로 계산해요.', 'First ( ), then × and ÷, then + and −.', { tool: 'steps3', mode: 'rule', list: [['괄호 안 계산하기', 'do the inside of ( )'], ['곱셈과 나눗셈', 'do × and ÷'], ['덧셈과 뺄셈', 'do + and −']] }, 'clap'),
+      H('play', '계산 결과가 16이 되는 식을 찾아 보세요.', 'Find the one that makes 16.', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['답이 16인 식은?', 'Which makes 16?'] }, L: [['15 + 9 − 6 ÷ 3'], ['15 + (9 − 6) ÷ 3'], ['(15 + 9) − 6 ÷ 3']], a: 1, yes: ['맞아요! 9 − 6 = 3, 3 ÷ 3 = 1이라서 15 + 1 = 16이에요.', 'Yes! 9 − 6 = 3, 3 ÷ 3 = 1, and 15 + 1 = 16.'], no: ['그 식의 답은 22예요. 괄호 안부터 다시 계산해 보세요.', 'That one makes 22. Start with the inside of ( ).'] },
+        { h: ['48 ÷ (8 − 4) + 21'], L: [['12 + 21'], ['6 − 4 + 21'], ['48 ÷ 25']], a: 0, q: ['괄호 안을 먼저 계산하면 다음 줄은 무엇일까요?', 'After doing the ( ) first, what comes next?'], yes: ['맞아요! 48 ÷ 4 = 12예요.', 'Yes! 48 ÷ 4 = 12.'], no: ['괄호 안의 8 − 4를 먼저 계산해요.', 'Do 8 − 4 inside the ( ) first.'] }] }, 'wow')
+    ],
+    u49c1: [
+      H('do', '별사탕 6개를 접시에 남김없이 똑같이 나누어요. 접시는 몇 개면 될까요? 모두 찾아 보세요.', 'Share 6 candies equally with none left. How many plates work? Find them all.', { tool: 'facs', mode: '', rounds: [6, 8] }, 'think'),
+      H('rule', '어떤 수를 나누어떨어지게 하는 수를 그 수의 약수라고 해요.', 'Numbers that divide a number evenly are its factors.', { tool: 'rectn', mode: 'rule', n: 6 }, 'clap'),
+      H('play', '알맞은 답을 골라 보세요. 9의 약수를 모두 쓴 것은 어느 것일까요?', 'Choose the right answer. Which list has every factor of 9?', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['9의 약수', 'factors of 9'] }, L: [['1, 3, 9'], ['3, 6, 9'], ['1, 9']], a: 0, yes: ['맞아요! 9는 1, 3, 9로 나누어떨어져요.', 'Yes! 1, 3 and 9 divide 9 evenly.'], no: ['9를 나누어떨어지게 하는 수를 하나씩 확인해 보세요.', 'Check each number: does it divide 9 evenly?'] },
+        { h: { t: ['어떤 수든 꼭 있는 약수는?', 'Always a factor of any number?'] }, L: [{ t: ['1과 자기 자신', '1 and itself'] }, { t: ['2와 자기 자신', '2 and itself'] }], a: 0, q: ['어떤 수의 약수에나 꼭 들어 있는 수는 무엇일까요?', 'Which numbers are always factors?'], yes: ['맞아요! 1과 자기 자신은 언제나 약수예요.', 'Yes! 1 and the number itself are always factors.'], no: ['9의 약수 1, 3, 9에 2가 있나요?', 'Is 2 in the factors of 9: 1, 3, 9?'] }] }, 'wow')
+    ],
+    u49c2: [
+      H('do', '3부터 3씩 뛰면서 3의 배수를 모두 눌러 보세요.', 'Start at 3 and jump by 3. Tap every multiple of 3.', { tool: 'mgrid', mode: '', rounds: [{ sets: [3], max: 30 }] }, 'think'),
+      H('rule', '어떤 수를 1배, 2배, 3배 한 수를 그 수의 배수라고 해요. 배수는 끝없이 있어요.', 'Multiply a number by 1, 2, 3 and so on to get its multiples. They never end.', { tool: 'feq', mode: '', lines: [[['4 × 1 = 4'], 0], [['4 × 2 = 8'], 0], [['4 × 3 = 12'], 0]], note: ['4의 배수: 4, 8, 12, …', 'multiples of 4: 4, 8, 12, …'] }, 'clap'),
+      H('play', '7의 배수가 아닌 수를 찾아 보세요.', 'Find the number that is not a multiple of 7.', { tool: 'pick', mode: '', rounds: [
+        { L: [['21'], ['35'], ['48']], h: { t: ['7의 배수가 아닌 수는?', 'Not a multiple of 7?'] }, a: 2, yes: ['맞아요! 7 × 6 = 42, 7 × 7 = 49라서 48은 아니에요.', 'Yes! 7 × 6 = 42 and 7 × 7 = 49, so 48 is not.'], no: ['그 수는 7로 나누어떨어져요.', 'That one can be divided evenly by 7.'] },
+        { L: [['6'], ['12'], ['18']], h: { t: ['6의 배수 중 가장 작은 수는?', 'Smallest multiple of 6?'] }, a: 0, q: ['6의 배수 가운데 가장 작은 수는 무엇일까요?', 'What is the smallest multiple of 6?'], yes: ['맞아요! 6을 1배 한 6이 가장 작아요.', 'Yes! 6 times 1 is 6, the smallest.'], no: ['1배 한 수도 배수예요.', 'One times the number counts too.'] }] }, 'wow')
+    ],
+    u49c3: [
+      H('do', '타일 12개를 직사각형으로 놓아 보세요. 몇 줄이면 될까요? 되는 것을 모두 찾아 보세요.', 'Lay 12 tiles in a rectangle. How many rows work? Find them all.', { tool: 'rectn', mode: '', rounds: [[12, [1, 2, 3, 5]]] }, 'think'),
+      H('rule', '12 = 3 × 4에서 3과 4는 12의 약수이고, 12는 3과 4의 배수예요.', 'In 12 = 3 × 4, 3 and 4 are factors of 12, and 12 is a multiple of 3 and 4.', { tool: 'rectn', mode: 'rule', n: 12 }, 'clap'),
+      H('play', '곱셈식을 보고 알맞은 말을 골라 보세요.', 'Look at the equation and choose the right words.', { tool: 'pick', mode: '', rounds: [
+        { h: ['35 = 5 × 7'], L: [{ t: ['5는 35의 약수', '5 is a factor of 35'] }, { t: ['5는 35의 배수', '5 is a multiple of 35'] }], a: 0, yes: ['맞아요! 5는 35를 나누어떨어지게 해요.', 'Yes! 5 divides 35 evenly.'], no: ['작은 수가 큰 수를 나누어떨어지게 하면 약수예요.', 'If the smaller number divides evenly, it is a factor.'] },
+        { h: { t: ['약수와 배수의 관계인 두 수는?', 'Factor and multiple pair?'] }, L: [['6, 20'], ['8, 24'], ['9, 30']], a: 1, q: ['한 수가 다른 수의 약수인 짝을 찾아 보세요.', 'Find the pair where one is a factor of the other.'], yes: ['맞아요! 24 = 8 × 3이에요.', 'Yes! 24 = 8 × 3.'], no: ['큰 수를 작은 수로 나누면 나누어떨어지나요?', 'Does the smaller one divide the bigger one evenly?'] }] }, 'wow')
+    ],
+    u49c4: [
+      H('do', '8의 약수와 12의 약수예요. 위와 아래에 모두 있는 수를 찾아 눌러 보세요.', 'Here are the factors of 8 and 12. Tap the numbers that are in both rows.', { tool: 'common', mode: '', rounds: [[8, 12, 'f'], [12, 18, 'f']] }, 'think'),
+      H('rule', '두 수에 모두 있는 약수가 공약수, 그중 가장 큰 수가 최대공약수예요.', 'Factors in both are common factors. The biggest is the greatest common factor.', { tool: 'common', mode: 'rule', v: [24, 32, 'f'] }, 'clap'),
+      H('play', '두 수를 함께 나눌 수 있는 수를 골라 최대공약수를 구해 보세요.', 'Choose numbers that divide both to find the greatest common factor.', { tool: 'ladder', mode: '', rounds: [[12, 18, 'f'], [30, 45, 'f']] }, 'wow')
+    ],
+    u49c5: [
+      H('do', '4의 배수를 작은 수부터 눌러 보세요. 다음에는 6의 배수도 누를 거예요.', 'Tap the multiples of 4 from the smallest. Next you will tap the multiples of 6.', { tool: 'mgrid', mode: '', rounds: [{ sets: [4, 6], max: 24 }] }, 'think'),
+      H('rule', '두 수에 모두 있는 배수가 공배수, 그중 가장 작은 수가 최소공배수예요.', 'Multiples in both are common multiples. The smallest is the least common multiple.', { tool: 'common', mode: 'rule', v: [6, 9, 'm', 6] }, 'clap'),
+      H('play', '두 수를 함께 나눌 수 있는 수를 골라 최소공배수를 구해 보세요.', 'Choose numbers that divide both to find the least common multiple.', { tool: 'ladder', mode: '', rounds: [[6, 10, 'm'], [18, 30, 'm']] }, 'wow')
+    ],
+    u50c1: [
+      H('do', '자전거를 하나씩 더 놓으면서 바퀴 수가 어떻게 변하는지 보세요.', 'Add bikes one by one and watch the number of wheels.', { tool: 'corr', mode: '', rounds: [
+        { kind: 'bike', f: ['×', 2], names: [['자전거', 'bikes'], ['바퀴', 'wheels']], ask: [{ q: ['자전거가 5대면 바퀴는 몇 개일까요?', 'With 5 bikes, how many wheels?'], list: [7, 10, 12], a: 1, yes: ['맞아요! 바퀴의 수는 자전거 수의 2배예요.', 'Yes! The wheels are 2 times the bikes.'], no: ['자전거 한 대에 바퀴가 2개씩 있어요.', 'Each bike has 2 wheels.'] }] },
+        { kind: 'fence', f: ['+', 1], q: ['이번에는 울타리예요. 칸과 기둥의 수를 살펴보세요.', 'Now a fence. Watch the sections and the posts.'], names: [['칸', 'sections'], ['기둥', 'posts']], ask: [{ q: ['칸이 5개면 기둥은 몇 개일까요?', 'With 5 sections, how many posts?'], list: [5, 6, 10], a: 1, yes: ['맞아요! 기둥은 칸보다 언제나 1개 더 많아요.', 'Yes! There is always 1 more post than sections.'], no: ['4칸일 때 기둥이 5개였어요. 표를 다시 보세요.', 'With 4 sections there were 5 posts. Look at the table.'] }] }] }, 'think'),
+      H('rule', '한 양이 변할 때 다른 양도 짝을 이루어 변하는 관계를 대응 관계라고 해요.', 'When one amount changes, the other changes with it. This is a matching rule.', { tool: 'corr', mode: 'rule', kind: 'octo', f: ['×', 8], names: [['문어', 'octopuses'], ['다리', 'legs']], note: [['문어 수에 8을 곱하면 다리 수', 'octopuses × 8 = legs'], ['다리 수를 8로 나누면 문어 수', 'legs ÷ 8 = octopuses']] }, 'clap'),
+      H('play', '사각형을 하나씩 늘려 보세요. 삼각형의 수는 어떻게 변할까요?', 'Add squares one by one. How does the number of triangles change?', { tool: 'corr', mode: '', rounds: [
+        { kind: 'roof', f: ['+', 2], names: [['사각형', 'squares'], ['삼각형', 'triangles']], ask: [
+          { q: ['삼각형의 수는 사각형보다 어떤가요?', 'Compare triangles with squares.'], list: ['2개 많아요', '2배예요'], en: ['2 more', '2 times'], a: 0, w: 260, yes: ['맞아요! 양쪽 끝에 하나씩 더 있어서 언제나 2개 많아요.', 'Yes! One extra at each end, so always 2 more.'], no: ['사각형이 1개일 때 삼각형은 3개예요. 1의 2배는 2예요.', 'With 1 square there are 3 triangles, but 2 times 1 is 2.'] },
+          { q: ['사각형이 10개면 삼각형은 몇 개일까요?', 'With 10 squares, how many triangles?'], list: [12, 20, 30], a: 0, yes: ['맞아요! 10보다 2개 많은 12개예요.', 'Yes! 2 more than 10 is 12.'], no: ['사각형 수에 2를 더해 보세요.', 'Add 2 to the number of squares.'] }] }] }, 'wow')
+    ],
+    u50c2: [
+      H('do', '표를 보고 알맞은 기호와 수를 골라 식을 만들어 보세요.', 'Look at the table. Choose a sign and a number to make the rule.', { tool: 'symb', mode: '', rounds: [
+        { f: ['×', 4], sym: ['○', '△'], nums: [2, 3, 4], names: [['식탁', 'tables'], ['다리', 'legs']], yes: ['맞아요! 식탁 수에 4를 곱하면 다리 수예요.', 'Yes! Tables times 4 is legs.'] },
+        { f: ['+', 1], sym: ['□', '☆'], nums: [1, 2, 4], names: [['사진', 'photos'], ['자석', 'magnets']], q: ['이번에는 사진과 자석이에요. 어떤 식이 될까요?', 'Now photos and magnets. What is the rule?'], yes: ['맞아요! 자석은 사진보다 1개 더 많아요.', 'Yes! There is 1 more magnet than photos.'] }] }, 'think'),
+      H('rule', '두 양을 기호로 나타내면 대응 관계를 식으로 간단하게 쓸 수 있어요.', 'Use symbols for the two amounts to write the rule in a short way.', { tool: 'corr', mode: 'rule', kind: 'photo', f: ['+', 1], names: [['사진 ○', 'photos ○'], ['자석 △', 'magnets △']], note: [['○ + 1 = △', '○ + 1 = △'], ['△ − 1 = ○', '△ − 1 = ○']] }, 'clap'),
+      H('play', '대응 관계를 알맞게 나타낸 식을 골라 보세요.', 'Choose the equation that fits.', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['개미 △마리의\n다리 ☆개 (한 마리에 6개)', '△ ants have ☆ legs\n(6 legs each)'] }, L: [['△ × 6 = ☆'], ['☆ × 6 = △'], ['△ + 6 = ☆']], a: 0, yes: ['맞아요! 개미 수에 6을 곱하면 다리 수예요.', 'Yes! Ants times 6 is legs.'], no: ['개미가 1마리일 때 다리는 6개예요. 식에 넣어 확인해 보세요.', 'With 1 ant there are 6 legs. Put them in to check.'] },
+        { h: { t: ['형은 나보다 3살 많아요\n내 나이 □, 형 나이 ○', 'My brother is 3 years older\nme □, brother ○'] }, L: [['□ × 3 = ○'], ['□ + 3 = ○'], ['□ − 3 = ○']], a: 1, q: ['나이의 관계를 나타낸 식은 어느 것일까요?', 'Which one shows the ages?'], yes: ['맞아요! 해가 바뀌어도 언제나 3살 차이예요.', 'Yes! The difference is always 3 years.'], no: ['내가 10살이면 형은 13살이에요.', 'When I am 10, my brother is 13.'] }] }, 'wow')
+    ],
+    u50c3: [
+      H('do', '별사탕이 한 봉지에 5개씩 들어 있어요. 봉지를 하나씩 놓아 보세요.', 'Each bag has 5 candies. Put down the bags one by one.', { tool: 'corr', mode: '', rounds: [
+        { kind: 'bag', f: ['×', 5], names: [['봉지', 'bags'], ['별사탕', 'candies']], ask: [
+          { q: ['봉지가 9개면 별사탕은 몇 개일까요?', 'With 9 bags, how many candies?'], list: [14, 40, 45], a: 2, yes: ['맞아요! 9 × 5 = 45예요.', 'Yes! 9 × 5 = 45.'], no: ['봉지 수에 5를 곱해 보세요.', 'Multiply the bags by 5.'] },
+          { q: ['별사탕이 60개면 봉지는 몇 개일까요?', 'With 60 candies, how many bags?'], list: [10, 12, 55], a: 1, yes: ['맞아요! 거꾸로 60 ÷ 5 = 12예요.', 'Yes! Go backward: 60 ÷ 5 = 12.'], no: ['거꾸로 별사탕 수를 5로 나누어 보세요.', 'Go backward: divide the candies by 5.'] }] }] }, 'think'),
+      H('rule', '문제를 읽고 짝이 되는 두 양을 찾고, 표를 만들고, 식으로 나타내요.', 'Read, find the two amounts, make a table, then write the rule.', { tool: 'steps3', mode: 'rule', list: [['짝이 되는 두 양 찾기', 'find the two amounts'], ['표로 나타내기', 'make a table'], ['식으로 나타내기', 'write the rule']] }, 'clap'),
+      H('play', '생활 속 문제를 풀어 보세요.', 'Solve the everyday problems.', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['열차가 1분에 3km씩 가요\n8분 동안 간 거리는?', 'A train goes 3 km each minute\nHow far in 8 minutes?'] }, L: [['11 km'], ['24 km'], ['32 km']], a: 1, yes: ['맞아요! 8 × 3 = 24예요.', 'Yes! 8 × 3 = 24.'], no: ['1분에 3km, 2분에 6km예요. 규칙을 찾아 보세요.', '3 km in 1 minute, 6 km in 2. Find the rule.'] },
+        { h: { t: ['서울이 오후 3시일 때\n하노이는 오후 1시\n서울이 오후 8시면?', 'Seoul 3 PM, Hanoi 1 PM\nWhen Seoul is 8 PM?'] }, L: [{ t: ['하노이 오후 5시', 'Hanoi 5 PM'] }, { t: ['하노이 오후 6시', 'Hanoi 6 PM'] }, { t: ['하노이 오후 10시', 'Hanoi 10 PM'] }], a: 1, q: ['두 도시의 시각 사이에도 대응 관계가 있어요.', 'The times in two cities also follow a rule.'], yes: ['맞아요! 하노이는 서울보다 언제나 2시간 늦어요.', 'Yes! Hanoi is always 2 hours behind Seoul.'], no: ['두 도시의 시각은 언제나 2시간 차이예요.', 'The two cities are always 2 hours apart.'] }] }, 'wow')
+    ],
+    u50c4: [
+      H('do', '규칙 기계예요. 3을 넣으면 무엇이 나올까요?', 'This is a rule machine. What comes out if you put in 3?', { tool: 'mach', mode: '', rounds: [{ f: ['×', 4], x: 3, list: [7, 12, 16] }, { f: ['×', 4], x: 5, back: 1, list: [5, 16, 24] }, { f: ['+', 6], x: 9, list: [3, 15, 54] }] }, 'think'),
+      H('rule', '식의 기호 자리에 수를 넣어 계산해요. 거꾸로 구할 때는 반대로 계산해요.', 'Put the number in place of the symbol. To go backward, do the opposite.', { tool: 'feq', mode: '', lines: [[['○ × 4 = △'], 0], [['7 × 4 = 28'], 1], [['28 ÷ 4 = 7'], 2]], note: ['거꾸로 갈 때는 나눗셈', 'Going back? Divide!'] }, 'clap'),
+      H('play', '기계에 수를 넣고 빼 보세요.', 'Put numbers in and take numbers out.', { tool: 'mach', mode: '', rounds: [{ f: ['×', 7], x: 6, list: [13, 36, 42] }, { f: ['+', 8], x: 12, back: 1, list: [12, 20, 28] }, { f: ['×', 9], x: 8, back: 1, list: [8, 63, 81] }] }, 'wow')
+    ],
+    u51c1: [
+      H('do', '2분의 1을 더 잘게 잘라 보세요. 칠한 길이가 달라질까요?', 'Cut 1/2 into smaller pieces. Does the colored length change?', { tool: 'recut', mode: '', rounds: [[1, 2, [2, 3, 4], '×'], [12, 18, [2, 3, 6], '÷']] }, 'think'),
+      H('rule', '분모와 분자에 0이 아닌 같은 수를 곱하거나 나누면 크기가 같은 분수가 돼요.', 'Multiply or divide top and bottom by the same number, not 0, and the size stays the same.', { tool: 'recut', mode: 'rule', rows: [[1, 3], [2, 6], [3, 9]], note: [['칠한 길이가 모두 같아요', 'The colored lengths are all equal'], ['분모와 분자에 똑같이!', 'Do the same to top and bottom!']] }, 'clap'),
+      H('play', '크기가 같은 분수를 만들어 보세요. 빈칸에 알맞은 수는 무엇일까요?', 'Make an equal fraction. What goes in the blank?', { tool: 'fq', mode: '', rounds: [
+        { e: [[3, 7], ' = ', ['□', 21]], L: ['6', '9', '17'], a: 1, yes: ['맞아요! 분모와 분자에 모두 3을 곱했어요.', 'Yes! Top and bottom are both multiplied by 3.'], no: ['7에 얼마를 곱하면 21일까요? 분자에도 똑같이 곱해요.', '7 times what is 21? Do the same to the top.'] },
+        { e: [[6, 8], ' = ', '□'], L: [[3, 4], [4, 6], [12, 14]], a: 0, q: ['크기가 같은 분수를 찾아 보세요.', 'Find the equal fraction.'], yes: ['맞아요! 6과 8을 모두 2로 나누면 4분의 3이에요.', 'Yes! Divide both 6 and 8 by 2 to get 3/4.'], no: ['더하거나 빼면 크기가 달라져요. 같은 수로 나누어 보세요.', 'Adding or subtracting changes the size. Divide by the same number.'] }] }, 'wow')
+    ],
+    u51c2: [
+      H('do', '16분의 8을 간단하게 만들어 보세요. 분모와 분자를 함께 나눌 수 있는 수를 눌러요.', 'Make 8/16 simpler. Tap a number that divides both top and bottom.', { tool: 'reduce', mode: '', rounds: [[8, 16, [2, 3, 5]], [16, 40, [2, 3, 5]]] }, 'think'),
+      H('rule', '분모와 분자를 공약수로 나누어 간단하게 만드는 것을 약분이라고 해요. 더 나눌 수 없으면 기약분수예요.', 'Dividing top and bottom by a common factor is simplifying. When you cannot go on, it is in simplest form.', { tool: 'feq', mode: '', lines: [[[[12, 18], ' = ', [6, 9], ' = ', [2, 3]], 0], [[[12, 18], ' = ', [2, 3]], 1]], note: ['최대공약수 6으로 나누면 한 번에!', 'Divide by 6 to do it in one step!'] }, 'clap'),
+      H('play', '기약분수를 찾아 보세요.', 'Find the fraction in simplest form.', { tool: 'fq', mode: '', rounds: [
+        { e: [{ t: ['기약분수는?', 'Simplest form?'] }], L: [[6, 9], [5, 8], [4, 10]], a: 1, yes: ['맞아요! 5와 8의 공약수는 1뿐이에요.', 'Yes! 5 and 8 share only the factor 1.'], no: ['분모와 분자를 함께 나눌 수 있는 수가 있어요.', 'There is a number that divides both.'] },
+        { e: [[25, 45], ' = ', '□'], L: [[5, 9], [5, 8], [25, 9]], a: 0, q: ['약분하면 어떻게 될까요?', 'What do you get when you simplify?'], yes: ['맞아요! 둘 다 5로 나누면 9분의 5예요.', 'Yes! Divide both by 5 to get 5/9.'], no: ['분모와 분자를 반드시 같은 수로 나누어야 해요.', 'Top and bottom must be divided by the same number.'] }] }, 'wow')
+    ],
+    u51c3: [
+      H('do', '두 막대의 칸 수가 똑같아질 때까지 잘라 보세요.', 'Cut the bars until both have the same number of pieces.', { tool: 'match2', mode: '', rounds: [[1, 2, 2, 3], [3, 4, 5, 6]] }, 'think'),
+      H('rule', '분모를 같게 만드는 것을 통분이라고 해요. 두 분모의 최소공배수를 쓰면 수가 작아 편해요.', 'Giving fractions the same bottom number uses a common denominator. The least common multiple keeps it small.', { tool: 'feq', mode: '', lines: [[[[3, 4], ' = ', [18, 24], ',  ', [5, 6], ' = ', [20, 24]], 0], [[[3, 4], ' = ', [9, 12], ',  ', [5, 6], ' = ', [10, 12]], 1]], note: ['4와 6의 최소공배수는 12', 'LCM of 4 and 6 is 12'] }, 'clap'),
+      H('play', '알맞게 통분한 것을 골라 보세요.', 'Choose the right common denominator.', { tool: 'pick', mode: '', rounds: [
+        { h: [[1, 6], ',  ', [3, 8]], L: [[[4, 24], ',  ', [9, 24]], [[1, 24], ',  ', [3, 24]]], a: 0, yes: ['맞아요! 분모에 곱한 수를 분자에도 똑같이 곱했어요.', 'Yes! The top is multiplied by the same number as the bottom.'], no: ['분모만 바꾸면 크기가 달라져요. 분자에도 같은 수를 곱해요.', 'Changing only the bottom changes the size. Multiply the top too.'] },
+        { h: [[4, 9], ',  ', [5, 6]], L: [[[8, 18], ',  ', [10, 18]], [[8, 18], ',  ', [15, 18]]], a: 1, q: ['이번에는 어느 것이 맞을까요?', 'Which one is right this time?'], yes: ['맞아요! 6에 3을 곱했으니 5에도 3을 곱해 15예요.', 'Yes! 6 was multiplied by 3, so 5 becomes 15.'], no: ['6에 얼마를 곱하면 18일까요? 5에도 그 수를 곱해 보세요.', '6 times what is 18? Multiply 5 by that too.'] }] }, 'wow')
+    ],
+    u51c4: [
+      H('do', '두 막대의 칸 수를 똑같이 만든 다음 크기를 견주어 보세요.', 'Make the pieces match, then compare the two fractions.', { tool: 'match2', mode: '', rounds: [[2, 3, 3, 4, 1], [5, 6, 7, 9, 1]] }, 'think'),
+      H('rule', '분모가 다른 분수는 통분한 다음 분자의 크기를 비교해요.', 'To compare fractions, give them the same bottom number, then compare the tops.', { tool: 'feq', mode: '', lines: [[[[5, 6], '  □  ', [7, 10]], 0], [[[25, 30], ' > ', [21, 30]], 1], [[[5, 6], ' > ', [7, 10]], 2]], note: ['통분하고 분자 비교하기', 'Match the bottoms, compare the tops'] }, 'clap'),
+      H('play', '2분의 1을 기준으로 생각해 보세요. 2분의 1보다 큰 분수는 어느 것일까요?', 'Use 1/2 as a guide. Which fraction is greater than 1/2?', { tool: 'fq', mode: '', rounds: [
+        { e: ['□', ' > ', [1, 2]], L: [[3, 8], [4, 12], [11, 20]], a: 2, yes: ['맞아요! 20의 반은 10이고 11은 그보다 커요.', 'Yes! Half of 20 is 10, and 11 is more.'], no: ['분자를 2배 해서 분모와 견주어 보세요.', 'Double the top and compare it with the bottom.'] },
+        { e: [[4, 6], ', ', [3, 8], ', ', [5, 9]], L: [[4, 6], [3, 8], [5, 9]], a: 0, q: ['셋 가운데 가장 큰 분수는 어느 것일까요?', 'Which of the three is the greatest?'], yes: ['맞아요! 6분의 4는 18분의 12, 9분의 5는 18분의 10이에요.', 'Yes! 4/6 is 12/18 and 5/9 is 10/18.'], no: ['두 개씩 짝을 지어 통분해 보세요.', 'Compare them two at a time.'] }] }, 'wow')
+    ],
+    u51c5: [
+      H('do', '5분의 2를 소수로 바꾸어 보세요. 10칸이 되게 자르면 돼요.', 'Turn 2/5 into a decimal. Cut the bar into 10 pieces.', { tool: 'recut', mode: '', rounds: [[2, 5, [2], '×', '0.4'], [1, 2, [5], '×', '0.5']] }, 'think'),
+      H('rule', '분수를 소수로, 또는 소수를 분수로 바꾸어 같은 모양으로 비교해요.', 'Change the fraction to a decimal, or the decimal to a fraction, then compare.', { tool: 'feq', mode: '', lines: [[[[3, 5], ' = ', [6, 10], ' = 0.6'], 0], [['0.7 = ', [7, 10]], 0], [['0.7 > ', [3, 5]], 2]], note: ['같은 모양으로 바꾸어 비교해요', 'Make them the same kind'] }, 'clap'),
+      H('play', '둘 가운데 더 큰 수를 골라 보세요.', 'Choose the greater number.', { tool: 'pick', mode: '', rounds: [
+        { h: [[3, 4], '  □  0.7'], L: [[[3, 4]], ['0.7']], a: 0, yes: ['맞아요! 4분의 3은 100분의 75니까 0.75예요.', 'Yes! 3/4 is 75/100, or 0.75.'], no: ['4분의 3을 100칸으로 바꾸면 100분의 75예요.', '3/4 with 100 pieces is 75/100.'] },
+        { h: [[8, 25], '  □  0.48'], L: [[[8, 25]], ['0.48']], a: 1, q: ['이번에는 어느 수가 더 클까요?', 'Which one is greater this time?'], yes: ['맞아요! 25분의 8은 0.32예요.', 'Yes! 8/25 is 0.32.'], no: ['25에 4를 곱하면 100이에요. 8에도 4를 곱해 보세요.', '25 times 4 is 100. Multiply 8 by 4 too.'] }] }, 'wow')
+    ],
+    u52c1: [
+      H('do', '조각의 크기가 달라서 그냥 더할 수 없어요. 같은 크기로 자른 다음 모아 보세요.', 'The pieces are different sizes. Cut them to the same size, then put them together.', { tool: 'fbar', mode: '', rounds: [[1, 2, 1, 3, '+'], [1, 4, 3, 10, '+']] }, 'think'),
+      H('huh', '지우는 분모끼리, 분자끼리 더했어요. 맞을까요?', 'Jiu added the tops and added the bottoms. Is it right?', { tool: 'pick', mode: '', rounds: [
+        { h: [[1, 2], ' + ', [1, 3], ' = ', [2, 5], ' ?'], L: [{ t: ['맞아요', 'right'] }, { t: ['틀려요', 'wrong'] }], a: 1, yes: ['맞아요, 틀렸어요! 5분의 2는 처음의 2분의 1보다도 작아요.', 'It is wrong! 2/5 is even smaller than the 1/2 we started with.'], no: ['5분의 2와 2분의 1 가운데 어느 쪽이 더 클까요?', 'Which is greater, 2/5 or 1/2?'] }] }, 'think'),
+      H('rule', '분모가 다른 분수는 통분한 다음, 분모는 그대로 두고 분자끼리 더해요.', 'Make the bottoms the same, keep that bottom, and add the tops.', { tool: 'feq', mode: '', lines: [[[[1, 2], ' + ', [1, 3]], 0], [['= ', [3, 6], ' + ', [2, 6]], 1], [['= ', [5, 6]], 2]], note: ['통분하고, 분자끼리!', 'Same bottoms, add the tops!'] }, 'clap'),
+      H('play', '알맞은 답을 골라 보세요.', 'Choose the right answer.', { tool: 'fq', mode: '', rounds: [
+        { e: [[1, 3], ' + ', [2, 5], ' = ', '□'], L: [[3, 8], [11, 15], [3, 15]], a: 1, yes: ['맞아요! 15분의 5와 15분의 6을 더했어요.', 'Yes! 5/15 plus 6/15.'], no: ['3과 5의 최소공배수 15로 통분해 보세요.', 'Use 15 as the common denominator.'] },
+        { e: [[1, 6], ' + ', [3, 8], ' = ', '□'], L: [[4, 14], [4, 24], [13, 24]], a: 2, yes: ['맞아요! 24분의 4와 24분의 9를 더했어요.', 'Yes! 4/24 plus 9/24.'], no: ['분자에도 분모와 똑같은 수를 곱했나요?', 'Did you multiply the tops by the same numbers?'] }] }, 'wow')
+    ],
+    u52c2: [
+      H('do', '같은 크기로 자른 다음 모아 보세요. 막대 하나를 넘을까요?', 'Cut to the same size and put together. Will it fill more than one bar?', { tool: 'fbar', mode: '', rounds: [[3, 4, 5, 8, '+'], [2, 3, 1, 2, '+']] }, 'think'),
+      H('rule', '합이 1보다 크면 대분수로 나타내요.', 'If the sum is greater than 1, write it as a mixed number.', { tool: 'feq', mode: '', lines: [[[[5, 6], ' + ', [4, 9], ' = ', [15, 18], ' + ', [8, 18]], 0], [['= ', [23, 18], ' = ', [1, 5, 18]], 2]], note: ['18분의 18은 1이에요', '18/18 is 1'] }, 'clap'),
+      H('play', '잘못 계산한 부분을 찾아 보세요. 9분의 8과 6분의 1을 더하고 있어요.', 'Find the mistake. We are adding 8/9 and 1/6.', { tool: 'pick', mode: '', rounds: [
+        { h: [[8, 9], ' + ', [1, 6], ' = ', [16, 18], ' + ', [2, 18]], L: [{ t: ['9분의 8을 바꾼 곳', 'where 8/9 changed'] }, { t: ['6분의 1을 바꾼 곳', 'where 1/6 changed'] }], a: 1, yes: ['맞아요! 6에 3을 곱했으니 분자도 3이 되어야 해요.', 'Yes! 6 was multiplied by 3, so the top must be 3.'], no: ['9에 2를 곱했고 8에도 2를 곱했으니 그곳은 맞아요.', '9 and 8 were both multiplied by 2, so that part is right.'] },
+        { h: [[8, 9], ' + ', [1, 6], ' = ', '□'], L: [['1'], [[1, 1, 18]], [[17, 18]]], a: 1, q: ['바르게 계산하면 얼마일까요?', 'What is the correct answer?'], yes: ['맞아요! 18분의 16과 18분의 3을 더하면 18분의 19예요.', 'Yes! 16/18 plus 3/18 is 19/18.'], no: ['18분의 16과 18분의 3을 더해 보세요.', 'Add 16/18 and 3/18.'] }] }, 'wow')
+    ],
+    u52c3: [
+      H('do', '단추를 눌러 대분수의 덧셈을 차례로 해 보세요.', 'Press the button to add the mixed numbers step by step.', { tool: 'fsteps', mode: '', rounds: [[1, 3, 1, 2, 6, '+', [1, 2, 1, 3]], [2, 4, 1, 3, 6, '+', [2, 3, 1, 2]]] }, 'think'),
+      H('rule', '통분한 다음 자연수는 자연수끼리, 분수는 분수끼리 더해요. 가분수로 바꾸어 더해도 답은 같아요.', 'After matching the bottoms, add wholes with wholes and parts with parts. Improper fractions give the same answer.', { tool: 'feq', mode: '', lines: [[[[1, 3, 4], ' + ', [2, 1, 8]], 0], [['= ', [1, 6, 8], ' + ', [2, 1, 8], ' = ', [3, 7, 8]], 1], [['= ', [14, 8], ' + ', [17, 8], ' = ', [31, 8], ' = ', [3, 7, 8]], 2]], note: ['두 방법의 답이 같아요', 'Both ways give the same answer'] }, 'clap'),
+      H('play', '알맞은 답을 골라 보세요.', 'Choose the right answer.', { tool: 'fq', mode: '', rounds: [
+        { e: [[1, 1, 4], ' + ', [2, 2, 3], ' = ', '□'], L: [[3, 3, 7], [3, 11, 12], [3, 3, 12]], a: 1, yes: ['맞아요! 12분의 3과 12분의 8을 더했어요.', 'Yes! 3/12 plus 8/12.'], no: ['4와 3의 최소공배수 12로 통분해 보세요.', 'Use 12 as the common denominator.'] },
+        { e: [[2, 3, 5], ' + ', [1, 1, 2], ' = ', '□'], L: [[3, 1, 10], [4, 1, 10], [3, 4, 7]], a: 1, yes: ['맞아요! 분수끼리 더하면 10분의 11이라 1이 더 생겨요.', 'Yes! The parts make 11/10, so there is one more whole.'], no: ['분수끼리 더하면 1보다 커져요. 그 1을 자연수에 더해요.', 'The parts make more than 1. Add that 1 to the wholes.'] }] }, 'wow')
+    ],
+    u52c4: [
+      H('do', '같은 크기로 자른 다음 빼 보세요.', 'Cut to the same size, then take away.', { tool: 'fbar', mode: '', rounds: [[5, 6, 1, 2, '−'], [2, 3, 1, 4, '−']] }, 'think'),
+      H('rule', '뺄셈도 통분한 다음, 분모는 그대로 두고 분자끼리 빼요.', 'For subtraction too, make the bottoms the same and subtract the tops.', { tool: 'feq', mode: '', lines: [[[[5, 8], ' − ', [3, 10]], 0], [['= ', [25, 40], ' − ', [12, 40]], 1], [['= ', [13, 40]], 2]], note: ['8과 10의 최소공배수는 40', 'LCM of 8 and 10 is 40'] }, 'clap'),
+      H('play', '알맞은 답을 골라 보세요.', 'Choose the right answer.', { tool: 'fq', mode: '', rounds: [
+        { e: [[3, 4], ' − ', [2, 5], ' = ', '□'], L: [[1, 1], [7, 20], [1, 20]], a: 1, yes: ['맞아요! 20분의 15에서 20분의 8을 뺐어요.', 'Yes! 15/20 minus 8/20.'], no: ['분모끼리 빼면 안 돼요. 20으로 통분해 보세요.', 'Do not subtract the bottoms. Use 20 for both.'] },
+        { e: [[7, 9], ' − ', [1, 6], ' = ', '□'], L: [[6, 3], [13, 18], [11, 18]], a: 2, yes: ['맞아요! 18분의 14에서 18분의 3을 뺐어요.', 'Yes! 14/18 minus 3/18.'], no: ['6분의 1은 18분의 3이에요. 분자에도 3을 곱해요.', '1/6 is 3/18. Multiply the top by 3 too.'] }] }, 'wow')
+    ],
+    u52c5: [
+      H('do', '단추를 눌러 차례로 빼 보세요. 두 번째 식은 분수끼리 바로 뺄 수 없어요.', 'Press the button to subtract. In the second one, the parts cannot be subtracted right away.', { tool: 'fsteps', mode: '', rounds: [[2, 5, 1, 2, 6, '−', [5, 6, 1, 3]], [3, 2, 1, 3, 6, '−', [1, 3, 1, 2]]] }, 'think'),
+      H('rule', '분수끼리 뺄 수 없으면 자연수에서 1을 빌려 와 분수로 바꾸어요.', 'If the parts cannot be subtracted, turn 1 whole into a fraction.', { tool: 'feq', mode: '', lines: [[[[4, 1, 2], ' − ', [1, 2, 3], ' = ', [4, 3, 6], ' − ', [1, 4, 6]], 0], [['= ', [3, 9, 6], ' − ', [1, 4, 6], ' = ', [2, 5, 6]], 2]], note: ['1을 6분의 6으로 바꾸기', 'Turn 1 into 6/6'] }, 'clap'),
+      H('play', '알맞은 답을 골라 보세요.', 'Choose the right answer.', { tool: 'fq', mode: '', rounds: [
+        { e: [[3, 3, 4], ' − ', [1, 1, 6], ' = ', '□'], L: [[2, 7, 12], [2, 2, 2], [2, 2, 12]], a: 0, yes: ['맞아요! 12분의 9에서 12분의 2를 뺐어요.', 'Yes! 9/12 minus 2/12.'], no: ['12로 통분한 다음 자연수끼리, 분수끼리 빼 보세요.', 'Use 12, then subtract wholes and parts.'] },
+        { e: [[4, 1, 5], ' − ', [2, 1, 2], ' = ', '□'], L: [[2, 3, 10], [1, 7, 10], [2, 7, 10]], a: 1, yes: ['맞아요! 1을 빌려 와서 자연수는 3 − 2 = 1이에요.', 'Yes! After borrowing, the wholes are 3 − 2 = 1.'], no: ['10분의 2에서 10분의 5를 뺄 수 없어요. 1을 빌려 오면 자연수가 하나 줄어요.', '2/10 is less than 5/10. Borrowing 1 makes the whole one less.'] }] }, 'wow')
+    ],
+    u53c1: [
+      H('do', '변을 하나씩 눌러 아래에 한 줄로 펴 보세요.', 'Tap each side to lay it out in a line below.', { tool: 'unroll', mode: '', rounds: [{ k: 'reg', d: [5, 3], eq: '3 × 5', t: ['같은 길이가 5개니까 3 × 5예요.', 'There are 5 equal sides, so 3 × 5.'] }, { k: 'rect', d: [6, 4], eq: '(6 + 4) × 2', t: ['가로와 세로가 2번씩 있어요.', 'The width and the height each appear twice.'] }] }, 'think'),
+      H('rule', '정다각형은 한 변의 길이에 변의 수를 곱하고, 직사각형은 가로와 세로를 더해 2배 해요.', 'Regular shape: side × number of sides. Rectangle: width plus height, times 2.', { tool: 'unroll', mode: 'rule', rows: [{ k: 'reg', d: [6, 2], t: ['정다각형의 둘레\n한 변 × 변의 수', 'regular shape\nside × number'] }, { k: 'rect', d: [6, 4], t: ['직사각형의 둘레\n(가로 + 세로) × 2', 'rectangle\n(width + height) × 2'] }, { k: 'rhom', d: [4], t: ['마름모의 둘레\n한 변 × 4', 'rhombus\nside × 4'] }] }, 'clap'),
+      H('play', '이번에는 평행사변형이에요. 변을 눌러 둘레를 구해 보세요.', 'Now a parallelogram. Tap the sides to find the perimeter.', { tool: 'unroll', mode: '', rounds: [{ k: 'para', d: [6, 4], eq: '(6 + 4) × 2', t: ['마주 보는 변의 길이가 같아요.', 'Opposite sides are equal.'] }, { k: 'rhom', d: [5], eq: '5 × 4', t: ['네 변의 길이가 모두 같아요.', 'All four sides are equal.'] }] }, 'wow')
+    ],
+    u53c2: [
+      H('do', '한 변이 1cm인 정사각형을 한 줄씩 깔아 보세요. 모두 몇 개가 들어갈까요?', 'Lay squares with 1 cm sides, one row at a time. How many fit?', { tool: 'rowfill', mode: '', rounds: [[4, 3], [6, 4]] }, 'think'),
+      H('rule', '한 변이 1cm인 정사각형의 넓이가 1cm²예요. 직사각형의 넓이는 가로와 세로를 곱해요.', 'A square with 1 cm sides has an area of 1 cm². For a rectangle, multiply width and height.', { tool: 'rowfill', mode: 'rule', w: 5, h: 3, note: [['5 × 3 = 15 (cm²)', '5 × 3 = 15 (cm²)'], ['직사각형의 넓이 = 가로 × 세로', 'rectangle = width × height']] }, 'clap'),
+      H('play', '넓이는 얼마일까요?', 'What is the area?', { tool: 'areaq', mode: '', rounds: [
+        { k: 'rect', d: [7, 4], list: [11, 22, 28], a: 2, yes: ['맞아요! 7 × 4 = 28이에요.', 'Yes! 7 × 4 = 28.'], no: ['더하면 둘레예요. 한 줄에 몇 개씩 몇 줄인지 곱해 보세요.', 'Adding gives the perimeter. Multiply the rows.'] },
+        { k: 'rect', d: [6, 6], list: [12, 24, 36], a: 2, q: ['정사각형의 넓이는 얼마일까요?', 'What is the area of this square?'], yes: ['맞아요! 정사각형은 한 변을 두 번 곱해요.', 'Yes! For a square, multiply the side by itself.'], no: ['가로도 6, 세로도 6이에요.', 'Both sides are 6.'] }] }, 'wow')
+    ],
+    u53c3: [
+      H('do', '한 변이 1m인 정사각형이에요. 1cm² 조각이 몇 개나 들어갈까요?', 'This square has sides of 1 m. How many 1 cm² pieces fit?', { tool: 'zoomsq', mode: '', rounds: ['m', 'km'] }, 'think'),
+      H('rule', '1m²는 10000cm², 1km²는 1000000m²예요.', '1 m² is 10000 cm², and 1 km² is 1000000 m².', { tool: 'zoomsq', mode: 'rule' }, 'clap'),
+      H('play', '넓이에 알맞은 단위를 골라 보세요. 수첩의 넓이는 약 96□예요.', 'Choose the right unit. A notebook is about 96 □.', { tool: 'pick', mode: '', rounds: [
+        { h: { t: ['수첩의 넓이: 약 96 □', 'notebook: about 96 □'] }, L: [['cm²'], ['m²'], ['km²']], a: 0, yes: ['맞아요! 작은 물건은 cm²로 나타내요.', 'Yes! Use cm² for small things.'], no: ['1m²는 큰 책상만 해요. 수첩은 훨씬 작아요.', '1 m² is as big as a large desk. A notebook is much smaller.'] },
+        { h: { t: ['교실의 넓이: 약 66 □', 'classroom: about 66 □'] }, L: [['cm²'], ['m²'], ['km²']], a: 1, q: ['교실은 어떤 단위가 알맞을까요?', 'Which unit fits a classroom?'], yes: ['맞아요! 방이나 교실은 m²로 나타내요.', 'Yes! Use m² for rooms.'], no: ['한 변이 1m인 정사각형을 교실에 깐다고 생각해 보세요.', 'Imagine covering the classroom with 1 m squares.'] },
+        { h: { t: ['5 m² = □ cm²', '5 m² = □ cm²'] }, L: [['500'], ['5000'], ['50000']], a: 2, q: ['5m²는 몇 cm²일까요?', 'How many cm² is 5 m²?'], yes: ['맞아요! 1m²가 10000cm²니까 5배예요.', 'Yes! 1 m² is 10000 cm², so 5 times that.'], no: ['1m²는 100개씩 100줄, 10000cm²예요.', '1 m² is 100 rows of 100: 10000 cm².'] }] }, 'wow')
+    ],
+    u53c4: [
+      H('do', '노란 조각을 잘라 점선 자리로 옮겨 보세요. 어떤 모양이 될까요?', 'Move the yellow piece to the dotted spot. What shape do you get?', { tool: 'cutpaste', mode: '', rounds: [{ k: 'para', d: [5, 3, 2] }, { k: 'para', d: [4, 4, 3], q: ['이번에는 더 기울어진 평행사변형이에요. 조각을 옮겨 보세요.', 'This one leans more. Move the piece.'] }] }, 'think'),
+      H('rule', '평행사변형의 넓이는 밑변과 높이를 곱해요. 높이는 두 밑변 사이의 거리예요.', 'Multiply the base and the height. The height is the distance between the two bases.', { tool: 'areaq', mode: 'rule', items: [{ k: 'para', d: [6, 4, 2], t: ['밑변 × 높이\n6 × 4 = 24 (cm²)', 'base × height\n6 × 4 = 24 (cm²)'] }] }, 'clap'),
+      H('play', '노란 점을 끌어 분홍 동그라미까지 밀어 보세요. 넓이가 변할까요?', 'Drag the yellow dot to the pink circle. Does the area change?', { tool: 'shear', mode: '', k: 'para', d: [4, 3], start: 0, goals: [2, 4, -2] }, 'wow')
+    ],
+    u53c5: [
+      H('do', '삼각형과 똑같은 삼각형을 하나 더 돌려 붙여 보세요. 어떤 모양이 될까요?', 'Turn a copy of the triangle and join it. What shape do you get?', { tool: 'cutpaste', mode: '', rounds: [{ k: 'tri', d: [6, 4, 2] }, { k: 'tri', d: [5, 4, 0], q: ['이번에는 직각삼각형이에요. 똑같은 것을 돌려 붙여 보세요.', 'Now a right triangle. Turn a copy and join it.'] }] }, 'think'),
+      H('rule', '삼각형의 넓이는 밑변과 높이를 곱한 다음 2로 나누어요.', 'Multiply the base and the height, then divide by 2.', { tool: 'areaq', mode: 'rule', items: [{ k: 'tri', d: [6, 4, 2], t: ['밑변 × 높이 ÷ 2\n6 × 4 ÷ 2 = 12 (cm²)', 'base × height ÷ 2\n6 × 4 ÷ 2 = 12 (cm²)'] }] }, 'clap'),
+      H('play', '삼각형의 꼭짓점을 분홍 동그라미까지 밀어 보세요. 넓이가 변할까요?', 'Slide the top corner to the pink circle. Does the area change?', { tool: 'shear', mode: '', k: 'tri', d: [4, 3], start: 1, goals: [4, 6, -1] }, 'wow'),
+      H('play', '이번에는 넓이를 구해 보세요.', 'Now find the area.', { tool: 'areaq', mode: '', rounds: [
+        { k: 'tri', d: [8, 5, 3], list: [13, 20, 40], a: 1, yes: ['맞아요! 8 × 5 ÷ 2 = 20이에요.', 'Yes! 8 × 5 ÷ 2 = 20.'], no: ['평행사변형의 반이에요. 2로 나누었나요?', 'It is half of a parallelogram. Did you divide by 2?'] },
+        { k: 'tri', d: [6, 4, 3], lab: ['6 cm', '□ cm'], big: '12 cm²', list: [2, 4, 6], a: 1, q: ['넓이가 12cm²예요. 높이는 몇 cm일까요?', 'The area is 12 cm². What is the height?'], yes: ['맞아요! 12를 2배 한 24를 6으로 나누면 4예요.', 'Yes! Double 12 to get 24, then divide by 6.'], no: ['먼저 넓이를 2배 해서 평행사변형의 넓이를 구해 보세요.', 'First double the area to get the parallelogram.'] }] }, 'wow')
+    ],
+    u53c6: [
+      H('do', '마름모의 위쪽 두 조각을 점선 자리로 옮겨 보세요.', 'Move the two top pieces of the rhombus to the dotted spots.', { tool: 'cutpaste', mode: '', rounds: [{ k: 'rhom', d: [6, 4] }] }, 'think'),
+      H('rule', '마름모의 넓이는 두 대각선을 곱한 다음 2로 나누어요. 둘러싼 직사각형의 반이에요.', 'Multiply the two diagonals and divide by 2. It is half of the rectangle around it.', { tool: 'areaq', mode: 'rule', items: [{ k: 'rhom', d: [8, 5], t: ['대각선 × 대각선 ÷ 2\n8 × 5 ÷ 2 = 20 (cm²)', 'diagonal × diagonal ÷ 2\n8 × 5 ÷ 2 = 20 (cm²)'] }] }, 'clap'),
+      H('play', '마름모의 넓이는 얼마일까요?', 'What is the area of the rhombus?', { tool: 'areaq', mode: '', rounds: [
+        { k: 'rhom', d: [10, 6], list: [16, 30, 60], a: 1, yes: ['맞아요! 10 × 6 ÷ 2 = 30이에요.', 'Yes! 10 × 6 ÷ 2 = 30.'], no: ['두 대각선의 곱은 둘러싼 직사각형의 넓이예요. 그 반이에요.', 'The product is the rectangle around it. Take half.'] },
+        { k: 'rhom', d: [9, 6], u: 'm', list: [27, 30, 54], a: 0, q: ['이번에는 몇 m²일까요?', 'How many m² this time?'], yes: ['맞아요! 9 × 6 ÷ 2 = 27이에요.', 'Yes! 9 × 6 ÷ 2 = 27.'], no: ['두 대각선을 곱하고 2로 나누어 보세요.', 'Multiply the diagonals, then divide by 2.'] }] }, 'wow')
+    ],
+    u53c7: [
+      H('do', '똑같은 사다리꼴을 하나 더 돌려 붙여 보세요. 밑변의 길이는 얼마가 될까요?', 'Turn a copy of the trapezoid and join it. How long is the new base?', { tool: 'cutpaste', mode: '', rounds: [{ k: 'trap', d: [2, 5, 4, 1] }] }, 'think'),
+      H('rule', '사다리꼴의 넓이는 윗변과 아랫변을 더해 높이를 곱한 다음 2로 나누어요.', 'Add the top and the bottom, multiply by the height, then divide by 2.', { tool: 'areaq', mode: 'rule', items: [{ k: 'trap', d: [3, 7, 4, 2], t: ['(윗변 + 아랫변) × 높이 ÷ 2\n(3 + 7) × 4 ÷ 2 = 20 (cm²)', '(top + bottom) × height ÷ 2\n(3 + 7) × 4 ÷ 2 = 20 (cm²)'] }] }, 'clap'),
+      H('play', '사다리꼴의 넓이는 얼마일까요?', 'What is the area of the trapezoid?', { tool: 'areaq', mode: '', rounds: [
+        { k: 'trap', d: [4, 8, 5, 2], list: [17, 30, 60], a: 1, yes: ['맞아요! 12 × 5 ÷ 2 = 30이에요.', 'Yes! 12 × 5 ÷ 2 = 30.'], no: ['4와 8을 먼저 더하고, 5를 곱한 다음 2로 나누어요.', 'Add 4 and 8 first, times 5, then divide by 2.'] },
+        { k: 'trap', d: [3, 6, 4, 0], list: [13, 18, 36], a: 1, q: ['한쪽이 직각인 사다리꼴이에요. 넓이는 얼마일까요?', 'This trapezoid has a straight side. What is the area?'], yes: ['맞아요! 9 × 4 ÷ 2 = 18이에요.', 'Yes! 9 × 4 ÷ 2 = 18.'], no: ['윗변 3과 아랫변 6을 더하면 9예요.', 'The top 3 and the bottom 6 make 9.'] }] }, 'wow')
     ]
   };
   const api = { H: H, HANDS: HANDS };
