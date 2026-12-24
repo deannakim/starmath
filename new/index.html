@@ -1523,12 +1523,6 @@ html, body { word-break: keep-all; overflow-wrap: normal; }
 
 /* ===== Q1 반려 수정 (A) ===== */
 /* E3: 두 번 틀렸을 때 정답·푸는 법을 문제 영역에 (식 글자의 60% 이상) */
-.prob > .ansline { grid-column: 1 / -1; width: 100%; }
-.ansline { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 6px; font-size: max(16px, calc(var(--fs, 44px) * 0.62)); line-height: 1.25; color: var(--ink); text-align: center; }
-.ansline b { color: #1c9e57; font-weight: 800; }
-.ansline .r1 { display: flex; align-items: baseline; justify-content: center; gap: calc(var(--up, 1) * 12px); flex-wrap: wrap; }
-.ansline .how { color: var(--sub); }
-.ansline span { color: var(--sub); }
 .one-card .ans-box .pv.pv-ok { color: #1c9e57; font-weight: 800; }
 .one-card .ans-box .pv.pv-mine { inset: auto; right: -0.30em; top: -0.55em; font-size: .62em; color: var(--sub); opacity: .9; left: auto; bottom: auto; width: auto; height: auto; }
 /* S2: 힌트를 열어도 식이 움직이지 않는다 */
@@ -1568,7 +1562,6 @@ html, body { word-break: keep-all; overflow-wrap: normal; }
 .ar-dots .ic.ar-dim.ar-sq svg circle { fill: #8b6df0; }
 
 /* 4a: 정답 공개 때 아이 답은 정답 줄 옆에 */
-.ansline .mine { color: var(--sub); font-size: .86em; }
 
 /* 4d: 설정 초안 — 바뀐 줄 표시와 아래 고정 [저장] */
 .set-row.chgd { background: #fffaf0; border-radius: 12px; }
@@ -1703,22 +1696,15 @@ html, body { word-break: keep-all; overflow-wrap: normal; }
 /* 힌트가 떠도 보기·□·그림은 덮이지 않는다 — 겹침은 check_retry 가 0 으로 잰다 */
 
 /* ===== 4c-13 A4: 정답 공개가 넘치면 푸는 법을 한 줄로 ===== */
-.prob.tight > .ansline .how { display: block; max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; }
-.prob.tight > .ansline { gap: 0; margin-top: 2px; }
 
 /* ===== 4c-13 A5: 고른 보기가 정답일 때 초록 테두리 + 체크 ===== */
 .pickbtn.okc { border-color: #17a673; box-shadow: 0 4px 0 #e9c25b, 0 0 0 4px rgba(23, 166, 115, .35); }
 .pickbtn .okcheck { position: absolute; right: -9px; top: -11px; width: 26px; height: 26px; pointer-events: none; }
 .pickbtn .okcheck path { fill: none; stroke: #17a673; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
-.ansline .ansshape { display: inline-flex; width: 34px; height: 34px; vertical-align: middle; }
-.ansline .ansshape svg { width: 100%; height: 100%; }
 /* 힌트가 아주 긴 글에서도 문제 영역을 넘지 않게: 마지막 수단은 두 줄로 자른다 */
 .one-card > .hintbox.clip2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* ===== 4c-13 A4: 정답 공개 줄은 한 단계 더 작게(문제 글자는 26px 하한을 지킨다) ===== */
 /* (4c-17 7) 정답 공개에서도 정답·푸는 법은 16px 밑으로 내리지 않는다 */
-.prob.tight > .ansline { font-size: max(16px, calc(var(--fs, 26px) * 0.58)); line-height: 1.18; margin-top: 1px; }
-.prob.tight > .ansline .r1 { gap: 6px; }
-.prob.tight > .ansline b { font-size: 1.02em; }
 .one-card > .hintbox.clip1 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ===== 4c-13 A6: 장 끝·결과 창의 단추가 어떤 크기에서도 잘리지 않는다 ===== */
@@ -1767,7 +1753,6 @@ body:has(.overlay) .full-fixed { display: none; }
 .pickbtn .mark.wrong path { stroke-width: 14; }
 .ans-box .mark.wrong { right: -10px; top: -10px; width: 30px; height: 30px; }
 /* 4c-13 A4 마지막 단계: 그래도 3px 남을 때 정답 줄을 한 단계 더 줄인다 */
-.prob.tight2 > .ansline { font-size: max(16px, calc(var(--fs, 26px) * 0.5)); }
 
 /* ===== 4c-14: 물건 모양 그림(C8) · 그림그래프 열쇠(C9) ===== */
 .tp-itline { fill: none; stroke: #b98a2a; stroke-width: 2.2; stroke-linecap: round; }
@@ -2828,16 +2813,34 @@ div.wm-node { cursor: default; }
 @keyframes moGlow { 50% { opacity: .35; } }
 .rv.mo-done, .rv.mo-done * { animation-delay: 0s !important; animation-duration: 0s !important; }
 .rv-replay svg { width: 1em; height: 1em; }
-/* 풀이 걸음(2026-12-23): 한 줄씩 차례로, 답은 맨 끝에 */
-.rv.steps .rv-eq { flex-direction: column; align-items: center; gap: .18em; font-size: min(clamp(20px, 6cqh, 46px), calc(88cqw / var(--n, 8))); }
-.rv.steps .rv-eq .mp-row + .mp-row { font-size: 1em; }
-.rv.steps.many .rv-eq { font-size: min(clamp(18px, 4.4cqh, 36px), calc(88cqw / var(--n, 8))); }
-.rv.tall.steps .rv-eq { font-size: min(clamp(20px, 7cqh, 46px), calc(38cqw / var(--n, 8))); }
-.rv.tall.steps.many .rv-eq { font-size: min(clamp(18px, 5.4cqh, 38px), calc(38cqw / var(--n, 8))); }
-.rv.nopic.steps .rv-eq { font-size: min(clamp(24px, 8cqh, 60px), calc(84cqw / var(--n, 8))); }
-.rv.nopic.steps.many .rv-eq { font-size: min(clamp(20px, 5.6cqh, 48px), calc(84cqw / var(--n, 8))); }
-.rv.nopic.steps.many .rv-in { row-gap: 3cqh; }
-.rv.mo-seq .rv-head { animation: moCard .4s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(var(--mend, 2.4s) + .5s); }
+/* 풀이 걸음: 그림 → 걸음(한 줄씩) → [답 보기]. 마지막 식의 답은 □로 가려 둔다 */
+.rv.steps { overflow-y: auto; }
+.rv.steps > .rv-in { height: auto; min-height: 100%; grid-template: "t" auto "p" minmax(100px, 1fr) "s" auto "h" auto / minmax(0, 1fr); gap: 8px; padding: 4px 16px 0; }
+.rv.steps.nopic > .rv-in { grid-template: "t" auto "s" auto "h" auto / minmax(0, 1fr); align-content: center; gap: 20px; }
+.rv.steps .rv-ttl { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-weight: 800; color: #2B2850; }
+.rv.steps .rv-pic, .rv.steps .rv-pic svg { max-height: 34cqh; }
+.rv-li { grid-area: s; list-style: none; counter-reset: st; margin: 0 auto; padding: 0; width: 100%; max-width: 640px; display: grid; gap: 4px; align-content: center; text-align: left; }
+.rv-li > li { counter-increment: st; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 40px; padding: 4px 12px; border-radius: 12px; background: #FFF6E6; font-size: 17px; line-height: 1.35; color: #2B2850; word-break: keep-all; }
+.rv-li > li::before { content: counter(st); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #FFE2A6; color: #6B3F00; font-size: 16px; font-weight: 800; }
+.rv-e { font-size: min(24px, calc(68cqw / var(--n, 8))); font-weight: 800; white-space: nowrap; }
+.rv.steps:not(.ans-on) .rv-hid { position: relative; color: transparent; }
+.rv.steps:not(.ans-on) .rv-hid * { visibility: hidden; }
+.rv.steps:not(.ans-on) .rv-hid::after { content: '?'; visibility: visible; position: absolute; inset: 0; display: grid; place-items: center; color: #15835B; }
+.rv.steps:not(.ans-on) .mp-ans, .rv.steps:not(.ans-on) .rv-after, .rv.steps:not(.ans-on) .rv-ans, .rv.steps.ans-on .rv-show { display: none; }
+/* [답 보기]는 풀이가 길어 밀어 볼 때도 늘 아래에 보인다 */
+.rv.steps .rv-head { position: sticky; bottom: 0; z-index: 2; background: #FFFDF9; padding: 4px 0; min-height: 56px; align-items: center; gap: 8px 16px; font-size: 22px; font-weight: 800; }
+.rv.steps .rv-mine { font-size: 16px; font-weight: 700; color: #5B5878; } .rv.steps .rv-mine::before { display: none; }
+.rv-li .ok, .rv-ans b { color: #15835B; font-weight: 800; }
+.rv-show { min-height: 48px; padding: 0 24px; border-radius: 24px; border: 2px solid #15835B; background: #fff; color: #15835B; font: inherit; font-size: 18px; font-weight: 800; }
+.rv-show:active { background: #E3F7EF; transform: translateY(1px); }
+.rv.steps.ans-on .rv-ans { animation: moCard .35s cubic-bezier(.34, 1.4, .64, 1) both; }
+@container (min-aspect-ratio: 13/10) {
+  .rv.steps:not(.nopic) > .rv-in { grid-template: "t t" auto "p s" auto "p h" auto / minmax(0, 1.1fr) minmax(0, 1fr); align-content: center; column-gap: 24px; }
+  .rv.steps:not(.nopic) .rv-pic { height: auto; max-height: 72cqh; } .rv.steps:not(.nopic) .rv-pic svg { max-height: 68cqh; }
+  .rv.steps:not(.nopic) .rv-e { font-size: min(28px, calc(36cqw / var(--n, 8))); }
+  .rv.steps .rv-head { flex-direction: row; }
+}
+.rv.steps.mo-seq .rv-li > li { animation: moCard .35s ease-out both; animation-delay: var(--md, 0s); }
 @media (prefers-reduced-motion: reduce) { .mo-in, .mo-in *, .mo-seq, .mo-seq * { animation: none !important; } }
 .one-card.mo-in .speak-btn.spk { animation: moTok .3s ease-out both; animation-delay: calc(.12s + var(--mtot, 0s)); }
 
@@ -2916,8 +2919,6 @@ div.wm-node { cursor: default; }
 .rv-stages .rvstage.now { background: #1F4FA0; color: #fff; }
 .today-done.rv-note { color: #1F4FA0; font-size: 16px; }
 
-.rv.steps.mo-seq .rv-eq .mp-row:not(:first-child) { animation: none; }
-.rv.steps.mo-seq .rv-eq .mp-row > * { animation: moTok .32s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: var(--md, 1.6s); }
 </style>
 <style data-from="css/lesson_play.css">
 /* 손으로 하는 강의 도구(js/lesson_play.js). 자리(translate)는 바깥 g, 움직임은 안쪽 그림에 준다 — 서로 덮어쓰지 않게 */
@@ -6103,7 +6104,7 @@ span.tz{display:block;aspect-ratio:1}.tz svg{position:absolute;inset:0;width:100
     <div class="sm-boot-s">별냥이 교실을 준비하고 있어요…</div>
   </div>
 </div>
-<script>window.APP_BUILD = '169';</script>
+<script>window.APP_BUILD = '170';</script>
 <script>window.SM_FILES = {"font":"a/2c1029bc9d8a62ba.woff2","list":[["a/42d5e53fc79c8031.webp",260,260],["a/acd174ce8689638b.webp",260,260],["a/34551fbe6f4c21fc.webp",260,260],["a/993bac0b2391b106.webp",260,260],["a/fb48af0bb9dd3bdb.webp",260,260],["a/1d486219a2394615.webp",260,260],["a/211999a7e74a84f7.webp",260,260],["a/e9f0df620949c53d.webp",260,260],["a/4c46d099646fcad1.webp",174,148],["a/b06d8c667a6bf961.webp",400,173],["a/4b120ad356f0b267.webp",162,133],["a/5c18118caa9f39f4.webp",560,125],["a/ba8734bf189a7d5e.webp",168,168],["a/fd550dde2d2b032c.webp",768,768],["a/6ad1c2041ab92b3d.webp",480,490],["a/4d7513273e036fc2.webp",960,723],["a/6a35a7590f1b7e14.webp",160,130],["a/dc4116224c98a4d5.webp",160,122],["a/05cdff2096ec3185.webp",160,135],["a/b64ff532a06baad1.webp",160,153],["a/06ccd2ed57d1e67c.webp",160,118],["a/4d15ef1207885d0e.webp",160,276],["a/4d165ea20ba8f556.webp",160,154],["a/aa4be63f0657133a.webp",160,153],["a/d5b7ca6591576e49.webp",160,156],["a/4f6aac5ade79e27a.webp",240,261],["a/ca55ae3b8c80f169.webp",240,257],["a/51233532d7d2ddf3.webp",240,233],["a/1e263b3132669688.webp",240,269],["a/6a27c55b0438701e.webp",240,236],["a/cf44193d870aa6d4.webp",137,360],["a/f29d17ecf243cfb0.webp",240,245],["a/b56ae6fa05b029b6.webp",240,124],["a/d6562b7832d8e7e7.webp",240,244],["a/241e27d89ebaf974.webp",240,226],["a/aaf587d2498093d7.webp",240,349],["a/1e65f517201e44cd.webp",240,236],["a/32001939a2ea1afc.webp",880,1168],["a/716b7328285f5e8c.webp",880,1168],["a/d74cb706b143f770.webp",960,537],["a/29d63ffb0e846385.webp",220,214],["a/b64f840329604b96.webp",192,220],["a/09446c7c8da033e3.webp",220,142],["a/b94a1786b02978e0.webp",220,120],["a/6a58f030b07e8f28.webp",185,220],["a/ff2f955c7b22c12f.webp",220,170],["a/b54639c580dee423.webp",220,165],["a/c90c1e25980bfa99.webp",220,203],["a/ec7c362d6eb6b62c.webp",157,220],["a/677028717dcfda3a.webp",157,220],["a/ba14d821bb2972b5.webp",149,220],["a/3f4ddafffc510be6.webp",195,220],["a/0cf0587c4af47e56.webp",960,960],["a/583501aac2ea145a.webp",960,960],["a/a1ece97ae01d081f.webp",960,960],["a/796dae750bc4275c.webp",960,960],["a/0727288735b1bc4d.webp",150,143],["a/4f6c9646cf24a11f.webp",360,187],["a/cffcccf3d65a47b2.webp",260,211],["a/725b20d752a1b0b4.webp",170,220],["a/83e4fe59115201c7.webp",162,190],["a/196abdb5dcac1d0f.webp",160,170],["a/9af6cd1c8c168398.webp",300,143],["a/7e9d24f92fc9f0f9.webp",360,178],["a/6d32b9e47f1ab919.webp",179,200],["a/58be16f399a3c558.webp",179,200],["a/2c6b12acce060290.webp",179,200],["a/9e8d1ae90510807a.webp",179,200],["a/efd66f8af7c8b0ea.webp",221,320],["a/fa1925efbcabe83f.webp",211,320],["a/ec4d6b772266e854.webp",259,320],["a/06c7bb02a2e0a60b.webp",285,320],["a/d92fd875514c483b.webp",300,216],["a/c33b42bf4114e90c.webp",378,418],["a/be7ceea219c48712.webp",212,240],["a/74f658f750cf5b2d.webp",229,240],["a/468eee1a49e68f04.webp",300,222],["a/4eaa9c13cb17f3eb.webp",177,240],["a/228a753ba0421542.webp",112,240],["a/08fd7ce8b62720a3.webp",203,240],["a/4a71b99ba1e49b34.webp",360,240],["a/29b929ed93fd1600.webp",240,215],["a/2a580a8588489b7a.webp",184,240],["a/200cd1bdaef44b92.webp",236,240],["a/886e32ffb5768bde.webp",260,159],["a/a0eb21ae72e0fffa.webp",260,254],["a/20ba667ef1d1f6e2.webp",474,158],["a/662cff72d8897e97.webp",240,207],["a/05289a04b6c010db.webp",240,206],["a/db1b88e3c723c686.webp",240,207],["a/461eacf57c4ca77b.webp",189,240],["a/7cb2089af1274f96.webp",190,240],["a/58a417b52cd37b2b.webp",230,240],["a/80878adf051bbab3.webp",230,240],["a/8f389123d8faaca2.webp",215,240],["a/82de95745c8218db.webp",210,240],["a/ebfaefbc0138d0c4.webp",237,240],["a/c55ff8868481905c.webp",240,220],["a/599502d87944c049.webp",240,209],["a/699e871462df2741.webp",240,237],["a/6ff8430017ec06a5.webp",222,240],["a/7e2fac8b9e8d99a4.webp",182,240],["a/6f62fcc65df8571d.webp",240,103],["a/f9a349e70c36197a.webp",100,130],["a/099d69d8a02f5cc1.webp",100,130],["a/9daa8c32c5eb3396.webp",197,240],["a/2aeaa7fa47898152.webp",147,150],["a/9c1be907aae6eddc.webp",240,236],["a/1918a5f7835eab11.webp",240,237],["a/1b1ffb76b9f41e63.webp",240,236],["a/c6dd1386efc3b493.webp",212,240],["a/5b77b0d0aa02a3ec.webp",193,240],["a/6c7b55748773261f.webp",195,240],["a/c6057e6bf1bf838e.webp",195,240],["a/4c90ba437030d894.webp",195,240],["a/2f1b4cfa0c79c898.webp",196,240],["a/e3735e124ab3c497.webp",260,65],["a/22fd84f3cd04c6f1.webp",420,48],["a/84c42ca7db1875f5.webp",144,240],["a/5ad6c5bcd52bb37d.webp",240,231],["a/b22abee37af161aa.webp",380,342],["a/2a8289f0b8756bf8.webp",900,296],["a/21dee8aad02327e5.webp",900,438],["a/65b7de2109f51aa7.webp",900,355],["a/58ec3fecbbd2ffb6.webp",900,510],["a/e5ab867e712cf520.webp",317,460],["a/2902866af67701fe.webp",382,460],["a/4cee9786edf22c9e.webp",460,361],["a/d6126a821ae67a22.webp",460,362],["a/e95f94c3d476cf0c.webp",426,460],["a/72a1645f98e80eb1.webp",425,460],["a/1724b97b7e1cfbc1.webp",460,400],["a/4b8c7d4257c9edc0.webp",192,192],["a/a7c57278fc219f5a.webp",192,192],["a/2ee694a9a47a0a20.webp",192,192],["a/4a87ae2731b3d818.webp",192,192],["a/53cc2c65db92a31b.webp",192,192],["a/8f935b27f98a046b.webp",192,192],["a/3f3d658de5749f31.webp",192,192],["a/2de42ca519e376c6.webp",192,192],["a/81d4866ca40e1687.webp",192,192],["a/69de24b4cd4b6b98.webp",192,192],["a/a7533a54d9dc0d0f.webp",192,192],["a/2e897c605b9fb592.webp",192,192],["a/56c7b35ec99a0395.webp",192,192],["a/c7ce43287745fdf8.webp",192,192],["a/6037fcb52294fe52.webp",192,192],["a/26b084c80ebe162c.webp",192,192],["a/b8121a0c312f93b6.webp",192,192],["a/017120d44f546edb.webp",192,192],["a/ff9792d2981a4597.webp",191,220],["a/9ca6b3d5fa0c995f.webp",98,112],["a/792284e09d531402.webp",89,112],["a/746bd8732dfe1a54.webp",108,112],["a/8b58774bf0342bc2.webp",112,80],["a/d2898c2fe60d4872.webp",112,88],["a/afa2e57d01a60559.webp",112,81],["a/c73fa31882cdd8cb.webp",112,91],["a/71d113d0657230fe.webp",112,65],["a/ff35a72721f5394e.webp",112,77],["a/223bf1decc5f1a84.webp",293,300],["a/37c39b5904b54b34.webp",109,112],["a/217a394efedb3ce9.webp",112,96],["a/0a83fe3915c6a191.webp",101,112],["a/280ac8baaa53a617.webp",112,110],["a/59978fd7e5f1f74b.webp",108,112],["a/609b6f95daa7d904.webp",112,92],["a/0406c7fb4ca28272.webp",112,104],["a/8b2887d59febc083.webp",102,112],["a/afcec21f1b707fc3.webp",112,78],["a/c91f2731a92089b1.webp",286,300],["a/2d832e26a22397a6.webp",112,93],["a/a1afbfbc4dc9a2a5.webp",107,112],["a/e2b3a1d804143b00.webp",112,92],["a/c3a97cbaa3f7539e.webp",112,96],["a/f69ddeac52c6bfff.webp",105,112],["a/4107624690357665.webp",112,104],["a/9a6954be71d7dbc4.webp",112,106],["a/c38e27e5af135d52.webp",95,112],["a/54f0ad53a6218a4b.webp",112,112],["a/79288df09469a2e7.webp",277,300],["a/cdfc1fcdf12ec19b.webp",112,78],["a/b69d7251bd0b1bf1.webp",89,112],["a/1fff40315069cf3d.webp",62,112],["a/c48d2555bab0d8ff.webp",112,81],["a/a3acf66af73646fe.webp",112,77],["a/157593b926d792c4.webp",109,112],["a/e8a1f596f7855b88.webp",112,101],["a/acc9b2dc44e574dd.webp",112,70],["a/5c7b5a0f244850bd.webp",112,68],["a/c8316d65592f84a3.webp",300,299],["a/b81b216d04bd96f2.webp",73,112],["a/144dbd1b612425ca.webp",112,56],["a/e92f90f2a9bea04d.webp",67,112],["a/4606a1b8b37e32c3.webp",112,59],["a/3b1b29cd9f89d19a.webp",95,112],["a/46899296f0e0f599.webp",76,112],["a/1065b996813851fb.webp",99,112],["a/2692b40618eeb851.webp",112,99],["a/84be8fca162ef700.webp",104,112],["a/b539b64dedc40fb6.webp",298,300],["a/55850036c4a8c18c.webp",112,76],["a/4fc50cb96f07d99a.webp",112,66],["a/9a7b740bedfbfd90.webp",96,112],["a/b5e57593f035a274.webp",110,112],["a/977f02770461639c.webp",112,84],["a/b2f4322401561217.webp",78,112],["a/8d29530688d3070d.webp",112,89],["a/b55be53080cf7da8.webp",112,98],["a/778a941c8d662f93.webp",112,112],["a/3f0e1e6038fe0af0.webp",298,300],["a/80b84a5b61a402fc.webp",112,76],["a/fac0cf2e60a02cf3.webp",112,111],["a/dd09c35754fba03d.webp",112,112],["a/630a8efb15b4e53e.webp",112,112],["a/4441159c0792dddb.webp",112,95],["a/d0954c033f2882d9.webp",112,102],["a/2a52178eda122310.webp",112,86],["a/00a22b77b654a28c.webp",112,109],["a/d127665564acb9ba.webp",112,77],["a/241d0d5e5afb8624.webp",300,297],["a/4c60efea216c2610.webp",112,100],["a/897ccc6334adbe69.webp",112,100],["a/cd4d649f966deb8d.webp",49,112],["a/fa6121c5776a82e5.webp",104,112],["a/62e0424965b8b24d.webp",99,112],["a/d2d684baa1fb90d8.webp",112,89],["a/542ed2fd9240cc06.webp",102,112],["a/b78de0d08573bad6.webp",112,102],["a/502add5aaad4d320.webp",112,71],["a/2bde9c883e4a032c.webp",202,300],["a/c17124c917daa322.webp",102,112],["a/708eb4493a47d9b5.webp",94,112],["a/e1e50bb21616d0c5.webp",112,87],["a/109192b391a6c8a5.webp",103,112],["a/28b24cd8ece1bf80.webp",110,112],["a/0081dfb06636bb42.webp",112,105],["a/5d9bdd46a7777fdd.webp",112,82],["a/d6c50e46167fe1af.webp",112,60],["a/58778aaf6538fa99.webp",112,87],["a/8aad8748f7190fa2.webp",298,300],["a/b0ebd38b792479f1.webp",88,112],["a/2392dd6cd9a83755.webp",90,112],["a/53e6332b459feb33.webp",112,112],["a/54d3a540590e95e9.webp",112,94],["a/7fdd16c50a3c074b.webp",112,109],["a/b754175f800f5abc.webp",112,78],["a/133b6beadc2caaaf.webp",112,67],["a/4f317a683cf2a038.webp",112,88],["a/94d6c2847bbc0c78.webp",112,108],["a/bc5e2ef4d7063c7c.webp",296,300],["a/b3c0ca292e89baeb.webp",112,106],["a/9a54e9cdb16b2680.webp",112,112],["a/66c839f28e48e1f1.webp",97,112],["a/856c9f3f6ac04f02.webp",104,112],["a/1c393891b3d69395.webp",112,109],["a/b5f1e5b316ab027f.webp",84,112],["a/1948ecd31af836c1.webp",112,80],["a/bf355e08e069d7d3.webp",112,75],["a/80ed038a546e1d20.webp",112,109],["a/986b0430af0c3c96.webp",300,300],["a/0675967867ad83e2.webp",112,98],["a/c9db515ffeea7fd3.webp",112,87],["a/db85a35449466694.webp",112,71],["a/7840cc1f2c837688.webp",72,112],["a/1b04fa38f3c5f4d4.webp",112,100],["a/00b09c37ced67b10.webp",105,112],["a/e7234d3c980e753f.webp",112,89],["a/041c8e5022a043a4.webp",112,78],["a/9d9fdfee6de522bc.webp",112,80],["a/01b5f83d841d2c06.webp",300,275],["a/09936f23732a4752.webp",62,112],["a/2f41774f69f2b384.webp",109,112],["a/06c460884dfbdf75.webp",112,67],["a/8f8e04aef87b75c8.webp",93,112],["a/4ffc543fbbde3a22.webp",100,112],["a/a7e0110d3befbd33.webp",112,50],["a/abbc89a0bcb509b7.webp",112,78],["a/78220deddbc63210.webp",112,87],["a/4fc4e8c98c1dbc08.webp",65,112],["a/40dac73cc10f1a08.webp",287,300],["a/7e9d23ac8020eb98.webp",112,96],["a/34fc247aecf1b3bf.webp",110,112],["a/2bccf5ae3b673ecd.webp",112,112],["a/d1b16c1749336b1d.webp",112,65],["a/d69c354cf134cfdd.webp",86,112],["a/151e2e071399ac54.webp",112,71],["a/e787213f6f077f52.webp",112,106],["a/b1a4ca2e2cefa33a.webp",112,111],["a/9f639f07ca92aea4.webp",112,68],["a/05743473c62a1f89.webp",300,145],["a/9b6d03855b5348d7.webp",82,112],["a/d198f7ec1e244ebd.webp",112,108],["a/1fe9732f1b90d5e1.webp",112,71],["a/62fcc8a13c413da1.webp",75,112],["a/0042f214726492e9.webp",112,96],["a/786ea3115ab4bef7.webp",112,70],["a/694e217b3aa70358.webp",112,101],["a/d8a329a70a3da541.webp",99,112],["a/49a5ae985988c7c8.webp",112,66],["a/37a23cdfa1ceaaf4.webp",281,300],["a/39fc840a7104ad23.webp",112,92],["a/a42c8a0289a6e0dc.webp",112,99],["a/6eff523daaa757f2.webp",112,78],["a/2c1b07447053e507.webp",99,112],["a/a7763687bdfcf16e.webp",112,71],["a/a7bafab94090f21f.webp",106,112],["a/106d6901bdf81b27.webp",112,89],["a/b87ba614ad112f42.webp",70,112],["a/973c6e53394980bc.webp",55,112],["a/f1c40980d61574c9.webp",300,201],["a/67d4c8dc3b20f697.webp",100,112],["a/96cfc8400a84a95b.webp",87,112],["a/beb9ac60218b9dc6.webp",112,111],["a/057090bcfe67ef60.webp",95,112],["a/cc6f7a6131a53e9e.webp",112,78],["a/bb4adee0a29aa206.webp",84,112],["a/1f0256b9d89dc60b.webp",112,89],["a/2768ac619b858a94.webp",112,73],["a/8b8b4a493963bd82.webp",112,104],["a/b56d8bf8766a272e.webp",260,300],["a/d11c71f670fec122.webp",280,215],["a/41dea3397c18e0ba.webp",140,116],["a/85744f7817199fe0.webp",140,138],["a/43c99466756fea32.webp",140,137],["a/c6eecbe3d67e77ca.webp",280,197],["a/e5b1f1a4d68ff0aa.webp",140,106],["a/36dc613730847269.webp",140,96],["a/4b16cd6de41bf6ff.webp",133,140],["a/c5ab5ea46cad1286.webp",280,155],["a/59dd4a745f235653.webp",140,91],["a/a1de19f905b0bb2d.webp",117,140],["a/593c06ac67c9a9bd.webp",128,140],["a/8246f4f830c12c15.webp",280,221],["a/3cf060670730f66e.webp",140,131],["a/0b9119d8bd82d166.webp",140,138],["a/55a9066f9be8c38a.webp",140,104],["a/78a377a4c9589bdf.webp",280,214],["a/bd0b23a5f7abc079.webp",140,109],["a/5398b19da9ba122b.webp",140,108],["a/22b7041719c3137f.webp",140,89],["a/aad387d5ee0d1f5c.webp",254,263],["a/0fcc1067991d7408.webp",140,100],["a/88ee99edff62526e.webp",104,140],["a/f9782b67b473319b.webp",140,102],["a/98b9dd4e62da214d.webp",280,205],["a/6f852505ffccf148.webp",140,117],["a/ae17f54641ff6c69.webp",132,140],["a/187773b8bca16e68.webp",140,52],["a/c5e91bd1a5020c80.webp",280,176],["a/6701f8a4bba06073.webp",125,140],["a/07012663929f00b3.webp",110,140],["a/02934443d7ed8ec6.webp",140,91],["a/d1d85dd35a3876b0.webp",280,198],["a/13c20d5ceec7df20.webp",114,140],["a/d7f28e8ba0a04806.webp",140,140],["a/6d5ccd5cab8dcd3a.webp",89,140],["a/86de6054a8cd8e7f.webp",280,204],["a/ec9120ea7ffb5813.webp",124,140],["a/7e29928f9a39a952.webp",140,92],["a/04d7c6bf1151ac34.webp",140,137],["a/6245836a23b8d6b3.webp",280,239],["a/f849d43cc905c9a3.webp",140,120],["a/4b5b99e1265e95ed.webp",112,140],["a/7ed5fef287157d85.webp",140,118],["a/fe9d617c9e352895.webp",280,203],["a/b30ceeb44a4703c4.webp",140,114],["a/e7a69a58ad5335c5.webp",140,103],["a/b3e0833ab56c3bfa.webp",140,82],["a/133e20d6d2d5c1cc.webp",280,233],["a/0b56bd8af71dfcbf.webp",139,140],["a/c87df8cd67751b8a.webp",140,136],["a/092694147a69b24d.webp",95,140],["a/602f165013586a11.webp",280,225],["a/71577da7bd142428.webp",140,139],["a/dd194d26390845c6.webp",125,140],["a/afd0684b34e4a3bc.webp",129,140],["a/c4823991fc62db3a.webp",280,227],["a/ccf07fd1a89d14c1.webp",101,140],["a/d428b26f4dd6d0b2.webp",140,103],["a/ac860ed6dd4bd99b.webp",92,140],["a/1d5ad19a87d6339c.webp",280,230],["a/5a6575f05ec4edf4.webp",124,140],["a/cf8d4a21ebdf2b46.webp",140,124],["a/ac409b9bc1ca31fe.webp",113,140],["a/4eeef31e631e978f.webp",280,181],["a/c8383d0431fc4af0.webp",140,56],["a/7f6356bb0acd419a.webp",136,121],["a/dade411446ec622d.webp",112,140],["a/c6552946b71f9562.webp",280,180],["a/da0fdbffc3300192.webp",140,139],["a/9b37d0e33dcc007b.webp",140,71],["a/801a431244e70d80.webp",140,113],["a/982afcb4b6efba60.webp",280,223],["a/1dc3a356e09a9c9d.webp",140,85],["a/6b51b368965cf2dd.webp",140,100],["a/b5875fc945b06252.webp",93,140],["a/7e19cf871a0ea3b3.webp",280,210],["a/89fe2cd245489181.webp",140,109],["a/7a702badac0964fd.webp",140,106],["a/7ca9aa93f37786b3.webp",136,140],["a/be44481e6440d951.webp",280,206],["a/065ba4770b01253a.webp",113,140],["a/ed2cd0e18f003b9a.webp",140,131],["a/15af79b645b5dc59.webp",108,140],["a/3e49324487a2794b.webp",280,186],["a/4cfc501ef9e6d75b.webp",140,118],["a/9655855eeb106213.webp",140,124],["a/a8d91a011d0c678d.webp",134,140],["a/e387f7408088aa63.webp",280,147],["a/085b3776991a215c.webp",127,140],["a/9218413c18d20fd9.webp",140,76],["a/4e6b0072e857c4b3.webp",136,140],["a/32cb6d3293ed7ec8.webp",280,191],["a/472e2c8db20226bc.webp",140,103],["a/473e2c7fa8fda95f.webp",120,140],["a/3223ff5b7587c82b.webp",136,140],["a/fe3040fe18ebcac9.webp",280,206],["a/0fbaead1e47b3b91.webp",110,140],["a/c5e8d925cfd4ca09.webp",140,102],["a/2a8a1744d3865290.webp",123,140],["a/a03c475c9d04ea28.webp",280,188],["a/4c6e03efb29f03b1.webp",134,140],["a/9318655a6c9f088f.webp",140,104],["a/afa2b03f59d36fa6.webp",140,80],["a/20a1d248f00b89b7.webp",280,218],["a/bbdfe2542f80d48b.webp",140,138],["a/e0afb77990b07e56.webp",107,140],["a/f35acea9c1315cf4.webp",133,140],["a/02074fa40b201b43.webp",280,216],["a/85cbdaed558ab576.webp",108,140],["a/20a1013a29c76cd3.webp",140,108],["a/697b735235a29e3e.webp",127,140],["a/0c72309080bdedfd.webp",280,236],["a/273bc8dc63c2d48f.webp",127,140],["a/3450ec3975f902cf.webp",140,135],["a/9a1462c97941ac7d.webp",116,140],["a/88c60ac540c31135.webp",280,194],["a/fea7e61b1fb4ae1b.webp",120,140],["a/13c64fb8e15c1c43.webp",125,140],["a/b7e92a7c5fd71252.webp",140,116],["a/64f60a7f24a09aea.webp",280,208],["a/c8578dece13b221e.webp",140,133],["a/ec32dd0c3646e751.webp",138,140],["a/c7f881cf8f7a17a8.webp",95,140],["a/ad799d07238421dc.webp",280,239],["a/c6f8d76e509d543e.webp",140,140],["a/3cb5cf0d400aabf5.webp",140,134],["a/d338ea708bd8e43a.webp",140,133],["a/3f3efd62416d9948.webp",280,188],["a/f0b00e5c6f79ec6c.webp",140,119],["a/fb645a872e986a72.webp",116,140],["a/649ecd49dbeaa77b.webp",91,140],["a/37b1ffebf7527f87.webp",280,153],["a/c22aebd1c23f8859.webp",119,140],["a/575a177cdfd16162.webp",140,121],["a/9eca2eafb09263c2.webp",140,102],["a/c29efe2e236c2a1e.webp",280,167],["a/6562ac8b55b80835.webp",140,93],["a/2a93f93f83bc6db8.webp",140,126],["a/26d42a4135f4efe1.webp",113,140],["a/feeb290e4b1e2c10.webp",280,197],["a/fb0557c947b830ca.webp",140,109],["a/6c104985736bb42c.webp",140,110],["a/c79bdaa391159a37.webp",140,82],["a/1a1803c2f525edd6.webp",211,248],["a/c10110024195cc9a.webp",140,120],["a/91050ed64b6da60a.webp",136,140],["a/a097882470ba21ac.webp",116,140],["a/30447a1766ca2fde.webp",280,151],["a/57f5a8ddde80c524.webp",140,117],["a/c32c5623db2f8266.webp",140,140],["a/f410e36fba8fb7aa.webp",140,139],["a/92d5fd059d4c9d3e.webp",280,198],["a/2bf50317be15f4d4.webp",140,105],["a/6eb6ae2d595aae36.webp",80,140],["a/d071aa7ff0f68327.webp",140,82],["a/4829bbf2077dba92.webp",280,187],["a/708ef16bb67880cc.webp",108,140],["a/afcf168766af0b5b.webp",140,113],["a/c80c7d1c34a327c7.webp",98,140],["a/47d10f67917264b0.webp",280,204],["a/df719a37ea1cac6c.webp",140,126],["a/003af51ba1301acd.webp",140,111],["a/16f0f946c0689b9a.webp",117,140],["a/e4f4f34addf0d04f.webp",280,206],["a/5bf6e942229880c8.webp",140,117],["a/729cafa2ea6e086a.webp",131,140],["a/651f1786e92115a6.webp",140,117],["a/91454dd5f984db6f.webp",280,191],["a/f29a5c802a0065d3.webp",140,103],["a/f4a8f3749ff51428.webp",140,116],["a/a0bcd268d30473e1.webp",140,123],["a/daa72217765c3d6e.webp",280,193],["a/f25a3f263052d844.webp",140,99],["a/ae4e97433af71559.webp",122,140],["a/b29269d990ba619e.webp",104,140],["a/0b3ea20c860759ce.webp",270,267],["a/c1391d63c877b053.webp",111,140],["a/4ce2df654c038719.webp",140,136],["a/ab7bf3fbefeb4e07.webp",140,128],["a/7f35c066670fb7d9.webp",280,199],["a/6ed247bbe6cbfb68.webp",99,140],["a/f9b20dabfc0f40e6.webp",140,116],["a/84773f76963f8bb5.webp",140,116],["a/502552c342f31471.webp",280,220],["a/4ea5d6b5d7ed7a18.webp",140,139],["a/f28dd9e82b65b86e.webp",113,140],["a/5d116bce0e093dd7.webp",140,106],["a/107f7589869ba16a.webp",280,229],["a/6f3da423e6d766c4.webp",140,130],["a/efd494cf89f520ba.webp",100,140],["a/de48d7f722b0cc20.webp",140,109],["a/5afec8c1e10f7c66.webp",280,219],["a/4820202fa2d2afb1.webp",140,119],["a/c0d3d09d796b9d78.webp",110,140],["a/3643ce6ade9f1949.webp",140,76],["a/87843f2d9ebad3d3.webp",268,225],["a/e05666a898519e14.webp",140,109],["a/c764b9f6c374138d.webp",117,140],["a/1b47ac02d3b1ff8b.webp",133,140],["a/5a39ae89de529876.webp",280,218],["a/de3d63f1fc95349f.webp",115,140],["a/62138e4e519012d1.webp",111,140],["a/ffb67d39b20d34af.webp",127,140],["a/abddcf27c4cf60fb.webp",280,203],["a/73aa8c4d83189954.webp",140,100],["a/ea7ac1fdc467c1bc.webp",116,140],["a/39bb38905265086f.webp",140,126],["a/912a9c5b758cf55f.webp",280,219],["a/ef94a520b1f3c5c5.webp",129,140],["a/0b87bf16fe76c07b.webp",131,140],["a/3ba9c25b403db0d9.webp",113,140],["a/e62033b43ec8b81e.webp",280,195],["a/34a0c32572309989.webp",138,140],["a/3ee92890e1cf315a.webp",132,140],["a/2b05246f7c4d9674.webp",140,135],["a/5f353680df7f15b1.webp",579,492],["a/89715000c25afa17.webp",707,583],["a/311ef00226d3ac62.webp",583,822],["a/7c6b4f9ef3dc1ed2.webp",442,322],["a/d0aba254b38b5c31.webp",457,678],["a/8d8f12a10dc49cd9.webp",196,385],["a/8e6efd5bf6a32d2d.webp",220,338],["a/2d99995175c6824c.webp",164,443],["a/d9c76c0a93096ae9.webp",359,380],["a/229b5bffa41646a5.webp",380,257],["a/5b49aac2053ceed9.webp",372,380],["a/671cec4cdf671526.webp",472,480],["a/ca49a574b3ff704f.webp",480,297],["a/c9aebdd0442f73a5.webp",480,467],["a/147a8d9eea775246.webp",304,380],["a/c4e62c3f6afa2156.webp",368,381],["a/95c56eaea4275a15.webp",380,370],["a/94112549d2e0f31b.webp",243,338],["a/f1338c0bde99d531.webp",246,344],["a/f86c1ab23e315266.webp",243,322],["a/cac6c67734a95ada.webp",246,343],["a/487610890804e9d4.webp",246,346],["a/6aa5224938cdcdc3.webp",294,238],["a/dd41f76b58e7c5e3.webp",84,118],["a/7464adc86013decb.webp",89,109],["a/cb68408b386be344.webp",80,84],["a/eaea78815fefbad2.webp",85,117],["a/e06e32cd7253ffe6.webp",280,347],["a/9cdae93bac1bafde.webp",258,300],["a/8419006650de87c5.webp",184,244],["a/5b4f272d3c8afe34.webp",228,330],["a/a358cab3e3148949.webp",300,295],["a/237436d511f898da.webp",330,208],["a/c3ec731cd09d25fb.webp",241,243],["a/16cd8091c9bcccc9.webp",312,302],["a/feaea63bb8bcf34d.webp",322,206],["a/3018a156db0cbcf3.webp",265,347],["a/fefd7cc20116d62b.webp",352,238],["a/88ee85972e4b8b9e.webp",275,302],["a/ba40aab134c58708.webp",218,325],["a/1844779971e826d7.webp",300,94],["a/311ac319a9f9e336.webp",223,287],["a/d43ade2c533b03b1.webp",223,287],["a/5d50a8c95f629614.webp",300,320],["a/174f652cdc867214.webp",191,288],["a/7c8667f20f971286.webp",241,333],["a/c957120685e0b4db.webp",285,287],["a/15bc3193b6271a6a.webp",340,258],["a/87aa627f54941549.webp",308,147],["a/d6b462504cb5da8c.webp",293,271],["a/5a32a7e7852ccc85.webp",298,273],["a/b9d471f1503b6563.webp",262,300],["a/c573ec238c2d2a4d.webp",227,299],["a/4feabc80ecbb5832.webp",220,301],["a/0156b6c7059a1d17.webp",254,300],["a/5f55e3ad2a17e0da.webp",215,300],["a/4833ff224b078fc4.webp",220,300],["a/d8933bf4aa95cc12.webp",209,301],["a/990f85532b5b8b45.webp",233,300],["a/f7156b1ad507f762.webp",403,403],["a/0a314e701d66b532.webp",406,492],["a/7c49b611d29d7149.webp",93,160],["a/47b11b2cdd884fc9.webp",92,107],["a/0f37b15bd4b56666.webp",94,107],["a/2d3b6fe611df31a1.webp",113,109],["a/d1a352bc275d0dde.webp",126,110],["a/a3713d45ee60c08d.webp",120,112],["a/8b977d63b6773e79.webp",108,113],["a/97c488473a9a078b.webp",113,113],["a/c404317eec4fe7b5.webp",107,109],["a/6d484cb903992713.webp",142,103],["a/721b658b14ca3900.webp",132,107],["a/10060187d65d87af.webp",131,103],["a/bdecabe219aefe79.webp",133,120],["a/e4283a15e2464e51.webp",135,141],["a/8f8b2e9728a6f0d7.webp",137,132],["a/f8843e273ba5b4d3.webp",124,142],["a/8c824ec53c0e0bdb.webp",146,138],["a/185d7b000f19267f.webp",512,512]]};</script>
 <script data-from="js/assets.js">
 /* 그림·글꼴 파일(2026-12-24). 빌드가 그림을 a/<내용 해시>.webp 로 빼고 window.SM_FILES 에 목록을 넣는다.
@@ -13868,7 +13869,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const start = up ? ri(rnd, 1, 20) : ri(rnd, 30, 50), d = ri(rnd, 1, 3);
     const seq = [0, 1, 2, 3].map((i) => (up ? start + i * d : start - i * d));
     const ans = up ? seq[3] + d : seq[3] - d;
-    return mk(10, 't_c1_numrule', seq.join(', ') + ', □ 처럼 이어져요. □는 얼마일까요?', ans, digitsInput(2),
+    return mk(10, 't_c1_numrule', '규칙을 찾아 빈칸에 알맞은 수를 쓰세요. ' + seq.join(', ') + ', □', ans, digitsInput(2),
       { start: start, d: d, up: up }, { variant: up ? 'up' : 'down', pic: line(seq, ans, up ? 'up' : 'down') });
   };
   GEN.numgrid = (rnd, v) => {
@@ -13880,7 +13881,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   GEN.makeRule = (rnd, v) => {
     const d = ri(rnd, 1, 3), start = ri(rnd, 1, 10);
     const marks = [start, start + d, start + 2 * d];
-    return mk(10, 't_c1_makeRule', marks.join(', ') + ' 처럼 커지는 규칙이에요. 다음 수는 얼마일까요?', start + 3 * d, digitsInput(2),
+    return mk(10, 't_c1_makeRule', '수가 똑같이 커져요. 다음에 올 수를 쓰세요. ' + marks.join(', '), start + 3 * d, digitsInput(2),
       { start: start, d: d }, { variant: 'up', pic: line(marks, start + 3 * d, 'up') });
   };
 
@@ -13948,7 +13949,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     const step = v === 'h' ? 100 : v === 't' ? 10 : 1;
     const start = v === 'h' ? ri(rnd, 1, 5) * 100 + ri(rnd, 0, 99) : v === 't' ? ri(rnd, 1, 8) * 100 + ri(rnd, 0, 6) * 10 + ri(rnd, 0, 9) : ri(rnd, 1, 8) * 100 + ri(rnd, 0, 9) * 10 + ri(rnd, 0, 9);
     const seq = [0, 1, 2].map((i) => start + step * i);
-    return mk(12, 't_c2_skip', seq.join(', ') + ', □ 처럼 ' + step + '씩 뛰어 세요. □는 얼마일까요?', start + step * 3, digitsInput(3), { start: start, step: step, form: v }, { variant: v });
+    return mk(12, 't_c2_skip', step + '씩 뛰어 세요. ' + seq.join(', ') + ', □', start + step * 3, digitsInput(3), { start: start, step: step, form: v }, { variant: v });
   };
   GEN.cmp3 = (rnd, v) => {
     const a = num3(rnd);
@@ -22827,6 +22828,123 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   if (node) module.exports = api; else root.Why = api;
 })(typeof self !== 'undefined' ? self : this);
 </script>
+<script data-from="js/how.js">
+/* 1~13단원 풀이 걸음 (2026-12-24)
+   How.of(p, lang) → { items: ['말' 또는 '3 + 4 = 7'], pic?: 걸음에 맞는 그림, picA?: 답을 본 뒤의 그림 } 또는 null
+   ① 문제에 나온 수로 만든다. ② 말에는 답을 적지 않는다. 식은 마지막 줄의 값이 답이고, 화면이 □로 가렸다가 [답 보기]에서 연다.
+   14단원부터는 js/why.js 가 같은 일을 한다. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const C1 = () => (node ? root.Course1 || require('./course1.js') : root.Course1);
+  let en = false;
+  const T = (ko, e) => (en ? e : ko);
+  const J = (x, k) => x + C1().josa(x, k);
+  const eul = (x) => J(x, 'eul'), eun = (x) => J(x, 'eun'), i_ = (x) => J(x, 'i'), wa = (x) => J(x, 'wa');
+  const ye = (x) => x + (C1().josa(x, 'i') === '이' ? '이에요' : '예요');
+  const ro = (x) => x + (/[178]$/.test(x) ? '로' : C1().josa(x, 'ro'));   // 일·칠·팔은 ㄹ 받침이라 '로'
+  const E = (a, o, b, r) => a + ' ' + o + ' ' + b + ' = ' + r;
+  const t10 = (n) => Math.floor(n / 10), o10 = (n) => n % 10;
+  const NAME = { box: ['상자 모양', 'box'], cyl: ['둥근기둥 모양', 'cylinder'], ball: ['공 모양', 'ball'] };
+  const SH = { o: ['원', 'circles'], t: ['삼각형', 'triangles'], q: ['사각형', 'quadrilaterals'] };
+  const line = (from, to, marks, blank, dir) => Object.assign({ model: 'numberLine', from: from, to: to, marks: marks }, blank == null ? {} : { blank: blank }, dir ? { dir: dir } : {});
+  const place = (rows, hi, step) => Object.assign({ model: 'place', rows: String(rows) }, hi == null ? {} : { hi: hi }, step ? { step: step } : {});
+  const PL = [['백', 'hundreds'], ['십', 'tens'], ['일', 'ones']];
+  const digs = (n) => [Math.floor(n / 100) % 10, t10(n) % 10, o10(n)];
+  // 셋을 견줄 때: 둘씩 견주어 끝까지 남는 쪽을 찾는다
+  const three = (how, howEn, top, wko, wen) => [T('먼저 ' + how, 'First, ' + howEn), T('가와 나를 견주어요. 더 ' + wko[0] + ' 쪽을 남겨요.', 'Compare 가 and 나. Keep the ' + wen[0] + ' one.'), T('남긴 것을 다와 견주어요. 이번에도 더 ' + wko[0] + ' 쪽이 답이에요.', 'Compare it with 다. The ' + wen[0] + ' one is the answer.')];
+  const CMP = {
+    t_c1_cmpLength: (q) => { const top = q.tri ? q.top : q.longer, w = top ? ['긴', 'longer'] : ['짧은', 'shorter']; return q.tri ? three('한쪽 끝을 똑같이 맞춰요.', 'line up one end.', top, [w[0]], [w[1]]) : [T('한쪽 끝이 똑같이 맞춰져 있어요.', 'One end of each is lined up.'), T('다른 쪽 끝을 봐요. 더 많이 나온 쪽이 더 길어요.', 'Look at the other end. The one that sticks out more is longer.')].concat(top ? [] : [T('덜 나온 쪽이 더 짧아요.', 'The one that sticks out less is shorter.')]); },
+    t_c1_cmpWeight: (q) => { const top = q.tri ? q.top : q.heavy; return [T('저울은 무거운 쪽이 아래로 내려가요.', 'The heavier side of a scale goes down.'), T('가벼운 쪽은 위로 올라가요.', 'The lighter side goes up.')].concat(q.tri ? [T('저울을 하나씩 보며 더 ' + (top ? '무거운' : '가벼운') + ' 쪽을 남겨요. 끝까지 남는 것이 답이에요.', 'Look at each scale and keep the ' + (top ? 'heavier' : 'lighter') + ' one. The one left at the end is the answer.')] : [T((top ? '아래로 내려간' : '위로 올라간') + ' 쪽을 찾아봐요.', 'Find the side that went ' + (top ? 'down.' : 'up.'))]); },
+    t_c1_cmpArea: (q) => { const top = q.tri ? q.top : q.wide; return q.tri ? three('겹쳐 본다고 생각해요.', 'imagine laying them on top of each other.', top, [top ? '넓은' : '좁은'], [top ? 'wider' : 'narrower']) : [T('한쪽 끝을 맞추고 겹쳐 본다고 생각해요.', 'Imagine laying one on top of the other.'), T('겹쳤을 때 남는 부분이 있는 쪽이 더 넓어요.', 'The one with a part left over is wider.')].concat(top ? [] : [T('다 가려지는 쪽이 더 좁아요.', 'The one that is fully covered is narrower.')]); },
+    t_c1_cmpCap: (q) => { const top = q.tri ? q.top : q.more; return q.tri ? three('그릇의 크기를 봐요.', 'look at the size of the cups.', top, [top ? '큰' : '작은'], [top ? 'bigger' : 'smaller']) : [T('그릇이 크고 깊을수록 물이 더 많이 들어가요.', 'A bigger, deeper cup holds more water.'), T('두 그릇 중 더 ' + (top ? '큰' : '작은') + ' 쪽을 찾아봐요.', 'Find the ' + (top ? 'bigger' : 'smaller') + ' cup.')]; }
+  };
+  const two = (q, small) => { const a = q.a, b = q.b, ta = t10(a), tb = t10(b), w = small ? ['작은', 'smaller'] : ['큰', 'bigger'];
+    return [T('10개씩 묶음의 수부터 견주어요. ' + a + '에는 ' + ta + '개, ' + b + '에는 ' + tb + '개 있어요.', 'Compare the tens first: ' + a + ' has ' + ta + ' and ' + b + ' has ' + tb + '.')].concat(ta === tb ? [T('10개씩 묶음의 수가 같아요. 낱개를 봐요. ' + o10(a) + '개와 ' + o10(b) + '개예요.', 'The tens are the same, so compare the ones: ' + o10(a) + ' and ' + o10(b) + '.')] : [], [T('그 수가 더 ' + w[0] + ' 쪽이 더 ' + w[0] + ' 수예요.', 'The one with ' + (small ? 'fewer' : 'more') + ' is the ' + w[1] + ' number.')]); };
+  const story = (q, plus) => (plus ? T('더 받거나 모으면 수가 늘어나요. 늘어나면 더하기예요.', 'Getting more makes the number grow. That means adding.') : T('주거나 없어지면 수가 줄어들어요. 줄어들면 빼기예요.', 'Giving away makes the number smaller. That means taking away.'));
+  // 두 자리 계산: 낱개끼리, 십끼리
+  const byPlace = (a, b, plus) => { const o = plus ? '+' : '−', f = (x, y) => (plus ? x + y : x - y), L = [T('낱개는 낱개끼리, 10개씩 묶음은 묶음끼리 ' + (plus ? '더해요.' : '빼요.'), plus ? 'Add ones with ones and tens with tens.' : 'Take ones from ones and tens from tens.'), E(o10(a), o, o10(b), f(o10(a), o10(b)))]; if (b >= 10) L.push(E(t10(a) * 10, o, t10(b) * 10, f(t10(a), t10(b)) * 10)); L.push(E(b >= 10 ? f(t10(a), t10(b)) * 10 : t10(a) * 10, '+', f(o10(a), o10(b)), f(a, b))); return L; };
+  // 10을 만들어 더하기
+  const make10 = (a, b) => { const k = 10 - a, r = b - k; return [T(i_(a) + ' 10이 되려면 ' + i_(k) + ' 더 필요해요.', a + ' needs ' + k + ' more to make 10.'), T(eul(b) + ' ' + wa(k) + ' ' + ro(r) + ' 갈라요.', 'Split ' + b + ' into ' + k + ' and ' + r + '.'), E(a, '+', k, 10), E(10, '+', r, a + b)]; };
+  const seqRule = (q, n) => { const up = q.up !== false, L = [], k = n || 4; for (let i = 0; i < k; i++) L.push(q.start + (up ? 1 : -1) * i * q.d); const last = L[k - 1]; return [T(wa(L[0]) + ' ' + eul(L[1]) + ' 견주어요. ' + q.d + '만큼 ' + (up ? '커졌어요.' : '작아졌어요.'), 'Compare ' + L[0] + ' and ' + L[1] + '. It ' + (up ? 'grew' : 'shrank') + ' by ' + q.d + '.'), T('다음 수들도 똑같이 ' + q.d + '씩 ' + (up ? '커져요.' : '작아져요.'), 'The next numbers also ' + (up ? 'grow' : 'shrink') + ' by ' + q.d + '.'), E(last, up ? '+' : '−', q.d, last + (up ? 1 : -1) * q.d)]; };
+  const H = {
+    t_c1_cnt: () => ({ items: [T('하나씩 손가락으로 짚으며 세요.', 'Point at each one as you count.'), T('빠뜨리거나 두 번 세지 않게 차례대로 짚어요.', 'Go in order, so you do not skip one or count one twice.'), T('마지막에 말한 수가 모두의 수예요.', 'The last number you say is how many there are.')] }),
+    t_c1_ordinal: (q) => { return { items: [T((q.back ? '뒤' : '앞') + '에서부터 세요.', 'Start from the ' + (q.back ? 'back.' : 'front.')), T((q.back ? '맨 뒤가' : '맨 앞이') + ' 첫째예요. 하나씩 짚어요.', 'The ' + (q.back ? 'last' : 'first') + ' one in line is number 1. Point one by one.')] }; },
+    t_c1_nmore: (q) => ({ items: q.dir === 'more' ? [T('수직선에서 ' + eul(q.n) + ' 찾아요.', 'Find ' + q.n + ' on the number line.'), T('1 큰 수는 오른쪽으로 한 칸 간 수예요.', '1 more is one step to the right.'), E(q.n, '+', 1, q.n + 1)] : [T('수직선에서 ' + eul(q.n) + ' 찾아요.', 'Find ' + q.n + ' on the number line.'), T('1 작은 수는 왼쪽으로 한 칸 간 수예요.', '1 less is one step to the left.'), E(q.n, '−', 1, q.n - 1)] }),
+    t_c1_zero: (q) => { if (q.see) return { items: q.eaten ? [T('모두 없어졌어요. 남은 것이 하나도 없어요.', 'They are all gone. Nothing is left.'), T('아무것도 없는 것을 나타내는 수가 있어요.', 'There is a number that means nothing at all.')] : [T('그릇이나 그림에 무엇이 있는지 봐요.', 'Look at what is in the picture.'), T('있으면 하나씩 세고, 아무것도 없으면 영이에요.', 'If there is something, count it. If there is nothing, it is zero.')] };
+      return { items: q.op === '+' ? [T('0은 아무것도 없다는 뜻이에요.', 'Zero means nothing.'), T('아무것도 더하지 않으면 수가 그대로예요.', 'Adding nothing keeps the number the same.')] : [T('있던 것에서 얼마나 빼는지 봐요.', 'See how many are taken away.'), T('전부 빼면 하나도 남지 않고, 0을 빼면 그대로예요.', 'Take them all and none are left. Take zero and it stays the same.')] }; },
+    t_c1_ncmp: (q) => ({ items: [T('두 줄을 하나씩 짝지어 봐요.', 'Match the two rows one by one.'), T('짝이 없이 남는 쪽이 더 큰 수예요.', 'The row with some left over is the bigger number.')].concat(q.small ? [T('먼저 끝나는 쪽이 더 작은 수예요.', 'The row that runs out first is the smaller number.')] : []) }),
+    t_c1_solid3d: () => ({ items: [T('뾰족한 곳과 평평한 곳이 있는지 봐요.', 'Look for flat parts and pointed corners.'), T('모두 평평하면 상자, 위아래만 평평하고 옆이 둥글면 기둥, 다 둥글면 공과 같아요.', 'All flat is like a box. Flat top and bottom with a round side is like a can. Round all over is like a ball.')] }),
+    t_c1_solidprop: () => ({ items: [T('평평한 곳이 있으면 쌓을 수 있어요.', 'A flat part lets you stack it.'), T('둥근 곳이 있으면 굴러가요.', 'A round part lets it roll.'), T('모양마다 평평한 곳과 둥근 곳을 찾아봐요.', 'Look for the flat and round parts of each shape.')] }),
+    t_c1_solidCount: (q) => ({ items: [T(NAME[q.which][0] + '만 찾아요. 다른 모양은 세지 않아요.', 'Look only for the ' + NAME[q.which][1] + ' shapes.'), T('센 것은 표시하면서 하나씩 세요.', 'Mark each one as you count.')] }),
+    t_c1_dotOrder: (q) => ({ items: [T('1을 먼저 찾아요.', 'Find 1 first.'), T('1 다음은 2, 2 다음은 3이에요. 하나씩 커지는 차례로 이어요.', 'After 1 comes 2, then 3. Join the dots one number at a time.')] }),
+    t_c1_join: (q) => ({ items: [T('한쪽은 ' + q.a + '개, 다른 쪽은 ' + q.b + '개예요.', 'One side has ' + q.a + ' and the other has ' + q.b + '.'), T(q.a + '에서 시작해 ' + q.b + '번 더 이어 세요.', 'Start at ' + q.a + ' and count on ' + q.b + ' more.'), E(q.a, '+', q.b, q.a + q.b)] }),
+    t_c1_split: (q) => ({ items: [T('모두 ' + q.total + '개예요. 그중 한쪽이 ' + q.a + '개예요.', 'There are ' + q.total + ' in all. One part is ' + q.a + '.'), T('전체에서 그 한쪽을 덜어 내면 다른 쪽이 남아요.', 'Take that part away and the other part is left.'), E(q.total, '−', q.a, q.total - q.a)] }),
+    t_c1_storyAdd: (q) => ({ items: [story(q, true), T('처음 ' + q.a + '개에서 ' + q.b + '번 더 이어 세요.', 'Start at ' + q.a + ' and count on ' + q.b + ' more.'), E(q.a, '+', q.b, q.a + q.b)] }),
+    t_c1_storySub: (q) => ({ items: q.other ? [T('둘을 하나씩 짝지어요.', 'Match them one by one.'), T('짝이 없이 남는 것이 더 많은 만큼이에요.', 'The ones with no partner show how many more.'), E(q.a, '−', q.b, q.a - q.b)] : [story(q, false), T(q.a + '개에서 ' + q.b + '개를 덜어 내요.', 'Take ' + q.b + ' away from ' + q.a + '.'), E(q.a, '−', q.b, q.a - q.b)] }),
+    t_c1_same: (q) => ({ items: [T('먼저 문제의 식을 계산해요.', 'Work out the first number sentence.'), E(q.a, q.op, q.b, q.target), T('보기도 하나씩 계산해서 ' + J(q.target, 'i') + ' 나오는 것을 찾아요.', 'Work out each choice and find the one that also makes ' + q.target + '.')] }),
+    t_c1_storyExpr: (q) => ({ items: [story(q, q.add), T('처음에 있던 수를 먼저 쓰고, 그다음에 ' + (q.add ? '더 생긴' : '없어진') + ' 수를 써요.', 'Write the starting number first, then the number that ' + (q.add ? 'came.' : 'went away.'))] }),
+    t_c1_expr: (q) => ({ items: q.op === '+' ? [T('왼쪽 묶음을 세면 ' + q.a + '개예요.', 'The first group has ' + q.a + '.'), T('오른쪽 묶음을 세면 ' + q.b + '개예요.', 'The second group has ' + q.b + '.'), E(q.a, '+', q.b, q.sum)] : [T('처음에 있던 것을 모두 세면 ' + q.a + '개예요.', 'Count them all: ' + q.a + ' at the start.'), T('지워진 것은 ' + q.b + '개예요.', q.b + ' are crossed out.'), E(q.a, '−', q.b, q.sum)] }),
+    t_c1_connectPair: (q) => ({ items: [T('식을 하나씩 계산해요.', 'Work out each one.')].concat(q.left.map((x) => { const m = x.split(' '); return E(m[0], m[1], m[2], m[1] === '+' ? +m[0] + +m[2] : m[0] - m[2]); })), all: true }),
+    t_c1_make10: (q) => ({ items: [T('10칸 중에 ' + q.a + '칸이 찼어요.', q.a + ' of the 10 spaces are full.'), T('빈칸을 하나씩 세면 더 필요한 수를 알 수 있어요.', 'Count the empty spaces to see how many more you need.'), E(10, '−', q.a, 10 - q.a)] }),
+    t_c1_split10: (q) => ({ items: [T('모두 10이에요. 그중 한쪽이 ' + ye(q.a) + '.', 'There are 10 in all. One part is ' + q.a + '.'), T('10에서 그 한쪽을 덜어 내면 다른 쪽이 남아요.', 'Take that part from 10 and the other part is left.'), E(10, '−', q.a, 10 - q.a)] }),
+    t_c1_teen: (q) => ({ items: [T('십 막대 하나가 10이에요.', 'One ten rod is 10.'), T('10에서 낱개 ' + q.ones + '개만큼 이어 세요.', 'Count on ' + q.ones + ' ones from 10.'), E(10, '+', q.ones, 10 + q.ones)] }),
+    t_c1_tens: (q) => ({ items: [T('십 막대 하나는 10이에요.', 'Each ten rod is 10.'), q.read ? T(q.tens * 10 + '까지 10씩 세면서 몇 번 셌는지 봐요.', 'Count by tens up to ' + q.tens * 10 + ' and see how many tens you counted.') : T('막대 하나를 짚을 때마다 10씩 커지게 세요.', 'Count up by 10 for each rod.')].concat(q.form === 'count' || q.read ? [] : [T('10은 열, 그다음은 스물이에요. 십씩 차례로 읽으며 이 수까지 가요.', 'Say the tens in order until you reach this number.')]) }),
+    t_c1_order50: (q) => ({ items: [T('바로 다음 수는 1 큰 수예요.', 'The next number is 1 more.'), T('수직선에서 오른쪽으로 한 칸 가요.', 'Go one step to the right on the number line.'), E(q.n, '+', 1, q.n + 1)] }),
+    t_c1_cmp50: (q) => ({ items: two(q, q.small) }),
+    t_c1_cmp99: (q) => ({ items: two(q, false).concat(T('기호는 큰 수 쪽으로 벌어져요.', 'The sign opens toward the bigger number.')) }),
+    t_c1_coin: (q) => ({ items: [T('동전 하나가 10원이에요.', 'Each coin is 10 won.'), T('동전이 ' + q.tens + '개예요. 하나 짚을 때마다 10씩 커지게 세요.', 'There are ' + q.tens + ' coins. Count up by 10 for each coin.')] }),
+    t_c1_upto99: (q) => ({ items: [T('십 막대 ' + q.tens + '개는 ' + ye(q.tens * 10) + '.', q.tens + ' ten rods make ' + q.tens * 10 + '.'), T('거기에 낱개 ' + q.ones + '개를 이어 세요.', 'Then count on ' + q.ones + ' ones.'), E(q.tens * 10, '+', q.ones, q.tens * 10 + q.ones)] }),
+    t_c1_parity: () => ({ items: [T('둘씩 짝을 지어요.', 'Make pairs of two.'), T('모두 짝이 있으면 짝수, 하나가 혼자 남으면 홀수예요.', 'If everyone has a partner it is even. If one is left alone it is odd.'), T('혼자 남은 점이 있는지 찾아봐요.', 'Look for a dot with no partner.')] }),
+    t_c1_three: (q) => ({ items: [T('앞에서부터 두 수씩 차례로 더해요.', 'Add two numbers at a time, from the front.'), E(q.a, '+', q.b, q.a + q.b), E(q.a + q.b, '+', q.c, q.a + q.b + q.c)] }),
+    t_c1_threeSub: (q) => ({ items: [T('앞에서부터 차례로 빼요.', 'Take away in order, from the front.'), E(q.a, '−', q.b, q.a - q.b), E(q.a - q.b, '−', q.c, q.a - q.b - q.c)] }),
+    t_c1_from10: (q) => ({ items: [T('10칸이 다 차 있어요. 거기서 ' + q.b + '칸을 비워요.', 'All 10 spaces are full. Empty ' + q.b + ' of them.'), T('남아 있는 칸을 세요.', 'Count the ones that are left.'), E(10, '−', q.b, 10 - q.b)] }),
+    t_c1_make10add: (q) => { const n = [q.a, q.b, q.c]; let i = 0, j = 1; for (let x = 0; x < 3; x++) for (let y = x + 1; y < 3; y++) if (n[x] + n[y] === 10) { i = x; j = y; x = 3; break; } const r = n[3 - i - j]; return { items: [T('더해서 10이 되는 두 수를 먼저 찾아요.', 'Find two numbers that make 10.'), E(n[i], '+', n[j], 10), T('10에 남은 수를 더해요.', 'Add the number that is left to 10.'), E(10, '+', r, 10 + r)] }; },
+    t_c1_carryAdd: (q) => ({ items: make10(q.a, q.b) }),
+    t_c1_borrowSub: (q) => { const o = q.a - 10; return { items: [T(eul(q.a) + ' ' + wa(10) + ' ' + ro(o) + ' 갈라요.', 'Split ' + q.a + ' into 10 and ' + o + '.'), T('10에서 ' + eul(q.b) + ' 한 번에 빼요.', 'Take ' + q.b + ' from the 10.'), E(10, '−', q.b, 10 - q.b), T('갈라 둔 ' + eul(o) + ' 다시 더해요.', 'Add the ' + o + ' back.'), E(10 - q.b, '+', o, q.a - q.b)] }; },
+    t_c1_shpcnt: (q) => ({ items: [T(q.which + ' 모양만 찾아요. 다른 모양은 세지 않아요.', 'Look only for ' + q.which + '. Do not count the others.'), T('센 것은 표시하면서 하나씩 세요.', 'Mark each one as you count.')], picA: { model: 'shapeMark', o: q.o, t: q.t, q: q.q, mark: { '○': 'o', '△': 't', '□': 'q' }[q.which] } }),
+    t_c1_clock: (q) => ({ items: q.m ? [T('긴바늘이 6을 가리켜요. 그러면 30분이에요.', 'The long hand points to 6. That means half past, 30 minutes.'), T('짧은바늘은 두 수 사이에 있어요. 방금 지나온 수가 시예요.', 'The short hand is between two numbers. The one it just passed is the hour.')] : [T('긴바늘이 12를 가리켜요. 그러면 딱 몇 시예요.', 'The long hand points to 12. That means it is exactly on the hour.'), T('짧은바늘이 가리키는 수를 읽으면 몇 시인지 알 수 있어요.', 'Read the number the short hand points to. That is the hour.')] }),
+    t_c1_pattern: (q) => { const s = q.seq, k = [2, 3].find((n) => s.every((x, i) => x === s[i % n])) || 2, u = s.slice(0, k); return { items: [T('되풀이되는 부분을 찾아요. ' + u.join(' ') + ' 가 한 묶음이에요.', 'Find the part that repeats: ' + u.join(' ') + '.'), T('묶음을 차례대로 다시 말해 보면서 끝까지 가요.', 'Say the group again and again until you reach the end.')].concat(s.length % k ? [T('마지막 묶음은 ' + s.slice(s.length - s.length % k).join(' ') + ' 까지 왔어요. 그다음 모양을 봐요.', 'The last group stopped at ' + s.slice(s.length - s.length % k).join(' ') + '. See what comes after it.')] : [T('묶음이 딱 끝났어요. 다시 묶음의 첫 모양부터예요.', 'The group just ended. It starts again from its first shape.')]) }; },
+    t_c1_numrule: (q) => ({ items: seqRule(q, 4) }),
+    t_c1_makeRule: (q) => ({ items: seqRule(q, 3) }),
+    t_c1_numgrid: (q) => ({ items: [T('오른쪽으로 한 칸 가면 1 커져요.', 'One step right is 1 more.'), T('아래로 한 칸 가면 10 커져요.', 'One step down is 10 more.')].concat(q.blank - 10 >= q.start ? [T('바로 위 칸은 ' + ye(q.blank - 10) + '.', 'The box just above is ' + (q.blank - 10) + '.'), E(q.blank - 10, '+', 10, q.blank)] : [T('왼쪽 칸은 ' + ye(q.blank - 1) + '.', 'The box on the left is ' + (q.blank - 1) + '.'), E(q.blank - 1, '+', 1, q.blank)]) }),
+    t_c1_add2_1: (q) => ({ items: byPlace(q.a, q.b, true) }),
+    t_c1_sub2_1: (q) => ({ items: byPlace(q.a, q.b, false) }),
+    t_c1_blank: (q) => { const w = q.a + q.b, k = q.blank === 'a' ? q.b : q.a; return { items: [T('전체는 ' + w + ', 아는 한쪽은 ' + ye(k) + '.', 'The whole is ' + w + '. The part you know is ' + k + '.'), T('전체에서 아는 한쪽을 빼면 모르는 쪽이 나와요.', 'Take the part you know from the whole to find the other part.'), E(w, '−', k, w - k)] }; },
+    // ---- 2-1 백을 넘는 수, 여러 가지 도형 ----
+    t_c2_hundred: (q) => { const a = q.a, d = q.form === 'make' ? 100 - a : q.d, near = 100 - a <= 10, pic = a % 10 === 0 && d % 10 === 0 ? { model: 'tenRods', have: a / 10, add: d / 10 } : near ? line(a - 1, 101, q.form === 'make' ? [a, 100] : [a], q.form === 'make' ? null : 100) : null;
+      return Object.assign({ items: q.form === 'make' ? [T(a + '에서 100까지 얼마나 남았는지 봐요.', 'See how far it is from ' + a + ' to 100.'), T('100에서 ' + eul(a) + ' 빼면 남은 만큼이 나와요.', 'Take ' + a + ' from 100 to find what is missing.'), E(100, '−', a, d)] : [T(d + ' 큰 수는 ' + a + '에서 ' + d + '만큼 더 간 수예요.', d + ' more means going ' + d + ' further from ' + a + '.'), E(a, '+', d, a + d)] }, pic ? { pic: pic } : {}); },
+    t_c2_hundreds: (q) => ({ items: [T('백 모형 하나가 100이에요.', 'One hundred block is 100.'), T('100이 ' + q.n + '개예요. 하나 셀 때마다 100씩 커지게 세요.', 'There are ' + q.n + ' hundreds. Count up by 100 each time.')], pic: { model: 'blocks', hundreds: q.n, tens: 0, ones: 0 } }),
+    t_c2_num3: (q) => { const d = digs(q.n), v = [d[0] * 100, d[1] * 10, d[2]].filter(Boolean); return { items: (q.form === 'pic' ? [T('백 모형 ' + d[0] + '개, 십 모형 ' + d[1] + '개, 일 모형 ' + d[2] + '개예요.', 'Hundreds: ' + d[0] + ', tens: ' + d[1] + ', ones: ' + d[2] + '.')] : [T('백 앞의 말이 백의 자리, 십 앞의 말이 십의 자리 숫자예요.', 'The word before hundred gives the hundreds digit, and the tens word gives the tens digit.')]).concat(d[1] && d[2] ? [] : [T('없는 자리에는 0을 써요.', 'Write 0 for a place that has nothing.')], v.length > 1 ? [v.join(' + ') + ' = ' + q.n] : []), picA: place(q.n) }; },
+    t_c2_place: (q) => { const d = digs(q.n); if (q.form === 'digit') return { items: [T('앞에서부터 백의 자리, 십의 자리, 일의 자리예요.', 'From the left: hundreds, tens, ones.'), T(q.n + '에서 ' + PL[q.k][0] + '의 자리가 어디인지 찾아요.', 'Find the ' + PL[q.k][1] + ' place in ' + q.n + '.')], picA: place(q.n, q.k) };
+      const k = d.indexOf(q.d); return { items: [T(eun(q.d) + ' ' + PL[k][0] + '의 자리에 있어요.', q.d + ' is in the ' + PL[k][1] + ' place.'), T(PL[k][0] + '의 자리 숫자는 ' + [100, 10, 1][k] + '이 몇 개인지 알려 줘요.', 'That digit tells how many ' + PL[k][1] + ' there are.'), T(i_([100, 10, 1][k]) + ' ' + q.d + '개면 얼마인지 세어 봐요.', 'Count what ' + q.d + ' of the ' + PL[k][1] + ' make.')], picA: place(q.n, k) }; },
+    t_c2_skip: (q) => { const L = [0, 1, 2].map((i) => q.start + i * q.step), k = { 100: 0, 10: 1, 1: 2 }[q.step]; return { items: [T(q.step + '씩 뛰어 세면 ' + PL[k][0] + '의 자리 숫자가 1씩 커져요.', 'Counting by ' + q.step + ', the ' + PL[k][1] + ' digit grows by 1.'), T(eul(L[2]) + ' 보고 ' + q.step + '만큼 더 가요.', 'Look at ' + L[2] + ' and go ' + q.step + ' more.'), E(L[2], '+', q.step, L[2] + q.step)], pic: place(L.join(','), k, q.step) }; },
+    t_c2_cmp3: (q) => { const n = q.set || [q.a, q.b], D = n.map(digs), k = [0, 1, 2].find((i) => D.some((d) => d[i] !== D[0][i])); return { items: [T('높은 자리인 백의 자리부터 견주어요.', 'Compare from the highest place, the hundreds.')].concat(k ? [T(PL.slice(0, k).map((x) => x[0]).join('과 ') + '의 자리는 같아요. ' + PL[k][0] + '의 자리를 봐요.', 'The ' + PL.slice(0, k).map((x) => x[1]).join(' and ') + ' are the same. Look at the ' + PL[k][1] + '.')] : [], [T(PL[k][0] + '의 자리 숫자는 ' + D.map((d) => d[k]).slice(0, -1).join(', ') + ', ' + ye(D[D.length - 1][k]) + '. 이 숫자가 큰 쪽이 더 큰 수예요.', 'The ' + PL[k][1] + ' digits are ' + D.map((d) => d[k]).join(', ') + '. The bigger digit makes the bigger number.')], q.set ? (D.filter((d) => d[k] === Math.max(...D.map((x) => x[k]))).length > 1 ? [T('가장 큰 숫자가 두 개면 그 둘의 다음 자리를 견주어요.', 'If two share the biggest digit, compare their next place.')] : []) : [T('기호는 큰 수 쪽으로 벌어져요.', 'The sign opens toward the bigger number.')]), pic: place(n.join(','), k) }; },
+    t_c2_circle: (q) => ({ items: [T('원은 어느 쪽에서 보아도 똑같이 둥글어요.', 'A circle is equally round from every side.'), T('찌그러진 것, 끊어진 것, 반만 있는 것은 빼요.', 'Leave out the squashed, broken and half ones.'), T('남은 모양만 하나씩 세요.', 'Count only the ones that are left.')], picA: { model: 'shapeJudge', items: q.items, mark: 'o' } }),
+    poly: (q) => { const n = q.k === 't' ? 3 : 4, nm = SH[q.k][0]; if (q.form === 'count') return { items: [T(eun(nm) + ' 곧은 선 ' + n + '개로 빈틈없이 둘러싸인 모양이에요.', 'It must be closed all around by ' + n + ' straight lines.'), T('열려 있거나 굽은 선이 있는 모양은 빼요.', 'Leave out shapes that are open or have a curved line.'), T('기울어져 있어도 괜찮아요. 남은 모양만 세요.', 'Tilted ones are fine. Count only the ones that are left.')], picA: { model: 'shapeJudge', items: q.items, mark: q.k } };
+      const side = q.part === '변'; return { items: [side ? T('변은 모양을 둘러싼 곧은 선이에요.', 'A side is a straight line around the shape.') : T('꼭짓점은 두 변이 만나는 뾰족한 곳이에요.', 'A corner is the point where two sides meet.'), T('한 곳에서 시작해서 한 바퀴 돌며 하나씩 짚어요.', 'Start at one and go around, pointing at each.')].concat(q.n > 1 ? [T('모양 하나를 세고, 같은 모양이 ' + q.n + '개이니 그만큼 더해요.', 'Count one shape, then add the same number for each of the ' + q.n + ' shapes.'), Array(q.n).fill(n).join(' + ') + ' = ' + n * q.n] : []), picA: q.n > 1 ? null : { model: 'polyParts', k: q.k, mode: side ? 'side' : 'corner' } }; },
+    t_c2_corners: (q) => { const side = q.form === 'side', w = side ? ['변', 'sides'] : ['꼭짓점', 'corners'], L = Array(q.t).fill(3).concat(Array(q.q).fill(4)); return { items: [side ? T('변은 모양을 둘러싼 곧은 선이에요.', 'A side is a straight line around the shape.') : T('꼭짓점은 두 변이 만나는 뾰족한 곳이에요.', 'A corner is the point where two sides meet.'), T('삼각형은 ' + w[0] + '이 3개, 사각형은 ' + w[0] + '이 4개예요.', 'A triangle has 3 ' + w[1] + ' and a quadrilateral has 4.'), T('그림에는 삼각형이 ' + q.t + '개, 사각형이 ' + q.q + '개 있어요. 하나씩 더해요.', 'Triangles: ' + q.t + '. Quadrilaterals: ' + q.q + '. Add them up.')].concat(L.length > 1 ? [L.join(' + ') + ' = ' + L.reduce((a, b) => a + b, 0)] : []) }; },
+    t_c2_cubes: (q) => { const L = String(q.h).split(''); return { items: [T('왼쪽부터 한 줄씩 나누어 세요.', 'Count one column at a time, from the left.'), T('줄마다 ' + L.join('개, ') + '개예요.', 'The columns have ' + L.join(', ') + '.'), L.join(' + ') + ' = ' + L.reduce((a, b) => a + +b, 0)], pic: { model: 'cubes', h: q.h, cap: true } }; },
+    t_c2_floor: (q) => ({ items: [T('맨 아래가 1층, 그 위가 2층이에요.', 'The bottom row is floor 1 and the next one up is floor 2.'), T(q.floor + '층만 색칠해 봐요. 색칠한 것만 하나씩 세요.', 'Color only floor ' + q.floor + ' and count the colored ones.')], pic: { model: 'cubes', h: q.h, floor: q.floor } })
+  };
+  Object.keys(CMP).forEach((k) => { H[k] = (q) => ({ items: CMP[k](q) }); });
+  H.t_c1_tens100 = H.t_c1_tens; H.t_c1_order99 = H.t_c1_order50; H.t_c1_multiWay = H.t_c1_carryAdd;
+  H.t_c1_add2_2 = H.t_c1_add2_1; H.t_c1_sub2_2 = H.t_c1_sub2_1; H.t_c2_tri = H.t_c2_quad = H.poly;
+  H.t_c1_make10back = H.t_c1_make10;
+  // 14단원 수 모형 계산의 그림: 걸음에서는 바꾸는 모습, 답을 본 뒤에는 남은 모습
+  function pics(p) {
+    const m = /^t_c2_u14c([123567])$/.exec(String((p && p.kind) || '')), q = p && p.params; if (!m || !q || !(q.a > 0) || !(q.b > 0)) return null;
+    const plus = m[1] < 4, ex = plus && o10(q.a) + o10(q.b) < 10 ? 'tens' : 'ones', P = (st) => ({ model: 'place2', a: q.a, b: q.b, op: plus ? '+' : '−', stage: st, ex: ex });
+    return { pic: P(1), picA: plus || q.b < 10 ? P(2) : null };
+  }
+  const api = {
+    pics: pics,
+    has: (p) => !!(p && H[p.kind] && p.params),
+    of: (p, lang) => { if (!api.has(p)) return null; en = lang === 'en'; try { const r = H[p.kind](p.params); return r && r.items.length ? r : null; } catch (e) { return null; } finally { en = false; } }
+  };
+  if (node) module.exports = api; else root.How = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
 <script data-from="js/explain.js">
 /* 푸는 법 한두 줄 (개편 4a-2)
    문제의 수를 그대로 써서 '어떻게 풀었는지'를 말로 만든다.
@@ -25919,7 +26037,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: '지금 별 {c} / {g}', starsTotal: '모은 별 전체 {t}',
       suggest: '최근 3일 정답률이 90% 이상이에요. {n}단원으로 올려 볼까요?', suggestBtn: '올리기',
       setProgress: '학습 진도', progChange: '진도 바꾸기', progNow: '지금', progNote: '고른 개념부터 오늘의 별빛 모험이 이어져요. 별과 기록은 그대로예요.', progAsk: '「{name}」부터 할까요?', setLevel: '단원 고르기', setSheets: '하루 장수 (1장 = 10문제)', setGauge: '보상까지 별 개수', setRobux: '보상', setRewardAmt: '보상 크기', setRewardText: '보상 이름', rewardPh: '예: 놀이공원 가기', setupReward: '별을 다 모으면 무엇을 줄까요?', setupRewardNote: '나중에 엄마 아빠 화면 > 설정에서 바꿀 수 있어요', rkRobux: '로벅스', rkMoney: '용돈', rkTime: '게임 시간', rkSnack: '간식', rkGift: '선물', rkCustom: '직접 쓰기', rlRobux: '{n} 로벅스', rlMoney: '용돈 {n}원', rlTime: '게임 {n}분', rlSnack: '좋아하는 간식', rlGift: '선물',
-      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', rvHome: '검수 모드: 위 단계 이름을 누르면 그 단계가 바로 열려요', rvNextConcept: '다음 개념 ▶', rvNextOps: '다음 단원 연산 ▶', rvNextIs: '다음: 「{name}」', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
+      setSound: '효과음', setVoice: '읽어 주기', setReco: '읽은 숫자 보여 주기', introTag: '처음 보는 문제예요. 먼저 같이 풀어 봐요.', introAns: '정답은 {a}', introGo: '이제 풀어 볼게요', setHow: '해설 보여 주기', setHowNote: '두 번 틀리면 어떻게 푸는지 한 걸음씩 보여 줘요.', setAns: '답 보기 단추', setAnsNote: '끄면 아이 화면에 답이 나오지 않아요.', setReview: '검수 모드(임시)', setReviewNote: '문제 화면에 ◀ 해설 ▶ 단추가 생겨 풀지 않고 넘겨 볼 수 있어요. 별은 쌓이지 않아요.', rvPrev: '앞 문제', rvNext: '다음 문제', rvShow: '해설', rvHome: '검수 모드: 위 단계 이름을 누르면 그 단계가 바로 열려요', rvNextConcept: '다음 개념 ▶', rvNextOps: '다음 단원 연산 ▶', rvNextIs: '다음: 「{name}」', setCalm: '움직임 줄이기', setCalmNote: '문제와 해설이 움직이지 않고 바로 나와요', replay: '다시 보기', setLang: '언어',
       saveBtn: '저장', changed: '바뀜', savedOk: '저장했어요', saveFailSpace: '저장하지 못했어요 — 저장 공간이 꽉 찼어요', saveFailBlocked: '저장하지 못했어요 — 이 기기에서는 저장이 막혀 있어요', saveAskTitle: '저장하지 않은 설정이 있어요', saveAskSub: '저장하고 나갈까요?', discard: '버리기', keepEdit: '계속 고치기',
       setFull: '전체화면', setFullNote: '아이가 처음 화면을 만지면 자동으로 꽉 찬 화면으로 바뀝니다', fullNow: '지금 전체화면',
       setPin: '비밀번호 바꾸기', backup: '백업 파일 저장', restore: '백업 불러오기', reset: '모든 기록 지우기',
@@ -26036,7 +26154,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       starsNow: 'Stars now {c} / {g}', starsTotal: 'All stars {t}',
       suggest: '90%+ correct for the last 3 days. Move up to unit {n}?', suggestBtn: 'Move up',
       setProgress: 'Learning progress', progChange: 'Change progress', progNow: 'now', progNote: 'The daily adventure continues from the concept you pick. Stars and records are kept.', progAsk: 'Start from "{name}"?', setLevel: 'Choose a unit', setSheets: 'Sheets per day (10 problems each)', setGauge: 'Stars for a reward', setRobux: 'Reward', setRewardAmt: 'Reward size', setRewardText: 'Reward name', rewardPh: 'e.g. a trip to the park', setupReward: 'What do they get for a full star bar?', setupRewardNote: 'You can change it later in Parents > Settings', rkRobux: 'Robux', rkMoney: 'Allowance', rkTime: 'Game time', rkSnack: 'Snack', rkGift: 'Present', rkCustom: 'Write my own', rlRobux: '{n} Robux', rlMoney: '{n} won allowance', rlTime: '{n} min of games', rlSnack: 'a favorite snack', rlGift: 'a present',
-      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', rvHome: 'Review mode: tap a stage name above to open it', rvNextConcept: 'Next idea ▶', rvNextOps: 'Next unit ▶', rvNextIs: 'Next: {name}', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
+      setSound: 'Sound', setVoice: 'Read aloud', setReco: 'Show what I read', introTag: 'A new kind of problem. Let us look at one together first.', introAns: 'The answer is {a}', introGo: 'Let me try', setHow: 'Show how to solve', setHowNote: 'After two tries, show the steps one by one.', setAns: 'See the answer button', setAnsNote: 'Turn off to keep answers off the child’s screen.', setReview: 'Review mode (temporary)', setReviewNote: 'Adds ◀ explain ▶ buttons to flip through problems without solving. No stars.', rvPrev: 'Previous', rvNext: 'Next', rvShow: 'Explain', rvHome: 'Review mode: tap a stage name above to open it', rvNextConcept: 'Next idea ▶', rvNextOps: 'Next unit ▶', rvNextIs: 'Next: {name}', setCalm: 'Calm motion', setCalmNote: 'Problems and explanations appear without motion', replay: 'Replay', setLang: 'Language',
       saveBtn: 'Save', changed: 'Changed', savedOk: 'Saved', saveFailSpace: 'Could not save — storage is full', saveFailBlocked: 'Could not save — saving is blocked on this device', saveAskTitle: 'You have unsaved settings', saveAskSub: 'Save before leaving?', discard: 'Discard', keepEdit: 'Keep editing',
       setFull: 'Fullscreen', setFullNote: 'Goes fullscreen automatically on the first touch', fullNow: 'Now',
       setPin: 'Change PIN', backup: 'Save backup file', restore: 'Load backup', reset: 'Erase all records',
@@ -29856,7 +29974,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   function tenRods(p) {
     const have = p.have | 0, add = p.add | 0, W = 360, H = 232, sw = 30, g = 4, x0 = (W - (10 * sw + 9 * g)) / 2;
     const s = svg(W, H);
-    num(s, W / 2, 24, '열 칸이 모두 차면 100', 19, '#6b7090');
+    num(s, W / 2, 24, KE('열 칸이 모두 차면 100', '10 full rods make 100'), 19, '#6b7090');
     for (let i = 0; i < 10; i++) {
       const x = x0 + i * (sw + g), on = i < have, more = !on && i < have + add;
       const rg = mk('g', on ? { class: 'c1-step' } : more ? { class: 'c1-chg-step' } : {});
@@ -30891,7 +31009,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   const YEL = '#fff2b8', YEL_L = '#f0b400', RED = '#ffb3b3', RED_L = '#d0453f', GRAY_L = '#8a8fa8';
   // 수 모형 한 덩이: 백 판·십 막대·일 모형. op.tensX / op.onesX 지정 시 위아래 두 수의 자릿값 열을 정확히 수직 정렬한다.
   function tensOnes(s, x, y, h, t, o, col, opt) {
-    const F = col === 'o' ? [ORG, ORG_L] : [BLUE, BLUE_L], op = opt || {};
+    const F = col === 'o' ? [ORG, ORG_L] : col === 'x' ? ['#FFF1EF', RED_L] : [BLUE, BLUE_L], op = opt || {}, dash = col === 'x' ? { 'stroke-dasharray': '4 3' } : {};   // x: 덜어 낼 만큼(점선)
     for (let i = 0; i < h; i++) {
       s.appendChild(box(x, y, 100, 100, F[0], F[1], { class: 'c1-rod' }));
       for (let k = 1; k < 10; k++) { s.appendChild(mk('line', { x1: x + k * 10, x2: x + k * 10, y1: y, y2: y + 100, style: 'stroke:' + F[1] + ';stroke-width:.6;opacity:.5' })); s.appendChild(mk('line', { x1: x, x2: x + 100, y1: y + k * 10, y2: y + k * 10, style: 'stroke:' + F[1] + ';stroke-width:.6;opacity:.5' })); }
@@ -30900,7 +31018,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (op.tensX != null) x = op.tensX;
     for (let i = 0; i < t; i++) {
       const hiRod = op.hiRods && i >= t - op.hiRods;
-      s.appendChild(box(x, y, 12, 100, hiRod ? YEL : F[0], hiRod ? YEL_L : F[1], { class: hiRod ? 'c1-rod c1-rod-hi' : 'c1-rod' }));
+      s.appendChild(box(x, y, 12, 100, hiRod ? YEL : F[0], hiRod ? YEL_L : F[1], Object.assign({ class: hiRod ? 'c1-rod c1-rod-hi' : 'c1-rod' }, dash)));
       for (let k = 1; k < 10; k++) s.appendChild(mk('line', { x1: x, x2: x + 12, y1: y + k * 10, y2: y + k * 10, style: 'stroke:' + (hiRod ? YEL_L : F[1]) + ';stroke-width:.6;opacity:.55' }));
       x += 17;
     }
@@ -30911,7 +31029,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     for (let i = 0; i < o; i++) {
       const cx = x + ((i / 5) | 0) * 16, cy = y + 100 - 12 - (i % 5) * 16;
       const c2 = op.mix != null ? (i < op.mix ? [ORG, ORG_L] : op.onesCol) : col === 'o' ? [ORG, ORG_L] : op.onesCol || [ORG, ORG_L];
-      const r = box(cx, cy, 12, 12, c2[0], c2[1], { class: 'c1-one' });
+      const r = box(cx, cy, 12, 12, c2[0], c2[1], Object.assign({ class: 'c1-one' }, dash));
       if (goneN && i >= o - goneN) { const gg = gone(r, cx + 6, cy + 6, 8); gg.setAttribute('class', 'c1-gone-fade'); s.appendChild(gg); }
       else s.appendChild(r);
     }
@@ -30925,14 +31043,14 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (!st) {
       const hasH = A[0] > 0 || (plus && B[0] > 0);
       const maxH = Math.max(A[0], plus ? B[0] : 0);
-      const maxT = Math.max(1, A[1], plus ? B[1] : 0);
-      const maxO = Math.max(1, A[2], plus ? B[2] : 0);
+      const maxT = Math.max(1, A[1], B[1]);
+      const maxO = Math.max(1, A[2], B[2]);
       const PAD = 8, HEAD = 34, NUMW = 78;
       const hW = hasH ? Math.max(122, maxH * 110 + 18) : 0;
       const tW = Math.max(92, maxT * 17 + 28);
       const oW = Math.max(76, Math.ceil(maxO / 5) * 16 + 34);
       const W = PAD * 2 + NUMW + hW + tW + oW;
-      const RH = 122, H = PAD * 2 + HEAD + RH * (plus ? 2 : 1) + (plus ? 0 : 48);
+      const RH = 122, H = PAD * 2 + HEAD + RH * 2;
       const s = svg(W, H);
       const x0 = PAD, y0 = PAD, tw = W - PAD * 2, th = H - PAD * 2;
       const hX = x0 + NUMW, tX = hX + hW, oX = tX + tW;
@@ -30953,13 +31071,10 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       // 2행: + b 또는 − b
       const divY = y0 + HEAD + RH;
       s.appendChild(mk('line', { x1: x0 + 10, x2: x0 + tw - 10, y1: divY, y2: divY, stroke: '#EDF0F6', 'stroke-width': 1.2 }));
-      if (plus) {
-        const r2Y = divY + 11;
-        num(s, x0 + NUMW / 2, r2Y + 60, '+ ' + b, 26, ORG_L);
-        tensOnes(s, hX + 12, r2Y, B[0], B[1], B[2], 'o', { tensX: tX + 14, onesX: oX + 18 });
-      } else {
-        num(s, x0 + NUMW / 2, divY + 32, '− ' + b, 26, RED_L);
-      }
+      // 뺄셈은 덜어 낼 만큼을 점선으로 바로 아래에 놓는다. 낱개가 모자라는지가 한눈에 보인다
+      const r2Y = divY + 11;
+      num(s, x0 + NUMW / 2, r2Y + 60, (plus ? '+ ' : '− ') + b, 26, plus ? ORG_L : RED_L);
+      tensOnes(s, hX + 12, r2Y, B[0], B[1], B[2], plus ? 'o' : 'x', { tensX: tX + 14, onesX: oX + 18, onesCol: plus ? null : ['#FFF1EF', RED_L] });
       return s;
     }
     const s = svg(460, 166), L = 70;
@@ -31178,13 +31293,15 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     return s;
   }
   // 단위 반복: 물건 띠 아래에 단위(클립·지우개·뼘)를 줄지어
-  const UNIT_W = { clip: 44, eraser: 60, hand: 150 };
+  const UNIT_W = { clip: 44, eraser: 60, hand: 96 };
   function unitRepeat(p) {
     const n = Math.max(1, p.count | 0), uw = UNIT_W[p.unit] || 44, W = 40 + n * uw, s = svg(Math.max(W, 200), 150);
     s.appendChild(box(20, 20, n * uw, 34, '#e9d8b8', '#a88a5a'));
     for (let i = 0; i < n; i++) {
       const x = 20 + i * uw;
-      if (p.unit === 'eraser') s.appendChild(box(x + 2, 70, uw - 4, 34, '#ffc2d1', '#d0456f'));
+      const A = (root.LessonArt || {})[p.unit === 'hand' ? 'pawCat' : p.unit === 'eraser' ? 'eraser' : 'clip'];   // 강의와 같은 그림. 없으면 도형으로
+      if (A) { const w = uw - 2, hh = Math.min(66, w / A[1]); s.appendChild(mk('image', { x: x + 1, y: 58, width: w, height: hh, href: A[0], preserveAspectRatio: 'xMidYMid meet' })); }
+      else if (p.unit === 'eraser') s.appendChild(box(x + 2, 58, uw - 4, 34, '#ffc2d1', '#d0456f'));
       else if (p.unit === 'hand') s.appendChild(mk('path', { d: 'M' + (x + 4) + ' 104Q' + (x + uw / 2) + ' 50 ' + (x + uw - 4) + ' 104', style: 'fill:none;stroke:#d97400;stroke-width:5;stroke-linecap:round' }));
       else s.appendChild(mk('rect', { x: x + 4, y: 76, width: uw - 8, height: 22, rx: 11, style: 'fill:none;stroke:#6b7090;stroke-width:3' }));
       if (p.cap) num(s, x + uw / 2, 134, String(i + 1), 18, '#2f74c0');
@@ -37574,7 +37691,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 <script data-from="js/manipulatives/reveal.js">
 /* 오답 시각 해설 템플릿: [교구의 변화] + [수식] + [짧은 해요체] 세트
    Manip.reveal({ spec, mine, answerText? }) → HTML   (answerText: 답을 다르게 적어야 할 때만, 예: '몫 4, 나머지 2')
-   Manip.revealSpeech(...) → 읽어 줄 문장 */
+   Manip.steps(...) → 오답 해설 한 판(걸음 + [답 보기]) · reveal 은 예제에서 쓴다 */
 (function (root) {
   'use strict';
   const M = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.Manip;
@@ -37614,13 +37731,34 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       }));
     }).join('');
   };
-  // 교구 JSON 이 없는 문제: 문제 그림(또는 차례 계산) + 수식 + 해요체 한두 문장. 답은 맨 끝에 나온다
-  M.revealRaw = function (o) {
-    const vb = /viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(o.pic || ''), tall = vb && vb[1] / vb[2] < 1.65;
-    const en = !!o.en, mine = o.mine ? `<span class="rv-mine">${en ? (o.picked ? 'You picked' : 'You wrote') : '내가 ' + (o.picked ? '고른' : '쓴') + ' 답'}: ${M.esc(o.mine)}</span>` : '';
-    const rows = (String(o.eq || '').match(/class="mp-row"/g) || []).length;
-    return `<section class="rv${tall ? ' tall' : ''}${o.pic ? '' : ' nopic'}${o.steps ? ' steps' : ''}${rows > 3 ? ' many' : ''}" data-role="reveal"><div class="rv-in"><p class="rv-ttl">${en ? 'Here is how' : '이렇게 풀어요'}</p><p class="rv-head"><span>${en ? 'The answer is ' + (o.shape ? `<i class="rv-shape">${o.shape}</i>` : `<b>${M.esc(o.answer)}</b>`) : `정답은 ${o.shape ? `<i class="rv-shape">${o.shape}</i> 이 모양이에요` : `<b>${M.esc(o.answer)}</b>${M.ye(o.answer).slice(String(o.answer).length)}`}`}</span>${mine}</p>`
-      + `<div class="rv-pic">${o.pic || ''}</div><div class="rv-eq" style="--n:${o.eq ? eqLen(o.eq) : 8}">${o.eq || ''}</div><p class="rv-say">${M.esc(o.say || '')}</p></div></section>`;
+  // 풀이 걸음 한 판: 그림 → 걸음(한 줄씩) → [답 보기].
+  //   o = { en, items: ['말' | '3 + 4 = 7' | { h: 식 HTML }], after: [답이 든 말], pic, picA, answer, shape, mine, picked, all, how, ans }
+  //   걸음의 마지막 식이 답이면 □로 가렸다가 .ans-on 이 붙으면 보인다. how·ans 는 부모 설정(해설·답 보기)
+  const isEq = (s) => /=/.test(s) && !/[가-힣]|[A-Za-z]{2}/.test(s.replace(/(\d)[와과] (?=\d+\/)/g, '$1'));
+  const hide = (h) => h.replace(/class="mp-n ok/g, 'class="mp-n rv-hid ok');
+  function nums(a) { return a == null ? [] : Array.isArray(a) ? a.map(String) : typeof a === 'object' ? Object.values(a).map(String) : [String(a)]; }
+  M.steps = function (o) {
+    const en = !!o.en, vb = /viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(o.pic || ''), items = o.how === false ? [] : o.items || [], vals = nums(o.raw == null ? o.answer : o.raw).map((v) => v.replace(/ (cm|m|kg|g|L|mL|개|명|장|°).*$/, '')), eqs = items.filter((x) => typeof x === 'string' && isEq(x));
+    // 답을 보기 전에는 걸음 어디에도 답이 드러나지 않는다: 문제에 없던 답의 수가 걸음에 나오면 가린다
+    const fmt = o.fmt || M.esc, v1 = vals.length === 1 && /\d/.test(vals[0]) && !o.open ? vals[0] : '', at = v1 && new RegExp('(^|[^\\d./])' + v1.replace(/[^\da-z가-힣 ]/gi, '\\$&') + '(?![\\d./]*\\d|/)', 'g'), leak = at && !at.test(' ' + (o.text || '')) ? v1 : '';
+    const cover = (x) => { if (!leak || leak.length < 2) return fmt(x); at.lastIndex = 0; return fmt(x.replace(at, '$1\uE000')).replace(/\uE000/g, `<span class="rv-hid ok">${fmt(leak)}</span>`); };
+    const coverEq = (h) => { if (leak) { const m = /^(\d+)(?:[와과]| and) (.+)$/.exec(leak); ['a', 'b', 'ok'].forEach((c) => { const n = (k) => m ? M.q.num(m[1], k) + M.q.num(m[2], k) : M.q.num(leak, k); h = h.split(n(c)).join(n('rv-hid ' + c)); }); } return h; };
+    const li = items.filter((x) => !leak || x !== leak).map((x) => {
+      if (x && x.h) return `<li class="eq"><div class="rv-e" style="--n:${eqLen(x.h)}">${hide(x.h)}</div></li>`;
+      if (!isEq(x)) return `<li><span>${cover(x)}</span></li>`;
+      const h = M.eqSteps([x]), v = x.split('=').pop().trim(), key = o.all || (x === eqs[eqs.length - 1] && vals.indexOf(v) >= 0);
+      return `<li class="eq"><div class="rv-e" style="--n:${eqLen(h)}">${key ? hide(coverEq(h)) : coverEq(h)}</div></li>`;
+    }).join('') + (o.how === false || o.ans === false ? '' : (o.after || []).map((x) => `<li class="rv-after"><span>${fmt(x)}</span></li>`).join(''));
+    const mine = o.mine ? `<span class="rv-mine">${en ? (o.picked ? 'You picked' : 'You wrote') : '내가 ' + (o.picked ? '고른' : '쓴') + ' 답'}: ${M.esc(o.mine)}</span>` : '';
+    const said = en ? 'The answer is ' + (o.shape ? `<i class="rv-shape">${o.shape}</i>` : `<b>${fmt(o.answer)}</b>`) : `정답은 ${o.shape ? `<i class="rv-shape">${o.shape}</i> 이 모양이에요` : `<b>${fmt(o.answer)}</b>${M.ye(o.answer).slice(String(o.answer).length)}`}`;
+    return `<section class="rv steps${vb && vb[1] / vb[2] < 1.65 ? ' tall' : ''}${o.pic ? '' : ' nopic'}" data-role="reveal"><div class="rv-in"><p class="rv-ttl">${o.how === false ? (en ? 'That is okay! Think it over once more.' : '괜찮아요! 다시 한번 생각해 봐요.') : en ? 'Here is how' : '이렇게 풀어요'}</p>`
+      + `<div class="rv-pic">${o.pic || ''}</div><ol class="rv-li">${li}</ol>`
+      + `<div class="rv-head">${mine}${o.ans === false ? '' : `<button type="button" class="rv-show" data-rvans>${en ? 'See the answer' : '답 보기'}</button><span class="rv-ans" role="status">${said}</span>`}</div></div></section>`;
+  };
+  // [답 보기]: 가린 답을 열고, 답을 본 뒤의 그림이 있으면 바꾼다
+  M.showAnswer = function (layer, picA) {
+    const rv = layer && layer.querySelector('.rv'); if (!rv) return;
+    rv.classList.remove('mo-seq'); rv.classList.add('ans-on'); const pic = rv.querySelector('.rv-pic'); if (picA && pic) pic.innerHTML = picA;
   };
   // 교구 JSON 으로 답을 나타낼 수 없는 고르기 문제의 그림
   M.extraPic = function (p) {
@@ -37650,11 +37788,6 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     if (p.kind === 't_estimate') { let o = d.rect(4, 4, 512, 312, { fill: C.okL, stroke: C.ok, sw: 6, r: 26 }); for (let i = 0; i < 300; i++) o += `<circle cx="${30 + (i % 25) * 19.2}" cy="${32 + Math.floor(i / 25) * 23.2}" r="7" fill="${C.a}"/>`; o += d.rect(556, 90, 200, 140, { fill: '#F6F8FC', stroke: C.off, sw: 4, r: 26 }); for (let i = 0; i < 6; i++) o += d.bead(600 + (i % 3) * 56, 132 + Math.floor(i / 3) * 56, 20, 'b', i + 1); return d.svg(764, 320, o + d.path('M236 150l26 30l54 -66', { stroke: '#fff', sw: 26 }) + d.path('M236 150l26 30l54 -66', { stroke: C.okD, sw: 14 }), '어림'); }
     return '';
   };
-  M.eqOfFacts = function (facts) {
-    const f = (facts || []).filter((x) => x && x.length === 4); if (!f.length) return '';
-    return f.slice(-2).map((x) => M.q.row([M.q.num(x[0], 'a'), M.q.op(x[1]), M.q.num(x[2], 'b'), M.q.op('='), M.q.num(x[3], 'ok')])).reverse().slice(0, 1).join('');
-  };
-  M.revealSpeech = function (o) { const h = head(o); return `정답은 ${h.a}${h.end}. ${M.say(o.spec)}`.replace(/[‘’]/g, '').replace(/\([<>=]\)/g, ''); };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -37724,9 +37857,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
         if (gb == null && t.classList.contains('b')) gb = at;
       });
       if (rv.classList.contains('steps')) {       // 풀이 걸음: 한 줄이 끝나야 다음 줄이 나온다
-        let at = 0.5;
-        Array.prototype.forEach.call(rv.querySelectorAll('.rv-eq .mp-row'), (r) => { Array.prototype.forEach.call(r.children, (t) => { t.style.setProperty('--md', at.toFixed(2) + 's'); at += 0.13; }); at += 0.35; });
-        rv.style.setProperty('--mend', at.toFixed(2) + 's');
+        Array.prototype.forEach.call(rv.querySelectorAll('.rv-li > li'), (r, i) => r.style.setProperty('--md', (0.3 + i * 0.9).toFixed(2) + 's'));
         void rv.offsetWidth; rv.classList.add('mo-seq'); skipOn(rv, 'mo-seq'); return;
       }
       const rest = rv.querySelectorAll('.rv-eq .mp-row:not(:first-child)');
@@ -41348,6 +41479,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
   // 수 모형: kind 100·10·1, u = 일 모형 한 변
   function block(kind, u) {
     const g = mk('g', { class: 'lp-it' }), W = kind === 100 ? 10 * u : u, H = kind === 1 ? u : 10 * u, c = kind === 100 ? ['#D9C9F7', '#7A56C4'] : kind === 10 ? ['#B5D9FB', '#2F78C4'] : ['#FFCF94', '#C9762B'], lw = Math.max(1, u * 0.07); let d = '';
+    if (kind === 100) [[0.2, 0.08], [0.45, 0.08], [0.75, 0.06]].forEach((q) => g.appendChild(mk('rect', { x: -W / 2 - u * q[0], y: -H / 2, width: W + u * q[0], height: H + u * 0.18, rx: u * 0.3, fill: '#2E1B66', opacity: q[1] })));   // 겹쳐 쌓은 판이 한 장씩 보이게, 앞판이 뒤판에 드리우는 옅은 그림자
     g.appendChild(mk('rect', { x: -W / 2, y: -H / 2, width: W, height: H, rx: u * 0.16, fill: c[0], stroke: c[1], 'stroke-width': Math.max(1.8, u * 0.13) }));
     if (kind > 1) for (let i = 1; i < 10; i++) { d += 'M' + -W / 2 + ' ' + (-H / 2 + i * u) + 'h' + W; if (kind === 100) d += 'M' + (-W / 2 + i * u) + ' ' + -H / 2 + 'v' + H; }
     if (d) g.appendChild(mk('path', { d: d, stroke: c[1], 'stroke-width': lw, opacity: 0.65 })); return g;
@@ -41384,13 +41516,13 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   // ===== 십 모형 10개 → 백 모형 =====
   TOOLS.tenrods = (s, p) => {
-    const m = p.mode, w = s.wide, u = Math.min((s.W - 40) / (w ? 34 : 24), (s.H - 60) / (w ? 13 : 24)), n0 = 9, BY = w ? s.H * 0.46 : s.H * 0.3, BX = w ? s.W * 0.36 : s.W / 2, X = (i) => BX + (i - 4.5) * u * 1.7;
+    const m = p.mode, w = s.wide, u = Math.min((s.W - 40) / (w ? 34 : 24), w ? (s.H - 60) / 13 : (s.H - 124) / 20.4), n0 = 9, BY = w ? s.H * 0.46 : u * 5.2 + 12, LX = w ? s.W * 0.78 : s.W / 2, LY = w ? BY : s.H - u * 5.2 - 8, BX = w ? s.W * 0.36 : s.W / 2, X = (i) => BX + (i - 4.5) * u * 1.7;
     if (m === 'story' || m === 'do') {
-      const it = Array.from({ length: n0 }, (_, i) => s.add(at(block(10, u), X(i), BY))), last = s.add(at(block(10, u), w ? s.W * 0.78 : s.W / 2, w ? BY : s.H * 0.72)), lab = s.add(text(BX, BY + u * 5 + 48, '90', 56, BLUE)); const seat = s.add(mk('rect', { x: X(9) - u * 0.7, y: BY - u * 5.2, width: u * 1.4, height: u * 10.4, rx: 8, class: 'lp-ghost' })); if (m === 'story') return;
+      const it = Array.from({ length: n0 }, (_, i) => s.add(at(block(10, u), X(i), BY))), last = s.add(at(block(10, u), LX, LY)), lab = s.add(text(BX, w ? BY + u * 5 + 48 : (BY + LY) / 2, '90', 56, BLUE)); const seat = s.add(mk('rect', { x: X(9) - u * 0.7, y: BY - u * 5.2, width: u * 1.4, height: u * 10.4, rx: 8, class: 'lp-ghost' })); if (m === 'story') return;
       const put = () => { last._off = true; seat.remove(); at(last, X(9), BY); lab.textContent = s.T('십 모형 10개', '10 tens'); s.sound('star', 9); s.say('십 모형이 10개가 됐어요!', 'Now there are 10 tens!');
         s.later(900, () => { it.concat([last]).forEach((g, i) => at(g, BX + (i - 4.5) * u, BY)); });
         s.later(1500, () => { it.concat([last]).forEach((g) => { g.style.opacity = 0; }); const h = s.add(at(block(100, u), BX, BY)); h.classList.add('lp-in'); lab.textContent = '100'; lab.setAttribute('fill', PURPLE); s.sound('ok'); s.say('백 모형 1개로 바뀌었어요. 100이에요!', 'They turned into one hundred block. That is 100!'); s.done(); }); };
-      drag(s, last, s.T('십 모형', 'ten rod'), { move: (x, y) => at(last, x, y), drop: (x, y) => { if (Math.hypot(x - X(9), y - BY) < u * 9) put(); else at(last, w ? s.W * 0.78 : s.W / 2, w ? BY : s.H * 0.72); }, tap: put }); s.hintFn = () => (last._off ? null : [[last._x, last._y], [X(9), BY]]); return;
+      drag(s, last, s.T('십 모형', 'ten rod'), { move: (x, y) => at(last, x, y), drop: (x, y) => { if (Math.hypot(x - X(9), y - BY) < u * 9) put(); else at(last, LX, LY); }, tap: put }); s.hintFn = () => (last._off ? null : [[last._x, last._y], [X(9), BY]]); return;
     }
     if (m === 'ask') {   // 99 다음 수
       const U = u * 0.86, cy = w ? s.H * 0.36 : s.H * 0.34; const g = []; for (let i = 0; i < 9; i++) g.push(s.add(at(block(10, U), s.W / 2 + (i - 6) * U * 1.4, cy))); for (let i = 0; i < 10; i++) { const e = s.add(at(block(1, U), s.W / 2 + (4.6 + (i % 2) * 1.5) * U, cy + (Math.floor(i / 2) - 2) * U * 1.7)); if (i === 9) e.classList.add('lp-beat'); g.push(e); }
@@ -58002,6 +58134,8 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
     if (!j || typeof j !== 'object') return d;
     const out = Object.assign(d, j, { settings: Object.assign(d.settings, j.settings), stars: Object.assign(d.stars, j.stars) });
     out.settings.reviewMode = !!out.settings.reviewMode;
+    // (2026-12-24 Deanna) 해설과 답 보기는 부모가 켜고 끈다. 처음에는 둘 다 켜져 있다
+    ['showHow', 'showAns'].forEach((k) => { if (out.settings[k] == null) out.settings[k] = true; });
     // (2026-12-02 Deanna) 지금 기기 목소리는 듣기 어색해 읽어 주기를 기본으로 끈다 — 고품질 음성이 들어오면 다시 켠다
     if (out.settings.voiceV !== 2) { out.settings.voice = false; out.settings.voiceV = 2; }
     // (2026-12-02 Deanna) 보상은 부모가 정한다. 이미 쓰던 기록(설정을 마친 아이)은 로벅스 그대로, 새로 시작하면 '선물'
@@ -58100,21 +58234,6 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const t = (k, v) => I18n.t(S.settings.lang, k, v);
-  // 받침에 맞춘 서술격 조사만 돌려준다(4c-15 1): 앞말은 부르는 쪽이 이미 갖고 있다.
-  //   예전에는 앞말까지 붙여 돌려줘 '정답은 88이야'처럼 답이 두 번 나왔다.
-  const copJosa = (s, kind) => {
-    // '8시'처럼 한글 음절로 끝나면 그 음절의 받침을 본다(Problems.hasJong 은 끝 숫자만 본다)
-    const str = String(s == null ? '' : s).trim();
-    const fm = /(\d+)\s*\/\s*(\d+)$/.exec(str);        // 대분수 '1 2/8' 도 분자 소리를 따른다
-    const lastCh = str.slice(-1);
-    const code = lastCh.charCodeAt(0);
-    const j = fm ? Problems.hasJong(fm[1])
-      : (code >= 0xAC00 && code <= 0xD7A3) ? ((code - 0xAC00) % 28 !== 0)
-        : (window.Problems && Problems.hasJong ? Problems.hasJong(str) : false);
-    const P = { ya: ['이야', '야'], eyo: ['이에요', '예요'], nikka: ['이니까', '니까'], ra: ['이라', '라'], go: ['이고', '고'], myeon: ['이면', '면'] }[kind || 'ya'];
-    return j ? P[0] : P[1];
-  };
-  const withCop = (s, kind) => String(s) + copJosa(s, kind);
   const today = () => (Logic.dayKey4am ? Logic.dayKey4am() : Logic.dayKey());
 
   // ---------- 단원 안 5단계 도우미 ----------
@@ -58132,14 +58251,6 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
       if (h) return window.Manip && S.settings.lang !== 'en' ? Manip.yo(h) : h;
     } catch (e) { /* */ }
     return hintOf(u);
-  };
-  // 그 문제의 수로 만든 '푸는 법'(4a-2). 없으면 단원 힌트로 대신한다.
-  const explainOf = (it, unit) => {
-    try {
-      const r = window.Explain && it && it.p ? window.Explain.of(it.p) : null;
-      if (r && r.lines && r.lines.length) return r.lines.join(' ');
-    } catch (e) { /* */ }
-    return hintOf(unit);
   };
   // ④ 소단계 정보 (설계안 13장). 없으면 빈 값.
   function stepInfo(u) {
@@ -60878,7 +60989,6 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
       const sl = $('.pic-slot', host); if (sl) sl.remove();
       host.classList.add('vis-card');
     }
-    // 오답 시각 해설: 교구의 변화 + 수식 + 한 줄(해요체). 다 쓴 필기 칸까지 덮어 크게 보인다
     // 해설 움직임: 그림 → 수식 → 정답·말 차례(3초 안), [다시 보기] 단추
     function revealMotion(layer, headSpan) {
       if (!window.Manip || !Manip.motion) return;
@@ -60892,62 +61002,51 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
       const bar = $('.sheet-bar', el), top = el.getBoundingClientRect().top;
       if (bar) layer.style.top = Math.max(0, Math.round(bar.getBoundingClientRect().bottom - top)) + 'px';
     }
-    function showVisReveal(it, mineText) {
-      const old = $('.rv-layer', el); if (old) old.remove();
-      const a = it.p.answer, at = it.p.visAnswer || (a && typeof a === 'object' && a.d != null ? Problems.normAnswer(a) : undefined);
-      const o = { spec: it.vis, mine: mineText, answerText: at };
-      const layer = h('<div class="rv-layer"></div>');
-      layer.innerHTML = Manip.reveal(o);
-      el.insertBefore(layer, $('.pad', el));
-      fitReveal(layer);
-      document.querySelectorAll('.askrewrite, .sameans').forEach((b) => b.remove());
-      const s = $('.rv-head > span', layer);
-      revealMotion(layer, s);
-      el.classList.add('revealing');
-      if (window.FX && FX.say) FX.say(Manip.revealSpeech(o));
+    // 답이 들어 있지 않은 문장(items)과 든 문장(after)으로 나눈다
+    function splitSay(text, a) {
+      const L = (String(text || '').match(/[^.!?]+(?:\.\d+[^.!?]*)*[.!?]?/g) || []).map((x) => x.trim()).filter(Boolean), v = String(a == null ? '' : a).trim();
+      const re = v && new RegExp('(^|[^\\d.])' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\d.])'), hit = (x) => !!re && re.test(x);
+      return { items: L.filter((x) => !hit(x)), after: L.filter(hit) };
     }
-    // 교구 JSON 이 아직 없는 문제의 해설: 문제 그림(없으면 차례 계산 칸) + 수식 + 해요체
-    function showPlainReveal(it, mineText) {
-      const ex = window.Explain ? (function () { try { return Explain.of(it.p); } catch (e) { return null; } })() : null;
-      const facts = ((ex && ex.facts) || []).filter((f) => f && f.length === 4 && typeof f[3] === 'number' && /[+−×÷]/.test(f[1])), lines = (ex && ex.lines) || [];
-      const picSvg = $$('svg', it.el).filter((x) => !x.closest('button') && !x.classList.contains('mark') && x.getBoundingClientRect().width > 60 && x.hasAttribute('viewBox'))[0];
-      let pic = '';
-      if (it.p.kind === 'decpic' || it.p.kind === 't_c2_u53c2') pic = Manip.extraPic(it.p);
-      else if (!it.p.pic && it.p.hintPic && window.C1Pic && C1Pic.has(it.p.hintPic)) {
-        try {
-          const hp = C1Pic.render(it.p.hintPic);
-          const hsv = hp && hp.querySelector ? hp.querySelector('svg') : null;
-          if (hsv) { hsv.removeAttribute('style'); hsv.removeAttribute('width'); hsv.removeAttribute('height'); hsv.classList.add('mp-svg'); pic = hsv.outerHTML; }
-          else if (hp && hp.outerHTML) pic = hp.outerHTML;
-        } catch (e) { /* */ }
-      }
-      if (pic) { /* 교구·힌트 그림 */ } else if (picSvg) { const c = picSvg.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('width'); c.removeAttribute('height'); c.classList.add('mp-svg'); pic = c.outerHTML; }
-      else {
-        const spec = { type: 'visual-slot', kind: 'steps', steps: facts.filter((f) => f.length === 4).slice(-4).map((f) => [f[0] + ' ' + f[1] + ' ' + f[2], String(f[3])]) };
-        if (spec.steps.length && !Manip.check(spec).length) pic = Manip.render(spec, 'solve');
-      }
-      if (!pic) pic = Manip.extraPic(it.p);
-      const ans = it.p.answer, isPick = it.L.kind === 'pick';
-      let a = Problems.normAnswer(ans), shape = '';
-      if (ans && typeof ans === 'object' && ans.q != null) a = '몫 ' + ans.q + ', 나머지 ' + ans.r;
-      const CMPT = { '<': '작다(<)', '>': '크다(>)', '=': '같다(=)' };
-      if (CMPT[a]) a = CMPT[a];
-      if (isPick) { const b = $$('.pickbtn', it.el).filter((x) => String(x.dataset.pick) === String(ans))[0]; const sv = b && !b.textContent.trim() ? $('svg', b) : null; if (sv) shape = sv.outerHTML; }
-      const picked = isPick ? (shape ? '' : it.pick) : (mineText || answerTextOf(it));
-      const en = S.settings.lang === 'en', w = window.Why && /^t_c2_/.test(String(it.p.kind)) ? Why.of(it.p, en ? 'en' : 'ko') : null, wEq = w && w.steps.length ? Manip.eqSteps(w.steps) : '';
-      const enOpt = (v) => { const op = (it.p.input && it.p.input.options) || [], i = op.map(String).indexOf(String(v)); return en && it.p.optEn && i >= 0 ? it.p.optEn[i] : v; };
-      if (en) a = enOpt(a);
-      const o = { en: en, steps: !!wEq, answer: a, shape: shape, mine: picked == null ? '' : String(enOpt(picked)), picked: isPick, pic: pic, eq: w ? wEq : Manip.eqOfFacts(facts) || (shape ? `<span class="mp-row"><b class="mp-n ok"><i class="rv-shape">${shape}</i></b></span>` : Manip.q.row([Manip.q.num(a, 'ok')])), say: w ? w.say : Manip.yo(lines.join(' ') || hintOf(u)) };
-      const old = $('.rv-layer', el); if (old) old.remove();
+    // 이 문제의 풀이 걸음. 1~13단원 How · 14단원부터 Why · 연습 문제는 교구 말과 Explain
+    function howItems(it, a) {
+      const p = it.p, en = S.settings.lang === 'en', lang = en ? 'en' : 'ko';
+      const h0 = window.How && How.of(p, lang); if (h0) return Object.assign({ after: [] }, h0);
+      const g = (window.How && How.pics(p)) || {};
+      if (window.Why && /^t_c2_/.test(String(p.kind))) { const w = Why.of(p, lang), q = Why.hint(p, lang), L = splitSay(q, null).items, full = splitSay(w.say, null).items; if (w.say || w.steps.length) return { items: L.concat(w.steps), after: full.filter((x) => L.indexOf(x) < 0), pic: g.pic, picA: g.picA }; }
+      if (it.vis && !en) { const r = splitSay(Manip.say(it.vis), a); return { items: r.items.concat({ h: Manip.eq(it.vis) }), after: r.after }; }
+      let ex = null; try { ex = window.Explain ? Explain.of(p) : null; } catch (e) { /* */ }
+      const facts = en ? [] : ((ex && ex.facts) || []).filter((f) => f && f.length === 4 && typeof f[3] === 'number' && /[+−×÷]/.test(f[1])).slice(-4).map((f) => f[0] + ' ' + f[1] + ' ' + f[2] + ' = ' + f[3]);
+      const r = splitSay(en ? '' : Manip.yo(((ex && ex.lines) || []).join(' ')), a);
+      return { items: (r.items.length ? r.items : [hintOfProb(p, u)]).concat(facts), after: r.after };
+    }
+    // 두 번 틀렸거나 검수에서 [해설]을 눌렀을 때: 그림 + 풀이 걸음 + [답 보기]. 해설과 답 보기는 부모 설정에서 켜고 끈다
+    function showSteps(it) {
+      const en = S.settings.lang === 'en', p = it.p, ans = p.answer, isPick = it.L.kind === 'pick', draw = (spec) => {
+        try { const d = spec && window.C1Pic && C1Pic.has(spec) ? C1Pic.render(spec) : null, sv = d && (d.matches && d.matches('svg') ? d : d.querySelector && d.querySelector('svg')); if (!sv) return ''; ['style', 'width', 'height'].forEach((k) => sv.removeAttribute(k)); sv.classList.add('mp-svg'); return sv.outerHTML; } catch (e) { return ''; }
+      };
+      let a = p.visAnswer || Problems.normAnswer(ans), shape = '';
+      if (ans && typeof ans === 'object' && ans.q != null) a = en ? ans.q + ' remainder ' + ans.r : '몫 ' + ans.q + ', 나머지 ' + ans.r;
+      const CMPT = en ? { '<': 'less than (<)', '>': 'greater than (>)', '=': 'equal (=)' } : { '<': '작다(<)', '>': '크다(>)', '=': '같다(=)' }, sayCmp = (v) => CMPT[v] || v;
+      if (isPick) { const b = $$('.pickbtn', it.el).filter((x) => String(x.dataset.pick) === String(ans))[0], sv = b && !b.textContent.replace(/\s/g, '') ? $('svg', b) : null; if (sv) shape = sv.outerHTML; }
+      const enOpt = (v) => { const op = (p.input && p.input.options) || [], i = op.map(String).indexOf(String(v)); return en && p.optEn && i >= 0 ? p.optEn[i] : v; };
+      const picked = isPick ? (shape ? '' : it.pick) : answerTextOf(it), w = howItems(it, a);
+      const own = $$('svg', it.el).filter((x) => !x.closest('button') && !x.classList.contains('mark') && !x.classList.contains('okcheck') && x.getBoundingClientRect().width > 60 && x.hasAttribute('viewBox'))[0];
+      let pic = draw(w.pic), picA = draw(w.picA);
+      if (!pic && it.vis) { pic = Manip.render(it.vis, 'ask'); picA = Manip.render(it.vis, 'solve'); }
+      if (!pic && !p.pic) pic = draw(p.hintPic);
+      if (!pic && own) { const c = own.cloneNode(true); ['style', 'width', 'height'].forEach((k) => c.removeAttribute(k)); c.classList.add('mp-svg'); pic = c.outerHTML; }
+      if (!picA) picA = Manip.extraPic(p);
+      const how = S.settings.showHow !== false, canAns = S.settings.showAns !== false, old = $('.rv-layer', el); if (old) old.remove();
       const layer = h('<div class="rv-layer"></div>');
-      layer.innerHTML = Manip.revealRaw(o);
+      layer.innerHTML = Manip.steps({ en: en, fmt: fracify, text: [p.text, p.textKo, p.en].join(' '), open: p.kind === 't_c2_u68c3', items: w.items, after: w.after, all: w.all, pic: pic, answer: sayCmp(enOpt(a)), raw: ans, shape: shape, mine: picked == null ? '' : String(sayCmp(enOpt(picked))), picked: isPick, how: how, ans: canAns });
       el.insertBefore(layer, $('.pad', el));
       fitReveal(layer);
       document.querySelectorAll('.askrewrite, .sameans').forEach((b) => b.remove());
-      const said = o.say + (en ? ' The answer is ' + a + '.' : ' 정답은 ' + (shape ? '이 모양이에요' : Manip.ye(a)) + '.');
-      revealMotion(layer, $('.rv-head > span', layer));
+      const b = $('[data-rvans]', layer); if (b) b.onclick = (e) => { e.stopPropagation(); FX.sound('tap'); Manip.showAnswer(layer, picA); };
+      if (how) revealMotion(layer, $('.rv-ttl', layer));
       el.classList.add('revealing');
-      if (window.FX && FX.say) FX.say(said);
+      if (how && window.FX && FX.say) FX.say(w.items.filter((x) => typeof x === 'string').join(' '));
       const nb = $('[data-role="confirm"]', el);
       nb.textContent = t('next'); nb.setAttribute('data-next', '1'); nb.classList.remove('mint'); nb.classList.add('yellow');
       setProgress();
@@ -61396,24 +61495,6 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
     }
 
     // 그림 칸 폭·높이를 재서 grid 로 한 번에 나누고, 글자·□·그림을 칸에 맞춘다
-    // 그림 속 물건(동그라미 지름·글자 높이) 중 가장 작은 값 — 정답 공개에서 10px 밑으로 줄이지 않는다(4c-15 13)
-    //   세는 물건만 본다(tp-obj·tp-sh·tp-cube·tp-piece·○그래프의 tp-dot). 눈금·격자·점선은 빼고, 시계의 눈금 점도 뺀다.
-    function picItemPx(it) {
-      const wrap = it && it.picWrap;
-      if (!wrap) return 99;
-      // 세는 물건만 — 물건 하나의 전체 크기(합쳐 그린 사탕·풍선은 g 상자를 잰다)
-      let m = 99;
-      wrap.querySelectorAll('.tp-obj, .tp-sh, .tp-cube, .tp-piece').forEach((e) => {
-        const cls = e.getAttribute('class') || '';
-        if (/tp-key|tp-lab/.test(cls)) return;
-        const par = e.parentElement && e.parentElement.closest ? e.parentElement.closest('.tp-obj, .tp-sh, .tp-cube, .tp-piece') : null;
-        if (par) return;                                  // 물건 안쪽 조각은 세지 않는다
-        const r = e.getBoundingClientRect();
-        if (r.width < 1 || r.height < 1) return;
-        m = Math.min(m, Math.min(r.width, r.height));
-      });
-      return m;
-    }
 
     function sizePicProblem(it) {
       const host0 = it.el;
@@ -62202,145 +62283,11 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
       }
       showAnswerThenNext(it);                             // 두 번 틀리면 정답과 푸는 법
     }
-    // 두 번 틀렸을 때: □에 정답을 초록으로, 아이 답은 작게 옆에, 푸는 법 한 줄을 □ 근처에(Q1 E3)
+    // 두 번 틀렸을 때: 풀이 걸음을 보여 준다. 답은 [답 보기]를 눌러야 나온다
     function showAnswerThenNext(it) {
-      const ans = Problems.normAnswer(it.p.answer);
       it.revealed = true; it.done = true;
-      clearCand();
-      say('');
-      const box = it.targets.length ? it.boxes[it.targets[0].key] : null;
-      // 아이가 쓴 답은 □ 안이 아니라 정답 줄 옆에 '네가 쓴 답 3'으로(Q1 S3)
-      let mineText = '';
-      if (it.L.kind === 'expr' && it.L.answer) {
-        const full = it.L.answer.fullAns || (Array.isArray(it.p.answer) ? it.p.answer : []);
-        it.targets.forEach((tg, idx) => {
-          const b0 = it.boxes[tg.key]; if (!b0) return;
-          const m0 = $('.pv', b0); if (m0) m0.remove();
-          const sl = it.L.slots.find((s) => s.id === tg.slot);
-          const v = (full.length === 3 && sl && sl.pos != null) ? full[sl.pos] : full[idx];
-          if (v != null) b0.insertAdjacentHTML('beforeend', `<span class="pv pv-ok">${esc(String(v))}</span>`);
-        });
-      } else if (it.L.kind === 'connect') {
-        drawConnect(it, true);
-      } else if (box) {
-        const mine = $('.pv', box);
-        if (mine && mine.textContent.trim()) { mineText = it.targets.length > 1 ? answerTextOf(it) : mine.textContent.trim(); mine.remove(); }
-        const mine2 = $('.pv-mine', it.el); if (mine2) mine2.remove();
-        box.insertAdjacentHTML('beforeend', `<span class="pv pv-ok">${esc(String(ans))}</span>`);
-      }
-      // (4c-13 A5) 고르기: 정답 보기에 초록 테두리 + 체크. 글자가 없는 보기면 '정답은 이 모양이야' + 그 모양
-      let ansLabel = String(ans);
-      // (4c-16 5) 비교 기호는 소리 내어 읽을 수 있게 말로
-      const CMPW = { '<': '작다(<)', '>': '크다(>)', '=': '같다(=)' };
-      if (CMPW[String(ans)]) ansLabel = '‘' + CMPW[String(ans)] + '’';
-      // (4c-14 C4) 몫·나머지 답은 '85 r 1'이 아니라 아이 말로
-      if (it.p && it.p.answer && it.p.answer.q != null) ansLabel = '몫 ' + it.p.answer.q + ', 나머지 ' + it.p.answer.r;
-      let ansShape = '';
-      if (it.L.kind === 'pick') {
-        const want = String(it.p.answer == null ? '' : it.p.answer);
-        const btns = $$('.pickbtn', it.el);
-        const hitB = btns.filter((b) => String(b.dataset.pick) === want)[0] || null;
-        btns.forEach((b) => { b.classList.remove('okc'); const k0 = $('.okcheck', b); if (k0) k0.remove(); });
-        if (hitB) {
-          hitB.classList.add('okc');
-          hitB.insertAdjacentHTML('beforeend', okCheckSvg());
-          const txt = (hitB.textContent || '').trim();
-          const sv0 = [...hitB.querySelectorAll('svg')].filter((s2) => !s2.classList.contains('okcheck'))[0];
-          // (4c-16 5) 기호 보기는 글자 대신 말로 — '정답은 ‘크다(>)’야'
-          if (txt && CMPW[txt]) ansLabel = '‘' + CMPW[txt] + '’';
-          else if (txt) ansLabel = txt;
-          else if (sv0) { ansShape = sv0.outerHTML; ansLabel = t('answerBox'); }
-        }
-      }
-      if (it.vis) {
-        const picked = it.L.kind === 'pick' ? it.pick : (mineText || answerTextOf(it));
-        showVisReveal(it, picked == null ? '' : String(picked));
-        const nb = $('[data-role="confirm"]', el);
-        nb.textContent = t('next'); nb.setAttribute('data-next', '1'); nb.classList.remove('mint'); nb.classList.add('yellow');
-        setProgress();
-        return;
-      }
-      if (window.Manip && (S.settings.lang !== 'en' || (window.Why && /^t_c2_/.test(String(it.p.kind))))) { showPlainReveal(it, mineText); return; }
-      const how = explainOf(it, u);
-      // (4c-17 6.2) 공개한 초록 정답 위에는 빨간 표시를 두지 않는다
-      if (it.L.kind !== 'pick') it.el.querySelectorAll('.ans-box .mark.wrong, .vcell .mark.wrong, .islot .mark.wrong').forEach((m) => m.remove());
-      $$('.hintbox', it.el).forEach((x) => x.remove());   // 정답을 보여 줄 때는 힌트를 걷는다
-      it.el.classList.remove('has-hint'); it.hintOn = false;
-      const probEl = $('.prob', it.el);
-      $$('.ansline', it.el).forEach((x) => x.remove());
-      // (4c-15 1) '정답은 ' + 답 + 조사 — 답은 한 번만 나온다
-      const ansSay = t('answerIs', { a: S.settings.lang === 'en' ? ansLabel : withCop(ansLabel, 'ya') });
-      if (probEl) {
-        probEl.insertAdjacentHTML('beforeend', `<div class="ansline"><div class="r1"><b>${ansSay}</b>`
-          + (ansShape ? `<span class="ansshape">${ansShape}</span>` : '')
-          + (mineText ? `<span class="mine">${t('youWrote', { v: esc(mineText) })}</span>` : '')
-          + `</div><span class="how">${t('howTo', { h: how })}</span></div>`);
-      }
-      // (4c-13 A4) 문제·□·정답·푸는 법이 모두 문제 영역 안에 — 그림부터 줄이고, 그래도 모자라면 푸는 법을 한 줄로
-      layoutReveal(it);
-      const said = ansSay + ' ' + t('howTo', { h: how });
-      if (window.FX && FX.say) FX.say(said);
-      const btn = $('[data-role="confirm"]', el);
-      btn.textContent = t('next');
-      btn.setAttribute('data-next', '1');
-      btn.classList.remove('mint'); btn.classList.add('yellow');
-      setProgress();
-    }
-    // (4c-13 A4) 정답 공개 뒤 배치: ① 그림을 먼저 줄이고 ② 그래도 넘치면 푸는 법을 한 줄로 줄인다
-    function layoutReveal(it) {
-      const hostEl = it.el;
-      const fits = () => { if (picReq(it)) sizePicProblem(it); else fitOne(); };
-      fits();
-      const probEl = $('.prob', hostEl);
-      if (!probEl) { clampMarks(it); return; }
-      // (4c-15 13) 정답 공개에서도 그림 속 물건이 10px 이상이 되게 —
-      //   먼저 정답 줄 글자를 한 단계 줄여 그림 자리를 만들고(12), 그래도 모자라면 그림을 키운다.
-      (function growItems() {
-        const sl = $('.pic-slot', hostEl);
-        const hasPic = sl && getComputedStyle(sl).display !== 'none' && !hostEl.classList.contains('no-pic');
-        if (!hasPic || picItemPx(it) >= 10) return;
-        if (!probEl.classList.contains('tight')) { probEl.classList.add('tight'); fits(); }
-        if (picItemPx(it) >= 10) return;
-        if (!probEl.classList.contains('tight2')) { probEl.classList.add('tight2'); fits(); }
-        if (picItemPx(it) >= 10) return;
-        for (let k = 0; k < 4 && picItemPx(it) < 10 && (it.picScale || 1) < 1.5; k++) {
-          it.picScale = Math.min(1.5, (it.picScale || 1) * 1.14);
-          fits();
-        }
-      })();
-      let guard = 0;
-      while (overCard(hostEl) && guard++ < 12) {
-        const sl = $('.pic-slot', hostEl);
-        const hasPic = sl && getComputedStyle(sl).display !== 'none' && !hostEl.classList.contains('no-pic');
-        // (4c-15 12·13) 그림이 있으면 그림을 먼저 줄인다 — 단, 그림 속 물건이 10px 밑으로 가면 멈춘다
-        // (4c-15 13) 물건이 10px 밑이면 그림을 조금씩 키워 본다(글자를 줄이기 전에)
-        if (hasPic && picItemPx(it) < 10 && (it.picGrow || 0) < 4 && (it.picScale || 1) < 1.5) {
-          it.picGrow = (it.picGrow || 0) + 1;
-          it.picScale = Math.min(1.5, (it.picScale || 1) * 1.14);
-          fits();
-          if (picItemPx(it) < 10) continue;
-          break;
-        }
-        if (hasPic && (it.picScale || 1) > 0.56 && picItemPx(it) >= 10) {
-          const before = it.picScale || 1;
-          it.picScale = Math.max(0.55, Math.round((before - 0.1) * 100) / 100);
-          fits();
-          if (picItemPx(it) < 10) { it.picScale = before; fits(); hostEl.dataset.picFloor = '1'; }
-          else continue;
-        }
-        const pich = parseFloat(getComputedStyle(hostEl).getPropertyValue('--pich')) || 0;
-        if (hasPic && pich > 44 && !hostEl.dataset.picFloor) {
-          hostEl.style.setProperty('--pich', Math.max(40, Math.round(pich * 0.85)) + 'px');
-          if (it.picWrap) { try { window.Scene.fitMini(it.picWrap); } catch (e) { /* */ } }
-          fits(); continue;
-        }
-        if (!probEl.classList.contains('tight')) { probEl.classList.add('tight'); fits(); continue; }
-        // 마지막 두 단계: 카드 아래 여백을 0으로, 그래도 모자라면 정답 줄을 한 단계 더 작게
-        if (hostEl.style.paddingBottom !== '0px') { hostEl.style.paddingBottom = '0px'; fits(); continue; }
-        if (!probEl.classList.contains('tight2')) { probEl.classList.add('tight2'); fits(); continue; }
-        break;
-      }
-      clampMarks(it);
+      clearCand(); say('');
+      showSteps(it);
     }
     // (4c-13 A8·A16) 빨간 표시·체크가 상단 바·문제 글자를 덮지 않게 문제 영역 안으로 당긴다
     function clampMarks(it) {
@@ -63240,7 +63187,7 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
     const draft = Object.assign({}, getSt());
     let dirty = {};
     // (4c-9 3) '전체화면' 토글도 [저장]으로 확정되는 항목이다
-    const SAVED_KEYS = ['reviewMode', 'calmMotion', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
+    const SAVED_KEYS = ['reviewMode', 'calmMotion', 'showHow', 'showAns', 'sheetsPerDay', 'levelBonus', 'gaugeSize', 'rewardKind', 'rewardRobux', 'rewardMoney', 'rewardMins', 'rewardText', 'sound', 'voice', 'showReco', 'timeCrit', 'inkDelay', 'fullscreen'];
     const el = mount(h(`<div class="screen parent ui14">${uTop({ title: gt('settings'), back: 'data-act="home"', noSet: true })}
       <div class="tabs u-pills">${['records', 'settings', 'grow'].map((k) => `<button class="tab ${k === tab ? 'on' : ''}" data-tab="${k}">${k === 'grow' ? gt('tabGrow') : t('tab' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
       <div class="panel"></div></div>`));
@@ -63365,6 +63312,8 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
           ${row(t('setFull'), `${tog('fullscreen', t('setFull'))}`, { note: t('setFullNote'), cls: 'sg-tog-row', attr: 'data-tog-row="fullscreen"' })}
         </div></section>
         <section class="sg-group"><h3>${gt('sgParent')}</h3><div class="sg-list">
+          ${row(t('setHow'), tog('showHow', t('setHow')), { note: t('setHowNote'), cls: 'sg-tog-row', attr: 'data-tog-row="showHow"' })}
+          ${row(t('setAns'), tog('showAns', t('setAns')), { note: t('setAnsNote'), cls: 'sg-tog-row', attr: 'data-tog-row="showAns"' })}
           ${row(t('setReview'), tog('reviewMode', t('setReview')), { note: t('setReviewNote'), cls: 'sg-tog-row', attr: 'data-tog-row="reviewMode"' })}
           ${link(gt('sgPrivacy'), '', 'data-do="privacy"')}
           ${link(gt('sgTerms'), '', 'data-do="terms"')}
@@ -65276,6 +65225,15 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});   // 첫 화면 그림이 먼저 오게 화면이 뜬 뒤에
     if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+    // 열어 둔 화면이 옛 판에 머물지 않게: 다시 볼 때와 30분마다 새 판을 묻고, 새 판이 자리를 잡으면 홈에서 쉬고 있을 때 저절로 바꾼다
+    let fresh = !navigator.serviceWorker.controller, stale = false, asked = Date.now();
+    const quiet = () => !!document.querySelector('#app > .home') && !document.querySelector('.ov, .overlay, .modal, input:focus');
+    const swap = () => { if (stale && quiet()) { stale = false; if (save() !== 'blocked') location.reload(); } };
+    const ask = () => { if (stale) { swap(); return; } if (Date.now() - asked < 60000) return; asked = Date.now(); navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (fresh) { fresh = false; return; } stale = true; setTimeout(swap, 400); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) ask(); });
+    setInterval(() => { if (document.visibilityState === 'visible') { if (stale) swap(); else if (Date.now() - asked > 1800000) ask(); } }, 5000);
   }
 })();
 </script>
