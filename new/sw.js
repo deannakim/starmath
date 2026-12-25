@@ -1,6 +1,6 @@
 // 오프라인 저장: 한 번 열면 인터넷 없이도 동작 + 느린 망에서 3.5초 타임아웃 시 저장본 즉시 응답
 // 앱(코드)은 버전마다 새 칸에, 그림·글꼴(a/)은 버전과 상관없는 칸에 둔다. a/ 의 정리는 js/assets.js 가 한다
-const VERSION = 'starmath2-v175';
+const VERSION = 'starmath2-v176';
 const ASSETS = 'starmoa-assets';
 const NET_TIMEOUT_MS = 3500;
 const FILES = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
