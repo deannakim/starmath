@@ -1793,7 +1793,7 @@
     played = next(S()); J.start(played);
   }
   // 문을 나선다. 멈춰 둔 것이 있으면 그대로 잇고, 마친 날에는 같은 초원을 더 거닐 수 있다
-  function mode() { if (state === 'paused' || state === 'rest') return state; if (due(S(), H.today())) return 'day'; return state === 'home' && played !== null && J ? 'home' : ''; }
+  function mode() { if (state === 'paused' || state === 'rest') return state; if (due(S(), H.today()) || (H.review && H.review() && next(S()) !== null)) return 'day';  /* 검수 모드: 하루 한 번 제한 없이 다음 이야기로 */ return state === 'home' && played !== null && J ? 'home' : ''; }
   api.link = (h) => { H = h; if (h.grade) grade = h.grade; };
   // 지금 사는 땅의 파일만 미리 받는다. 다른 땅 것도 이미 받았으면 지우지 않는다
   api.files = () => { if (!PACK || !H || !H.able() || !H.state().settings.setupDone) return []; const p = PACK[LD().id]; return [p.page].concat(p.files); };
