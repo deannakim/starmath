@@ -1833,7 +1833,7 @@
   Object.defineProperty(api, 'test', { get: () => ({ state, J, fr, ov, host, played }) });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script>window.SM_VILLAGE = {"1":"a/ea5e8de68acfa2c9.txt","2":"a/250e5c115aec3534.txt","3":"a/cde6f1900db5cce9.txt","4":"a/ca6ad76fdc63aa32.txt","5":"a/a9881a99989dc55a.txt","6":"a/969965eecdc9ff8c.txt"};</script>
+<script>window.SM_VILLAGE = {"1":"a/26a1383b593a66fb.txt","2":"a/4dbff0998f6d17a8.txt","3":"a/d20b78199f29a67f.txt","4":"a/da5ab8cebe878763.txt","5":"a/7b64c91709321296.txt","6":"a/ac4845784a88adab.txt"};</script>
 <script data-from="js/village.js">
 /* 시험용 마을(2026-12-28): 사람이나 AI 가 날짜를 골라 바로 플레이해 보는 화면. village.html?day=201
    앱과 떨어져 있다. 저장소를 읽지도 쓰지도 않아 아이의 기록이 바뀌지 않는다. 앱 어디에서도 이 주소로 가지 않는다.
@@ -1853,7 +1853,7 @@
   function bar() {
     const q = root.__q, W = root.__walk, $ = (s) => doc.querySelector(s), seen = (e) => !!e && !e.hidden && e.getClientRects().length > 0, e = doc.createElement('nav');
     e.id = 'vg'; e.setAttribute('aria-label', '시험용 도우미'); const st = doc.createElement('style'); st.textContent = CSS; doc.head.append(st);
-    const names = {}; q.DAYS.forEach((d) => { names[d[0]] = d[1]; });
+    const names = {}; q.DAYS.forEach((d) => { if (!d[3]) names[d[0]] = d[1]; });
     e.innerHTML = '<p role="status"></p><div><button class="m" data-v="go">가야 할 곳으로 걷기</button><button class="m" data-v="act">하기</button></div><div><button data-v="prev" aria-label="앞 날">◀</button><select aria-label="별나라 고르기">' + L.map((l) => '<option value="' + l.days[0] + '"' + (l === land ? ' selected' : '') + '>' + l.name + ' (' + l.id + '학년)</option>').join('') + '</select><select aria-label="날 고르기">' + land.days.map((d) => '<option value="' + d + '"' + (d === day ? ' selected' : '') + '>' + (names[d] || d) + '</option>').join('') + '</select><button data-v="next" aria-label="다음 날">다음 날 ▶</button></div>';
     doc.body.append(e); root.dispatchEvent(new Event('resize'));
     const B = (n) => e.querySelector('[data-v=' + n + ']'), say = e.querySelector('p'), leave = (d) => { root.location.search = url(d); }, act = $('#act'), cv = $('#map');
