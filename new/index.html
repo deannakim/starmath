@@ -5701,8 +5701,9 @@ star-cat[still] canvas{animation:none}
 <style data-from="css/story.css">
 /* 첫 장면(2026-12-26). 모든 창보다 위에 뜬다 */
 .story-ov { position: fixed; inset: 0; z-index: 980; overflow: hidden; background: #070D3A; touch-action: manipulation; }
-.story-ov canvas { position: absolute; display: block; }
-.story-ov.is-wait canvas { visibility: hidden; }
+.story-ov video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
+.story-ov video.is-tall { object-fit: cover; object-position: 50% 70%; }
+.story-ov.is-wait video { visibility: hidden; }
 .story-wait { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; font-size: 16px; font-weight: 800; }
 .is-wait .story-wait { display: flex; }
 .story-wait i { font-style: normal; font-size: 56px; line-height: 1; color: #FFD449; animation: storyWait 1.2s ease-in-out infinite alternate; }
@@ -5721,6 +5722,33 @@ star-cat[still] canvas{animation:none}
 .wm-story-btn:active { transform: scale(.94); background: #3B4DB0; }
 .wm-story-btn svg { width: 28px; height: 28px; display: block; }
 @media (prefers-reduced-motion: reduce) { .story-wait i { animation: none; } }
+</style>
+<style data-from="css/journey.css">
+/* 별냥이 모험(2026-12-28). 집 문을 나서면 화면 전체를 덮는다 */
+.jn-ov { position: fixed; inset: 0; z-index: 970; background: #16202E; overflow: hidden; }
+.jn-ov[hidden] { display: block; visibility: hidden; pointer-events: none; z-index: -1; }
+.jn-ov iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #16202E; }
+.jn-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: linear-gradient(#9ADAFF, #DDF3E0 62%, #8CCB3F); color: #1F2547; text-align: center; word-break: keep-all; }
+.jn-wait[hidden], .jn-btns[hidden] { display: none; }
+.jn-wait i { font-style: normal; font-size: 56px; line-height: 1; color: #FFD449; -webkit-text-stroke: 3px #4A2F1E; paint-order: stroke fill; animation: storyWait 1.2s ease-in-out infinite alternate; }
+.jn-wait.is-bad i { animation: none; opacity: .6; }
+.jn-wait b { font-size: 20px; font-weight: 900; }
+.jn-wait p { margin: 0; min-height: 24px; font-size: 16px; font-weight: 700; }
+.jn-btns { display: flex; gap: 12px; margin-top: 12px; }
+.jn-btns button { min-width: 128px; min-height: 48px; padding: 0 20px; border-radius: 16px; border: 2px solid #1F2547; background: #fff; color: #1F2547; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; }
+.jn-btns .jn-again { background: #1F2547; color: #fff; }
+.jn-btns button:active { transform: scale(.96); }
+.jn-btns button:focus-visible { outline: 3px solid #FFD449; outline-offset: 3px; }
+/* 어항에 물고기 넣기 */
+.jn-tray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #fff; color: #1F2547; text-align: center; }
+.jn-tray[hidden] { display: none; }
+.jn-tray p { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+.jn-tray div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-height: 200px; overflow: auto; }
+.jn-tray button { width: 84px; padding: 8px 4px; border: 0; border-radius: 16px; background: #E6F5FC; color: #1F2547; font: inherit; cursor: pointer; }
+.jn-tray button:active { transform: scale(.94); }
+.jn-tray img { display: block; width: 72px; height: 44px; margin: auto; object-fit: contain; }
+.jn-tray small { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .jn-wait i { animation: none; } }
 </style>
 <style data-from="css/house.css" id="house-css" media="not all">
 /* 별냥이의 집(그림자 문서 안에서만 쓴다). proto/room/style.css 에서 옮김 2026-12-24 */
@@ -5862,9 +5890,10 @@ span.tz{display:block;aspect-ratio:1}.tz svg{position:absolute;inset:0;width:100
     <div class="sm-boot-s">별냥이 교실을 준비하고 있어요…</div>
   </div>
 </div>
-<script>window.APP_BUILD = '179';</script>
+<script>window.APP_BUILD = '180';</script>
 <script>window.SM_FILES = {"font":"a/2c1029bc9d8a62ba.woff2","list":[["a/42d5e53fc79c8031.webp",260,260],["a/acd174ce8689638b.webp",260,260],["a/34551fbe6f4c21fc.webp",260,260],["a/993bac0b2391b106.webp",260,260],["a/fb48af0bb9dd3bdb.webp",260,260],["a/1d486219a2394615.webp",260,260],["a/211999a7e74a84f7.webp",260,260],["a/e9f0df620949c53d.webp",260,260],["a/ba8734bf189a7d5e.webp",168,168],["a/6ad1c2041ab92b3d.webp",480,490],["a/4d7513273e036fc2.webp",960,723],["a/6a35a7590f1b7e14.webp",160,130],["a/dc4116224c98a4d5.webp",160,122],["a/05cdff2096ec3185.webp",160,135],["a/b64ff532a06baad1.webp",160,153],["a/06ccd2ed57d1e67c.webp",160,118],["a/4d15ef1207885d0e.webp",160,276],["a/4d165ea20ba8f556.webp",160,154],["a/aa4be63f0657133a.webp",160,153],["a/d5b7ca6591576e49.webp",160,156],["a/4f6aac5ade79e27a.webp",240,261],["a/ca55ae3b8c80f169.webp",240,257],["a/51233532d7d2ddf3.webp",240,233],["a/1e263b3132669688.webp",240,269],["a/6a27c55b0438701e.webp",240,236],["a/cf44193d870aa6d4.webp",137,360],["a/f29d17ecf243cfb0.webp",240,245],["a/b56ae6fa05b029b6.webp",240,124],["a/d6562b7832d8e7e7.webp",240,244],["a/241e27d89ebaf974.webp",240,226],["a/aaf587d2498093d7.webp",240,349],["a/1e65f517201e44cd.webp",240,236],["a/32001939a2ea1afc.webp",880,1168],["a/716b7328285f5e8c.webp",880,1168],["a/d74cb706b143f770.webp",960,537],["a/29d63ffb0e846385.webp",220,214],["a/b64f840329604b96.webp",192,220],["a/09446c7c8da033e3.webp",220,142],["a/b94a1786b02978e0.webp",220,120],["a/6a58f030b07e8f28.webp",185,220],["a/ff2f955c7b22c12f.webp",220,170],["a/b54639c580dee423.webp",220,165],["a/c90c1e25980bfa99.webp",220,203],["a/ec7c362d6eb6b62c.webp",157,220],["a/677028717dcfda3a.webp",157,220],["a/ba14d821bb2972b5.webp",149,220],["a/3f4ddafffc510be6.webp",195,220],["a/377f63f14c1a8299.webp",300,42],["a/8354209fd1dd55ec.webp",300,101],["a/6cecbab42c68a3d0.webp",167,300],["a/5c82ed67517869ab.webp",300,73],["a/f39556b470b37576.webp",200,300],["a/c1238c3e11848e4b.webp",300,82],["a/6654e847d881b450.webp",300,197],["a/0727288735b1bc4d.webp",150,143],["a/4f6c9646cf24a11f.webp",360,187],["a/cffcccf3d65a47b2.webp",260,211],["a/725b20d752a1b0b4.webp",170,220],["a/83e4fe59115201c7.webp",162,190],["a/196abdb5dcac1d0f.webp",160,170],["a/9af6cd1c8c168398.webp",300,143],["a/7e9d24f92fc9f0f9.webp",360,178],["a/6d32b9e47f1ab919.webp",179,200],["a/58be16f399a3c558.webp",179,200],["a/2c6b12acce060290.webp",179,200],["a/9e8d1ae90510807a.webp",179,200],["a/efd66f8af7c8b0ea.webp",221,320],["a/fa1925efbcabe83f.webp",211,320],["a/ec4d6b772266e854.webp",259,320],["a/06c7bb02a2e0a60b.webp",285,320],["a/d92fd875514c483b.webp",300,216],["a/c33b42bf4114e90c.webp",378,418],["a/be7ceea219c48712.webp",212,240],["a/74f658f750cf5b2d.webp",229,240],["a/468eee1a49e68f04.webp",300,222],["a/4eaa9c13cb17f3eb.webp",177,240],["a/228a753ba0421542.webp",112,240],["a/08fd7ce8b62720a3.webp",203,240],["a/4a71b99ba1e49b34.webp",360,240],["a/29b929ed93fd1600.webp",240,215],["a/2a580a8588489b7a.webp",184,240],["a/200cd1bdaef44b92.webp",236,240],["a/886e32ffb5768bde.webp",260,159],["a/a0eb21ae72e0fffa.webp",260,254],["a/20ba667ef1d1f6e2.webp",474,158],["a/662cff72d8897e97.webp",240,207],["a/05289a04b6c010db.webp",240,206],["a/db1b88e3c723c686.webp",240,207],["a/461eacf57c4ca77b.webp",189,240],["a/7cb2089af1274f96.webp",190,240],["a/58a417b52cd37b2b.webp",230,240],["a/80878adf051bbab3.webp",230,240],["a/8f389123d8faaca2.webp",215,240],["a/82de95745c8218db.webp",210,240],["a/ebfaefbc0138d0c4.webp",237,240],["a/c55ff8868481905c.webp",240,220],["a/599502d87944c049.webp",240,209],["a/699e871462df2741.webp",240,237],["a/6ff8430017ec06a5.webp",222,240],["a/7e2fac8b9e8d99a4.webp",182,240],["a/6f62fcc65df8571d.webp",240,103],["a/f9a349e70c36197a.webp",100,130],["a/099d69d8a02f5cc1.webp",100,130],["a/9daa8c32c5eb3396.webp",197,240],["a/2aeaa7fa47898152.webp",147,150],["a/9c1be907aae6eddc.webp",240,236],["a/1918a5f7835eab11.webp",240,237],["a/1b1ffb76b9f41e63.webp",240,236],["a/c6dd1386efc3b493.webp",212,240],["a/5b77b0d0aa02a3ec.webp",193,240],["a/6c7b55748773261f.webp",195,240],["a/c6057e6bf1bf838e.webp",195,240],["a/4c90ba437030d894.webp",195,240],["a/2f1b4cfa0c79c898.webp",196,240],["a/e3735e124ab3c497.webp",260,65],["a/22fd84f3cd04c6f1.webp",420,48],["a/84c42ca7db1875f5.webp",144,240],["a/5ad6c5bcd52bb37d.webp",240,231],["a/b22abee37af161aa.webp",380,342],["a/2a8289f0b8756bf8.webp",900,296],["a/21dee8aad02327e5.webp",900,438],["a/65b7de2109f51aa7.webp",900,355],["a/58ec3fecbbd2ffb6.webp",900,510],["a/e5ab867e712cf520.webp",317,460],["a/2902866af67701fe.webp",382,460],["a/4cee9786edf22c9e.webp",460,361],["a/d6126a821ae67a22.webp",460,362],["a/e95f94c3d476cf0c.webp",426,460],["a/72a1645f98e80eb1.webp",425,460],["a/1724b97b7e1cfbc1.webp",460,400],["a/4b8c7d4257c9edc0.webp",192,192],["a/a7c57278fc219f5a.webp",192,192],["a/2ee694a9a47a0a20.webp",192,192],["a/4a87ae2731b3d818.webp",192,192],["a/53cc2c65db92a31b.webp",192,192],["a/8f935b27f98a046b.webp",192,192],["a/3f3d658de5749f31.webp",192,192],["a/2de42ca519e376c6.webp",192,192],["a/81d4866ca40e1687.webp",192,192],["a/69de24b4cd4b6b98.webp",192,192],["a/a7533a54d9dc0d0f.webp",192,192],["a/2e897c605b9fb592.webp",192,192],["a/56c7b35ec99a0395.webp",192,192],["a/c7ce43287745fdf8.webp",192,192],["a/6037fcb52294fe52.webp",192,192],["a/26b084c80ebe162c.webp",192,192],["a/b8121a0c312f93b6.webp",192,192],["a/017120d44f546edb.webp",192,192],["a/ff9792d2981a4597.webp",191,220],["a/9ca6b3d5fa0c995f.webp",98,112],["a/792284e09d531402.webp",89,112],["a/746bd8732dfe1a54.webp",108,112],["a/8b58774bf0342bc2.webp",112,80],["a/d2898c2fe60d4872.webp",112,88],["a/afa2e57d01a60559.webp",112,81],["a/c73fa31882cdd8cb.webp",112,91],["a/71d113d0657230fe.webp",112,65],["a/ff35a72721f5394e.webp",112,77],["a/223bf1decc5f1a84.webp",293,300],["a/37c39b5904b54b34.webp",109,112],["a/217a394efedb3ce9.webp",112,96],["a/0a83fe3915c6a191.webp",101,112],["a/280ac8baaa53a617.webp",112,110],["a/59978fd7e5f1f74b.webp",108,112],["a/609b6f95daa7d904.webp",112,92],["a/0406c7fb4ca28272.webp",112,104],["a/8b2887d59febc083.webp",102,112],["a/afcec21f1b707fc3.webp",112,78],["a/c91f2731a92089b1.webp",286,300],["a/2d832e26a22397a6.webp",112,93],["a/a1afbfbc4dc9a2a5.webp",107,112],["a/e2b3a1d804143b00.webp",112,92],["a/c3a97cbaa3f7539e.webp",112,96],["a/f69ddeac52c6bfff.webp",105,112],["a/4107624690357665.webp",112,104],["a/9a6954be71d7dbc4.webp",112,106],["a/c38e27e5af135d52.webp",95,112],["a/54f0ad53a6218a4b.webp",112,112],["a/79288df09469a2e7.webp",277,300],["a/cdfc1fcdf12ec19b.webp",112,78],["a/b69d7251bd0b1bf1.webp",89,112],["a/1fff40315069cf3d.webp",62,112],["a/c48d2555bab0d8ff.webp",112,81],["a/a3acf66af73646fe.webp",112,77],["a/157593b926d792c4.webp",109,112],["a/e8a1f596f7855b88.webp",112,101],["a/acc9b2dc44e574dd.webp",112,70],["a/5c7b5a0f244850bd.webp",112,68],["a/c8316d65592f84a3.webp",300,299],["a/b81b216d04bd96f2.webp",73,112],["a/144dbd1b612425ca.webp",112,56],["a/e92f90f2a9bea04d.webp",67,112],["a/4606a1b8b37e32c3.webp",112,59],["a/3b1b29cd9f89d19a.webp",95,112],["a/46899296f0e0f599.webp",76,112],["a/1065b996813851fb.webp",99,112],["a/2692b40618eeb851.webp",112,99],["a/84be8fca162ef700.webp",104,112],["a/b539b64dedc40fb6.webp",298,300],["a/55850036c4a8c18c.webp",112,76],["a/4fc50cb96f07d99a.webp",112,66],["a/9a7b740bedfbfd90.webp",96,112],["a/b5e57593f035a274.webp",110,112],["a/977f02770461639c.webp",112,84],["a/b2f4322401561217.webp",78,112],["a/8d29530688d3070d.webp",112,89],["a/b55be53080cf7da8.webp",112,98],["a/778a941c8d662f93.webp",112,112],["a/3f0e1e6038fe0af0.webp",298,300],["a/80b84a5b61a402fc.webp",112,76],["a/fac0cf2e60a02cf3.webp",112,111],["a/dd09c35754fba03d.webp",112,112],["a/630a8efb15b4e53e.webp",112,112],["a/4441159c0792dddb.webp",112,95],["a/d0954c033f2882d9.webp",112,102],["a/2a52178eda122310.webp",112,86],["a/00a22b77b654a28c.webp",112,109],["a/d127665564acb9ba.webp",112,77],["a/241d0d5e5afb8624.webp",300,297],["a/4c60efea216c2610.webp",112,100],["a/897ccc6334adbe69.webp",112,100],["a/cd4d649f966deb8d.webp",49,112],["a/fa6121c5776a82e5.webp",104,112],["a/62e0424965b8b24d.webp",99,112],["a/d2d684baa1fb90d8.webp",112,89],["a/542ed2fd9240cc06.webp",102,112],["a/b78de0d08573bad6.webp",112,102],["a/502add5aaad4d320.webp",112,71],["a/2bde9c883e4a032c.webp",202,300],["a/c17124c917daa322.webp",102,112],["a/708eb4493a47d9b5.webp",94,112],["a/e1e50bb21616d0c5.webp",112,87],["a/109192b391a6c8a5.webp",103,112],["a/28b24cd8ece1bf80.webp",110,112],["a/0081dfb06636bb42.webp",112,105],["a/5d9bdd46a7777fdd.webp",112,82],["a/d6c50e46167fe1af.webp",112,60],["a/58778aaf6538fa99.webp",112,87],["a/8aad8748f7190fa2.webp",298,300],["a/b0ebd38b792479f1.webp",88,112],["a/2392dd6cd9a83755.webp",90,112],["a/53e6332b459feb33.webp",112,112],["a/54d3a540590e95e9.webp",112,94],["a/7fdd16c50a3c074b.webp",112,109],["a/b754175f800f5abc.webp",112,78],["a/133b6beadc2caaaf.webp",112,67],["a/4f317a683cf2a038.webp",112,88],["a/94d6c2847bbc0c78.webp",112,108],["a/bc5e2ef4d7063c7c.webp",296,300],["a/b3c0ca292e89baeb.webp",112,106],["a/9a54e9cdb16b2680.webp",112,112],["a/66c839f28e48e1f1.webp",97,112],["a/856c9f3f6ac04f02.webp",104,112],["a/1c393891b3d69395.webp",112,109],["a/b5f1e5b316ab027f.webp",84,112],["a/1948ecd31af836c1.webp",112,80],["a/bf355e08e069d7d3.webp",112,75],["a/80ed038a546e1d20.webp",112,109],["a/986b0430af0c3c96.webp",300,300],["a/0675967867ad83e2.webp",112,98],["a/c9db515ffeea7fd3.webp",112,87],["a/db85a35449466694.webp",112,71],["a/7840cc1f2c837688.webp",72,112],["a/1b04fa38f3c5f4d4.webp",112,100],["a/00b09c37ced67b10.webp",105,112],["a/e7234d3c980e753f.webp",112,89],["a/041c8e5022a043a4.webp",112,78],["a/9d9fdfee6de522bc.webp",112,80],["a/01b5f83d841d2c06.webp",300,275],["a/09936f23732a4752.webp",62,112],["a/2f41774f69f2b384.webp",109,112],["a/06c460884dfbdf75.webp",112,67],["a/8f8e04aef87b75c8.webp",93,112],["a/4ffc543fbbde3a22.webp",100,112],["a/a7e0110d3befbd33.webp",112,50],["a/abbc89a0bcb509b7.webp",112,78],["a/78220deddbc63210.webp",112,87],["a/4fc4e8c98c1dbc08.webp",65,112],["a/40dac73cc10f1a08.webp",287,300],["a/7e9d23ac8020eb98.webp",112,96],["a/34fc247aecf1b3bf.webp",110,112],["a/2bccf5ae3b673ecd.webp",112,112],["a/d1b16c1749336b1d.webp",112,65],["a/d69c354cf134cfdd.webp",86,112],["a/151e2e071399ac54.webp",112,71],["a/e787213f6f077f52.webp",112,106],["a/b1a4ca2e2cefa33a.webp",112,111],["a/9f639f07ca92aea4.webp",112,68],["a/05743473c62a1f89.webp",300,145],["a/9b6d03855b5348d7.webp",82,112],["a/d198f7ec1e244ebd.webp",112,108],["a/1fe9732f1b90d5e1.webp",112,71],["a/62fcc8a13c413da1.webp",75,112],["a/0042f214726492e9.webp",112,96],["a/786ea3115ab4bef7.webp",112,70],["a/694e217b3aa70358.webp",112,101],["a/d8a329a70a3da541.webp",99,112],["a/49a5ae985988c7c8.webp",112,66],["a/37a23cdfa1ceaaf4.webp",281,300],["a/39fc840a7104ad23.webp",112,92],["a/a42c8a0289a6e0dc.webp",112,99],["a/6eff523daaa757f2.webp",112,78],["a/2c1b07447053e507.webp",99,112],["a/a7763687bdfcf16e.webp",112,71],["a/a7bafab94090f21f.webp",106,112],["a/106d6901bdf81b27.webp",112,89],["a/b87ba614ad112f42.webp",70,112],["a/973c6e53394980bc.webp",55,112],["a/f1c40980d61574c9.webp",300,201],["a/67d4c8dc3b20f697.webp",100,112],["a/96cfc8400a84a95b.webp",87,112],["a/beb9ac60218b9dc6.webp",112,111],["a/057090bcfe67ef60.webp",95,112],["a/cc6f7a6131a53e9e.webp",112,78],["a/bb4adee0a29aa206.webp",84,112],["a/1f0256b9d89dc60b.webp",112,89],["a/2768ac619b858a94.webp",112,73],["a/8b8b4a493963bd82.webp",112,104],["a/b56d8bf8766a272e.webp",260,300],["a/d11c71f670fec122.webp",280,215],["a/41dea3397c18e0ba.webp",140,116],["a/85744f7817199fe0.webp",140,138],["a/43c99466756fea32.webp",140,137],["a/c6eecbe3d67e77ca.webp",280,197],["a/e5b1f1a4d68ff0aa.webp",140,106],["a/36dc613730847269.webp",140,96],["a/4b16cd6de41bf6ff.webp",133,140],["a/c5ab5ea46cad1286.webp",280,155],["a/59dd4a745f235653.webp",140,91],["a/a1de19f905b0bb2d.webp",117,140],["a/593c06ac67c9a9bd.webp",128,140],["a/8246f4f830c12c15.webp",280,221],["a/3cf060670730f66e.webp",140,131],["a/0b9119d8bd82d166.webp",140,138],["a/55a9066f9be8c38a.webp",140,104],["a/78a377a4c9589bdf.webp",280,214],["a/bd0b23a5f7abc079.webp",140,109],["a/5398b19da9ba122b.webp",140,108],["a/22b7041719c3137f.webp",140,89],["a/aad387d5ee0d1f5c.webp",254,263],["a/0fcc1067991d7408.webp",140,100],["a/88ee99edff62526e.webp",104,140],["a/f9782b67b473319b.webp",140,102],["a/98b9dd4e62da214d.webp",280,205],["a/6f852505ffccf148.webp",140,117],["a/ae17f54641ff6c69.webp",132,140],["a/187773b8bca16e68.webp",140,52],["a/c5e91bd1a5020c80.webp",280,176],["a/6701f8a4bba06073.webp",125,140],["a/07012663929f00b3.webp",110,140],["a/02934443d7ed8ec6.webp",140,91],["a/d1d85dd35a3876b0.webp",280,198],["a/13c20d5ceec7df20.webp",114,140],["a/d7f28e8ba0a04806.webp",140,140],["a/6d5ccd5cab8dcd3a.webp",89,140],["a/86de6054a8cd8e7f.webp",280,204],["a/ec9120ea7ffb5813.webp",124,140],["a/7e29928f9a39a952.webp",140,92],["a/04d7c6bf1151ac34.webp",140,137],["a/6245836a23b8d6b3.webp",280,239],["a/f849d43cc905c9a3.webp",140,120],["a/4b5b99e1265e95ed.webp",112,140],["a/7ed5fef287157d85.webp",140,118],["a/fe9d617c9e352895.webp",280,203],["a/b30ceeb44a4703c4.webp",140,114],["a/e7a69a58ad5335c5.webp",140,103],["a/b3e0833ab56c3bfa.webp",140,82],["a/133e20d6d2d5c1cc.webp",280,233],["a/0b56bd8af71dfcbf.webp",139,140],["a/c87df8cd67751b8a.webp",140,136],["a/092694147a69b24d.webp",95,140],["a/602f165013586a11.webp",280,225],["a/71577da7bd142428.webp",140,139],["a/dd194d26390845c6.webp",125,140],["a/afd0684b34e4a3bc.webp",129,140],["a/c4823991fc62db3a.webp",280,227],["a/ccf07fd1a89d14c1.webp",101,140],["a/d428b26f4dd6d0b2.webp",140,103],["a/ac860ed6dd4bd99b.webp",92,140],["a/1d5ad19a87d6339c.webp",280,230],["a/5a6575f05ec4edf4.webp",124,140],["a/cf8d4a21ebdf2b46.webp",140,124],["a/ac409b9bc1ca31fe.webp",113,140],["a/4eeef31e631e978f.webp",280,181],["a/c8383d0431fc4af0.webp",140,56],["a/7f6356bb0acd419a.webp",136,121],["a/dade411446ec622d.webp",112,140],["a/c6552946b71f9562.webp",280,180],["a/da0fdbffc3300192.webp",140,139],["a/9b37d0e33dcc007b.webp",140,71],["a/801a431244e70d80.webp",140,113],["a/982afcb4b6efba60.webp",280,223],["a/1dc3a356e09a9c9d.webp",140,85],["a/6b51b368965cf2dd.webp",140,100],["a/b5875fc945b06252.webp",93,140],["a/7e19cf871a0ea3b3.webp",280,210],["a/89fe2cd245489181.webp",140,109],["a/7a702badac0964fd.webp",140,106],["a/7ca9aa93f37786b3.webp",136,140],["a/be44481e6440d951.webp",280,206],["a/065ba4770b01253a.webp",113,140],["a/ed2cd0e18f003b9a.webp",140,131],["a/15af79b645b5dc59.webp",108,140],["a/3e49324487a2794b.webp",280,186],["a/4cfc501ef9e6d75b.webp",140,118],["a/9655855eeb106213.webp",140,124],["a/a8d91a011d0c678d.webp",134,140],["a/e387f7408088aa63.webp",280,147],["a/085b3776991a215c.webp",127,140],["a/9218413c18d20fd9.webp",140,76],["a/4e6b0072e857c4b3.webp",136,140],["a/32cb6d3293ed7ec8.webp",280,191],["a/472e2c8db20226bc.webp",140,103],["a/473e2c7fa8fda95f.webp",120,140],["a/3223ff5b7587c82b.webp",136,140],["a/fe3040fe18ebcac9.webp",280,206],["a/0fbaead1e47b3b91.webp",110,140],["a/c5e8d925cfd4ca09.webp",140,102],["a/2a8a1744d3865290.webp",123,140],["a/a03c475c9d04ea28.webp",280,188],["a/4c6e03efb29f03b1.webp",134,140],["a/9318655a6c9f088f.webp",140,104],["a/afa2b03f59d36fa6.webp",140,80],["a/20a1d248f00b89b7.webp",280,218],["a/bbdfe2542f80d48b.webp",140,138],["a/e0afb77990b07e56.webp",107,140],["a/f35acea9c1315cf4.webp",133,140],["a/02074fa40b201b43.webp",280,216],["a/85cbdaed558ab576.webp",108,140],["a/20a1013a29c76cd3.webp",140,108],["a/697b735235a29e3e.webp",127,140],["a/0c72309080bdedfd.webp",280,236],["a/273bc8dc63c2d48f.webp",127,140],["a/3450ec3975f902cf.webp",140,135],["a/9a1462c97941ac7d.webp",116,140],["a/88c60ac540c31135.webp",280,194],["a/fea7e61b1fb4ae1b.webp",120,140],["a/13c64fb8e15c1c43.webp",125,140],["a/b7e92a7c5fd71252.webp",140,116],["a/64f60a7f24a09aea.webp",280,208],["a/c8578dece13b221e.webp",140,133],["a/ec32dd0c3646e751.webp",138,140],["a/c7f881cf8f7a17a8.webp",95,140],["a/ad799d07238421dc.webp",280,239],["a/c6f8d76e509d543e.webp",140,140],["a/3cb5cf0d400aabf5.webp",140,134],["a/d338ea708bd8e43a.webp",140,133],["a/3f3efd62416d9948.webp",280,188],["a/f0b00e5c6f79ec6c.webp",140,119],["a/fb645a872e986a72.webp",116,140],["a/649ecd49dbeaa77b.webp",91,140],["a/37b1ffebf7527f87.webp",280,153],["a/c22aebd1c23f8859.webp",119,140],["a/575a177cdfd16162.webp",140,121],["a/9eca2eafb09263c2.webp",140,102],["a/c29efe2e236c2a1e.webp",280,167],["a/6562ac8b55b80835.webp",140,93],["a/2a93f93f83bc6db8.webp",140,126],["a/26d42a4135f4efe1.webp",113,140],["a/feeb290e4b1e2c10.webp",280,197],["a/fb0557c947b830ca.webp",140,109],["a/6c104985736bb42c.webp",140,110],["a/c79bdaa391159a37.webp",140,82],["a/1a1803c2f525edd6.webp",211,248],["a/c10110024195cc9a.webp",140,120],["a/91050ed64b6da60a.webp",136,140],["a/a097882470ba21ac.webp",116,140],["a/30447a1766ca2fde.webp",280,151],["a/57f5a8ddde80c524.webp",140,117],["a/c32c5623db2f8266.webp",140,140],["a/f410e36fba8fb7aa.webp",140,139],["a/92d5fd059d4c9d3e.webp",280,198],["a/2bf50317be15f4d4.webp",140,105],["a/6eb6ae2d595aae36.webp",80,140],["a/d071aa7ff0f68327.webp",140,82],["a/4829bbf2077dba92.webp",280,187],["a/708ef16bb67880cc.webp",108,140],["a/afcf168766af0b5b.webp",140,113],["a/c80c7d1c34a327c7.webp",98,140],["a/47d10f67917264b0.webp",280,204],["a/df719a37ea1cac6c.webp",140,126],["a/003af51ba1301acd.webp",140,111],["a/16f0f946c0689b9a.webp",117,140],["a/e4f4f34addf0d04f.webp",280,206],["a/5bf6e942229880c8.webp",140,117],["a/729cafa2ea6e086a.webp",131,140],["a/651f1786e92115a6.webp",140,117],["a/91454dd5f984db6f.webp",280,191],["a/f29a5c802a0065d3.webp",140,103],["a/f4a8f3749ff51428.webp",140,116],["a/a0bcd268d30473e1.webp",140,123],["a/daa72217765c3d6e.webp",280,193],["a/f25a3f263052d844.webp",140,99],["a/ae4e97433af71559.webp",122,140],["a/b29269d990ba619e.webp",104,140],["a/0b3ea20c860759ce.webp",270,267],["a/c1391d63c877b053.webp",111,140],["a/4ce2df654c038719.webp",140,136],["a/ab7bf3fbefeb4e07.webp",140,128],["a/7f35c066670fb7d9.webp",280,199],["a/6ed247bbe6cbfb68.webp",99,140],["a/f9b20dabfc0f40e6.webp",140,116],["a/84773f76963f8bb5.webp",140,116],["a/502552c342f31471.webp",280,220],["a/4ea5d6b5d7ed7a18.webp",140,139],["a/f28dd9e82b65b86e.webp",113,140],["a/5d116bce0e093dd7.webp",140,106],["a/107f7589869ba16a.webp",280,229],["a/6f3da423e6d766c4.webp",140,130],["a/efd494cf89f520ba.webp",100,140],["a/de48d7f722b0cc20.webp",140,109],["a/5afec8c1e10f7c66.webp",280,219],["a/4820202fa2d2afb1.webp",140,119],["a/c0d3d09d796b9d78.webp",110,140],["a/3643ce6ade9f1949.webp",140,76],["a/87843f2d9ebad3d3.webp",268,225],["a/e05666a898519e14.webp",140,109],["a/c764b9f6c374138d.webp",117,140],["a/1b47ac02d3b1ff8b.webp",133,140],["a/5a39ae89de529876.webp",280,218],["a/de3d63f1fc95349f.webp",115,140],["a/62138e4e519012d1.webp",111,140],["a/ffb67d39b20d34af.webp",127,140],["a/abddcf27c4cf60fb.webp",280,203],["a/73aa8c4d83189954.webp",140,100],["a/ea7ac1fdc467c1bc.webp",116,140],["a/39bb38905265086f.webp",140,126],["a/912a9c5b758cf55f.webp",280,219],["a/ef94a520b1f3c5c5.webp",129,140],["a/0b87bf16fe76c07b.webp",131,140],["a/3ba9c25b403db0d9.webp",113,140],["a/e62033b43ec8b81e.webp",280,195],["a/34a0c32572309989.webp",138,140],["a/3ee92890e1cf315a.webp",132,140],["a/2b05246f7c4d9674.webp",140,135],["a/5f353680df7f15b1.webp",579,492],["a/89715000c25afa17.webp",707,583],["a/311ef00226d3ac62.webp",583,822],["a/7c6b4f9ef3dc1ed2.webp",442,322],["a/d0aba254b38b5c31.webp",457,678],["a/8d8f12a10dc49cd9.webp",196,385],["a/8e6efd5bf6a32d2d.webp",220,338],["a/2d99995175c6824c.webp",164,443],["a/d9c76c0a93096ae9.webp",359,380],["a/229b5bffa41646a5.webp",380,257],["a/5b49aac2053ceed9.webp",372,380],["a/671cec4cdf671526.webp",472,480],["a/ca49a574b3ff704f.webp",480,297],["a/c9aebdd0442f73a5.webp",480,467],["a/147a8d9eea775246.webp",304,380],["a/c4e62c3f6afa2156.webp",368,381],["a/95c56eaea4275a15.webp",380,370],["a/94112549d2e0f31b.webp",243,338],["a/f1338c0bde99d531.webp",246,344],["a/f86c1ab23e315266.webp",243,322],["a/cac6c67734a95ada.webp",246,343],["a/487610890804e9d4.webp",246,346],["a/6aa5224938cdcdc3.webp",294,238],["a/dd41f76b58e7c5e3.webp",84,118],["a/7464adc86013decb.webp",89,109],["a/cb68408b386be344.webp",80,84],["a/eaea78815fefbad2.webp",85,117],["a/e06e32cd7253ffe6.webp",280,347],["a/9cdae93bac1bafde.webp",258,300],["a/8419006650de87c5.webp",184,244],["a/5b4f272d3c8afe34.webp",228,330],["a/a358cab3e3148949.webp",300,295],["a/237436d511f898da.webp",330,208],["a/c3ec731cd09d25fb.webp",241,243],["a/16cd8091c9bcccc9.webp",312,302],["a/feaea63bb8bcf34d.webp",322,206],["a/3018a156db0cbcf3.webp",265,347],["a/fefd7cc20116d62b.webp",352,238],["a/88ee85972e4b8b9e.webp",275,302],["a/ba40aab134c58708.webp",218,325],["a/1844779971e826d7.webp",300,94],["a/311ac319a9f9e336.webp",223,287],["a/d43ade2c533b03b1.webp",223,287],["a/5d50a8c95f629614.webp",300,320],["a/174f652cdc867214.webp",191,288],["a/7c8667f20f971286.webp",241,333],["a/c957120685e0b4db.webp",285,287],["a/15bc3193b6271a6a.webp",340,258],["a/87aa627f54941549.webp",308,147],["a/d6b462504cb5da8c.webp",293,271],["a/5a32a7e7852ccc85.webp",298,273],["a/b9d471f1503b6563.webp",262,300],["a/c573ec238c2d2a4d.webp",227,299],["a/4feabc80ecbb5832.webp",220,301],["a/0156b6c7059a1d17.webp",254,300],["a/5f55e3ad2a17e0da.webp",215,300],["a/4833ff224b078fc4.webp",220,300],["a/d8933bf4aa95cc12.webp",209,301],["a/990f85532b5b8b45.webp",233,300],["a/f7156b1ad507f762.webp",403,403],["a/0a314e701d66b532.webp",406,492],["a/7c49b611d29d7149.webp",93,160],["a/76fb2e79ed372f8b.webp",520,701],["a/cb13884abcb3c40b.webp",520,706],["a/df76edf750273bef.webp",520,698],["a/f85d4c8593fd649a.webp",640,771],["a/94edb40e8d045a2a.webp",640,769],["a/7a9f91ca706833c1.webp",231,177],["a/15b31314e31cc39d.webp",225,228],["a/6dea0dd036d0a68a.webp",264,195],["a/fb62fccaec29bc6c.webp",277,112],["a/4d5dc13a3d34db6e.webp",268,136],["a/060447a952306371.webp",274,199],["a/638344fccb0efec6.webp",160,139],["a/1ed4802143210d35.webp",150,97],["a/386ccec948470cd6.webp",180,172],["a/94eb584a28386a77.webp",780,1035],["a/44da52c8ab7092fd.webp",780,1035],["a/934e2b72652d82cf.webp",120,124],["a/b6a3ef5f9771ff8d.webp",120,126],["a/47b11b2cdd884fc9.webp",92,107],["a/0f37b15bd4b56666.webp",94,107],["a/2d3b6fe611df31a1.webp",113,109],["a/d1a352bc275d0dde.webp",126,110],["a/a3713d45ee60c08d.webp",120,112],["a/8b977d63b6773e79.webp",108,113],["a/97c488473a9a078b.webp",113,113],["a/c404317eec4fe7b5.webp",107,109],["a/6d484cb903992713.webp",142,103],["a/721b658b14ca3900.webp",132,107],["a/10060187d65d87af.webp",131,103],["a/bdecabe219aefe79.webp",133,120],["a/e4283a15e2464e51.webp",135,141],["a/8f8b2e9728a6f0d7.webp",137,132],["a/f8843e273ba5b4d3.webp",124,142],["a/8c824ec53c0e0bdb.webp",146,138],["a/18fb133ea4a08bb2.webp",190,121],["a/e3412191e337c362.webp",190,122],["a/8a8b8d46a8bc6563.webp",190,148],["a/3337b0773b97fea5.webp",190,126],["a/090fc6863490a985.webp",190,134],["a/e6cd606f136ccdfa.webp",190,154],["a/70bd88f40096d184.webp",190,174],["a/92394ec1644b932f.webp",190,107],["a/0e9b47d5371ae82d.webp",190,101],["a/bf8083bd68e1352e.webp",190,138],["a/4ef723d8d838fdc5.webp",190,133],["a/586079857392444f.webp",190,148],["a/8d1673ef082bb44b.webp",190,114],["a/c0a3084e84865b9e.webp",175,190],["a/a1ebf4e64c728d15.webp",190,163],["a/53b009383dc72abf.webp",125,189],["a/07b551b9c248f86f.webp",439,741],["a/3daf177016caff6e.webp",439,741],["a/306abcf05c380c08.webp",583,822],["a/439cbe3b0b456b2e.webp",400,528],["a/8634a893063e9f2e.webp",400,528],["a/aed19d7df4ee024c.webp",260,110],["a/15a5b987565a0728.webp",260,180],["a/ce6fa84409090bea.webp",260,155],["a/185d7b000f19267f.webp",512,512],["a/069d6de7c3cf0eec.webp",234,307],["a/4706096beb4cd7b6.webp",1099,765],["a/01a806662fbdc37c.webp",223,122],["a/79898f5f72f77ba4.webp",221,122],["a/aa2c66510dfebb75.webp",223,99],["a/616cb7ba981272e7.webp",224,122],["a/9bc92a51b8bda9df.webp",179,88],["a/a1e81b427ba60ed2.webp",1073,181],["a/2f9be84497571e00.webp",159,107],["a/96f9bef2f2da557e.webp",1022,187],["a/7b102a641ea9175c.webp",174,112],["a/9e564d0247ed5f96.webp",981,196],["a/c943c9371a7a042c.webp",155,92],["a/e1a0ef33c1c933cf.webp",1065,192],["a/fd87b4674f04a634.webp",191,125],["a/51167b98a7ce7332.webp",1040,212],["a/6921684e652758d7.webp",135,125],["a/49c86f5ce48359ee.webp",1036,200],["a/885e66b7c99bc5e7.webp",168,116],["a/20b7c33026de8e70.webp",997,209],["a/f3489f080cd2d1e8.webp",158,71],["a/eb323f5cfc349a18.webp",1057,179],["a/a3db3b160eac60c9.webp",221,75],["a/3032cd9caae87533.webp",1071,123],["a/11e47593e22a93b5.webp",114,104],["a/1abbf68bc39d3820.webp",1075,179],["a/41c7c9eaf462d166.webp",258,197],["a/278cbb50e9110c0a.webp",198,139],["a/5ac95d1056226ceb.webp",249,186],["a/d7e65dfd71ddc439.webp",193,131],["a/2bd41d792a3fcf80.webp",282,165],["a/d874573f8bf6c527.webp",202,110],["a/dbfb88075da669f4.webp",259,168],["a/2ab1951e49014046.webp",197,111],["a/eb24ac92e3b8e13a.webp",264,192],["a/5a9cfc0e7c4dc0a5.webp",202,133],["a/800ccb5fb2668aca.webp",257,168],["a/3ef12f7427a1d569.webp",200,114],["a/83eb9811fbd3e072.webp",97,75],["a/764097a4a96e0764.webp",76,56],["a/ce9119600ecc1b69.webp",104,64],["a/78321f76ab942555.webp",78,49],["a/b6d6ba665fe24c6b.webp",225,80],["a/8aeff871d9443cc7.webp",166,41],["a/e6e43aece6c1cf90.webp",228,90],["a/0e8213812229952a.webp",166,42],["a/153e4a20861cac4a.webp",228,82],["a/4d7351cf77014cf4.webp",166,41],["a/8442cb23b01c0842.webp",229,73],["a/8c43d584a1a5bc0a.webp",166,42]]};</script>
-<script>window.SM_STORY = null;</script>
+<script>window.SM_STORY = {"tall":"a/e47da8f120963da0.mp4","wide":"a/c2a33e47bcbfa0dd.mp4"};</script>
+<script>window.SM_JOURNEY = {"page":"a/74ce14f477d7edd3.txt","files":["a/0149bfa37f0d6e19.webp","a/03ed60adca2e147e.webp","a/0672895456395746.webp","a/083e6052d84fcc76.webp","a/084a716829df75e5.webp","a/0f8ab3aeb9d0c853.webp","a/1016d8088510cd2d.webp","a/106b9d1b150b933d.webp","a/1281973bc275d27b.webp","a/17322d4417d72c12.webp","a/182a18cee669f58c.webp","a/18b1c7287ac0cb61.webp","a/1a5f75465ab07fa3.webp","a/1b4a313f0b30fb0b.webp","a/1d2f6b88a99b9063.webp","a/1ddeba9f28062e7b.webp","a/1df8f16cbddb8ab2.webp","a/1e764ce3c9ddc64a.webp","a/1f1556f790748dcb.webp","a/200d2ad5591d606e.webp","a/2085ba162b0fd1ee.webp","a/214c2c15e3379f6d.webp","a/2213efb17d2a357e.webp","a/242fbb906367c491.webp","a/2518fb27eb0bea60.webp","a/255937585dee0d68.webp","a/258ebb80980ee85a.webp","a/2597884758aeb901.webp","a/2cfe32aaf8ff86a4.webp","a/2f122a8da2575731.webp","a/2f9422298be22522.webp","a/30179be29fbaf94a.webp","a/309ebb65eb29141d.webp","a/3135425d4e9a03e5.webp","a/3424f69f67a3ae0c.webp","a/346bc747e1bc6f33.webp","a/357d758e059c58bc.webp","a/3b027c042051ebc5.webp","a/3dacd4e2400665a0.webp","a/4085644a4e0438ca.webp","a/4110b19308022bd7.webp","a/4149e5654b88a686.webp","a/419427d80ce3d344.webp","a/4276e158bd00050a.webp","a/4334dee295edd26c.webp","a/4619dc31e3211bb5.webp","a/467adf1569c36c88.webp","a/4893711cdc4b98a8.webp","a/4ae8046afa04cb1f.webp","a/4d32dd0e35edc34c.webp","a/4e5b16bff7c78568.webp","a/4ede057eaa37629c.webp","a/4fa3b3794613002a.webp","a/50142dcb42cd4816.webp","a/50ea726a4834c53c.webp","a/51ce64c4bd660820.webp","a/528e21023b2cb799.webp","a/52c64139295a516a.webp","a/56ef36734e348761.webp","a/575740b0ab861b55.webp","a/5803f7b251958e59.webp","a/5922130407c933b2.webp","a/5a8014a53b178ab1.webp","a/5cbce3a4f42597dc.webp","a/5d42c673e51f9a02.webp","a/5e27c6b32a6cec5e.webp","a/605a105a53d27bff.webp","a/60aadebcc08b12fe.webp","a/6148204418cca109.webp","a/6159487a8c052919.webp","a/6358a01a673ae091.webp","a/63dec9d72629ee68.webp","a/6429191665f231f5.webp","a/677611183bb191ed.webp","a/6786ac6b666c1865.webp","a/6af1ea2ce8c37d3a.webp","a/6b55493fdaa2ed66.webp","a/6ba7ceb02156ae83.webp","a/6bd273622303cc8f.webp","a/6d1ebc6223942b38.webp","a/6df31bd3f3be18ca.webp","a/738c67f9242485b6.webp","a/75ad2a3fb6e29774.webp","a/766ef380cc7bf6fe.webp","a/76d8180193637cc3.webp","a/784deed8c3aadc69.webp","a/78e4524ac8592831.webp","a/7f40460074e389a4.webp","a/7f9ca5b5e936e51a.webp","a/823fc12d3d3e6d67.webp","a/83b5de74c54265b5.webp","a/84f344a3cb744432.webp","a/850fa9f78213704a.webp","a/86d5bd6d4ba15451.webp","a/8844aed2a328a6b3.webp","a/8b11df8be5510928.webp","a/8c984550f1c2b75b.webp","a/8c9cc140b2167768.webp","a/8ed318e692210d36.webp","a/912daff96d7f66b3.webp","a/9166ce7dcea0ba98.webp","a/916bf6ff6209a414.webp","a/925574ac3e526b57.webp","a/9273325651ee613f.webp","a/92a82202b374289d.webp","a/94ea3f1f7ba9d748.mp3","a/96314c65cce4cfc1.webp","a/966045333190f283.webp","a/96ac5475576d14dc.webp","a/97063b5e512ce33c.webp","a/971ffc5320709e9c.webp","a/976a38083cc206fa.webp","a/99126079154c5f03.webp","a/9934cb6fa580e5af.webp","a/9e26387f9b2cae37.webp","a/9e401750365d7f5a.webp","a/9efa2f254e1034db.webp","a/a0e08d55ef595486.webp","a/a0f1aaca89443b98.webp","a/a162523f3ab3a06a.webp","a/a5f4098b4408d2a6.webp","a/a641d0e1aa6b015f.webp","a/a714aaee037cecb5.webp","a/a86d92f7b25e4c77.webp","a/a8a88e3ae07bfc46.webp","a/a94b86535846ebc1.webp","a/a9c1745294757269.webp","a/ab6bf64311c31713.webp","a/ab9cac85fe2f6605.webp","a/aca20d6e1249083f.webp","a/b12918c446663190.webp","a/b15ebef10e38064a.webp","a/b1ff4f4fcb73a705.webp","a/b2bca973ef36f1d7.webp","a/b530f9e1d351e268.webp","a/b677cb304771dce3.webp","a/b8293adce6e366d8.webp","a/b8f24643eddcbd36.webp","a/ba556b11f16bce82.webp","a/ba56a84e471df247.webp","a/bacb4fd9a77331ce.webp","a/bbef4396126c1f57.webp","a/bc1167a33800f5f2.webp","a/bc3359c3ab3a4e24.webp","a/bdf32391c5dfde5a.webp","a/bebee5759d225f06.webp","a/c24d7444a5b6a77e.webp","a/c4f70031740a8f48.webp","a/c51f722579e1c0a6.webp","a/c6d68ef5e97a6d66.webp","a/c993822af41f9b9b.webp","a/c9db37f94cba557b.webp","a/cb1b88fad4eaaed7.webp","a/cbd2838656c82700.webp","a/ce1500b7f9804ee4.webp","a/cefd747227a2f2c5.webp","a/d33e41a3c78b26f5.webp","a/d506ed3a6abb5eb0.webp","a/d9c83c8a7624b307.webp","a/da7576e4e4e5025c.webp","a/da78e54873ba8b26.webp","a/dab258f33a455f6d.webp","a/dbe0b188937ca877.webp","a/dc537f3f7e05375d.webp","a/df6563951aa78cf8.webp","a/e05758d9eb95980a.webp","a/e0db070a20885a14.webp","a/e424797beb34331f.webp","a/e66c1f59dec98a8b.webp","a/e6a34be3bd3b31df.webp","a/e712571611e95955.webp","a/e7697af91beafbfc.webp","a/e79d7d0d67addfee.webp","a/e7e36170d5dad5c6.webp","a/e89283af7d1f386e.webp","a/e950c179d573712b.webp","a/ea26dc8f85cbc37f.webp","a/ea5f01d0845a4c9d.webp","a/eb561d4f7f4a01f3.webp","a/ebce0b4dd2fbfd90.webp","a/ee95cfef046d09e1.webp","a/ef2f49c865e23551.webp","a/f09dc6390925d5a1.webp","a/f1ef22d3c20887ea.webp","a/f4de37a1f393f720.webp","a/f55a9285e0d53611.webp","a/f597ddc7baccddca.webp","a/f5a57ce444f3dc92.webp","a/f72cdd70ea12e2ab.webp","a/f7bbcef571a86854.webp","a/f828d8d8ab37ae4b.webp","a/f848f92f3fa347b0.webp","a/f96ca52aa0d2ecf6.webp","a/fa1e38714e1831b8.webp","a/fcf6751102e084d3.webp","a/fdcf32eac3cdde0d.webp","a/ff652b74d8f59dfc.webp","a/ff878b6c58f01f0c.webp"]};</script>
 <script data-from="js/assets.js">
 /* 그림·글꼴 파일(2026-12-24). 빌드가 그림을 a/<내용 해시>.webp 로 빼고 window.SM_FILES 에 목록을 넣는다.
    순서: 첫 화면 그림 → 글꼴 → 나머지를 뒤에서 조금씩 받아 저장. 저장 칸(starmoa-assets)은 앱 버전과 따로라, 새 버전이 나와도 바뀐 파일만 받는다.
@@ -5901,7 +5930,7 @@ span.tz{display:block;aspect-ratio:1}.tz svg{position:absolute;inset:0;width:100
   // 나머지 받기: 목록에서 저장 안 된 것만, 한 번에 4개씩. 끊겨도 다음에 이어 받는다
   let filling = null;
   const fill = () => filling || (filling = (async () => {
-    SMAssets.state = 'filling'; const c = await box(), all = [F.font].concat(F.list.map((x) => x[0])), base = new URL('a/', location.href).href, have = new Set((await c.keys()).map((r) => 'a/' + r.url.slice(base.length)));
+    SMAssets.state = 'filling'; const c = await box(), JN = root.SM_JOURNEY, all = [F.font].concat(F.list.map((x) => x[0]), JN ? [JN.page].concat(JN.files) : []), base = new URL('a/', location.href).href, have = new Set((await c.keys()).map((r) => 'a/' + r.url.slice(base.length)));
     all.forEach((n) => { if (have.has(n)) known.add(n); }); const todo = all.filter((n) => !have.has(n)); SMAssets.left = todo.length; let bad = 0;
     await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length && bad < 6) { const n = todo.shift(); try { await c.put(n, await get(n, true)); known.add(n); SMAssets.left--; } catch (e) { bad++; } } }));
     if (SMAssets.left > 0) { SMAssets.state = 'partial'; return; }
@@ -25826,7 +25855,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       recoHint: '읽은 숫자', recoFix: '눌러서 고치기',
       fixTitle: '별이가 잘못 읽었어요', fixAsk: '내가 쓴 숫자를 눌러 주세요', rewrite: '다시 쓰기',
       askTitle: '별이가 헷갈려 해요', askSub: '내가 쓴 숫자는 어느 쪽이에요?', askBtn: '{d}?',
-      hmWeek: '월,화,수,목,금,토,일', hmWeekT: '이번 주 출석', noticeT: '알림', noticeStudy: '오늘의 공부가 남아 있어요', noticeNone: '새 소식이 없어요', hmTodayT: '오늘의 공부', navHome: '홈', navJourney: '별 여행', navSet: '설정', hmOne: '한 번만 더 하면 오늘 끝!', hmTwo: '두 번 하면 오늘 끝!', hmDone: '오늘 몫을 다 했어요!', storyT: '첫 이야기', storyAlt: '아기별들이 하늘에서 떨어지고, 별냥이와 요정별냥이가 별을 찾으러 떠나요', storyWait: '이야기를 펼치고 있어요', storySkip: '건너뛰기', storyAgain: '다시 보기', storyGo: '출발!', storyClose: '닫기', storyFail: '인터넷에 연결하면 볼 수 있어요', mapTitle: '별 여행', mapNow: '여기 있어요', mapNextGoal: '다음 목표', mapGoalLeft: '다음 별나라까지 {n}개 남았어요', mapGoalDone: '이 단원 완료! 다음 별나라로 가요', mapGoalGo: '출발', levelShort: '{n}단원', sheetsShort: '{a}/{b}장',
+      hmWeek: '월,화,수,목,금,토,일', hmWeekT: '이번 주 출석', noticeT: '알림', noticeStudy: '오늘의 공부가 남아 있어요', noticeNone: '새 소식이 없어요', hmTodayT: '오늘의 공부', navHome: '홈', navJourney: '별 여행', navSet: '설정', hmOne: '한 번만 더 하면 오늘 끝!', hmTwo: '두 번 하면 오늘 끝!', hmDone: '오늘 몫을 다 했어요!', storyT: '첫 이야기', storyAlt: '별들이 하늘에서 떨어지고, 별냥이와 요정별냥이가 별을 찾으러 떠나요', storyWait: '이야기를 펼치고 있어요', storySkip: '건너뛰기', storyAgain: '다시 보기', storyGo: '출발!', storyPlay: '이야기 보기', storyClose: '닫기', storyFail: '인터넷에 연결하면 볼 수 있어요', mapTitle: '별 여행', mapNow: '여기 있어요', mapNextGoal: '다음 목표', mapGoalLeft: '다음 별나라까지 {n}개 남았어요', mapGoalDone: '이 단원 완료! 다음 별나라로 가요', mapGoalGo: '출발', levelShort: '{n}단원', sheetsShort: '{a}/{b}장',
 
       // 단원 안 5단계 (단계 B)
       stage1: '강의', stage2: '예제', stage3: '세로셈', stage4: '연습', stage5: '섞기',
@@ -25945,7 +25974,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
       recoHint: 'I read', recoFix: 'Tap to fix',
       fixTitle: 'I read it wrong', fixAsk: 'Tap the number you wrote', rewrite: 'Write again',
       askTitle: 'Starry is not sure', askSub: 'Which number did you write?', askBtn: '{d}?',
-      hmWeek: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', hmWeekT: 'This week', noticeT: 'Notices', noticeStudy: "Today's study is waiting", noticeNone: 'Nothing new', hmTodayT: "Today's learning", navHome: 'Home', navJourney: 'My journey', navSet: 'Settings', hmOne: 'One more and you are done!', hmTwo: 'Two to go today!', hmDone: 'All done for today!', storyT: 'The first story', storyAlt: 'Baby stars fall from the sky, and Star Cat and Fairy Star Cat set out to find them', storyWait: 'Opening the story', storySkip: 'Skip', storyAgain: 'Watch again', storyGo: "Let's go!", storyClose: 'Close', storyFail: 'Connect to the internet to watch', mapTitle: 'Star journey', mapNow: 'You are here', mapNextGoal: 'Next goal', mapGoalLeft: '{n} left to the next world', mapGoalDone: 'Unit complete! On to the next world', mapGoalGo: 'Go', levelShort: 'Level {n}', sheetsShort: '{a}/{b} sheets',
+      hmWeek: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', hmWeekT: 'This week', noticeT: 'Notices', noticeStudy: "Today's study is waiting", noticeNone: 'Nothing new', hmTodayT: "Today's learning", navHome: 'Home', navJourney: 'My journey', navSet: 'Settings', hmOne: 'One more and you are done!', hmTwo: 'Two to go today!', hmDone: 'All done for today!', storyT: 'The first story', storyAlt: 'Stars fall from the sky, and Star Cat and Fairy Star Cat set out to find them', storyWait: 'Opening the story', storySkip: 'Skip', storyAgain: 'Watch again', storyGo: "Let's go!", storyPlay: 'Watch the story', storyClose: 'Close', storyFail: 'Connect to the internet to watch', mapTitle: 'Star journey', mapNow: 'You are here', mapNextGoal: 'Next goal', mapGoalLeft: '{n} left to the next world', mapGoalDone: 'Unit complete! On to the next world', mapGoalGo: 'Go', levelShort: 'Level {n}', sheetsShort: '{a}/{b} sheets',
 
       // unit steps (stage B)
       stage1: 'Lesson', stage2: 'Example', stage3: 'Vertical', stage4: 'Practice', stage5: 'Mixed',
@@ -55236,7 +55265,7 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
 
   // ---------- 경험치를 주는 일 ----------
   //   공부로만 번다. 하루 상한(DAILY_CAP)은 매일 하는 일에만 걸고, 단원·평가 보너스는 상한 밖이다.
-  const XP = { correct: 1, sheet: 5, dayGoal: 10, lesson: 5, unitDone: 50, unitTest: 20 };
+  const XP = { correct: 1, sheet: 5, dayGoal: 10, lesson: 5, unitDone: 50, unitTest: 20, story: 20, storyStar: 50 };
   const DAILY_KINDS = ['correct', 'sheet', 'dayGoal', 'lesson'];
   const DAILY_CAP = 40;
 
@@ -55316,6 +55345,9 @@ self.DIGIT_TRAJ={"kind":"traj","N":46,"w":0,"layers":[{"in":46,"out":32,"scale":
     } else if (type === 'unitTest') {
       const u = num(e.unit); if (u == null || g.tests.indexOf(u) >= 0 || !(num(e.score) >= 0.8)) return result(0);
       g.tests.push(u); add = XP.unitTest;
+    } else if (type === 'story') {   // 모험 하루(하루에 하나뿐이라 상한 밖). 별을 돌려보낸 날은 더 준다. 같은 날을 두 번 세지 않는 것은 Journey.finish 가 지킨다
+      add = XP.story + (e.last ? XP.storyStar : 0);
+    } else if (type === 'storyStar') { return result(0);
     } else {
       if (type === 'lesson') { const id = String(e.id || e.unit || ''); if (!id || g.lessons.indexOf(id) >= 0) return result(0); g.lessons.push(id); }
       const day = String(e.day || ''); if (!day) return result(0);
@@ -55703,7 +55735,7 @@ const FIG = { f1: '우주비행사', f2: '아기 공룡', f3: '꿀벌', f4: '마
 FN.forEach((k) => { IT[k] = { t: 'top', n: FIG[k], c: [1, 1], h: 74, box: 1 }; });
 Object.keys(S.at).forEach((k) => { if (!IT[k] || !has(k) && k !== 'shelf') delete S.at[k]; });
 // 어항은 다른 가구처럼 사서 놓는다. api.tank 가 있으면(모험) 물고기를 부른 쪽이 그린다
-if (api.tank) { A.tank = api.tank.art; S.at.tank = S.at.tank || { u: 2, v: 0, r: 0 }; } Object.keys(S.at).forEach((k) => { if (S.at[k].on && !S.at[S.at[k].on]) delete S.at[k]; }); if (!S.at.shelf) S.at.shelf = { u: 0, v: 0, r: 0 };
+if (api.tank) A.tank = api.tank.art; Object.keys(S.at).forEach((k) => { if (S.at[k].on && !S.at[S.at[k].on]) delete S.at[k]; }); if (!S.at.shelf) S.at.shelf = { u: 0, v: 0, r: 0 };
 if (!WALLS[S.wall]) S.wall = 'cream'; if (!FLOORS[S.floor]) S.floor = 'wood';
 // 룰렛: [열쇠 수, 칸의 각도]. 넓이가 그대로 나올 확률이다(45, 17, 28, 10%). 꽝 없음
 const WHEEL = Hs.WHEEL, MID = WHEEL.map(([, w], i) => WHEEL.slice(0, i).reduce((a, x) => a + x[1], 0) + w / 2 - WHEEL[0][1] / 2);
@@ -55737,6 +55769,7 @@ function freeSpot(k) {
 }
 // 옷장은 처음 한 번만 빈 벽 앞에 놓아 준다. 창문이나 액자를 가리지 않는 문 쪽 벽이 먼저다
 if (!S.wd) { S.wd = 1; if (!S.at.ward) { const hid = (p) => Object.keys(S.at).some((o) => S.at[o].w === 'R' && S.at[o].a < p.u + 2 && p.u < S.at[o].a + IT[o].c[0]), p = [2, 3, 1, 4, 0].map((u) => ({ u, v: 0, r: 1 })).find((q) => !why('ward', q) && !hid(q)) || freeSpot('ward'); if (p) S.at.ward = p; } save(); }
+if (api.tank && !S.at.tank) { const p = { u: 2, v: 0, r: 0 }, q = why('tank', p) ? freeSpot('tank') : p; if (q) S.at.tank = q; }
 // 어항 속 물고기: 유리 앞면의 기울기(가로 2 : 세로 1) 그대로 기울어 헤엄친다. 그림 좌표는 어항 그림 가로 400 기준
 function swim(fp) {
   const t = A.tank, c = document.createElement('canvas'), px = lim(K * Math.min(3, devicePixelRatio || 1) * 1.25, 1, 4) /* 화면에 보이는 크기만큼만 그려야 물고기가 깨지지 않는다 */, k = px * t.w / 400, g = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, F = [['minnow', .95, .62, 0, .3], ['crucian', 1.1, .5, 2.1, .62], ['koi', 1.4, .42, 4, .9]].map(([n, len, v, p, d]) => { const i = new Image(); i.src = A.fish[n]; return { i, len, v, p, d }; }); c.width = Math.round(t.w * px); c.height = Math.round(300 * px); g.imageSmoothingQuality = 'high'; c.style.cssText = `position:absolute;left:${t.x}px;top:${t.y}px;width:${t.w}px;height:300px;pointer-events:none`; fp.append(c);
@@ -55890,7 +55923,7 @@ async function stroll(x, y, rug) {
   if (rug && g[0] === u && g[1] === v) return use(rug, g); if (!(await walkTo(g, id, 210))) return; if (wall) { cs.dir = x < 0 ? 2 : 3; return drawCat(); }
   const n = Math.random(); if (n < .25) { talk(['룰루랄라~', '여기 좋다!', '산책은 즐거워!'][Math.floor(Math.random() * 3)]); cls('hop', 1000); } else if (n < .4) { pose = 'sit'; drawCat(); }
 }
-async function door() { const id = ++run; beat(); snd.tap(); await down(id); if (id !== run) return; const wide1 = api.out && [[DOORA() + 1, 1], [DOORA() + 1, 0]].find((c) => !blocked(...c) && route(c)), g = wide1 || [DOORA(), 0]; if (!route(g) || !(await walkTo(g, id, 240))) return; cs.dir = 3; drawCat(); return api.out ? outing(id) : react('door', id); }
+async function door() { const id = ++run; beat(); snd.tap(); await down(id); if (id !== run) return; const wide1 = api.out && [[DOORA() + 1, 1], [DOORA() + 1, 0]].find((c) => !blocked(...c) && route(c)), g = wide1 || [DOORA(), 0]; if (!route(g)) { if (api.out) { cs.dir = 3; drawCat(); return outing(id); } return; } /* 가구에 막혀도 나가는 문은 열린다 */ if (!(await walkTo(g, id, 240))) return; cs.dir = 3; drawCat(); if (!api.out && api.shutDoor && api.shutDoor()) { snd.tap(); return talk(api.shutDoor(), 3400); } return api.out ? outing(id) : react('door', id); }
 async function idle() { if (dead || deco || held || anim || scene || api.covered() || performance.now() - moved < 3500 || $('.ov') || document.hidden) return; const ks = Object.keys(S.at).filter((k) => k !== 'shelf'); if (ks.length && Math.random() < .6) { const k = ks[Math.floor(Math.random() * ks.length)]; if (!/^lamp/.test(k)) { if (api.out) mute = run + 1; return use(k); } } const id = ++run; await down(id); if (id !== run) return; for (let i = 0; i < 20; i++) { const c = [Math.floor(Math.random() * S.N), Math.floor(Math.random() * S.N)]; if (!blocked(...c) && route(c)) return walkTo(c, id); } }
 let tick = 0; const beat = () => { clearInterval(tick); if (dead) return; tick = setInterval(idle, 6500); };
 // ── 손: 그림이 실제로 그려진 곳만 잡힌다
@@ -56193,105 +56226,161 @@ root.StarShop = { open };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-from="js/story.js">
-/* 첫 장면(2026-12-26): 아기별들이 떨어지고, 요정별냥이가 도움을 청하고, 별냥이와 함께 길을 떠난다. 15.5초, 글자 없음.
-   그림은 assets/story/ 에 있고, 빌드에 story 를 붙일 때만 들어간다(python3 -I tools/build.py <번호> story). 없으면 Story.on() 이 false 라 단추도 화면도 없다.
-   그림(다 합쳐 1.6MB, 화면 방향에 맞는 것만)은 이 장면을 볼 때 받는다. 못 받으면 조용히 닫고 다음에 다시 보여 준다. */
+/* 첫 장면(2026-12-26, 영상으로 바꿈 2026-12-28): 별들이 떨어지고, 요정별냥이가 도움을 청하고, 별냥이와 함께 길을 떠난다. 약 17초, 글자와 소리 없음.
+   영상은 assets/story/tall.mp4(세로)·wide.mp4(가로)이고, 빌드에 story 를 붙일 때만 들어간다(python3 -I tools/build.py <번호> story). 없으면 Story.on() 이 false 라 단추도 화면도 없다.
+   화면 방향에 맞는 것 하나(3MB 남짓)만, 이 장면을 볼 때 받는다. 못 받으면 조용히 닫고 다음에 다시 보여 준다. */
 (function (root) {
   'use strict';
-  const FILES = root.SM_STORY || null, doc = root.document;
-  // 조각의 자리: 가로 그림은 1500x1000, 세로 그림(p…)은 1000x1778 안의 [x, y, 너비, 높이]
-  const BOX = { s1: [369, 510, 351, 341], hill: [0, 723, 1502, 279], phill: [0, 1464, 1002, 316], cat2: [319, 405, 333, 475], fairy2: [618, 335, 494, 443], pair3: [255, 149, 1054, 733], walkA: [531, 631, 205, 267], walkN: [531, 631, 205, 260], walkB: [531, 631, 205, 275], fairy4: [721, 592, 256, 236] };
-  const box = (n) => { const b = BOX[n]; return { x: b[0], y: b[1], w: b[2], h: b[3] }; };
-  const SAME = ['s1', 'cat2', 'fairy2', 'pair3', 'walkA', 'walkN', 'walkB', 'fairy4'], WIDE = ['bg1', 'hill', 'bg2', 'bg3', 'bg4'], TALL = ['p1', 'phill', 'p2', 'p3', 'p4'];
-  const I = {}, TAU = Math.PI * 2, WAIT_MS = 10000;
-  const one = (n) => (I[n] ? Promise.resolve() : new Promise((ok, no) => { const i = new Image(); i.onload = () => { (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { I[n] = i; ok(); }); }; i.onerror = () => no(new Error('story ' + n)); i.src = FILES[n]; }));
-  const load = (tall) => Promise.all(SAME.concat(tall ? TALL : WIDE).map(one));
-  const has = (tall) => SAME.concat(tall ? TALL : WIDE).every((n) => I[n]);
+  const FILES = root.SM_STORY || null, doc = root.document, WAIT_MS = 20000;
+  const STILL = [.6, 6.4, 10.4, 15.6];   // 움직임 줄이기를 켠 기기에서 멈춰 보여 줄 때
+  // 통째로 받아 두고 튼다: 저장해 둔 파일을 조각으로 달라고 하면 못 여는 기기(사파리)가 있다
+  const got = {}, get = (n) => got[n] || (got[n] = fetch(FILES[n]).then((r) => { if (!r.ok) throw new Error('story ' + r.status); return r.arrayBuffer(); }).then((b) => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch((e) => { delete got[n]; throw e; }));
 
-  // 그림판 하나에 t 초의 모습을 그린다. 같은 t 는 늘 같은 그림이다
-  function painter(cv) {
-    const x = cv.getContext('2d');
-    let W = 1500, H = 1000, P = false;   // P: 세로 화면인가
-    /* eslint-disable */
-    const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(t,a,b)=>cl((t-a)/(b-a)),io=u=>u*u*(3-2*u),out=u=>1-Math.pow(1-u,3),back=u=>1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2),lerp=(a,b,u)=>a+(b-a)*u;
-    const DUR=15.5;
-    // P: 세로 화면(1000x1778)인가. 가로는 1500x1000
-
-    // 바탕: 아주 천천히 다가간다
-    const bg=(n,z,ax=W/2,ay=H/2)=>{if(P)n='p'+n.slice(2);x.save();x.translate(ax,ay);x.scale(z,z);x.translate(-ax,-ay);x.drawImage(I[n],0,0,W,H);x.restore()};
-    const spark=(X,Y,r,a,c='#fff')=>{if(a<=0||r<=0)return;x.save();x.globalAlpha*=a;x.translate(X,Y);x.fillStyle=c;x.shadowColor='#ffc8ff';x.shadowBlur=14;x.beginPath();for(let i=0;i<8;i++){const q=i*TAU/8,k=i%2?r*.2:r;x[i?'lineTo':'moveTo'](Math.sin(q)*k,-Math.cos(q)*k)}x.closePath();x.fill();x.restore()};
-    const glow=(X,Y,r,rgb,a)=>{if(a<=0)return;const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(.45,`rgba(${rgb},${a*.42})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)};
-    const tw=(t,i,sp=1.25)=>Math.pow(Math.max(0,Math.sin((t*sp+i*.37)*TAU/1.6)),2);
-    const spr=n=>{const m=box(n);x.drawImage(I[n],m.x,m.y,m.w,m.h)};
-    const at=(ax,ay,dx,dy,s,r,f,sx=1,sy=1)=>{x.save();x.translate(ax+dx,ay+dy);x.rotate(r);x.scale(s*sx,s*sy);x.translate(-ax,-ay);f();x.restore()};
-    const shade=(X,Y,rx,ry,a,c='12,70,30')=>{x.fillStyle=`rgba(${c},${a})`;x.beginPath();x.ellipse(X,Y,rx,ry,0,0,TAU);x.fill()};
-    const wings=(t,P)=>P.forEach(([X,Y,r],i)=>spark(X,Y,r*(.5+.7*tw(t,i)),tw(t,i)));
-    const halo=(t,X,Y,r,day)=>{const p=.5+.5*Math.sin(t*4.2);x.save();if(!day)x.globalCompositeOperation='lighter';glow(X,Y,r*(3+.7*p),'255,140,255',.62+.3*p);x.restore()};
-    const wand=(t,X,Y,r)=>{const p=.5+.5*Math.sin(t*4.2);x.save();x.globalCompositeOperation='lighter';glow(X,Y,r*2,'255,120,255',.05+.09*p);x.restore();for(let i=0;i<5;i++){const u=(t*.55+i/5)%1,q=i*2.4+Math.floor(t*.55+i/5)*1.7;spark(X+Math.cos(q)*r*(.9+u*1.3),Y+Math.sin(q)*r*(.9+u*1.3),r*.3*Math.sin(u*Math.PI),Math.sin(u*Math.PI))}};
-    // 장면 1: 하늘에 있던 아기별들이 떨어지고 빈자리만 남는다
-    const SP=[[190,470,.32,1.35],[390,370,.25,1.75],[590,560,.4,1.05],[770,400,.27,1.95],[815,640,.31,1.5],[250,770,.28,2.15],[470,860,.26,2.3],[700,900,.3,2.45],[165,1010,.24,1.62]];
-    const SL=[[250,230,.36,1.35],[470,120,.24,1.75],[690,250,.42,1.05],[905,130,.28,1.95],[1090,270,.34,1.5],[1290,150,.26,2.15],[430,370,.27,2.3],[1240,400,.3,2.45],[850,420,.25,1.62]];
-    const hole=(X,Y,r,a)=>{if(a<=0)return;x.save();x.globalAlpha*=a;x.translate(X,Y);x.strokeStyle='#8fb4ff';x.lineWidth=4;x.lineJoin='round';x.setLineDash([9,8]);x.beginPath();for(let i=0;i<10;i++){const q=i*TAU/10,k=i%2?r*.56:r;x[i?'lineTo':'moveTo'](Math.sin(q)*k,-Math.cos(q)*k)}x.closePath();x.stroke();x.restore()};
-    function s1(t){const ST=P?SP:SL,GY=P?1760:1010,DX=P?55:190,FY=P?1650:915;bg('bg1',1);const m=box('s1');ST.forEach(([X,Y,s,t0],i)=>{const u=seg(t,t0,t0+1.25),e=u*u,shake=u?0:Math.max(0,1-(t0-t)/.5)*7*Math.sin(t*46+i);hole(X,Y,170*s,seg(t,t0+.1,t0+.5)*.95);
-    if(u>=1)return;const px=X+e*DX+shake,py=Y+e*(GY-Y)+(u?0:Math.sin(t*2.4+i)*5);
-    if(u>.08){x.save();x.lineCap='round';const l=(60+260*e)*(s/.32)*.55,a=Math.atan2(GY-Y,DX);[-.55,0,.55].forEach((k,j)=>{const ox=-Math.sin(a)*k*170*s,oy=Math.cos(a)*k*170*s,bx=px+ox-Math.cos(a)*165*s,by=py+oy-Math.sin(a)*165*s,L=l*(j===1?1.25:.85),g=x.createLinearGradient(bx,by,bx-Math.cos(a)*L,by-Math.sin(a)*L);g.addColorStop(0,'rgba(255,224,110,.95)');g.addColorStop(1,'rgba(255,224,110,0)');x.strokeStyle=g;x.lineWidth=26*s;x.beginPath();x.moveTo(bx,by);x.lineTo(bx-Math.cos(a)*L,by-Math.sin(a)*L);x.stroke()});x.restore()}
-    glow(px,py,250*s,'255,214,80',.3);x.save();x.translate(px,py);x.rotate(u*1.1*(i%2?-1:1));x.scale(s,s);x.drawImage(I.s1,-m.w/2,-m.h/2);x.restore()});
-    {const hn=P?'phill':'hill',m2=box(hn);x.drawImage(I[hn],m2.x,m2.y,m2.w,m2.h)}
-    ST.forEach(([X,Y,s,t0],i)=>{const v=seg(t,t0+1.12,t0+1.75);if(v>0&&v<1){glow(X+DX,FY+15,170*s/.3*(0.5+v),'255,224,110',.7*(1-v));spark(X+DX,FY-60*v,30,1-v,'#ffe98a')}})}
-    // 장면 2: 요정이 울며 날아와 빈 하늘을 가리킨다
-    function s2(t){bg('bg2',1+t*.004);const HP=[[350,520],[480,390],[570,540],[690,420],[840,520],[850,365]];if(P)HP.forEach(([X,Y],i)=>{hole(X,Y,[44,50,38,46,44,36][i],.95)});
-    (P?HP:[[607,112],[748,222],[876,80],[1013,255],[1120,140],[1265,270],[1365,85]]).forEach(([X,Y],i)=>{const a=tw(t,i,.7);glow(X,Y,75,'130,180,255',.38*a)});
-    const h=seg(t,1.35,1.75),hop=-34*Math.sin(h*Math.PI),br=Math.sin(t*2.6)*.008;const C=P?{x:315,y:1565,s:1.16}:{x:480,y:870,s:1},F=P?{x:628,y:825,s:1.13,g:1480}:{x:870,y:560,s:1,g:828};shade(C.x-8*C.s,C.y-12*C.s,136*C.s*(1+hop/200),18*C.s,.42);at(480,870,C.x-480,C.y-870+hop,C.s,h>0&&h<1?-.02:0,()=>spr('cat2'),1-br,1+br);
-    const u=back(io(seg(t,.15,1.35))),dx=lerp(620,0,u),dy=lerp(-330,0,u)+Math.sin(t*2.5)*13,r=lerp(.28,0,u)+Math.sin(t*2.5+.8)*.018;shade(F.x+2+dx,F.g,108*F.s,17*F.s,.34*u);
-    at(870,560,F.x-870+dx,F.y-560+dy,F.s,r,()=>{x.save();x.globalCompositeOperation='lighter';glow(690,560,170,'255,120,255',.3);glow(1050,560,150,'255,120,255',.28);x.restore();halo(t,1062,455,36);spr('fairy2');wings(t,[[652,474,20],[675,512,32],[726,646,28],[1084,500,28],[1019,647,28]]);wand(t,1062,455,36);
-    for(const [X,Y,o] of [[841,522,0],[979,496,.5]]){const v=((t*.75+o)%1);if(t>1.1){x.save();x.globalAlpha*=Math.min(1,(1-v)*3);x.fillStyle='#7fdcff';x.strokeStyle='#2ba9e6';x.lineWidth=3;x.translate(X-2,Y+8+v*v*150);x.beginPath();x.moveTo(0,-14);x.bezierCurveTo(4,-5,10,0,10,6);x.arc(0,6,10,0,Math.PI);x.bezierCurveTo(-10,0,-4,-5,0,-14);x.fill();x.stroke();x.restore()}}});}
-    // 장면 3: 손을 맞댄다
-    function s3(t){bg('bg3',1+t*.005);x.save();if(P){x.translate(466,1500);x.scale(.74,.74);x.translate(-735,-870)}const p=back(seg(t,.0,.55)),b=Math.abs(Math.sin(Math.max(0,t-.7)*3.3)),j=t>.7?-20*b:0,q=t>.7?(b-.5)*.018:0;[[490,865],[945,862]].forEach(([X,Y])=>shade(X,Y,150*(1-b*.08),17,.34*cl(p)));
-    at(735,870,0,j,lerp(.82,1,p),0,()=>{x.save();x.globalCompositeOperation='lighter';glow(1190,570,210,'255,120,255',.26);x.restore();spr('pair3');wings(t,[[1243,490,34],[1168,550,24],[1163,668,32],[1277,447,18]]);wand(t,1042,522,30);
-    const v=seg(t,.45,1.2);x.save();x.lineCap='round';x.strokeStyle='#fff3a0';x.shadowColor='#ffd640';x.shadowBlur=18;x.lineWidth=16;const k=t<1.2?Math.sin(v*Math.PI/2):.8+.2*Math.sin(t*6);x.globalAlpha*=v;[-.55,0,.55].forEach(a=>{const r1=48+18*k,r2=r1+34*k;x.beginPath();x.moveTo(731+Math.sin(a)*r1,592-Math.cos(a)*r1);x.lineTo(731+Math.sin(a)*r2,592-Math.cos(a)*r2);x.stroke()});x.restore()},1-q,1+q);
-    for(let i=0;i<14;i++){const v2=seg(t,.45+i%3*.1,1.7+i%4*.12);if(v2>0&&v2<1){const a=-Math.PI/2+(i-6.5)*.23,d=out(v2)*(230+i%4*55);spark(731+Math.cos(a)*d,560+Math.sin(a)*d+v2*v2*70,20+i%3*8,1-v2,i%2?'#fff':'#ffe98a')}}x.restore()}
-    // 장면 4: 함께 길을 떠난다
-    function s4(t){bg('bg4',1+t*.012,W/2,P?640:250);(P?[[137,1214],[871,1110],[775,608]]:[[190,775],[1229,715],[1100,292]]).forEach(([X,Y],i)=>{const a=tw(t,i*1.4,.9);x.save();x.globalCompositeOperation='lighter';glow(X,Y,[120,130,95][i],'255,214,70',.5*a);x.restore();spark(X+[52,58,42][i],Y-[52,58,40][i],[24,26,18][i]*(.4+a),a,'#fff7c0')});
-    const u=t/4.6,s=P?lerp(1.5,.86,u):lerp(1.2,.8,u),fy=P?lerp(1640,1130,u):lerp(985,745,u),st=t*7.2;
-    const cx=P?500-125*s:lerp(610,668,u),fr=Math.floor(st/TAU*4+.5)%4,wn=['walkA','walkN','walkB','walkN'][fr],ch=(888-[884,878,893,878][fr])*s*.9;shade(cx,fy-6,62*s,15*s,.36,'120,66,20');at(633,888,cx-633,fy-888+ch,s,Math.cos(st)*.03,()=>spr(wn));
-    const f=P?500+108*s:lerp(868,828,u),fh=Math.sin(t*2.7)*12*s;shade(f-10,fy-32*s,54*s,13*s,.32,'120,66,20');at(845,818,f-845,fy-70*s-818+fh,s,Math.sin(t*2.7+.7)*.03,()=>{x.save();x.globalCompositeOperation='lighter';glow(770,735,85,'255,120,255',.24);glow(915,745,85,'255,120,255',.24);x.restore();halo(t,950,639,24,1);spr('fairy4');wings(t,[[768,718,20],[921,738,20],[766,774,16],[906,774,16]]);wand(t,950,639,24)})}
-    const SC=[[0,4.2,s1],[3.9,8.3,s2],[7.7,11.5,s3],[10.9,15.5,s4]];
-    function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='#070d3a';x.fillRect(0,0,W,H);SC.forEach(([a,b,f],i)=>{if(t<a||(t>b&&i<3))return;const al=i?io(seg(t,a,Math.min(a+.55,SC[i-1][1]))):io(seg(t,0,.3));if(al<=0)return;if(al<1&&i){draw.o||(draw.o=document.createElement('canvas'));if(draw.o.width!==W)Object.assign(draw.o,{width:W,height:H});const o=draw.o.getContext('2d');o.drawImage(cv,0,0);f(t-a);x.setTransform(1,0,0,1,0,0);const [cx,cy]=[0,...(P?[[500,900],[460,1200],[500,1100]]:[[750,480],[735,560],[750,620]])][i],R=al*(P?1350:1000);x.save();x.beginPath();x.rect(0,0,W,H);x.arc(cx,cy,R,0,TAU,true);x.clip();x.drawImage(draw.o,0,0);x.restore();x.strokeStyle='#fff6c8';x.lineWidth=14;x.beginPath();x.arc(cx,cy,R,0,TAU);x.stroke()}else{x.globalAlpha=al;f(t-a);x.globalAlpha=1}})}
-    /* eslint-enable */
-    return { DUR, SC, draw, turn(tall) { P = tall; W = tall ? 1000 : 1500; H = tall ? 1778 : 1000; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return [W, H]; } };
-  }
-
-  // o: { t 글자, again 다시 보기로 열었나, onSeen 봤거나 건너뜀, onClose }
+  // o: { t 글자, again 다시 보기로 열었나, onSeen 봤거나 건너뜀, onGo 처음 보고 출발을 누름, onClose, onFail }
   function open(o) {
     if (!FILES || doc.querySelector('.story-ov')) return null;
     const t = o.t, el = doc.createElement('div'); el.className = 'story-ov is-wait'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('storyT'));
-    el.innerHTML = `<canvas role="img" aria-label="${t('storyAlt')}"></canvas><div class="story-wait" role="status"><i aria-hidden="true">★</i><span>${t('storyWait')}</span></div>
+    el.innerHTML = `<video muted playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-label="${t('storyAlt')}"></video><div class="story-wait" role="status"><i aria-hidden="true">★</i><span>${t('storyWait')}</span></div>
       <button type="button" class="story-skip" data-story-skip>${t('storySkip')}</button>
-      <div class="story-end" hidden><button type="button" class="story-again" data-story-again>${t('storyAgain')}</button><button type="button" class="story-go" data-story-go>${o.again ? t('storyClose') : t('storyGo')}</button></div>`;
-    const cv = el.querySelector('canvas'), pt = painter(cv), skip = el.querySelector('.story-skip'), end = el.querySelector('.story-end'), still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches, back = doc.activeElement;
-    let T = 0, last = 0, on = false, dead = false, tall = false, raf = 0;
-    const want = () => root.innerHeight / root.innerWidth > 1.15;
-    // 움직임 줄이기를 켠 기기에서는 장면마다 멈춘 그림 한 장씩
-    const pose = (v) => { if (!still) return v; let i = 0; pt.SC.forEach((s, k) => { if (v >= s[0] + .4) i = k; }); return pt.SC[i][0] + [2.6, 2.6, 2, 3][i]; };
-    const fit = () => {
-      const w = want(); if (has(w)) tall = w; else { load(w).then(() => { if (!dead) fit(); }).catch(() => {}); if (!has(tall)) return; }
-      const [W, H] = pt.turn(tall), a = root.innerWidth / W, b = root.innerHeight / H, r = tall && w ? Math.max(a, b) : Math.min(a, b);   // 세로는 꽉 채우고, 가로는 그림 전체가 보이게
-      cv.style.width = W * r + 'px'; cv.style.height = H * r + 'px'; cv.style.left = (root.innerWidth - W * r) / 2 + 'px'; cv.style.top = (root.innerHeight - H * r) * (tall && w ? .7 : .5) + 'px'; pt.draw(pose(T));
+      <div class="story-end" hidden><button type="button" class="story-again" data-story-again>${t('storyAgain')}</button><button type="button" class="story-go" data-story-go>${o.again ? t('storyClose') : t('storyGo')}</button></div>
+      <div class="story-end" data-tap hidden><button type="button" class="story-go" data-story-play>${t('storyPlay')}</button></div>`;
+    const vd = el.querySelector('video'), skip = el.querySelector('.story-skip'), end = el.querySelector('.story-end'), hold = el.querySelector('[data-tap]'), still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches, back = doc.activeElement;
+    vd.muted = true; let dead = false, done = false, now = '', stillT = 0;
+    const want = () => (root.innerHeight / root.innerWidth > 1.15 ? 'tall' : 'wide');
+    // 화면 방향에 맞는 영상을 앉힌다. 돌리면 보던 곳에서 잇는다
+    const seat = async (n) => {
+      const u = await get(n); if (dead || now === n || want() !== n) return; const at = vd.currentTime || 0; now = n; vd.src = u; vd.classList.toggle('is-tall', n === 'tall');
+      await new Promise((ok, no) => { vd.onloadeddata = ok; vd.onerror = () => no(new Error('story video')); vd.load(); }); if (at) vd.currentTime = at;
     };
-    const finish = () => { on = false; cancelAnimationFrame(raf); T = pt.DUR; pt.draw(pose(T)); skip.hidden = true; end.hidden = false; end.querySelector('.story-go').focus({ preventScroll: true }); };
-    const tick = (n) => { if (!on) return; T = Math.min(pt.DUR, T + Math.min(.1, (n - last) / 1000)); last = n; pt.draw(pose(T)); if (T >= pt.DUR) { if (o.onSeen) o.onSeen(); finish(); } else raf = requestAnimationFrame(tick); };
-    const play = () => { T = 0; on = true; end.hidden = true; skip.hidden = false; skip.focus({ preventScroll: true }); last = performance.now(); raf = requestAnimationFrame(tick); };
-    const close = () => { if (dead) return; dead = true; on = false; cancelAnimationFrame(raf); clearTimeout(late); root.removeEventListener('resize', fit); doc.removeEventListener('keydown', key, true); el.remove(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); if (o.onClose) o.onClose(); };
+    const go = () => { hold.hidden = true; if (still) return stills(0); const p = vd.play(); if (p) p.catch(() => { if (!dead && !done && vd.paused) { hold.hidden = false; hold.firstElementChild.focus({ preventScroll: true }); } }); };   // 절전 모드에서는 저절로 못 튼다
+    const stills = (i) => { clearTimeout(stillT); if (dead) return; if (i >= STILL.length) return finish(); vd.currentTime = STILL[i]; stillT = setTimeout(() => stills(i + 1), 2600); };
+    const turn = () => { const n = want(); if (n !== now) seat(n).then(() => { if (!dead && !done && now === n) go(); }).catch(() => {}); };
+    const finish = () => { if (dead || done) return; done = true; if (o.onSeen) o.onSeen(); skip.hidden = true; end.hidden = false; end.querySelector('.story-go').focus({ preventScroll: true }); };
+    const play = () => { done = false; end.hidden = true; skip.hidden = false; skip.focus({ preventScroll: true }); vd.currentTime = 0; go(); };
+    const close = () => { if (dead) return; dead = true; clearTimeout(late); clearTimeout(stillT); vd.onerror = vd.onloadeddata = null; vd.pause(); vd.removeAttribute('src'); vd.load(); root.removeEventListener('resize', turn); doc.removeEventListener('keydown', key, true); doc.removeEventListener('visibilitychange', wake); el.remove(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); if (o.onClose) o.onClose(); };
     const seenClose = () => { if (o.onSeen) o.onSeen(); close(); };
+    const wake = () => { if (doc.visibilityState === 'visible' && !dead && !done && now && !still && vd.paused) go(); };
     const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); seenClose(); } else if (e.key === 'Tab') { const b = [...el.querySelectorAll('button')].filter((q) => q.getClientRects().length), i = b.indexOf(doc.activeElement); e.preventDefault(); if (b.length) b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } };
-    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (o.tap) o.tap(); if (b === end.querySelector('.story-again')) play(); else seenClose(); });
-    const late = setTimeout(() => { if (el.classList.contains('is-wait')) fail(); }, WAIT_MS), fail = () => { close(); if (o.onFail) o.onFail(); };
-    doc.body.appendChild(el); root.addEventListener('resize', fit); doc.addEventListener('keydown', key, true); skip.focus({ preventScroll: true });
-    load(want()).then(() => { if (dead) return; clearTimeout(late); el.classList.remove('is-wait'); fit(); play(); }).catch(() => { if (!dead) fail(); });
-    return { el, close, at: (v) => { T = v; }, get t() { return T; } };
+    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (o.tap) o.tap(); if (b.matches('[data-story-again]')) play(); else if (b.matches('[data-story-play]')) go(); else { const g = b.matches('[data-story-go]') && !o.again; seenClose(); if (g && o.onGo) o.onGo(); } });
+    vd.addEventListener('ended', finish);
+    const fail = () => { if (dead) return; close(); if (o.onFail) o.onFail(); }, late = setTimeout(() => { if (el.classList.contains('is-wait')) fail(); }, WAIT_MS);
+    doc.body.appendChild(el); root.addEventListener('resize', turn); doc.addEventListener('keydown', key, true); doc.addEventListener('visibilitychange', wake); skip.focus({ preventScroll: true });
+    const first = (n) => seat(n).then(() => { if (dead) return; if (now !== want()) return first(want()); clearTimeout(late); el.classList.remove('is-wait'); play(); });
+    first(want()).catch(fail);
+    return { el, close };
   }
   root.Story = { on: () => !!FILES, open };
 })(window);
+</script>
+<script data-from="js/journey.js">
+/* 별냥이 모험(2026-12-28): 별냥이 집 문으로 나가면 초원 맵이 열린다. 하루에 이야기 하나, 도중에 멈추면 하던 자리에서 잇는다.
+   맵은 따로 만든 한 화면(proto/journey/meadow → assets/journey/1)이고, 같은 주소의 iframe 안에서 돈다. 여기서는 기록·XP·스타·소리·집을 이어 준다.
+   빌드에 story 를 붙일 때만 들어간다. 없으면 Journey.on() 이 false 라 문은 여느 문이다.
+   기록 S.story = { intro, done: [마친 날 번호], last: 마지막으로 마친 날짜, mem: { bag, met, gift, color, planted, chest } }. 하루 도중의 일은 남기지 않는다. */
+(function (root) {
+  'use strict';
+  const PACK = root.SM_JOURNEY || null, doc = root.document;
+  // 하루하루의 차례. 번호는 proto/journey/meadow/quest.js 의 날 번호
+  const DAYS = [11, 2, 13, 14, 15, 21, 22, 23, 24, 3, 31, 32, 33, 34, 41, 42, 43, 44, 51, 52, 53, 54, 55, 56, 57, 61, 62, 63, 64, 65, 71, 72, 73, 74, 75, 81, 82, 83, 91, 92, 93, 101, 102, 103, 104, 111, 112, 113, 114, 115];
+  const LAST = [15, 24, 34, 44, 57, 65, 75, 83, 93, 104, 115];   // 별을 돌려보내는 날
+  const WAIT = 25000;
+  // 읽을 때마다 모양을 바로잡는다: 옛 기록에는 story 가 없거나 intro 만 있다
+  function book(S) {
+    const s = S.story && typeof S.story === 'object' ? S.story : (S.story = {});
+    if (!Array.isArray(s.done)) s.done = [];
+    if (!s.mem || typeof s.mem !== 'object') s.mem = {};
+    return s;
+  }
+  const peek = (S) => ({ done: (S.story && Array.isArray(S.story.done)) ? S.story.done : [], last: (S.story && S.story.last) || '' });
+  const next = (S) => { const d = peek(S).done; const n = DAYS.find((x) => d.indexOf(x) < 0); return n === undefined ? null : n; };
+  // 오늘 나갈 이야기가 있는가. 하루에 하나
+  const due = (S, today) => next(S) !== null && peek(S).last !== today;
+  function finish(S, day, today) {
+    const s = book(S); if (DAYS.indexOf(day) < 0 || s.done.indexOf(day) >= 0) return false;
+    s.done.push(day); s.last = today; return true;
+  }
+  const api = { DAYS, LAST, book, next, due, finish, on: () => !!PACK };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+  root.Journey = api;
+  if (!doc) return;
+
+  let H = null, ov = null, fr = null, J = null, state = 'none', want = null, keep = null, played = null, timer = 0, worn = '', roomOk = null;
+  // state: none → loading → ready → live(맵) ↔ rest(집에서 쉬는 중) / home(마치고 집에 옴). 못 받으면 bad
+  const $ = (s) => ov && ov.querySelector(s), S = () => H.state(), wear = () => H.worn().join(',');
+  const host = {
+    awake: false, tray: null, inRoom: Promise.resolve(),
+    get Growth() { return root.Growth; }, get mem() { return book(S()).mem; }, worn: () => H.worn(), save: () => H.save(),
+    sound: (v) => { if (v !== undefined) H.sound(v); return H.sound(); },
+    pet: { settings: {}, get growth() { return S().growth; }, get xp() { return S().growth.xp; }, set xp(v) { /* XP 는 done 으로만 는다 */ }, get stars() { return S().stars; }, get met() { return host.mem.met; }, set met(v) { host.mem.met = v; }, get gift() { return host.mem.gift; }, set gift(v) { host.mem.gift = v; } },
+    ready: (x) => { J = x; clearTimeout(timer); if (state !== 'loading') return; state = 'ready'; if (want) go2(); },
+    fail: () => { if (state === 'loading') bad(); },
+    // 하루를 마쳤다: 축하 화면보다 먼저 적어 두어, 바로 꺼도 잃지 않는다
+    done: (day, last) => { const s = S(); if (!finish(s, day, H.today())) return; root.Growth.award(s, { type: 'story', last: !!last }); if (day === 24) host.mem.met = 1; H.save(); },
+    // 앱의 별냥이 집으로 들어온다. keep 이 있으면 부탁 도중에 잠깐 들어온 것
+    home: (x) => { keep = x.keep || null; state = keep ? 'rest' : 'home'; if (x.tank) played = null; sleep(); H.house({ tank: x.tank, back: true, keep: !!keep }); },
+    // 맵에서 집 단추: 하던 자리에 그대로 멈춘다
+    rest: () => { keep = null; state = 'paused'; sleep(); H.house({ back: true, keep: true }); }
+  };
+  root.SMJourneyHost = host;
+
+  function shell() {
+    if (ov) return;
+    ov = doc.createElement('div'); ov.className = 'jn-ov'; ov.hidden = true;
+    ov.innerHTML = '<div class="jn-wait" role="status"><i aria-hidden="true">★</i><b></b><p></p><div class="jn-btns" hidden><button type="button" class="jn-home"></button><button type="button" class="jn-again"></button></div></div>';
+    doc.body.append(ov);
+    $('.jn-home').onclick = () => { H.tap(); drop(); H.house({ back: false }); };
+    $('.jn-again').onclick = () => { H.tap(); if (fr) { fr.remove(); fr = null; } J = null; state = 'none'; load(); };
+  }
+  const say = (big, small, btns) => { $('.jn-wait').hidden = false; $('.jn-wait').classList.toggle('is-bad', !!btns); $('.jn-wait b').textContent = big; $('.jn-wait p').textContent = small || ''; $('.jn-btns').hidden = !btns; $('.jn-home').textContent = '집으로'; $('.jn-again').textContent = '다시 하기'; };
+  function bad() { clearTimeout(timer); state = 'bad'; if (fr) { fr.remove(); fr = null; } J = null; if (ov && !ov.hidden) say('초원으로 가는 길을 못 불러왔어요', root.navigator.onLine === false ? '인터넷이 연결되면 나갈 수 있어요.' : '잠시 뒤에 다시 해 보세요.', true); }
+  // 화면 가장자리(노치·홈 막대)는 iframe 안에서 알 수 없어 바깥에서 재서 알려 준다
+  function edges() {
+    const w = fr && fr.contentDocument; if (!w || !w.documentElement) return;
+    const p = doc.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; doc.body.append(p); const c = getComputedStyle(p);
+    [['t', 'Top'], ['r', 'Right'], ['b', 'Bottom'], ['l', 'Left']].forEach(([k, n]) => w.documentElement.style.setProperty('--sa' + k, c['padding' + n])); p.remove();
+  }
+  async function load() {
+    if (state !== 'none' && state !== 'bad') return;
+    shell(); state = 'loading'; say('초원으로 나가는 중…'); clearTimeout(timer); timer = setTimeout(() => { if (state === 'loading') bad(); }, WAIT); const me = timer;
+    try {
+      const r = await fetch(PACK.page); if (!r.ok) throw new Error('journey ' + r.status); const t = await r.text(); if (state !== 'loading' || me !== timer) return;
+      worn = wear(); fr = doc.createElement('iframe'); fr.title = '별냥이 모험'; fr.setAttribute('allow', 'autoplay'); fr.srcdoc = t; const f = fr;
+      f.addEventListener('load', () => { if (f !== fr) return; edges(); const w = f.contentWindow; const pass = (m, e) => { try { root.dispatchEvent(new ErrorEvent('error', { message: '모험: ' + m, filename: 'journey', error: e })); } catch (x) { /* */ } }; w.addEventListener('error', (e) => pass(e.message, e.error)); w.addEventListener('unhandledrejection', (e) => pass(String(e.reason && e.reason.message || e.reason), e.reason)); });
+      ov.prepend(f);
+    } catch (e) { if (me === timer) bad(); }
+  }
+  function sleep() { host.awake = false; if (J) J.nap(true); if (ov) { ov.hidden = true; ov.classList.remove('on'); } }
+  function wake() { host.awake = true; J.hs = null; J.nap(false); edges(); ov.hidden = false; ov.classList.add('on'); $('.jn-wait').hidden = true; try { fr.focus(); } catch (e) { /* */ } }
+  async function go2() {
+    const w = want; want = null; if (wear() !== worn) { worn = wear(); try { await J.wear(H.worn()); } catch (e) { /* 옷 그림을 못 읽어도 나간다 */ } }
+    wake();
+    if (w === 'paused') { state = 'live'; return; }
+    const st = state; state = 'live';
+    if (w === 'rest' || w === 'home') { const k = keep; keep = null; J.resume(k); return; }
+    played = next(S()); J.start(played);
+  }
+  // 문을 나선다. 멈춰 둔 것이 있으면 그대로 잇고, 마친 날에는 같은 초원을 더 거닐 수 있다
+  function mode() { if (state === 'paused' || state === 'rest') return state; if (due(S(), H.today())) return 'day'; return state === 'home' && played !== null ? 'home' : ''; }
+  api.link = (h) => { H = h; };
+  api.able = () => api.on() && H.able();
+  api.open = () => api.able() ? mode() : '';
+  api.fresh = () => api.on() && H.able() && (state === 'paused' || state === 'rest' || due(S(), H.today()));
+  api.warm = () => { if (api.open() && (state === 'none' || state === 'bad')) load(); };
+  api.go = () => {
+    const m = api.open(); if (!m) return false; want = m; shell(); ov.hidden = false; ov.classList.add('on');
+    if (J && state !== 'loading') { go2(); return true; }
+    if (state === 'none' || state === 'bad') load(); else say('초원으로 나가는 중…'); return true;
+  };
+  // 집을 떠날 때: 마친 날의 맵은 치워 자리를 비운다. 멈춰 둔 것은 앱이 켜져 있는 동안 남긴다
+  function drop() { clearTimeout(timer); sleep(); if (fr) fr.remove(); if (ov) ov.remove(); fr = ov = J = null; state = 'none'; want = keep = played = null; }
+  api.leave = () => { if (state === 'live' || (state === 'loading' && want) || state === 'paused' || state === 'rest') return; if (state !== 'none') drop(); };
+  api.drop = drop;
+  api.look = (ui) => { if (J) J.hs = ui; };   // 어항을 가까이 당겨 볼 때 쓰는 방
+  api.room = (tray) => { host.tray = tray; host.inRoom = new Promise((ok) => { roomOk = ok; }); return () => roomOk(); };
+  root.addEventListener('pagehide', () => { if (J && state === 'live') { try { J.stash(); } catch (e) { /* */ } } });
+  root.addEventListener('resize', () => { if (state === 'live') edges(); });
+  Object.defineProperty(api, 'test', { get: () => ({ state, J, fr, ov, host, played }) });
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-from="js/aiteacher.js">
 /* 별모아 수학 - AI 선생님 (2026-12-16)
@@ -58551,11 +58640,13 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
     return ov;
   }
   // 첫 장면(js/story.js): 처음 한 번만 저절로 나온다. 본 날은 S.story.intro 에 남고, 별 여행 지도에서 다시 볼 수 있다
-  const storyDue = () => !!(window.Story && Story.on() && S.settings.setupDone && !S.settings.reviewMode && !(S.story && S.story.intro));
+  // 모험이 열리는 아이에게만(모험 글이 아직 한국어뿐이라 영어에서는 나오지 않는다)
+  const storyCan = () => !!(window.Story && Story.on() && window.Journey && Journey.able());
+  const storyDue = () => !!(storyCan() && S.settings.setupDone && !S.settings.reviewMode && !(S.story && S.story.intro));
   const storyOpen = (o) => Story.open(Object.assign({ t, tap: () => FX.sound('tap') }, o));
   function storyFirst() {
     if (!storyDue() || navigator.onLine === false || document.querySelector('.overlay')) return;   // 다른 창이 떠 있으면 다음에 켤 때
-    storyOpen({ onSeen: () => { if (S.story && S.story.intro) return; S.story = Object.assign({}, S.story, { intro: today() }); save(); } });
+    storyOpen({ onSeen: () => { if (S.story && S.story.intro) return; S.story = Object.assign({}, S.story, { intro: today() }); save(); }, onGo: () => petHouse() });
   }
   function setup() {
     mount(h(`<div class="screen u17-bg"></div>`));
@@ -59323,7 +59414,7 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
           <div class="wm-sum-top"><b>${esc(unitTitle)}</b><span class="wm-pnum">${doneN} / ${n}</span></div>
           <div class="wm-pbar"><i style="width:${Math.max(doneN ? 8 : 0, pct)}%"></i></div>
         </div>
-        ${window.Story && Story.on() ? `<button type="button" class="wm-story-btn" data-story aria-label="${t('storyT')}" title="${t('storyT')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.600A8.600 8.600 0 0 1 9.400 4 8.600 8.600 0 1 0 20 14.600z" fill="#FFE68F"/><path d="m17 3 1.100 2.400 2.600.3-1.900 1.800.5 2.600L17 8.800l-2.300 1.300.5-2.600-1.900-1.800 2.600-.3z" fill="#fff"/></svg></button>` : ''}
+        ${storyCan() ? `<button type="button" class="wm-story-btn" data-story aria-label="${t('storyT')}" title="${t('storyT')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.600A8.600 8.600 0 0 1 9.400 4 8.600 8.600 0 1 0 20 14.600z" fill="#FFE68F"/><path d="m17 3 1.100 2.400 2.600.3-1.900 1.800.5 2.600L17 8.800l-2.300 1.300.5-2.600-1.900-1.800 2.600-.3z" fill="#fff"/></svg></button>` : ''}
         ${open ? `<button class="btn ghost wm-peek" data-peek="${un.id}">${t('worldPeek')}</button>` : ''}`;
       stage.style.setProperty('--wc', w.c); stage.style.setProperty('--wd', w.d);
       stage.classList.add('wm-world15');
@@ -63646,15 +63737,26 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
   }
   // 별냥이의 집(2026-12-24): 규칙은 js/house.js, 화면은 js/houseui.js. 여기서는 별·레벨·돌보기·옷장·놀이만 이어 준다
   // 집에 새 소식이 있는지(새 보물, 룰렛, 레벨 선물). 홈의 집 타일에 점을 찍는다
-  function houseNews() { if (!growOn()) return false; const h = House.ensure(S); return h.nw.length > 0 || House.spinState(S, today()) === 'ready' || Math.floor((growLevel() - 1) / 5) > h.lvPaid; }
+  function houseNews() { if (!growOn()) return false; const h = House.ensure(S); return h.nw.length > 0 || House.spinState(S, today()) === 'ready' || Math.floor((growLevel() - 1) / 5) > h.lvPaid || !!(window.Journey && Journey.fresh()); }
   function houseDeliver() { if (growOn() && window.House && !S.settings.reviewMode && House.deliver(S, today()).length) save(); }
   function houseWear() { return StarCat.list((Logic.closetInfo ? Logic.closetInfo(S).worn : {}) || {}); }
-  function petHouse(place) {
+  // 모험(js/journey.js): 집 문으로 나가면 초원이다. 지금은 한국어 화면에서만 연다
+  if (window.Journey) Journey.link({
+    able: () => growOn() && S.settings.lang !== 'en' && !S.settings.reviewMode, state: () => S, save: () => save(), today: today, worn: houseWear, tap: () => FX.sound('tap'),
+    sound: (v) => { if (v !== undefined && v !== !!S.settings.sound) { S.settings.sound = v; syncFx(); save(); } return !!S.settings.sound; },
+    house: (jr) => petHouse(null, jr),
+  });
+  // 문이 여느 문일 때 하는 말. 오늘 모험을 마쳤거나, 초원 이야기를 다 했을 때
+  const doorSay = () => (!window.Journey || !Journey.on() || S.settings.lang === 'en' || S.settings.reviewMode ? '' : Journey.next(S) === null ? '초원의 별은 다 구했어! 다음 별나라도 곧 가 보자.' : Journey.due(S, today()) ? '' : '오늘 모험은 끝! 내일 또 나가 보자.');
+  function petHouse(place, jr) {
     if (!growOn()) { c1Closet(); return; }
     houseDeliver();
+    const trip = window.Journey && Journey.open(); if (trip) Journey.warm();
+    if (jr && jr.tank) { const h = House.ensure(S); if (!h.own.includes('tank')) h.own.push('tank'); }
     const en = S.settings.lang === 'en', stars = () => (Logic.walletOf ? Logic.walletOf(S).stars : S.stars.current);
-    const ov = modal(`${uTop({ title: gt('houseTitle') })}<div class="hs-wrap"><div class="hs-host" data-hshost></div><div class="mg-host" data-mghost hidden></div></div>`, { modalCls: 'mapmodal sb-modal hs-modal', cls: 'mapov sb-ov hs-ov' });
+    const ov = modal(`${uTop({ title: gt('houseTitle') })}<div class="hs-wrap"><div class="hs-host" data-hshost></div><div class="mg-host" data-mghost hidden></div>${jr && jr.tank ? '<div class="jn-tray" role="group" aria-label="잡은 물고기" data-jtray hidden></div>' : ''}</div>`, { modalCls: 'mapmodal sb-modal hs-modal', cls: 'mapov sb-ov hs-ov' });
     const mg = $('[data-mghost]', ov); ov._mgStop = null;
+    const inRoom = jr && jr.tank ? Journey.room($('[data-jtray]', ov)) : null, tank = inRoom ? jr.tank() : null;
     const showStars = () => { const e = $('[data-ustars]', ov), n = stars(); if (e) e.textContent = String(n); shownStars = n; sessionStorage.setItem('sm2.shown', n); };
     const ui = HouseUI.open($('[data-hshost]', ov), {
       css: $('#house-css').textContent, en: en, state: () => S, save: save, today: today, stars: stars, showStars: showStars,
@@ -63663,7 +63765,8 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
       levelGift: () => { const n = House.levelGift(S, growLevel()); if (n) { save(); showStars(); } return n; },
       soundOn: () => !!S.settings.sound, bow: U15I('bow', HM_SVG.bow), cup: HM_SVG.cup, wear: houseWear,
       covered: () => !mg.hidden || document.body.lastElementChild !== ov && !!document.querySelector('.overlay.hs-ov ~ .overlay'),
-      hello: () => petMoodLine(Growth.petInfo(S)),
+      hello: () => (!jr || !jr.back ? petMoodLine(Growth.petInfo(S)) : tank ? '다녀왔어! 물고기를 어항에 넣어 주자.' : jr.keep ? '잠깐 쉬는 중! 문으로 나가면 이어서 할 수 있어.' : '다녀왔어! 오늘은 여기까지.'),
+      tank: tank, back: !!(jr && jr.back), out: trip ? () => { shut(true); Journey.go(); } : null, shutDoor: doorSay,
       care: () => { const p = Growth.petInfo(S); return PET_ROWS.map(([k, act]) => [act, U15I(act, G_SVG[k]), gt(act), Math.round(p[k]), p[k] < Growth.LOW]); },
       doCare: (act) => { const r = Growth.care(S, act); if (r.ok) save(); return { ok: r.ok, say: r.ok ? gt(PET_ROWS.find((x) => x[1] === act)[2]) : r.say ? (en ? r.say.en : r.say.ko) : gt('moodHappy') }; },
       play: () => { if (Growth.petInfo(S).joy >= 100) { FX.sound('no'); return ui.talk(gt('joyFullLock'), 3400); } FX.sound('tap'); openMiniGamePicker(ov); },
@@ -63674,9 +63777,10 @@ window.U15IMG={"teacher":"a/6ad1c2041ab92b3d.webp","room":"a/4d7513273e036fc2.we
     const eye = new MutationObserver(() => { if (mg.hidden) ui.refresh(); }); eye.observe(mg, { attributes: true, attributeFilter: ['hidden'] });
     // 다른 화면이 이 화면을 치워도(아래 메뉴, 설정) 멈추게 한다
     const gone = new MutationObserver(() => { if (!ov.isConnected) end(); }); gone.observe(document.body, { childList: true });
-    const end = () => { eye.disconnect(); gone.disconnect(); if (ov._mgStop) { ov._mgStop(); ov._mgStop = null; } ui.close(); };
-    const shut = () => { ov.remove(); end(); };
-    ov._house = ui;
+    const end = () => { eye.disconnect(); gone.disconnect(); if (ov._mgStop) { ov._mgStop(); ov._mgStop = null; } ui.close(); if (window.Journey && !going) Journey.leave(); };
+    let going = false; const shut = (g) => { going = g === true; ov.remove(); end(); };
+    ov._house = ui; if (inRoom) Journey.look(ui);
+    if (inRoom) { const t0 = Date.now(), w = setInterval(() => { const r = $('#app', ui.test.root); if (!ov.isConnected || Date.now() - t0 > 15000) return clearInterval(w); if (!r || !r.classList.contains('ready')) return; clearInterval(w); if (ui.test.S.at.tank) inRoom(); }, 80); }
     $('[data-x]', ov).addEventListener('click', () => { FX.sound('tap'); if (!mg.hidden) { if (ov._mgStop) { ov._mgStop(); ov._mgStop = null; } mg.hidden = true; mg.innerHTML = ''; return; } if (ui.back()) return; shut(); if (!document.querySelector('.screen.parent')) home(); });
   }
   function openMiniGamePicker(root) {
