@@ -953,7 +953,8 @@
   function weakProblems(state, limit) {
     const cnt = {};
     for (const k of Object.keys(state.days)) for (const s of state.days[k].sheets) for (const it of s.items) {
-      const q = it.k.split('|')[0]; if (!cnt[q]) cnt[q] = { q, wrong: 0, seen: 0 }; cnt[q].seen++; if (!it.ok) cnt[q].wrong++;
+      // 개념 코스의 열쇠는 문제마다 달라서(끝에 일련번호) 그대로 세면 모두 '1번 중 1번'이 된다. 단원과 종류까지만 쓴다
+      const cm = /^c1:\d+:\w+(?=:)/.exec(it.k), q = cm ? cm[0] : it.k.split('|')[0]; if (!cnt[q]) cnt[q] = { q, wrong: 0, seen: 0 }; cnt[q].seen++; if (!it.ok) cnt[q].wrong++;
     }
     return Object.values(cnt).filter((c) => c.wrong > 0).sort((a, b) => b.wrong - a.wrong || b.seen - a.seen).slice(0, limit || 8);
   }
@@ -1692,12 +1693,12 @@
   const PACK = root.SM_JOURNEY || null, doc = root.document;
   // 별나라 여섯 곳. 학년마다 한 곳이고, tales 는 별 하나를 구하는 이야기마다 하루하루의 번호(proto/journey/meadow/quest.js)
   const LANDS = [
-    { id: 1, name: '초원', to: '초원으로', out: '#8CCB3F', tales: [[11, 2, 13, 14, 15], [21, 22, 23, 24], [3, 31, 32, 33, 34], [41, 42, 43, 44], [51, 52, 53, 54, 55, 56, 57], [61, 62, 63, 64, 65], [71, 72, 73, 74, 75], [81, 82, 83], [91, 92, 93], [101, 102, 103, 104], [111, 112, 113, 114, 115]] },
-    { id: 2, name: '사막', to: '사막으로', out: '#E9C57C', tales: [[201, 202, 203, 204, 205], [211, 212, 213, 214, 215], [221, 222, 223, 224, 225], [231, 232, 233, 234, 235], [241, 242, 243, 244], [251, 252, 253, 254, 255], [261, 262, 263, 264, 265], [271, 272, 273, 274, 275], [281, 282, 283, 284, 285], [291, 292, 293, 294, 295], [301, 302, 303, 304, 305], [311, 312, 313, 314, 315]] },
-    { id: 3, name: '설원', to: '설원으로', out: '#E4EFF9', tales: [[401, 402, 403, 404, 405, 406], [411, 412, 413, 414, 415, 416], [421, 422, 423, 424, 425], [431, 432, 433, 434, 435], [441, 442, 443, 444, 445], [451, 452, 453, 454, 455], [461, 462, 463, 464, 465], [471, 472, 473, 474, 475], [481, 482, 483, 484, 485], [491, 492, 493, 494, 495], [501, 502, 503, 504, 505], [511, 512, 513, 514, 515]] },
-    { id: 4, name: '정글', to: '정글로', out: '#4EB84A', tales: [[601, 602, 603, 604, 605, 606], [611, 612, 613, 614, 615], [621, 622, 623, 624, 625], [631, 632, 633, 634, 635], [641, 642, 643, 644, 645], [651, 652, 653, 654, 655], [661, 662, 663, 664, 665], [671, 672, 673, 674, 675], [681, 682, 683, 684, 685], [691, 692, 693, 694, 695], [701, 702, 703, 704, 705], [711, 712, 713, 714, 715]] },
-    { id: 5, name: '바다', to: '바다로', out: '#3FA9E8', tales: [[801, 802, 803, 804, 805], [811, 812, 813, 814, 815], [821, 822, 823, 824, 825], [831, 832, 833, 834, 835], [841, 842, 843, 844, 845], [851, 852, 853, 854, 855, 856], [861, 862, 863, 864, 865, 866], [871, 872, 873, 874, 875], [881, 882, 883, 884, 885], [891, 892, 893, 894, 895], [901, 902, 903, 904, 905], [911, 912, 913, 914, 915]] },
-    { id: 6, name: '우주', to: '우주로', out: '#B9A6E6', tales: [[1001, 1002, 1003, 1004, 1005], [1011, 1012, 1013, 1014, 1015], [1021, 1022, 1023, 1024, 1025], [1031, 1032, 1033, 1034, 1035], [1041, 1042, 1043, 1044, 1045], [1051, 1052, 1053, 1054, 1055], [1061, 1062, 1063, 1064, 1065], [1071, 1072, 1073, 1074, 1075], [1081, 1082, 1083, 1084, 1085], [1091, 1092, 1093, 1094, 1095], [1101, 1102, 1103, 1104, 1105], [1111, 1112, 1113, 1114, 1115]] }
+    { id: 1, name: '초원', en: 'the Meadow', to: '초원으로', out: '#8CCB3F', tales: [[11, 2, 13, 14, 15], [21, 22, 23, 24], [3, 31, 32, 33, 34], [41, 42, 43, 44], [51, 52, 53, 54, 55, 56, 57], [61, 62, 63, 64, 65], [71, 72, 73, 74, 75], [81, 82, 83], [91, 92, 93], [101, 102, 103, 104], [111, 112, 113, 114, 115]] },
+    { id: 2, name: '사막', en: 'the Desert', to: '사막으로', out: '#E9C57C', tales: [[201, 202, 203, 204, 205], [211, 212, 213, 214, 215], [221, 222, 223, 224, 225], [231, 232, 233, 234, 235], [241, 242, 243, 244], [251, 252, 253, 254, 255], [261, 262, 263, 264, 265], [271, 272, 273, 274, 275], [281, 282, 283, 284, 285], [291, 292, 293, 294, 295], [301, 302, 303, 304, 305], [311, 312, 313, 314, 315]] },
+    { id: 3, name: '설원', en: 'the Snowfield', to: '설원으로', out: '#E4EFF9', tales: [[401, 402, 403, 404, 405, 406], [411, 412, 413, 414, 415, 416], [421, 422, 423, 424, 425], [431, 432, 433, 434, 435], [441, 442, 443, 444, 445], [451, 452, 453, 454, 455], [461, 462, 463, 464, 465], [471, 472, 473, 474, 475], [481, 482, 483, 484, 485], [491, 492, 493, 494, 495], [501, 502, 503, 504, 505], [511, 512, 513, 514, 515]] },
+    { id: 4, name: '정글', en: 'the Jungle', to: '정글로', out: '#4EB84A', tales: [[601, 602, 603, 604, 605, 606], [611, 612, 613, 614, 615], [621, 622, 623, 624, 625], [631, 632, 633, 634, 635], [641, 642, 643, 644, 645], [651, 652, 653, 654, 655], [661, 662, 663, 664, 665], [671, 672, 673, 674, 675], [681, 682, 683, 684, 685], [691, 692, 693, 694, 695], [701, 702, 703, 704, 705], [711, 712, 713, 714, 715]] },
+    { id: 5, name: '바다', en: 'the Sea', to: '바다로', out: '#3FA9E8', tales: [[801, 802, 803, 804, 805], [811, 812, 813, 814, 815], [821, 822, 823, 824, 825], [831, 832, 833, 834, 835], [841, 842, 843, 844, 845], [851, 852, 853, 854, 855, 856], [861, 862, 863, 864, 865, 866], [871, 872, 873, 874, 875], [881, 882, 883, 884, 885], [891, 892, 893, 894, 895], [901, 902, 903, 904, 905], [911, 912, 913, 914, 915]] },
+    { id: 6, name: '우주', en: 'Space', to: '우주로', out: '#B9A6E6', tales: [[1001, 1002, 1003, 1004, 1005], [1011, 1012, 1013, 1014, 1015], [1021, 1022, 1023, 1024, 1025], [1031, 1032, 1033, 1034, 1035], [1041, 1042, 1043, 1044, 1045], [1051, 1052, 1053, 1054, 1055], [1061, 1062, 1063, 1064, 1065], [1071, 1072, 1073, 1074, 1075], [1081, 1082, 1083, 1084, 1085], [1091, 1092, 1093, 1094, 1095], [1101, 1102, 1103, 1104, 1105], [1111, 1112, 1113, 1114, 1115]] }
   ];
   LANDS.forEach((l) => { l.days = [].concat.apply([], l.tales); });
   const DAYS = [].concat.apply([], LANDS.map((l) => l.days)), LAST = [].concat.apply([], LANDS.map((l) => l.tales.map((t) => t[t.length - 1])));   // LAST: 별을 돌려보내는 날
@@ -1731,6 +1732,8 @@
   root.Journey = api;
   if (!doc) return;
 
+  // 바깥 글은 두 언어로 쓴다. 맵 안의 이야기는 아직 한국어뿐이라 영어 화면에는 그렇게 알린다
+  const T = (ko, en) => (H && H.en && H.en() ? en : ko), KOR = 'The stories are in Korean for now.';
   const LD = () => view(H.state(), H.today());
   let H = null, ov = null, fr = null, J = null, state = 'none', want = null, keep = null, played = null, timer = 0, worn = '', roomOk = null;
   // state: none → loading → ready → live(맵) ↔ rest(집에서 쉬는 중) / home(마치고 집에 옴). 못 받으면 bad
@@ -1765,8 +1768,8 @@
     $('.jn-home').onclick = () => { H.tap(); drop(); H.house({ back: false }); };
     $('.jn-again').onclick = () => { H.tap(); if (fr) { fr.remove(); fr = null; } J = null; state = 'none'; load(); };
   }
-  const say = (big, small, btns) => { $('.jn-wait').hidden = false; $('.jn-wait').classList.toggle('is-bad', !!btns); $('.jn-wait b').textContent = big; $('.jn-wait p').textContent = small || ''; $('.jn-btns').hidden = !btns; $('.jn-home').textContent = '집으로'; $('.jn-again').textContent = '다시 하기'; };
-  function bad() { clearTimeout(timer); state = 'bad'; if (fr) { fr.remove(); fr = null; } J = null; if (ov && !ov.hidden) say(LD().to + ' 가는 길을 못 불러왔어요', root.navigator.onLine === false ? '인터넷이 연결되면 나갈 수 있어요.' : '잠시 뒤에 다시 해 보세요.', true); }
+  const say = (big, small, btns) => { $('.jn-wait').hidden = false; $('.jn-wait').classList.toggle('is-bad', !!btns); $('.jn-wait b').textContent = big; $('.jn-wait p').textContent = small || ''; $('.jn-btns').hidden = !btns; $('.jn-home').textContent = T('집으로', 'Go home'); $('.jn-again').textContent = T('다시 하기', 'Try again'); };
+  function bad() { clearTimeout(timer); state = 'bad'; if (fr) { fr.remove(); fr = null; } J = null; if (ov && !ov.hidden) say(T(LD().to + ' 가는 길을 못 불러왔어요', 'We could not load the way to ' + LD().en), root.navigator.onLine === false ? T('인터넷이 연결되면 나갈 수 있어요.', 'You can go out when the internet is back.') : T('잠시 뒤에 다시 해 보세요.', 'Please try again in a moment.'), true); }
   // 화면 가장자리(노치·홈 막대)는 iframe 안에서 알 수 없어 바깥에서 재서 알려 준다
   function edges() {
     const w = fr && fr.contentDocument; if (!w || !w.documentElement) return;
@@ -1775,10 +1778,10 @@
   }
   async function load() {
     if (state !== 'none' && state !== 'bad') return;
-    shell(); ov.style.setProperty('--c', LD().out); state = 'loading'; say(LD().to + ' 나가는 중…'); clearTimeout(timer); timer = setTimeout(() => { if (state === 'loading') bad(); }, WAIT); const me = timer;
+    shell(); ov.style.setProperty('--c', LD().out); state = 'loading'; say(T(LD().to + ' 나가는 중…', 'Going to ' + LD().en + '…'), T('', KOR)); clearTimeout(timer); timer = setTimeout(() => { if (state === 'loading') bad(); }, WAIT); const me = timer;
     try {
       const r = await fetch(PACK[LD().id].page); if (!r.ok) throw new Error('journey ' + r.status); const t = await r.text(); if (state !== 'loading' || me !== timer) return;
-      worn = wear(); fr = doc.createElement('iframe'); fr.title = '별냥이 모험'; fr.setAttribute('allow', 'autoplay'); fr.srcdoc = t; const f = fr;
+      worn = wear(); fr = doc.createElement('iframe'); fr.title = T('별냥이 모험', 'StarCat adventure'); fr.setAttribute('allow', 'autoplay'); fr.srcdoc = t; const f = fr;
       f.addEventListener('load', () => { if (f !== fr) return; edges(); const w = f.contentWindow; const pass = (m, e) => { try { root.dispatchEvent(new ErrorEvent('error', { message: '모험: ' + m, filename: 'journey', error: e })); } catch (x) { /* */ } }; w.addEventListener('error', (e) => pass(e.message, e.error)); w.addEventListener('unhandledrejection', (e) => pass(String(e.reason && e.reason.message || e.reason), e.reason)); });
       ov.prepend(f);
     } catch (e) { if (me === timer) bad(); }
@@ -1806,13 +1809,13 @@
   api.go = () => {
     const m = api.open(); if (!m) return false; want = m; shell(); ov.hidden = false; ov.classList.add('on');
     if (J && state !== 'loading') { go2(); return true; }
-    if (state === 'none' || state === 'bad') load(); else say(LD().to + ' 나가는 중…'); return true;
+    if (state === 'none' || state === 'bad') load(); else say(T(LD().to + ' 나가는 중…', 'Going to ' + LD().en + '…'), T('', KOR)); return true;
   };
   // 집을 떠날 때: 마친 날의 맵은 치워 자리를 비운다. 멈춰 둔 것은 앱이 켜져 있는 동안 남긴다
   // 별나라 고르기: 맵의 지도에서 연다. 고르면 집째 이사하고, 새 땅의 이야기는 문을 나서면 시작한다
   function pick() {
-    if (!ov || $('.jn-pick')) return; const st = S(), cur = LD(), e = doc.createElement('div'), mid = due(st, H.today()) && state === 'live'; e.className = 'jn-pick'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', '별나라 고르기');
-    e.innerHTML = '<div class="jn-box"><header><h2>어느 별나라로 이사할까?</h2><button type="button" class="jn-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="jn-lands">' + LANDS.filter((l) => have(l.id)).map((l) => '<button type="button" data-land="' + l.id + '"' + (l === cur ? ' disabled' : '') + ' style="--c:' + l.out + '"><i aria-hidden="true"></i><b>' + l.name + '</b><span>' + l.id + '학년</span><em>' + (l === cur ? '지금 여기' : '★ ' + stars(st, l) + '/' + l.tales.length) + '</em></button>').join('') + '</div><p>' + (mid ? '하던 이야기는 돌아왔을 때 처음부터 다시 해요.' : '찾은 별은 그대로 남아요.') + '</p></div>';
+    if (!ov || $('.jn-pick')) return; const st = S(), cur = LD(), e = doc.createElement('div'), mid = due(st, H.today()) && state === 'live'; e.className = 'jn-pick'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', T('별나라 고르기', 'Choose a star land'));
+    e.innerHTML = '<div class="jn-box"><header><h2>' + T('어느 별나라로 이사할까?', 'Where shall we move?') + '</h2><button type="button" class="jn-x" aria-label="' + T('닫기', 'Close') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="jn-lands">' + LANDS.filter((l) => have(l.id)).map((l) => '<button type="button" data-land="' + l.id + '"' + (l === cur ? ' disabled' : '') + ' style="--c:' + l.out + '"><i aria-hidden="true"></i><b>' + T(l.name, l.en.replace('the ', '')) + '</b><span>' + T(l.id + '학년', 'Grade ' + l.id) + '</span><em>' + (l === cur ? T('지금 여기', 'You are here') : '★ ' + stars(st, l) + '/' + l.tales.length) + '</em></button>').join('') + '</div><p>' + (mid ? T('하던 이야기는 돌아왔을 때 처음부터 다시 해요.', 'The story you were in starts over when you come back.') : T('찾은 별은 그대로 남아요.', 'The stars you found stay with you.')) + '</p></div>';
     const shut = () => { e.remove(); doc.removeEventListener('keydown', key, true); try { fr.focus(); } catch (x) { /* */ } }, key = (k) => { if (k.key === 'Escape') { k.stopPropagation(); H.tap(); shut(); } else if (k.key === 'Tab') { const b = [...e.querySelectorAll('button:enabled')], i = b.indexOf(doc.activeElement); k.preventDefault(); b[(i + (k.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } };
     e.onclick = (k) => { const b = k.target.closest('button'); if (k.target === e || b && b.classList.contains('jn-x')) { H.tap(); return shut(); } if (!b || !b.dataset.land) return; H.tap(); shut(); if (J) J.stash(); const s = book(st); s.land = +b.dataset.land; H.save(); drop(); if (root.SMAssets && root.SMAssets.more) root.SMAssets.more(); H.house({ back: false }); };
     doc.addEventListener('keydown', key, true); ov.append(e); e.querySelector('.jn-x').focus({ preventScroll: true });
@@ -1822,7 +1825,7 @@
   api.dress = (el) => {
     const A = root.HOUSE_ART; if (!A || !A.winD) return ''; if (!WIN.D) { WIN.D = A.winD.s; WIN.N = A.winN.s; }
     const on = api.able(), l = on ? LD() : LANDS[0], p = on && PACK[l.id] || {}; A.winD.s = p.winD || WIN.D; A.winN.s = p.winN || WIN.N; el.style.setProperty('--hs-out', l.out);
-    if (!on) return ''; const s = book(S()), old = s.home || (s.done.length ? 1 : l.id); if (s.home === l.id) return ''; s.home = l.id; H.save(); return old === l.id ? '' : l.name;
+    if (!on) return ''; const s = book(S()), old = s.home || (s.done.length ? 1 : l.id); if (s.home === l.id) return ''; s.home = l.id; H.save(); return old === l.id ? '' : T(l.name, l.en);
   };
   function drop() { clearTimeout(timer); sleep(); if (fr) fr.remove(); if (ov) ov.remove(); fr = ov = J = null; state = 'none'; want = keep = played = null; }
   api.leave = () => { if (state === 'live' || (state === 'loading' && want) || state === 'paused' || state === 'rest') return; if (state !== 'none') drop(); };
